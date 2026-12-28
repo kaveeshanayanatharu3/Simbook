@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constant-Volume Gas Thermometer Simulation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #38bdf8;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #7dd3fc;
+        }
+
+        /* Temperature Slider Specific */
+        #tempSlider::-webkit-slider-thumb {
+            background-color: #f97316;
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
+        }
+        #tempSlider::-webkit-slider-thumb:hover {
+            background-color: #fb923c;
+        }
+
+        /* Reservoir Slider Specific */
+        #reservoirSlider::-webkit-slider-thumb {
+            background-color: #94a3b8;
+            box-shadow: 0 0 10px rgba(148, 163, 184, 0.5);
+        }
+        #reservoirSlider::-webkit-slider-thumb:hover {
+            background-color: #cbd5e1;
+        }
+        #reservoirSlider:disabled::-webkit-slider-thumb {
+            background-color: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/90 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-100 tracking-tight">Constant-Volume Gas Thermometer</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Gay-Lussac's Law & Absolute Zero Determination Lab</p>
+                </div>
+            </div>
+
+            <!-- Status Pill & Quick Help -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="volumeStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-300 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    <span id="volumeStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="volumeStatusText">Constant Volume Achieved: V = V₀</span>
+                </div>
+                <button id="toggleGuideBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+                    Lab Guide
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collapsible Lab Guide Banner -->
+    <div id="labGuideBanner" class="hidden bg-slate-900/95 border-b border-slate-800 px-4 py-3 text-xs text-slate-300">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <p class="font-semibold text-sky-400">How this apparatus works:</p>
+                <p class="text-slate-400 leading-relaxed">
+                    1. Heat or cool the gas bulb in the thermal bath. As temperature <span class="font-mono text-slate-200">T</span> increases, gas pressure rises and pushes the left mercury column <strong>below</strong> the <span class="text-amber-400 font-semibold">Reference Mark</span>.<br>
+                    2. In <strong>Manual Mode</strong>, raise or lower the right-hand mercury reservoir (drag it directly on canvas or use the slider) until the left meniscus returns exactly to the Reference Mark, restoring constant volume <span class="font-mono text-slate-200">V = V₀</span>.<br>
+                    3. Record multiple <span class="font-mono text-slate-200">(T, P)</span> points and toggle <strong>Extrapolate to Absolute Zero</strong> to find where <span class="font-mono text-slate-200">P → 0</span> (<span class="font-mono text-sky-400">-273.15 °C</span>).
+                </p>
+            </div>
+            <button id="closeGuideBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 self-end md:self-center">Got it</button>
+        </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left/Center: Interactive Apparatus Canvas (7 columns on lg) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col relative overflow-hidden shadow-2xl">
+                <!-- Canvas Top Overlay Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 z-10">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Apparatus View</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/80 hidden sm:inline">Drag right reservoir vertically</span>
+                    </div>
+
+                    <!-- Mode Switch: Auto-Adjust vs Manual -->
+                    <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button id="modeManualBtn" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow">
+                            Manual Reservoir
+                        </button>
+                        <button id="modeAutoBtn" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">
+                            Auto-Level to Mark
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Simulation Canvas -->
+                <div id="apparatusContainer" class="relative w-full h-[430px] sm:h-[490px] rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden">
+                    <canvas id="apparatusCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Interactive Sliders Underneath Canvas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-3 border-t border-slate-800/80">
+                    <!-- Control 1: Temperature / Bunsen Burner -->
+                    <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="tempSlider" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                Bath Temperature (T)
+                            </label>
+                            <span id="tempSliderLabel" class="font-mono text-xs font-bold text-orange-400">25.0 °C (298.15 K)</span>
+                        </div>
+                        <input id="tempSlider" type="range" min="-50" max="200" step="0.5" value="25" class="w-full my-1">
+                        <div class="flex items-center justify-between gap-1.5 mt-2">
+                            <button data-temp="0" class="preset-temp-btn flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-sky-300 border border-slate-700/70 transition">
+                                Ice (0°C)
+                            </button>
+                            <button data-temp="25" class="preset-temp-btn flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200 border border-slate-700/70 transition">
+                                Room (25°C)
+                            </button>
+                            <button data-temp="100" class="preset-temp-btn flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-orange-300 border border-slate-700/70 transition">
+                                Steam (100°C)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Control 2: Mercury Reservoir Height -->
+                    <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="reservoirSlider" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                Reservoir Elevation
+                            </label>
+                            <span id="reservoirSliderLabel" class="font-mono text-xs font-bold text-slate-300">+69.6 mm</span>
+                        </div>
+                        <input id="reservoirSlider" type="range" min="-300" max="750" step="0.5" value="69.6" class="w-full my-1">
+                        <div class="flex items-center justify-between gap-2 mt-2">
+                            <button id="snapToRefBtn" class="w-full py-1 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Align Left Meniscus to Mark
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Physics Readouts & Live P-T Graph (5 columns on lg) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+            
+            <!-- Real-Time Telemetry & Equations Card -->
+            <div class="glass-panel rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Manometer & Gas Telemetry</h2>
+                    <span class="font-mono text-[11px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">P = P<sub>atm</sub> + h</span>
+                </div>
+
+                <!-- 2x3 Digital Metrics Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="text-[11px] text-slate-400">Bath Temp (T)</div>
+                        <div id="readoutTempC" class="font-mono text-sm sm:text-base font-bold text-orange-400 mt-0.5">25.0 °C</div>
+                        <div id="readoutTempK" class="font-mono text-[11px] text-slate-400">298.15 K</div>
+                    </div>
+
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="text-[11px] text-slate-400">Mercury Diff (h)</div>
+                        <div id="readoutH" class="font-mono text-sm sm:text-base font-bold text-sky-400 mt-0.5">+69.6 mm</div>
+                        <div class="font-mono text-[11px] text-slate-500">mmHg (Torr)</div>
+                    </div>
+
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="text-[11px] text-slate-400">Total Pressure (P)</div>
+                        <div id="readoutP" class="font-mono text-sm sm:text-base font-bold text-emerald-400 mt-0.5">829.6 mmHg</div>
+                        <div id="readoutPkPa" class="font-mono text-[11px] text-slate-400">110.6 kPa</div>
+                    </div>
+
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="text-[11px] text-slate-400">Atmospheric (P<sub>atm</sub>)</div>
+                        <div class="font-mono text-sm font-semibold text-slate-200 mt-0.5">760.0 mmHg</div>
+                        <div class="font-mono text-[11px] text-slate-500">101.325 kPa</div>
+                    </div>
+
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="text-[11px] text-slate-400">Gas Volume (V/V₀)</div>
+                        <div id="readoutVol" class="font-mono text-sm font-semibold text-emerald-400 mt-0.5">1.000 V₀</div>
+                        <div id="readoutMeniscusErr" class="font-mono text-[11px] text-slate-500">Δy = 0.0 mm</div>
+                    </div>
+
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="text-[11px] text-slate-400">Gas Law Calc T</div>
+                        <div id="readoutCalcT" class="font-mono text-sm font-semibold text-indigo-300 mt-0.5">298.2 K</div>
+                        <div class="font-mono text-[11px] text-slate-500">T = T₀·(P/P₀)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Pressure vs. Temperature Graph Card -->
+            <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col justify-between shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div>
+                        <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Pressure vs. Temperature (P–T)</h2>
+                        <p class="text-[11px] text-slate-400">Linearity & Absolute Zero Extrapolation</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="recordPointBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shadow-md shadow-sky-500/20 transition flex items-center gap-1">
+                            <span>+ Record Point</span>
+                        </button>
+                        <button id="clearPointsBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition" title="Clear Recorded Points">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Graph Canvas Container -->
+                <div id="graphContainer" class="relative w-full h-[220px] sm:h-[240px] rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden my-1">
+                    <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Graph Controls Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-800/80">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input id="extrapolateToggle" type="checkbox" class="w-4 h-4 rounded accent-sky-500 bg-slate-900 border-slate-700">
+                        <span class="text-xs font-medium text-slate-300">Extrapolate to Absolute Zero (-273.15 °C)</span>
+                    </label>
+                    <span id="pointsCountLabel" class="font-mono text-[11px] text-slate-400">3 pts recorded</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification Box (No alert() used) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+        <div class="bg-slate-800 border border-slate-700 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2">
+            <span id="toastDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="toastMessage">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONSTANT-VOLUME GAS THERMOMETER SIMULATION
+         * Physics & Geometry Engine
+         * 
+         * Reference Calibration:
+         * - At Ice Point T0 = 0.0 °C (273.15 K), gas pressure P0 = 760.0 mmHg (= P_atm), so h = 0 mm.
+         * - By Gay-Lussac's Law at constant volume V0: P(T) = P0 * (T_K / 273.15).
+         * - Mercury height difference required for constant volume: h_eq(T) = P(T) - P_atm.
+         * - In Manual Reservoir mode, changing T without moving the right reservoir causes the gas 
+         *   to expand or compress into the left manometer limb (coupled Boyle + Gay-Lussac equilibrium):
+         *   P_gas * V_gas = n * R * T_K
+         *   where V_gas = V0 + A_tube * delta_y_left, and P_gas = P_atm + (y_right - y_left).
+         */
+
+        // Physical Constants
+        const P_ATM = 760.0;          // Atmospheric pressure in mmHg
+        const T0_K = 273.15;          // Ice point in Kelvin
+        const P0 = 760.0;             // Gas pressure at 0 °C when V = V0 (mmHg)
+        const BULB_EQUIV_HEIGHT = 420; // Effective column height (mm) representing bulb volume V0 / A_tube
+
+        // Application State
+        const state = {
+            tempC: 25.0,              // Bath temperature in °C (-50 to 200)
+            autoMode: false,          // false = Manual Reservoir, true = Auto-Level to Reference Mark
+            reservoirOffsetMm: 69.56, // Height of right reservoir surface relative to Reference Mark (mm)
+            
+            // Computed physical values (updated every frame)
+            leftMeniscusOffsetMm: 0,  // Displacement of left mercury meniscus relative to Reference Mark (+ = above, - = below)
+            rightMeniscusOffsetMm: 0, // Height of right mercury meniscus relative to Reference Mark
+            hMm: 0,                   // Mercury column height difference h = right - left (mmHg)
+            gasPressureMmHg: 760,     // Actual pressure of trapped gas (mmHg)
+            volumeRatio: 1.0,         // V / V0
+            isConstantVolume: true,   // Within tolerance of Reference Mark
+
+            // Recorded data points for P-T graph
+            recordedPoints: [
+                { tempC: 0.0, pressure: 760.0, isConstantVol: true },
+                { tempC: 25.0, pressure: 829.6, isConstantVol: true },
+                { tempC: 100.0, pressure: 1038.2, isConstantVol: true }
+            ],
+            extrapolate: false,
+
+            // Interaction & Visual state
+            isDraggingReservoir: false,
+            dragStartY: 0,
+            dragStartOffsetMm: 0,
+            particles: [],
+            flamePhase: 0,
+            reservoirHitbox: { x: 0, y: 0, w: 0, h: 0 }
+        };
+
+        // DOM Elements
+        const apparatusCanvas = document.getElementById('apparatusCanvas');
+        const appCtx = apparatusCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        const tempSlider = document.getElementById('tempSlider');
+        const tempSliderLabel = document.getElementById('tempSliderLabel');
+        const reservoirSlider = document.getElementById('reservoirSlider');
+        const reservoirSliderLabel = document.getElementById('reservoirSliderLabel');
+
+        const modeManualBtn = document.getElementById('modeManualBtn');
+        const modeAutoBtn = document.getElementById('modeAutoBtn');
+        const snapToRefBtn = document.getElementById('snapToRefBtn');
+
+        const volumeStatusBadge = document.getElementById('volumeStatusBadge');
+        const volumeStatusDot = document.getElementById('volumeStatusDot');
+        const volumeStatusText = document.getElementById('volumeStatusText');
+
+        const readoutTempC = document.getElementById('readoutTempC');
+        const readoutTempK = document.getElementById('readoutTempK');
+        const readoutH = document.getElementById('readoutH');
+        const readoutP = document.getElementById('readoutP');
+        const readoutPkPa = document.getElementById('readoutPkPa');
+        const readoutVol = document.getElementById('readoutVol');
+        const readoutMeniscusErr = document.getElementById('readoutMeniscusErr');
+        const readoutCalcT = document.getElementById('readoutCalcT');
+
+        const recordPointBtn = document.getElementById('recordPointBtn');
+        const clearPointsBtn = document.getElementById('clearPointsBtn');
+        const extrapolateToggle = document.getElementById('extrapolateToggle');
+        const pointsCountLabel = document.getElementById('pointsCountLabel');
+
+        const toastBox = document.getElementById('toastBox');
+        const toastMessage = document.getElementById('toastMessage');
+        const toastDot = document.getElementById('toastDot');
+        let toastTimeout = null;
+
+        /**
+         * Display subtle non-blocking toast message
+         */
+        function showToast(msg, type = 'info') {
+            toastMessage.textContent = msg;
+            toastDot.className = 'w-2 h-2 rounded-full ' + (
+                type === 'success' ? 'bg-emerald-400' :
+                type === 'warning' ? 'bg-amber-400' : 'bg-sky-400'
+            );
+            toastBox.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBox.classList.add('opacity-0', 'translate-y-2');
+            }, 2800);
+        }
+
+        /**
+         * Initialize ideal gas particles inside the spherical bulb
+         */
+        function initParticles() {
+            state.particles = [];
+            const numParticles = 42;
+            for (let i = 0; i < numParticles; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.sqrt(Math.random()) * 0.82;
+                const dir = Math.random() * Math.PI * 2;
+                state.particles.push({
+                    nx: Math.cos(angle) * radius, // Normalized [-1, 1] inside bulb
+                    ny: Math.sin(angle) * radius,
+                    vx: Math.cos(dir),
+                    vy: Math.sin(dir),
+                    r: 2.2 + Math.random() * 1.3
+                });
+            }
+        }
+
+        /**
+         * Solve Coupled Gas Law & Hydrostatic Equilibrium
+         * Computes left & right mercury levels, pressure P, height h, and volume ratio V/V0
+         */
+        function updatePhysics() {
+            const tempK = state.tempC + 273.15;
+            // Target pressure if volume were exactly V0
+            const pTargetAtV0 = P0 * (tempK / T0_K);
+            const hTargetAtV0 = pTargetAtV0 - P_ATM;
+
+            if (state.autoMode) {
+                // Auto-level pins left meniscus at 0 and moves reservoir to match hTargetAtV0
+                state.leftMeniscusOffsetMm = 0;
+                state.rightMeniscusOffsetMm = hTargetAtV0;
+                state.reservoirOffsetMm = hTargetAtV0;
+                reservoirSlider.value = hTargetAtV0.toFixed(1);
+            } else {
+                // Manual Mode:
+                // Let d = leftMeniscusOffsetMm (mm relative to Reference Mark; negative means pushed down)
+                // When left meniscus moves by d, volume changes: V / V0 = (H_b - d) / H_b
+                // Right mercury level shifts slightly due to displaced mercury into wider reservoir (area ratio ~ 0.12)
+                // P_gas = P_atm + (y_res - d)
+                // Ideal Gas Law: P_gas * (H_b - d) = P_target_V0 * H_b
+                // Quadratic in d: (P_atm + y_res - d) * (H_b - d) = P_target_V0 * H_b
+                // d^2 - (P_atm + y_res + H_b)*d + H_b*(P_atm + y_res - P_target_V0) = 0
+                const yRes = state.reservoirOffsetMm;
+                const Hb = BULB_EQUIV_HEIGHT;
+                const B = P_ATM + yRes + Hb;
+                const C = Hb * (P_ATM + yRes - pTargetAtV0);
+                const discriminant = Math.max(0, B * B - 4 * C);
+                // Physical root where d < Hb
+                let d = (B - Math.sqrt(discriminant)) / 2;
+
+                // Clamp d within physical glass tube bounds (-135 mm to +135 mm)
+                d = Math.max(-135, Math.min(135, d));
+
+                state.leftMeniscusOffsetMm = d;
+                // Right reservoir surface shifts slightly opposite to d (reservoir cross-section is ~6x tube area)
+                state.rightMeniscusOffsetMm = yRes - d * 0.16;
+            }
+
+            state.hMm = state.rightMeniscusOffsetMm - state.leftMeniscusOffsetMm;
+            state.gasPressureMmHg = P_ATM + state.hMm;
+            state.volumeRatio = (BULB_EQUIV_HEIGHT - state.leftMeniscusOffsetMm) / BULB_EQUIV_HEIGHT;
+            state.isConstantVolume = Math.abs(state.leftMeniscusOffsetMm) <= 1.8;
+
+            updateReadoutUI(tempK);
+        }
+
+        /**
+         * Update all HTML UI readouts and badges
+         */
+        function updateReadoutUI(tempK) {
+            tempSliderLabel.textContent = `${state.tempC.toFixed(1)} °C (${tempK.toFixed(2)} K)`;
+            
+            const signRes = state.reservoirOffsetMm >= 0 ? '+' : '';
+            reservoirSliderLabel.textContent = `${signRes}${state.reservoirOffsetMm.toFixed(1)} mm`;
+
+            readoutTempC.textContent = `${state.tempC.toFixed(1)} °C`;
+            readoutTempK.textContent = `${tempK.toFixed(2)} K`;
+
+            const signH = state.hMm >= 0 ? '+' : '';
+            readoutH.textContent = `${signH}${state.hMm.toFixed(1)} mm`;
+
+            readoutP.textContent = `${state.gasPressureMmHg.toFixed(1)} mmHg`;
+            const pKpa = state.gasPressureMmHg * 0.133322;
+            readoutPkPa.textContent = `${pKpa.toFixed(2)} kPa`;
+
+            readoutVol.textContent = `${state.volumeRatio.toFixed(3)} V₀`;
+            const signErr = state.leftMeniscusOffsetMm >= 0 ? '+' : '';
+            readoutMeniscusErr.textContent = `Δy = ${signErr}${state.leftMeniscusOffsetMm.toFixed(1)} mm`;
+
+            // Calculated T from Constant-Volume Gas Thermometer equation: T = T0 * (P / P0)
+            const calcTK = T0_K * (state.gasPressureMmHg / P0);
+            readoutCalcT.textContent = `${calcTK.toFixed(1)} K`;
+
+            // Status Badge Styling
+            if (state.isConstantVolume) {
+                volumeStatusBadge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-300 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                volumeStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                volumeStatusText.textContent = 'Constant Volume Achieved: V = V₀';
+                readoutVol.className = 'font-mono text-sm font-semibold text-emerald-400 mt-0.5';
+            } else {
+                const stateDesc = state.leftMeniscusOffsetMm < 0 ? 'Gas Expanded (V > V₀)' : 'Gas Compressed (V < V₀)';
+                volumeStatusBadge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-300 bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                volumeStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                volumeStatusText.textContent = `${stateDesc} — Adjust Reservoir`;
+                readoutVol.className = 'font-mono text-sm font-semibold text-amber-400 mt-0.5';
+            }
+        }
+
+        /**
+         * Resize Canvases crisply for High-DPI / Retina displays
+         */
+        function resizeCanvases() {
+            const appRect = apparatusCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            apparatusCanvas.width = appRect.width * dpr;
+            apparatusCanvas.height = appRect.height * dpr;
+            appCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const graphRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = graphRect.width * dpr;
+            graphCanvas.height = graphRect.height * dpr;
+            graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * Draw the Constant-Volume Gas Thermometer Apparatus
+         */
+        function drawApparatus(dt) {
+            const W = apparatusCanvas.clientWidth;
+            const H = apparatusCanvas.clientHeight;
+            appCtx.clearRect(0, 0, W, H);
+
+            // Subtle laboratory grid background
+            appCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            appCtx.lineWidth = 1;
+            const gridStep = 24;
+            for (let x = 0; x < W; x += gridStep) {
+                appCtx.beginPath();
+                appCtx.moveTo(x, 0);
+                appCtx.lineTo(x, H);
+                appCtx.stroke();
+            }
+            for (let y = 0; y < H; y += gridStep) {
+                appCtx.beginPath();
+                appCtx.moveTo(0, y);
+                appCtx.lineTo(W, y);
+                appCtx.stroke();
+            }
+
+            // Responsive Layout Coordinates
+            const scale = Math.min(W / 620, H / 470);
+            const pxPerMm = 0.23 * scale; // Visual pixels per mm of mercury height
+
+            // Key X positions
+            const bathCenterX = W * 0.25;
+            const leftLimbX = W * 0.56;
+            const rightLimbX = W * 0.78;
+
+            // Key Y positions
+            const capillaryTopY = H * 0.19;
+            const refMarkY = H * 0.46; // Reference Mark vertical anchor
+            const uTubeJoinY = H * 0.63;
+            const uTubeBottomY = H * 0.86;
+
+            // Bath geometry
+            const bathW = Math.min(165 * scale, W * 0.34);
+            const bathH = 148 * scale;
+            const bathTopY = H * 0.44;
+            const bathBottomY = bathTopY + bathH;
+            const bathLeftX = bathCenterX - bathW / 2;
+
+            // Bulb geometry inside bath
+            const bulbRadius = 33 * scale;
+            const bulbCenterY = bathTopY + bathH * 0.57;
+
+            // ==========================================
+            // 1. BUNSEN BURNER & FLAME (Below Bath)
+            // ==========================================
+            const burnerBaseY = H - 14 * scale;
+            const burnerTopY = bathBottomY + 26 * scale;
+            drawBunsenBurner(appCtx, bathCenterX, burnerTopY, burnerBaseY, scale, dt);
+
+            // ==========================================
+            // 2. TEMPERATURE BATH (Beaker & Thermal Liquid)
+            // ==========================================
+            drawTemperatureBath(appCtx, bathLeftX, bathTopY, bathW, bathH, bathCenterX, scale);
+
+            // ==========================================
+            // 3. SPHERICAL GAS BULB & KINETIC PARTICLES
+            // ==========================================
+            drawGasBulbAndParticles(appCtx, bathCenterX, bulbCenterY, bulbRadius, scale, dt);
+
+            // ==========================================
+            // 4. MERCURY COLUMNS & FLEXIBLE U-TUBE
+            // ==========================================
+            // Compute pixel Y for left and right mercury menisci
+            const leftMeniscusY = refMarkY - state.leftMeniscusOffsetMm * pxPerMm;
+            const rightMeniscusY = refMarkY - state.rightMeniscusOffsetMm * pxPerMm;
+
+            // Right reservoir vertical position moves with reservoirOffsetMm
+            const reservoirH = 74 * scale;
+            const reservoirW = 24 * scale;
+            const reservoirCenterY = rightMeniscusY;
+            const reservoirTopY = reservoirCenterY - reservoirH * 0.48;
+            const reservoirBottomY = reservoirCenterY + reservoirH * 0.52;
+
+            // Update hitbox for direct mouse/touch dragging of right reservoir
+            state.reservoirHitbox = {
+                x: rightLimbX - reservoirW * 1.4,
+                y: reservoirTopY - 16,
+                w: reservoirW * 2.8,
+                h: reservoirH + 32
+            };
+
+            const tubeInnerR = 4.5 * scale;
+            const tubeOuterR = 7.0 * scale;
+
+            // Draw Flexible Rubber U-Tube (Outer sheath)
+            appCtx.save();
+            appCtx.lineCap = 'round';
+            appCtx.strokeStyle = '#334155';
+            appCtx.lineWidth = tubeOuterR * 2.4;
+            appCtx.beginPath();
+            appCtx.moveTo(leftLimbX, uTubeJoinY);
+            appCtx.bezierCurveTo(
+                leftLimbX, uTubeBottomY,
+                rightLimbX, uTubeBottomY,
+                rightLimbX, reservoirBottomY
+            );
+            appCtx.stroke();
+
+            // Ribbed texture lines along flexible tube
+            appCtx.strokeStyle = '#1e293b';
+            appCtx.lineWidth = tubeOuterR * 2.1;
+            appCtx.setLineDash([4 * scale, 5 * scale]);
+            appCtx.beginPath();
+            appCtx.moveTo(leftLimbX, uTubeJoinY + 4);
+            appCtx.bezierCurveTo(
+                leftLimbX, uTubeBottomY,
+                rightLimbX, uTubeBottomY,
+                rightLimbX, reservoirBottomY - 4
+            );
+            appCtx.stroke();
+            appCtx.restore();
+
+            // Draw Liquid Mercury inside U-Tube & Glass Limbs
+            appCtx.save();
+            const hgGrad = appCtx.createLinearGradient(leftLimbX, 0, rightLimbX, 0);
+            hgGrad.addColorStop(0, '#94a3b8');
+            hgGrad.addColorStop(0.5, '#cbd5e1');
+            hgGrad.addColorStop(1, '#e2e8f0');
+
+            appCtx.strokeStyle = hgGrad;
+            appCtx.lineWidth = tubeInnerR * 2;
+            appCtx.lineCap = 'butt';
+            appCtx.beginPath();
+            appCtx.moveTo(leftLimbX, leftMeniscusY);
+            appCtx.lineTo(leftLimbX, uTubeJoinY);
+            appCtx.bezierCurveTo(
+                leftLimbX, uTubeBottomY,
+                rightLimbX, uTubeBottomY,
+                rightLimbX, reservoirBottomY
+            );
+            appCtx.stroke();
+
+            // Mercury inside Right Reservoir
+            const hgResTop = Math.max(reservoirTopY + 6 * scale, Math.min(reservoirBottomY - 4 * scale, rightMeniscusY));
+            const resHgGrad = appCtx.createLinearGradient(rightLimbX - reservoirW / 2, 0, rightLimbX + reservoirW / 2, 0);
+            resHgGrad.addColorStop(0, '#64748b');
+            resHgGrad.addColorStop(0.35, '#e2e8f0');
+            resHgGrad.addColorStop(1, '#94a3b8');
+
+            appCtx.fillStyle = resHgGrad;
+            appCtx.beginPath();
+            appCtx.roundRect(
+                rightLimbX - reservoirW / 2 + 2,
+                hgResTop,
+                reservoirW - 4,
+                Math.max(4, reservoirBottomY - hgResTop),
+                [0, 0, 6 * scale, 6 * scale]
+            );
+            appCtx.fill();
+
+            // Meniscus highlight curves
+            appCtx.fillStyle = '#f8fafc';
+            appCtx.beginPath();
+            appCtx.ellipse(leftLimbX, leftMeniscusY, tubeInnerR, 2.2 * scale, 0, 0, Math.PI * 2);
+            appCtx.fill();
+
+            appCtx.beginPath();
+            appCtx.ellipse(rightLimbX, hgResTop, reservoirW / 2 - 2, 2.6 * scale, 0, 0, Math.PI * 2);
+            appCtx.fill();
+            appCtx.restore();
+
+            // ==========================================
+            // 5. GLASS CAPILLARY & LEFT MANOMETER LIMB
+            // ==========================================
+            appCtx.save();
+            // Glass walls
+            appCtx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            appCtx.lineWidth = 1.6 * scale;
+
+            // Left vertical glass tube walls
+            appCtx.beginPath();
+            appCtx.moveTo(leftLimbX - tubeOuterR, capillaryTopY + 10 * scale);
+            appCtx.lineTo(leftLimbX - tubeOuterR, uTubeJoinY);
+            appCtx.moveTo(leftLimbX + tubeOuterR, capillaryTopY + 10 * scale);
+            appCtx.lineTo(leftLimbX + tubeOuterR, uTubeJoinY);
+            appCtx.stroke();
+
+            // Capillary tube from bulb neck up to horizontal bridge and across to left limb
+            const neckTopY = bulbCenterY - bulbRadius - 8 * scale;
+            const capHalfW = 3.2 * scale;
+            appCtx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+            appCtx.lineWidth = 1.4 * scale;
+
+            // Outer capillary path
+            appCtx.beginPath();
+            appCtx.moveTo(bathCenterX - capHalfW, neckTopY);
+            appCtx.lineTo(bathCenterX - capHalfW, capillaryTopY - capHalfW);
+            appCtx.quadraticCurveTo(bathCenterX - capHalfW, capillaryTopY - capHalfW * 2.5, bathCenterX + capHalfW * 1.5, capillaryTopY - capHalfW * 2.5);
+            appCtx.lineTo(leftLimbX - capHalfW * 1.5, capillaryTopY - capHalfW * 2.5);
+            appCtx.quadraticCurveTo(leftLimbX + tubeOuterR, capillaryTopY - capHalfW * 2.5, leftLimbX + tubeOuterR, capillaryTopY + 10 * scale);
+            appCtx.stroke();
+
+            // Inner capillary path
+            appCtx.beginPath();
+            appCtx.moveTo(bathCenterX + capHalfW, neckTopY);
+            appCtx.lineTo(bathCenterX + capHalfW, capillaryTopY + capHalfW);
+            appCtx.lineTo(leftLimbX - tubeOuterR, capillaryTopY + capHalfW);
+            appCtx.lineTo(leftLimbX - tubeOuterR, capillaryTopY + 10 * scale);
+            appCtx.stroke();
+
+            // Subtle gas glow inside capillary
+            appCtx.strokeStyle = getGasTint(state.tempC, 0.14);
+            appCtx.lineWidth = capHalfW * 1.8;
+            appCtx.beginPath();
+            appCtx.moveTo(bathCenterX, neckTopY);
+            appCtx.lineTo(bathCenterX, capillaryTopY - capHalfW * 0.8);
+            appCtx.lineTo(leftLimbX, capillaryTopY - capHalfW * 0.8);
+            appCtx.lineTo(leftLimbX, leftMeniscusY);
+            appCtx.stroke();
+
+            // Rubber collar cuffs at U-tube joints
+            appCtx.fillStyle = '#475569';
+            appCtx.beginPath();
+            appCtx.roundRect(leftLimbX - tubeOuterR * 1.35, uTubeJoinY - 4 * scale, tubeOuterR * 2.7, 11 * scale, 2);
+            appCtx.fill();
+
+            // Right Glass Reservoir Outline & Open Top (P_atm)
+            appCtx.strokeStyle = state.isDraggingReservoir ? '#38bdf8' : 'rgba(203, 213, 225, 0.75)';
+            appCtx.lineWidth = state.isDraggingReservoir ? 2.4 * scale : 1.8 * scale;
+            appCtx.beginPath();
+            appCtx.roundRect(rightLimbX - reservoirW / 2, reservoirTopY, reservoirW, reservoirH, 8 * scale);
+            appCtx.stroke();
+
+            // Drag Handle Grip on Right Reservoir
+            appCtx.fillStyle = state.isDraggingReservoir ? '#38bdf8' : '#334155';
+            appCtx.beginPath();
+            appCtx.roundRect(rightLimbX + reservoirW / 2 + 4 * scale, reservoirCenterY - 12 * scale, 8 * scale, 24 * scale, 3 * scale);
+            appCtx.fill();
+            // Grip lines
+            appCtx.strokeStyle = '#94a3b8';
+            appCtx.lineWidth = 1;
+            for (let g = -6; g <= 6; g += 4) {
+                appCtx.beginPath();
+                appCtx.moveTo(rightLimbX + reservoirW / 2 + 6 * scale, reservoirCenterY + g * scale);
+                appCtx.lineTo(rightLimbX + reservoirW / 2 + 10 * scale, reservoirCenterY + g * scale);
+                appCtx.stroke();
+            }
+            appCtx.restore();
+
+            // ==========================================
+            // 6. REFERENCE MARK & HEIGHT DIFFERENCE (h) ANNOTATIONS
+            // ==========================================
+            drawAnnotations(appCtx, {
+                W, H, scale,
+                bathCenterX, bathLeftX, bathTopY, bathW, bathH,
+                leftLimbX, rightLimbX, tubeOuterR, reservoirW,
+                refMarkY, leftMeniscusY, hgResTop, reservoirTopY
+            });
+        }
+
+        /**
+         * Helper: Draw Bunsen Burner & Animated Flame
+         */
+        function drawBunsenBurner(ctx, cx, topY, baseY, scale, dt) {
+            state.flamePhase += dt * 11;
+
+            // Burner Base & Barrel
+            ctx.save();
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.roundRect(cx - 18 * scale, baseY - 6 * scale, 36 * scale, 6 * scale, 3 * scale);
+            ctx.fill();
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(cx - 5 * scale, topY, 10 * scale, baseY - topY - 6 * scale);
+
+            // Air intake collar
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(cx - 7 * scale, baseY - 15 * scale, 14 * scale, 6 * scale);
+
+            // Flame intensity mapped from temperature (-50°C = off/cooling frost, 200°C = tall roaring blue/orange flame)
+            if (state.tempC > 5) {
+                const intensity = Math.min(1, (state.tempC - 5) / 170);
+                const flameH = (12 + intensity * 24) * scale;
+                const flameW = (5 + intensity * 6) * scale;
+                const flicker = Math.sin(state.flamePhase) * 2.2 * scale * intensity;
+
+                // Outer flame
+                const outerGrad = ctx.createRadialGradient(cx, topY - flameH * 0.3, 1, cx, topY - flameH * 0.4, flameH);
+                outerGrad.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
+                outerGrad.addColorStop(0.6, 'rgba(249, 115, 22, 0.85)');
+                outerGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+
+                ctx.fillStyle = outerGrad;
+                ctx.beginPath();
+                ctx.moveTo(cx - flameW, topY);
+                ctx.quadraticCurveTo(cx - flameW * 1.1, topY - flameH * 0.55, cx + flicker, topY - flameH);
+                ctx.quadraticCurveTo(cx + flameW * 1.1, topY - flameH * 0.55, cx + flameW, topY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Inner blue cone
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.9)';
+                ctx.beginPath();
+                ctx.moveTo(cx - flameW * 0.45, topY);
+                ctx.quadraticCurveTo(cx, topY - flameH * 0.55, cx + flicker * 0.4, topY - flameH * 0.5);
+                ctx.quadraticCurveTo(cx, topY - flameH * 0.55, cx + flameW * 0.45, topY);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                // Cooling indicator (ice crystals / cold mist when below 5°C)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.font = `${10 * scale}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('❄ Cryo / Ice Bath', cx, topY + 2 * scale);
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Helper: Draw Temperature Bath & Mounted Thermometer
+         */
+        function drawTemperatureBath(ctx, leftX, topY, w, h, centerX, scale) {
+            ctx.save();
+            // Liquid fill color transitions from icy cyan (-50°C) -> calm blue (25°C) -> warm amber/red (200°C)
+            const tNorm = Math.max(0, Math.min(1, (state.tempC + 50) / 250));
+            const r = Math.round(14 + tNorm * 225);
+            const g = Math.round(165 - Math.abs(tNorm - 0.35) * 120);
+            const b = Math.round(233 - tNorm * 195);
+
+            const liquidTopY = topY + h * 0.22;
+            const liquidGrad = ctx.createLinearGradient(0, liquidTopY, 0, topY + h);
+            liquidGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.26)`);
+            liquidGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.42)`);
+
+            ctx.fillStyle = liquidGrad;
+            ctx.beginPath();
+            ctx.roundRect(leftX + 2, liquidTopY, w - 4, topY + h - liquidTopY - 2, [0, 0, 12 * scale, 12 * scale]);
+            ctx.fill();
+
+            // Liquid surface ellipse
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.65)`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(centerX, liquidTopY, w / 2 - 2, 6 * scale, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Beaker Glass Outline
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(leftX, topY);
+            ctx.lineTo(leftX, topY + h - 12 * scale);
+            ctx.quadraticCurveTo(leftX, topY + h, leftX + 12 * scale, topY + h);
+            ctx.lineTo(leftX + w - 12 * scale, topY + h);
+            ctx.quadraticCurveTo(leftX + w, topY + h, leftX + w, topY + h - 12 * scale);
+            ctx.lineTo(leftX + w, topY);
+            ctx.stroke();
+
+            // Top beaker rim ellipse
+            ctx.beginPath();
+            ctx.ellipse(centerX, topY, w / 2, 7 * scale, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Mounted Bath Thermometer on Left Side of Beaker
+            const thermX = leftX + 14 * scale;
+            const thermTopY = topY - 22 * scale;
+            const thermBotY = topY + h * 0.76;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2 * scale;
+            ctx.beginPath();
+            ctx.roundRect(thermX - 3 * scale, thermTopY, 6 * scale, thermBotY - thermTopY, 3 * scale);
+            ctx.fill();
+            ctx.stroke();
+
+            // Thermometer bulb
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(thermX, thermBotY + 3 * scale, 5.5 * scale, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Thermometer red column level
+            const stemH = thermBotY - thermTopY - 6 * scale;
+            const fillH = Math.max(4 * scale, tNorm * stemH);
+            ctx.fillRect(thermX - 1.5 * scale, thermBotY - fillH, 3 * scale, fillH);
+
+            // Digital Badge next to thermometer
+            const badgeW = 68 * scale;
+            const badgeH = 28 * scale;
+            const badgeX = leftX - badgeW - 8 * scale;
+            const badgeY = topY + 12 * scale;
+            if (badgeX > 4) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.8)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 6 * scale);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb923c';
+                ctx.font = `bold ${10 * scale}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'center';
+                ctx.fillText(`${state.tempC.toFixed(1)}°C`, badgeX + badgeW / 2, badgeY + 12 * scale);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `${9 * scale}px "JetBrains Mono", monospace`;
+                ctx.fillText(`${(state.tempC + 273.15).toFixed(1)}K`, badgeX + badgeW / 2, badgeY + 23 * scale);
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Helper: Get temperature-tinted color for ideal gas
+         */
+        function getGasTint(tempC, alpha = 1) {
+            const tNorm = Math.max(0, Math.min(1, (tempC + 50) / 250));
+            const r = Math.round(56 + tNorm * 195);
+            const g = Math.round(189 - tNorm * 95);
+            const b = Math.round(248 - tNorm * 190);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        /**
+         * Helper: Draw Spherical Glass Bulb & Animated Gas Particles
+         */
+        function drawGasBulbAndParticles(ctx, cx, cy, r, scale, dt) {
+            ctx.save();
+
+            // Bulb Radial Glow
+            const bulbGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+            bulbGrad.addColorStop(0, getGasTint(state.tempC, 0.32));
+            bulbGrad.addColorStop(1, getGasTint(state.tempC, 0.12));
+
+            ctx.fillStyle = bulbGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Clip particles inside spherical bulb
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 2 * scale, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Particle speed scales with sqrt(T_Kelvin) per kinetic theory: v_rms ∝ √T
+            const tempK = Math.max(50, state.tempC + 273.15);
+            const speedFactor = Math.sqrt(tempK / 298.15) * 1.45;
+            const particleColor = getGasTint(state.tempC, 0.95);
+
+            ctx.fillStyle = particleColor;
+            for (const p of state.particles) {
+                p.nx += p.vx * speedFactor * dt;
+                p.ny += p.vy * speedFactor * dt;
+
+                const dist = Math.hypot(p.nx, p.ny);
+                if (dist > 0.86) {
+                    // Reflect velocity off spherical wall normal
+                    const nx = p.nx / dist;
+                    const ny = p.ny / dist;
+                    const dot = p.vx * nx + p.vy * ny;
+                    p.vx -= 2 * dot * nx;
+                    p.vy -= 2 * dot * ny;
+                    p.nx = nx * 0.85;
+                    p.ny = ny * 0.85;
+                }
+
+                ctx.beginPath();
+                ctx.arc(cx + p.nx * r, cy + p.ny * r, p.r * scale * 0.75, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Glass Bulb Rim & Specular Highlight
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.8)';
+            ctx.lineWidth = 1.8 * scale;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 0.78, -Math.PI * 0.75, -Math.PI * 0.45);
+            ctx.stroke();
+
+            // "Gas" Label inside bulb center pill
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.beginPath();
+            ctx.roundRect(cx - 15 * scale, cy - 8 * scale, 30 * scale, 16 * scale, 4 * scale);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = `bold ${10 * scale}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Gas', cx, cy);
+
+            ctx.restore();
+        }
+
+        /**
+         * Helper: Draw Schematic Labels, Reference Mark Dashed Line, and Height Difference h
+         */
+        function drawAnnotations(ctx, geom) {
+            const {
+                W, H, scale,
+                bathCenterX, bathLeftX, bathTopY, bathW, bathH,
+                leftLimbX, rightLimbX, tubeOuterR, reservoirW,
+                refMarkY, leftMeniscusY, hgResTop, reservoirTopY
+            } = geom;
+
+            ctx.save();
+
+            // 1. REFERENCE MARK (Horizontal dashed line across left tube to right tube for h comparison)
+            const refColor = state.isConstantVolume ? '#10b981' : '#f59e0b';
+            ctx.strokeStyle = refColor;
+            ctx.lineWidth = 1.6 * scale;
+            ctx.setLineDash([5 * scale, 4 * scale]);
+            ctx.beginPath();
+            ctx.moveTo(leftLimbX - 18 * scale, refMarkY);
+            ctx.lineTo(rightLimbX + reservoirW * 0.75, refMarkY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Reference Mark Tick Triangle on Left Tube
+            ctx.fillStyle = refColor;
+            ctx.beginPath();
+            ctx.moveTo(leftLimbX - tubeOuterR - 2 * scale, refMarkY);
+            ctx.lineTo(leftLimbX - tubeOuterR - 9 * scale, refMarkY - 4 * scale);
+            ctx.lineTo(leftLimbX - tubeOuterR - 9 * scale, refMarkY + 4 * scale);
+            ctx.closePath();
+            ctx.fill();
+
+            // Reference Mark Label
+            ctx.fillStyle = refColor;
+            ctx.font = `600 ${11 * scale}px Inter, sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.fillText('Reference Mark', leftLimbX - tubeOuterR - 12 * scale, refMarkY - 5 * scale);
+            ctx.font = `${9.5 * scale}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('(Constant V₀)', leftLimbX - tubeOuterR - 12 * scale, refMarkY + 9 * scale);
+
+            // 2. HEIGHT DIFFERENCE 'h' BRACKET (Between left meniscus level and right meniscus level)
+            const bracketX = rightLimbX + reservoirW * 0.85 + 10 * scale;
+            if (bracketX < W - 18 * scale) {
+                // Horizontal projection line from left meniscus
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3 * scale, 3 * scale]);
+                ctx.beginPath();
+                ctx.moveTo(leftLimbX + tubeOuterR, leftMeniscusY);
+                ctx.lineTo(bracketX + 4 * scale, leftMeniscusY);
+                ctx.stroke();
+
+                // Horizontal projection line from right meniscus
+                ctx.beginPath();
+                ctx.moveTo(rightLimbX + reservoirW / 2, hgResTop);
+                ctx.lineTo(bracketX + 4 * scale, hgResTop);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Vertical h arrow/dimension line
+                if (Math.abs(hgResTop - leftMeniscusY) > 6 * scale) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.5 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(bracketX, leftMeniscusY);
+                    ctx.lineTo(bracketX, hgResTop);
+                    ctx.stroke();
+
+                    // Ticks at ends
+                    ctx.beginPath();
+                    ctx.moveTo(bracketX - 4 * scale, leftMeniscusY);
+                    ctx.lineTo(bracketX + 4 * scale, leftMeniscusY);
+                    ctx.moveTo(bracketX - 4 * scale, hgResTop);
+                    ctx.lineTo(bracketX + 4 * scale, hgResTop);
+                    ctx.stroke();
+                }
+
+                // 'h' label
+                const midY = (leftMeniscusY + hgResTop) / 2;
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = `bold italic ${12 * scale}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.fillText(`h = ${state.hMm.toFixed(0)} mm`, bracketX + 6 * scale, midY + 4 * scale);
+            }
+
+            // 3. ATMOSPHERIC PRESSURE (P_atm) ARROW AT TOP OF RESERVOIR
+            const patmY = reservoirTopY - 14 * scale;
+            if (patmY > 14) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = `600 ${11 * scale}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('P_atm (Open)', rightLimbX, patmY - 6 * scale);
+
+                // Downward arrow pointing into open reservoir
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5 * scale;
+                ctx.beginPath();
+                ctx.moveTo(rightLimbX, patmY - 2 * scale);
+                ctx.lineTo(rightLimbX, reservoirTopY + 5 * scale);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(rightLimbX, reservoirTopY + 6 * scale);
+                ctx.lineTo(rightLimbX - 3.5 * scale, reservoirTopY + 1 * scale);
+                ctx.lineTo(rightLimbX + 3.5 * scale, reservoirTopY + 1 * scale);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // 4. COMPONENT LABELS
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = `500 ${11 * scale}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('Temperature Bath', bathCenterX, bathTopY + bathH + 15 * scale);
+            ctx.fillText('Flexible U-Tube (Hg)', (leftLimbX + rightLimbX) / 2, H - 12 * scale);
+
+            ctx.restore();
+        }
+
+        /**
+         * Draw Live Pressure vs. Temperature (P vs T) Graph
+         */
+        function drawGraph() {
+            const W = graphCanvas.clientWidth;
+            const H = graphCanvas.clientHeight;
+            graphCtx.clearRect(0, 0, W, H);
+
+            // Axis bounds:
+            // When extrapolate is checked, X goes from -300 °C to 220 °C; otherwise -60 °C to 220 °C
+            const minT = state.extrapolate ? -300 : -60;
+            const maxT = 220;
+            const minP = 0;
+            const maxP = 1400;
+
+            const padL = 48;
+            const padR = 16;
+            const padT = 16;
+            const padB = 30;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const toX = (t) => padL + ((t - minT) / (maxT - minT)) * plotW;
+            const toY = (p) => padT + plotH - ((p - minP) / (maxP - minP)) * plotH;
+
+            // Grid Lines
+            graphCtx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+            graphCtx.lineWidth = 1;
+            graphCtx.font = '10px "JetBrains Mono", monospace';
+            graphCtx.fillStyle = '#64748b';
+
+            // Horizontal P grid lines (0, 350, 700, 1050, 1400 mmHg)
+            graphCtx.textAlign = 'right';
+            graphCtx.textBaseline = 'middle';
+            for (let p = 0; p <= maxP; p += 350) {
+                const y = toY(p);
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, y);
+                graphCtx.lineTo(W - padR, y);
+                graphCtx.stroke();
+                graphCtx.fillText(p.toString(), padL - 6, y);
+            }
+
+            // Vertical T grid lines
+            graphCtx.textAlign = 'center';
+            graphCtx.textBaseline = 'top';
+            const tStep = state.extrapolate ? 100 : 50;
+            const firstTick = Math.ceil(minT / tStep) * tStep;
+            for (let t = firstTick; t <= maxT; t += tStep) {
+                const x = toX(t);
+                graphCtx.beginPath();
+                graphCtx.moveTo(x, padT);
+                graphCtx.lineTo(x, H - padB);
+                graphCtx.stroke();
+                graphCtx.fillText(`${t}°`, x, H - padB + 6);
+            }
+
+            // Highlight 0 °C vertical axis
+            const zeroCX = toX(0);
+            if (zeroCX >= padL && zeroCX <= W - padR) {
+                graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                graphCtx.lineWidth = 1.2;
+                graphCtx.beginPath();
+                graphCtx.moveTo(zeroCX, padT);
+                graphCtx.lineTo(zeroCX, H - padB);
+                graphCtx.stroke();
+            }
+
+            // Axes Labels
+            graphCtx.fillStyle = '#94a3b8';
+            graphCtx.font = '600 10px Inter, sans-serif';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText('Temperature T (°C)', padL + plotW / 2, H - 10);
+
+            graphCtx.save();
+            graphCtx.translate(12, padT + plotH / 2);
+            graphCtx.rotate(-Math.PI / 2);
+            graphCtx.fillText('Pressure P (mmHg)', 0, 0);
+            graphCtx.restore();
+
+            // Ideal Constant-Volume Theoretical Line: P(T) = P0 * (T + 273.15) / 273.15
+            const lineStartT = state.extrapolate ? -273.15 : minT;
+            const lineEndT = maxT;
+            const pAtStart = P0 * ((lineStartT + 273.15) / T0_K);
+            const pAtEnd = P0 * ((lineEndT + 273.15) / T0_K);
+
+            graphCtx.save();
+            if (state.extrapolate) {
+                // Dashed extrapolation from -273.15 °C to 0 °C
+                graphCtx.strokeStyle = '#38bdf8';
+                graphCtx.lineWidth = 1.8;
+                graphCtx.setLineDash([4, 4]);
+                graphCtx.beginPath();
+                graphCtx.moveTo(toX(-273.15), toY(0));
+                graphCtx.lineTo(toX(0), toY(P0));
+                graphCtx.stroke();
+
+                // Solid line from 0 °C upwards
+                graphCtx.setLineDash([]);
+                graphCtx.beginPath();
+                graphCtx.moveTo(toX(0), toY(P0));
+                graphCtx.lineTo(toX(lineEndT), toY(pAtEnd));
+                graphCtx.stroke();
+
+                // Absolute Zero Marker (-273.15 °C, 0 mmHg)
+                const absX = toX(-273.15);
+                const absY = toY(0);
+                graphCtx.fillStyle = '#38bdf8';
+                graphCtx.beginPath();
+                graphCtx.arc(absX, absY, 5, 0, Math.PI * 2);
+                graphCtx.fill();
+
+                graphCtx.fillStyle = '#7dd3fc';
+                graphCtx.font = 'bold 10px "JetBrains Mono", monospace';
+                graphCtx.textAlign = 'left';
+                graphCtx.fillText('Absolute Zero (-273.15°C)', absX + 6, absY - 12);
+            } else {
+                graphCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                graphCtx.lineWidth = 1.6;
+                graphCtx.setLineDash([4, 4]);
+                graphCtx.beginPath();
+                graphCtx.moveTo(toX(lineStartT), toY(pAtStart));
+                graphCtx.lineTo(toX(lineEndT), toY(pAtEnd));
+                graphCtx.stroke();
+                graphCtx.setLineDash([]);
+            }
+            graphCtx.restore();
+
+            // Draw Recorded Data Points
+            for (const pt of state.recordedPoints) {
+                const px = toX(pt.tempC);
+                const py = toY(pt.pressure);
+                if (px >= padL && px <= W - padR && py >= padT && py <= H - padB) {
+                    graphCtx.fillStyle = pt.isConstantVol ? '#10b981' : '#f59e0b';
+                    graphCtx.strokeStyle = '#0f172a';
+                    graphCtx.lineWidth = 1.5;
+                    graphCtx.beginPath();
+                    graphCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+                    graphCtx.fill();
+                    graphCtx.stroke();
+                }
+            }
+
+            // Draw Live Current State Cursor Dot
+            const curX = toX(state.tempC);
+            const curY = toY(state.gasPressureMmHg);
+            if (curX >= padL && curX <= W - padR && curY >= padT && curY <= H - padB) {
+                // Outer pulse ring
+                graphCtx.strokeStyle = state.isConstantVolume ? 'rgba(16, 185, 129, 0.5)' : 'rgba(249, 115, 22, 0.6)';
+                graphCtx.lineWidth = 2;
+                graphCtx.beginPath();
+                graphCtx.arc(curX, curY, 8, 0, Math.PI * 2);
+                graphCtx.stroke();
+
+                // Center dot
+                graphCtx.fillStyle = state.isConstantVolume ? '#34d399' : '#fb923c';
+                graphCtx.beginPath();
+                graphCtx.arc(curX, curY, 4, 0, Math.PI * 2);
+                graphCtx.fill();
+            }
+        }
+
+        /**
+         * Main Animation Loop
+         */
+        let lastTime = performance.now();
+        function animate(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            updatePhysics();
+            drawApparatus(dt);
+            drawGraph();
+
+            requestAnimationFrame(animate);
+        }
+
+        // ==========================================
+        // EVENT LISTENERS & INTERACTIVE CONTROLS
+        // ==========================================
+
+        // Temperature Slider
+        tempSlider.addEventListener('input', (e) => {
+            state.tempC = parseFloat(e.target.value);
+        });
+
+        // Preset Temperature Buttons
+        document.querySelectorAll('.preset-temp-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const t = parseFloat(btn.dataset.temp);
+                state.tempC = t;
+                tempSlider.value = t;
+                showToast(`Bath temperature set to ${t.toFixed(1)} °C`, 'info');
+            });
+        });
+
+        // Reservoir Height Slider
+        reservoirSlider.addEventListener('input', (e) => {
+            if (state.autoMode) return;
+            state.reservoirOffsetMm = parseFloat(e.target.value);
+        });
+
+        // Snap / Align Left Meniscus to Reference Mark Button
+        snapToRefBtn.addEventListener('click', () => {
+            const tempK = state.tempC + 273.15;
+            const hEq = P0 * (tempK / T0_K) - P_ATM;
+            state.reservoirOffsetMm = hEq;
+            reservoirSlider.value = hEq.toFixed(1);
+            showToast('Reservoir adjusted: Left meniscus aligned to Reference Mark (V = V₀)', 'success');
+        });
+
+        // Mode Toggle: Manual vs Auto-Level
+        function setAutoMode(isAuto) {
+            state.autoMode = isAuto;
+            if (isAuto) {
+                modeAutoBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow';
+                modeManualBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+                reservoirSlider.disabled = true;
+                snapToRefBtn.disabled = true;
+                snapToRefBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                showToast('Auto-Level enabled: Reservoir tracks Reference Mark automatically', 'info');
+            } else {
+                modeManualBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow';
+                modeAutoBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+                reservoirSlider.disabled = false;
+                snapToRefBtn.disabled = false;
+                snapToRefBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                showToast('Manual Mode: Adjust reservoir height to keep mercury at the Reference Mark', 'info');
+            }
+        }
+
+        modeManualBtn.addEventListener('click', () => setAutoMode(false));
+        modeAutoBtn.addEventListener('click', () => setAutoMode(true));
+
+        // Direct Mouse & Touch Dragging on Canvas for Right Reservoir
+        function getCanvasCoords(e) {
+            const rect = apparatusCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerDown(e) {
+            if (state.autoMode) return;
+            const { x, y } = getCanvasCoords(e);
+            const hb = state.reservoirHitbox;
+            if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+                state.isDraggingReservoir = true;
+                state.dragStartY = y;
+                state.dragStartOffsetMm = state.reservoirOffsetMm;
+                apparatusCanvas.style.cursor = 'grabbing';
+            }
+        }
+
+        function handlePointerMove(e) {
+            const { x, y } = getCanvasCoords(e);
+            if (!state.isDraggingReservoir) {
+                if (!state.autoMode) {
+                    const hb = state.reservoirHitbox;
+                    const over = (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h);
+                    apparatusCanvas.style.cursor = over ? 'grab' : 'default';
+                } else {
+                    apparatusCanvas.style.cursor = 'default';
+                }
+                return;
+            }
+
+            if (e.cancelable) e.preventDefault();
+            const W = apparatusCanvas.clientWidth;
+            const H = apparatusCanvas.clientHeight;
+            const scale = Math.min(W / 620, H / 470);
+            const pxPerMm = 0.23 * scale;
+
+            const deltaY = state.dragStartY - y; // Dragging up increases reservoir height
+            let newOffset = state.dragStartOffsetMm + deltaY / pxPerMm;
+            newOffset = Math.max(-300, Math.min(750, newOffset));
+            state.reservoirOffsetMm = newOffset;
+            reservoirSlider.value = newOffset.toFixed(1);
+        }
+
+        function handlePointerUp() {
+            if (state.isDraggingReservoir) {
+                state.isDraggingReservoir = false;
+                apparatusCanvas.style.cursor = 'grab';
+            }
+        }
+
+        apparatusCanvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        apparatusCanvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+        window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // Graph Recording & Extrapolation Controls
+        recordPointBtn.addEventListener('click', () => {
+            state.recordedPoints.push({
+                tempC: state.tempC,
+                pressure: state.gasPressureMmHg,
+                isConstantVol: state.isConstantVolume
+            });
+            pointsCountLabel.textContent = `${state.recordedPoints.length} pt${state.recordedPoints.length === 1 ? '' : 's'} recorded`;
+            if (state.isConstantVolume) {
+                showToast(`Recorded (${state.tempC.toFixed(1)}°C, ${state.gasPressureMmHg.toFixed(1)} mmHg) at V = V₀`, 'success');
+            } else {
+                showToast(`Recorded (${state.tempC.toFixed(1)}°C, ${state.gasPressureMmHg.toFixed(1)} mmHg) — Note: V ≠ V₀`, 'warning');
+            }
+        });
+
+        clearPointsBtn.addEventListener('click', () => {
+            state.recordedPoints = [];
+            pointsCountLabel.textContent = '0 pts recorded';
+            showToast('Cleared recorded P–T data points', 'info');
+        });
+
+        extrapolateToggle.addEventListener('change', (e) => {
+            state.extrapolate = e.target.checked;
+        });
+
+        // Lab Guide Toggle
+        const labGuideBanner = document.getElementById('labGuideBanner');
+        document.getElementById('toggleGuideBtn').addEventListener('click', () => {
+            labGuideBanner.classList.toggle('hidden');
+            resizeCanvases();
+        });
+        document.getElementById('closeGuideBtn').addEventListener('click', () => {
+            labGuideBanner.classList.add('hidden');
+            resizeCanvases();
+        });
+
+        // Initialize on Window Load
+        window.addEventListener('resize', resizeCanvases);
+        window.onload = function () {
+            initParticles();
+            resizeCanvases();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

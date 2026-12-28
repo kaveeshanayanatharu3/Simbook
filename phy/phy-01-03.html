@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constant-Pressure Gas Thermometer (නියත පීඩන වායු උෂ්ණත්වමානය)</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & DARK-MODE SCIENTIFIC THEME
+           Standalone CSS with zero external dependencies
+           ===================================================================== */
+        :root {
+            --bg-void: #070b12;
+            --bg-panel: rgba(15, 23, 42, 0.88);
+            --bg-card: rgba(9, 14, 26, 0.92);
+            --bg-elevated: #1e293b;
+            --border-subtle: rgba(51, 65, 85, 0.65);
+            --border-bright: rgba(100, 116, 139, 0.5);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-cyan: #38bdf8;
+            --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+            --accent-amber: #fb923c;
+            --accent-amber-soft: rgba(251, 146, 60, 0.14);
+            --accent-emerald: #34d399;
+            --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+            --accent-violet: #a78bfa;
+            --accent-rose: #fb7185;
+
+            --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 7px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =====================================================================
+           TOP HEADER BAR
+           ===================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11, 17, 30, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .topbar-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--text-primary);
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--accent-emerald-soft);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid var(--border-bright);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #283548;
+            border-color: #94a3b8;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--accent-cyan);
+            color: #06101d;
+            border-color: transparent;
+        }
+
+        .btn-primary:hover {
+            background: #7dd3fc;
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            background: rgba(30, 41, 59, 0.85);
+        }
+
+        /* =====================================================================
+           COLLAPSIBLE LAB NOTE BANNER
+           ===================================================================== */
+        .guide-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.96);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .guide-banner.open {
+            display: block;
+        }
+
+        .guide-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .guide-inner strong {
+            color: var(--text-primary);
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px 20px;
+            flex: 1;
+        }
+
+        /* =====================================================================
+           MAIN LAYOUT GRID
+           ===================================================================== */
+        .main-grid {
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 20px 28px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .panel-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           CANVAS CONTAINERS
+           ===================================================================== */
+        .apparatus-frame {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .graph-frame {
+            position: relative;
+            width: 100%;
+            height: 255px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            margin: 8px 0 10px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* =====================================================================
+           CONTROLS & CUSTOM RANGE SLIDERS
+           ===================================================================== */
+        .controls-box {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .slider-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .slider-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .dot-amber {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent-amber);
+            box-shadow: 0 0 8px rgba(251, 146, 60, 0.6);
+        }
+
+        .slider-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-amber);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: var(--radius-pill);
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 32%, #fb923c 70%, #ef4444 100%);
+            outline: none;
+            cursor: pointer;
+            margin: 4px 0 10px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-amber);
+            box-shadow: 0 0 12px rgba(251, 146, 60, 0.7);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-amber);
+            box-shadow: 0 0 12px rgba(251, 146, 60, 0.7);
+            cursor: pointer;
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 540px) {
+            .preset-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preset-btn {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .preset-btn.active {
+            border-color: var(--accent-cyan);
+            background: var(--accent-cyan-soft);
+            color: #bae6fd;
+        }
+
+        /* =====================================================================
+           TELEMETRY METRICS GRID
+           ===================================================================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 560px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .metric-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .c-amber { color: var(--accent-amber); }
+        .c-cyan { color: var(--accent-cyan); }
+        .c-emerald { color: var(--accent-emerald); }
+        .c-violet { color: var(--accent-violet); }
+
+        /* =====================================================================
+           CALIBRATION & INTERPOLATION CALCULATOR CARD
+           ===================================================================== */
+        .cal-strip {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cal-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 540px) {
+            .cal-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cal-btn {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .cal-btn:hover {
+            background: #1e293b;
+            border-color: #64748b;
+        }
+
+        .cal-btn.recorded {
+            border-color: rgba(52, 211, 153, 0.5);
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--accent-emerald);
+        }
+
+        .interp-box {
+            background: rgba(9, 14, 26, 0.95);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .interp-formula {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .interp-result {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-violet);
+        }
+
+        .graph-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-swatch {
+            width: 10px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        /* =====================================================================
+           TOAST NOTIFICATION (NO alert() USED)
+           ===================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 50;
+            background: #1e293b;
+            color: var(--text-primary);
+            border: 1px solid #475569;
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.22s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Constant-Pressure Gas Thermometer <span style="font-weight: 600; color: #7dd3fc;">/ නියත පීඩන වායු උෂ්ණත්වමානය</span></h1>
+                    <p class="brand-subtitle">Charles's Law (<span class="mono">V ∝ T</span> at constant <span class="mono">P₁ = P₀ + hρg</span>) • Thermal Expansion Lab</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="status-pill" title="Mercury thread length h, density ρ, and gravity g remain constant, keeping gas pressure P₁ constant.">
+                    <span class="status-dot"></span>
+                    <span class="mono">P₁ = P₀ + hρg = Const.</span>
+                </div>
+                <button id="guideToggleBtn" class="btn btn-ghost" type="button">Lab Notes / සටහන්</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collapsible Lab Notes Banner -->
+    <section id="guideBanner" class="guide-banner" aria-label="Laboratory Notes">
+        <div class="guide-inner">
+            <div class="guide-grid">
+                <div>
+                    <strong>1. Constant Pressure (<span class="mono">P₁ = P₀ + hρg</span>):</strong> A mercury thread of fixed length <span class="mono">h</span> traps dry gas at the bottom of a vertical capillary tube open to atmospheric pressure <span class="mono">P₀</span>. Because <span class="mono">h</span>, mercury density <span class="mono">ρ</span>, and <span class="mono">g</span> do not change, gas pressure <span class="mono">P₁</span> stays constant.
+                </div>
+                <div>
+                    <strong>2. Charles's Law (<span class="mono">V ∝ T</span>):</strong> As bath temperature <span class="mono">θ</span> (°C) increases, thermal agitation rises (<span class="mono">v_rms ∝ √T</span>) and the trapped gas expands, pushing the mercury plug upward along the graduated scale while keeping <span class="mono">P₁</span> fixed.
+                </div>
+                <div>
+                    <strong>3. Calibration &amp; Interpolation:</strong> Record <span class="mono">V₀°C</span> (0°C) and <span class="mono">V₁₀₀°C</span> (100°C), set any test temperature <span class="mono">θ</span>, and compute <span class="mono">θ = 100·(Vθ − V₀)/(V₁₀₀ − V₀)</span> or <span class="mono">T = T₀·(V/V₀)</span>.
+                </div>
+            </div>
+            <button id="guideCloseBtn" class="btn btn-ghost" type="button">Close</button>
+        </div>
+    </section>
+
+    <!-- Main Two-Column Simulation Workspace -->
+    <main class="main-grid">
+        <!-- Left Column: Capillary Tube & Thermal Bath Apparatus + Temperature Controls -->
+        <section class="col-stack">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Apparatus • උපකරණ සැකැස්ම</div>
+                        <div class="panel-subtitle">Vertical graduated capillary submerged in temperature bath (උෂ්ණත්ව තටාකය)</div>
+                    </div>
+                    <span class="mono panel-subtitle" id="headerScaleNote">Uniform cross-section A → V ∝ L</span>
+                </div>
+
+                <div class="apparatus-frame">
+                    <canvas id="apparatusCanvas"></canvas>
+                </div>
+
+                <!-- Bath Temperature Slider & Calibration Presets -->
+                <div class="controls-box">
+                    <div>
+                        <div class="slider-top">
+                            <label for="tempSlider" class="slider-label">
+                                <span class="dot-amber"></span>
+                                Bath Temperature <span class="mono">(θ / T)</span>
+                            </label>
+                            <span id="tempReadoutPill" class="mono slider-value">25.0 °C (298.15 K)</span>
+                        </div>
+                        <input id="tempSlider" type="range" min="-50" max="150" step="0.5" value="25">
+                    </div>
+
+                    <div class="preset-row">
+                        <button id="presetIceBtn" class="preset-btn" type="button">
+                            <span>❄ 0°C Ice Point</span>
+                            <span class="mono" style="color: #7dd3fc;">(273.15 K)</span>
+                        </button>
+                        <button id="presetThetaBtn" class="preset-btn active" type="button">
+                            <span>🌡 θ°C Test Point</span>
+                            <span class="mono" id="thetaPresetVal" style="color: #fdba74;">(25.0°C)</span>
+                        </button>
+                        <button id="presetSteamBtn" class="preset-btn" type="button">
+                            <span>♨ 100°C Steam Point</span>
+                            <span class="mono" style="color: #fca5a5;">(373.15 K)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Telemetry, V vs. T(K) Graph, and Calibration/Interpolation -->
+        <section class="col-stack">
+            <!-- Live Physics Telemetry -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Pressure &amp; Volume Telemetry • මිනුම් අගයන්</div>
+                    <span class="mono panel-subtitle">P₀ = 760.0 mmHg • h = 120.0 mmHg</span>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Bath Temp (θ / T)</div>
+                        <div id="mTempC" class="mono metric-value c-amber">25.0 °C</div>
+                        <div id="mTempK" class="mono metric-sub">298.15 K</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Gas Pressure (P₁)</div>
+                        <div id="mPressure" class="mono metric-value c-emerald">880.0 mmHg</div>
+                        <div id="mPressureFormula" class="mono metric-sub">P₀ + hρg (Const.)</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Mercury Thread (h)</div>
+                        <div id="mThreadH" class="mono metric-value c-cyan">120.0 mm</div>
+                        <div class="mono metric-sub">Fixed length &amp; ρ</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Gas Column (L)</div>
+                        <div id="mColL" class="mono metric-value c-amber">54.6 mm</div>
+                        <div id="mVolRatio" class="mono metric-sub">V = 1.092 V₀°C</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Trapped Volume (V)</div>
+                        <div id="mVolAbs" class="mono metric-value c-cyan">54.6 cm³</div>
+                        <div class="mono metric-sub">V ∝ T (Kelvin)</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Gas Law T = T₀(V/V₀)</div>
+                        <div id="mCalcTK" class="mono metric-value c-violet">298.2 K</div>
+                        <div id="mCalcTC" class="mono metric-sub">25.0 °C</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time V vs. T(K) Graph & Calibration Controls -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Volume vs. Temperature (<span class="mono">V</span> vs. <span class="mono">T(K)</span>)</div>
+                        <div class="panel-subtitle">නියත පීඩනයේදී පරිමාව සහ නිරපේක්ෂ උෂ්ණත්වය (<span class="mono">V ∝ T</span>)</div>
+                    </div>
+                    <button id="clearCalBtn" class="btn btn-ghost" type="button" style="padding: 5px 10px; font-size: 11px;">
+                        Reset Points
+                    </button>
+                </div>
+
+                <div class="graph-frame">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+
+                <div class="graph-footer">
+                    <div class="legend-row">
+                        <span class="legend-item">
+                            <span class="legend-swatch" style="background: #38bdf8;"></span>
+                            <span><span class="mono">V ∝ T</span> Line</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-swatch" style="background: #34d399;"></span>
+                            <span><span class="mono">V₀°C</span>, <span class="mono">Vθ</span>, <span class="mono">V₁₀₀°C</span></span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-swatch" style="background: #fb923c;"></span>
+                            <span>Live State</span>
+                        </span>
+                    </div>
+                    <span class="mono" style="color: var(--text-muted);">Extrapolates to 0 K (−273.15 °C)</span>
+                </div>
+
+                <!-- Calibration Point Recording & Linear Interpolation -->
+                <div class="cal-strip">
+                    <div class="cal-buttons">
+                        <button id="rec0Btn" class="cal-btn recorded" type="button">
+                            <div>Record V₀°C (0°C)</div>
+                            <div id="rec0Val" class="mono" style="font-size: 10.5px; opacity: 0.9;">50.0 cm³</div>
+                        </button>
+                        <button id="recThetaBtn" class="cal-btn recorded" type="button">
+                            <div>Record Vθ (Current θ)</div>
+                            <div id="recThetaVal" class="mono" style="font-size: 10.5px; opacity: 0.9;">54.6 cm³ @ 25.0°C</div>
+                        </button>
+                        <button id="rec100Btn" class="cal-btn recorded" type="button">
+                            <div>Record V₁₀₀°C (100°C)</div>
+                            <div id="rec100Val" class="mono" style="font-size: 10.5px; opacity: 0.9;">68.3 cm³</div>
+                        </button>
+                    </div>
+
+                    <div class="interp-box">
+                        <div class="interp-formula mono">
+                            θ = 100 · (Vθ − V₀) / (V₁₀₀ − V₀)
+                        </div>
+                        <div id="interpResult" class="interp-result mono">
+                            θ_calc = 25.00 °C (298.15 K)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Message Element -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toastDot" class="status-dot"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * CONSTANT-PRESSURE GAS THERMOMETER (නියත පීඩන වායු උෂ්ණත්වමානය)
+         * Standalone Physics Engine + Canvas Apparatus + V vs. T(K) Graph
+         * =====================================================================
+         *
+         * Physical Model:
+         * - Atmospheric pressure outside open top of capillary: P0 = 760.0 mmHg
+         * - Mercury thread length inside capillary: h_mm = 120.0 mm (constant length,
+         *   constant liquid density rho, constant gravity g)
+         * - Because the mercury thread is free to slide along the uniform-bore
+         *   capillary tube, the gas pressure inside is always hydrostatically balanced:
+         *       P1 = P0 + h * rho * g = 760.0 + 120.0 = 880.0 mmHg (constant)
+         * - At ice point T0 = 273.15 K (0.0 °C), trapped gas volume is V0 = 50.0 cm^3
+         *   (corresponding to column height L0 = 50.0 mm on the graduated scale, with
+         *   1.0 cm^3 per 1.0 mm of bore length for clean proportional reading).
+         * - By Charles's Law at constant pressure P1:
+         *       V(T) = V0 * (T_Kelvin / 273.15), where T_Kelvin = theta_C + 273.15
+         *       L(T) = L0 * (T_Kelvin / 273.15)
+         */
+
+        const PHYS = {
+            P0_MMHG: 760.0,         // Atmospheric pressure P0 (mmHg)
+            H_THREAD_MM: 120.0,     // Constant mercury thread length h (mm)
+            T0_K: 273.15,           // Ice point in Kelvin (0 °C)
+            V0_CM3: 50.0,           // Gas volume at 0 °C ice point (cm^3)
+            L0_MM: 50.0,            // Gas column length at 0 °C (mm on scale)
+            CM3_PER_MM_BORE: 1.0    // Uniform cross-section factor (V proportional to L)
+        };
+
+        const state = {
+            thetaC: 25.0,           // Current bath temperature in °C (-50 to +150)
+            testThetaC: 25.0,       // Stored unknown/test temperature θ°C for the θ preset
+
+            // Calibration points (initialized with realistic default measurements)
+            cal: {
+                v0: { tempC: 0.0, volCm3: PHYS.V0_CM3, recorded: true },
+                vTheta: { tempC: 25.0, volCm3: PHYS.V0_CM3 * ((25.0 + PHYS.T0_K) / PHYS.T0_K), recorded: true },
+                v100: { tempC: 100.0, volCm3: PHYS.V0_CM3 * ((100.0 + PHYS.T0_K) / PHYS.T0_K), recorded: true }
+            },
+
+            // Kinetic gas particles inside the bottom trapped gas column (normalized [0..1] x, y)
+            particles: [],
+            flamePhase: 0,
+            isDraggingTempInCanvas: false
+        };
+
+        // DOM References
+        const apparatusCanvas = document.getElementById('apparatusCanvas');
+        const appCtx = apparatusCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        const tempSlider = document.getElementById('tempSlider');
+        const tempReadoutPill = document.getElementById('tempReadoutPill');
+        const thetaPresetVal = document.getElementById('thetaPresetVal');
+
+        const presetIceBtn = document.getElementById('presetIceBtn');
+        const presetThetaBtn = document.getElementById('presetThetaBtn');
+        const presetSteamBtn = document.getElementById('presetSteamBtn');
+
+        const mTempC = document.getElementById('mTempC');
+        const mTempK = document.getElementById('mTempK');
+        const mPressure = document.getElementById('mPressure');
+        const mThreadH = document.getElementById('mThreadH');
+        const mColL = document.getElementById('mColL');
+        const mVolRatio = document.getElementById('mVolRatio');
+        const mVolAbs = document.getElementById('mVolAbs');
+        const mCalcTK = document.getElementById('mCalcTK');
+        const mCalcTC = document.getElementById('mCalcTC');
+
+        const rec0Btn = document.getElementById('rec0Btn');
+        const recThetaBtn = document.getElementById('recThetaBtn');
+        const rec100Btn = document.getElementById('rec100Btn');
+        const rec0Val = document.getElementById('rec0Val');
+        const recThetaVal = document.getElementById('recThetaVal');
+        const rec100Val = document.getElementById('rec100Val');
+        const interpResult = document.getElementById('interpResult');
+        const clearCalBtn = document.getElementById('clearCalBtn');
+
+        const guideToggleBtn = document.getElementById('guideToggleBtn');
+        const guideCloseBtn = document.getElementById('guideCloseBtn');
+        const guideBanner = document.getElementById('guideBanner');
+
+        const toastEl = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        let toastTimer = null;
+
+        /**
+         * Show a transient status toast without using browser alert()
+         */
+        function showToast(message) {
+            toastText.textContent = message;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2600);
+        }
+
+        /**
+         * Compute instantaneous thermodynamic quantities for current bath temperature thetaC
+         */
+        function computePhysics(thetaC = state.thetaC) {
+            const tempK = thetaC + PHYS.T0_K;
+            const ratio = tempK / PHYS.T0_K;
+            const volumeCm3 = PHYS.V0_CM3 * ratio;
+            const colLengthMm = PHYS.L0_MM * ratio;
+            const pressureMmHg = PHYS.P0_MMHG + PHYS.H_THREAD_MM; // Constant P1 = P0 + h*rho*g
+            return {
+                thetaC,
+                tempK,
+                ratio,
+                volumeCm3,
+                colLengthMm,
+                threadLengthMm: PHYS.H_THREAD_MM,
+                pressureMmHg
+            };
+        }
+
+        /**
+         * Initialize animated gas particles inside the trapped bottom gas column
+         */
+        function initParticles() {
+            state.particles = [];
+            const count = 34;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                state.particles.push({
+                    nx: 0.14 + Math.random() * 0.72, // Normalized horizontal position inside bore
+                    ny: 0.14 + Math.random() * 0.72, // Normalized vertical position inside gas column
+                    vx: Math.cos(angle),
+                    vy: Math.sin(angle),
+                    r: 2.1 + Math.random() * 1.1
+                });
+            }
+        }
+
+        /**
+         * Synchronize all numeric readouts, preset highlights, and interpolation formula
+         */
+        function syncUI() {
+            const phys = computePhysics(state.thetaC);
+
+            tempSlider.value = state.thetaC.toFixed(1);
+            tempReadoutPill.textContent = `${phys.thetaC.toFixed(1)} °C (${phys.tempK.toFixed(2)} K)`;
+            thetaPresetVal.textContent = `(${state.testThetaC.toFixed(1)}°C)`;
+
+            mTempC.textContent = `${phys.thetaC.toFixed(1)} °C`;
+            mTempK.textContent = `${phys.tempK.toFixed(2)} K`;
+            mPressure.textContent = `${phys.pressureMmHg.toFixed(1)} mmHg`;
+            mThreadH.textContent = `${phys.threadLengthMm.toFixed(1)} mm`;
+            mColL.textContent = `${phys.colLengthMm.toFixed(1)} mm`;
+            mVolRatio.textContent = `V = ${phys.ratio.toFixed(3)} V₀°C`;
+            mVolAbs.textContent = `${phys.volumeCm3.toFixed(1)} cm³`;
+
+            // T = T0 * (V / V0)
+            const calcTK = PHYS.T0_K * (phys.volumeCm3 / PHYS.V0_CM3);
+            const calcTC = calcTK - PHYS.T0_K;
+            mCalcTK.textContent = `${calcTK.toFixed(1)} K`;
+            mCalcTC.textContent = `${calcTC.toFixed(1)} °C`;
+
+            // Active preset button indicator
+            presetIceBtn.classList.toggle('active', Math.abs(state.thetaC - 0) < 0.15);
+            presetSteamBtn.classList.toggle('active', Math.abs(state.thetaC - 100) < 0.15);
+            presetThetaBtn.classList.toggle(
+                'active',
+                Math.abs(state.thetaC - state.testThetaC) < 0.15 &&
+                Math.abs(state.thetaC - 0) >= 0.15 &&
+                Math.abs(state.thetaC - 100) >= 0.15
+            );
+
+            // Calibration button labels
+            rec0Btn.classList.toggle('recorded', state.cal.v0.recorded);
+            rec0Val.textContent = state.cal.v0.recorded
+                ? `${state.cal.v0.volCm3.toFixed(1)} cm³`
+                : 'Not recorded';
+
+            recThetaBtn.classList.toggle('recorded', state.cal.vTheta.recorded);
+            recThetaVal.textContent = state.cal.vTheta.recorded
+                ? `${state.cal.vTheta.volCm3.toFixed(1)} cm³ @ ${state.cal.vTheta.tempC.toFixed(1)}°C`
+                : 'Not recorded';
+
+            rec100Btn.classList.toggle('recorded', state.cal.v100.recorded);
+            rec100Val.textContent = state.cal.v100.recorded
+                ? `${state.cal.v100.volCm3.toFixed(1)} cm³`
+                : 'Not recorded';
+
+            // Linear interpolation: theta = 100 * (V_theta - V_0) / (V_100 - V_0)
+            if (state.cal.v0.recorded && state.cal.v100.recorded && state.cal.vTheta.recorded) {
+                const denom = state.cal.v100.volCm3 - state.cal.v0.volCm3;
+                if (Math.abs(denom) > 1e-6) {
+                    const thetaInterp = 100.0 * (state.cal.vTheta.volCm3 - state.cal.v0.volCm3) / denom;
+                    const tInterpK = thetaInterp + PHYS.T0_K;
+                    interpResult.textContent = `θ_calc = ${thetaInterp.toFixed(2)} °C (${tInterpK.toFixed(2)} K)`;
+                } else {
+                    interpResult.textContent = 'θ_calc = Undefined (ΔV = 0)';
+                }
+            } else {
+                interpResult.textContent = 'Record V₀°C, Vθ & V₁₀₀°C to interpolate';
+            }
+        }
+
+        /**
+         * Resize canvas backing store for sharp rendering on Retina/HiDPI displays
+         */
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const appRect = apparatusCanvas.parentElement.getBoundingClientRect();
+            apparatusCanvas.width = Math.max(1, Math.floor(appRect.width * dpr));
+            apparatusCanvas.height = Math.max(1, Math.floor(appRect.height * dpr));
+            appCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const graphRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = Math.max(1, Math.floor(graphRect.width * dpr));
+            graphCanvas.height = Math.max(1, Math.floor(graphRect.height * dpr));
+            graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * Temperature-based color helper (-50°C icy cyan -> +25°C teal -> +150°C warm orange/red)
+         */
+        function getThermalColor(thetaC, alpha = 1) {
+            const t = Math.max(0, Math.min(1, (thetaC + 50) / 200));
+            const r = Math.round(34 + t * 221);
+            const g = Math.round(197 - Math.abs(t - 0.35) * 115);
+            const b = Math.round(246 - t * 204);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        /**
+         * Draw the Constant-Pressure Gas Thermometer Apparatus:
+         * - Bath liquid + heater/cooler below
+         * - Vertical glass capillary tube with open top (P0)
+         * - Trapped gas column at bottom with animated thermal particles
+         * - Shaded mercury thread of fixed length h above the gas column
+         * - Graduated millimeter/temperature scale & Reference Mark indicator
+         */
+        function drawApparatus(dt) {
+            const W = apparatusCanvas.clientWidth;
+            const H = apparatusCanvas.clientHeight;
+            appCtx.clearRect(0, 0, W, H);
+
+            const phys = computePhysics(state.thetaC);
+
+            // Subtle lab grid
+            appCtx.strokeStyle = 'rgba(30, 41, 59, 0.42)';
+            appCtx.lineWidth = 1;
+            for (let x = 0; x < W; x += 24) {
+                appCtx.beginPath();
+                appCtx.moveTo(x, 0);
+                appCtx.lineTo(x, H);
+                appCtx.stroke();
+            }
+            for (let y = 0; y < H; y += 24) {
+                appCtx.beginPath();
+                appCtx.moveTo(0, y);
+                appCtx.lineTo(W, y);
+                appCtx.stroke();
+            }
+
+            const s = Math.min(W / 640, H / 450);
+
+            // Bath geometry
+            const bathW = Math.min(250 * s, W * 0.46);
+            const bathH = 265 * s;
+            const bathCenterX = W * 0.36;
+            const bathLeftX = bathCenterX - bathW / 2;
+            const bathTopY = H * 0.25;
+            const bathBottomY = bathTopY + bathH;
+
+            // Heater / Cooler base below bath
+            const heaterY = bathBottomY + 24 * s;
+            drawHeaterOrCooler(appCtx, bathCenterX, bathBottomY, heaterY, s, dt);
+
+            // Bath liquid fill (submerged region)
+            const liquidTopY = bathTopY + 34 * s;
+            const bathGrad = appCtx.createLinearGradient(0, liquidTopY, 0, bathBottomY);
+            bathGrad.addColorStop(0, getThermalColor(state.thetaC, 0.22));
+            bathGrad.addColorStop(1, getThermalColor(state.thetaC, 0.38));
+
+            appCtx.fillStyle = bathGrad;
+            appCtx.beginPath();
+            appCtx.roundRect(bathLeftX + 2, liquidTopY, bathW - 4, bathBottomY - liquidTopY - 2, [0, 0, 12 * s, 12 * s]);
+            appCtx.fill();
+
+            // Liquid surface line
+            appCtx.strokeStyle = getThermalColor(state.thetaC, 0.65);
+            appCtx.lineWidth = 1.5;
+            appCtx.beginPath();
+            appCtx.moveTo(bathLeftX + 3, liquidTopY);
+            appCtx.lineTo(bathLeftX + bathW - 3, liquidTopY);
+            appCtx.stroke();
+
+            // Bath beaker walls
+            appCtx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+            appCtx.lineWidth = 2 * s;
+            appCtx.beginPath();
+            appCtx.moveTo(bathLeftX, bathTopY);
+            appCtx.lineTo(bathLeftX, bathBottomY - 12 * s);
+            appCtx.quadraticCurveTo(bathLeftX, bathBottomY, bathLeftX + 12 * s, bathBottomY);
+            appCtx.lineTo(bathLeftX + bathW - 12 * s, bathBottomY);
+            appCtx.quadraticCurveTo(bathLeftX + bathW, bathBottomY, bathLeftX + bathW, bathBottomY - 12 * s);
+            appCtx.lineTo(bathLeftX + bathW, bathTopY);
+            appCtx.stroke();
+
+            // Bath label
+            appCtx.fillStyle = '#cbd5e1';
+            appCtx.font = `600 ${11.5 * s}px Inter, sans-serif`;
+            appCtx.textAlign = 'center';
+            appCtx.fillText('Temperature Bath / උෂ්ණත්ව තටාකය', bathCenterX, bathBottomY + 15 * s);
+
+            // =================================================================
+            // VERTICAL CAPILLARY TUBE (Open at top to P0, sealed at bottom)
+            // =================================================================
+            const tubeX = bathCenterX - 18 * s;
+            const tubeInnerW = 24 * s;
+            const tubeTopY = H * 0.085;
+            const tubeBottomY = bathBottomY - 24 * s;
+
+            // Scale mapping: 0 mm to 110 mm of gas column L maps cleanly inside the tube
+            // At 0°C (273.15 K), L0 = 50.0 mm -> reference mark level
+            const scaleBottomY = tubeBottomY - 18 * s;
+            const pxPerMmCol = (tubeBottomY - tubeTopY - 95 * s) / 95.0;
+
+            const gasTopY = scaleBottomY - phys.colLengthMm * pxPerMmCol;
+            const mercuryThreadPx = phys.threadLengthMm * 0.34 * s; // Visual height for fixed length h
+            const mercuryBottomY = gasTopY;
+            const mercuryTopY = mercuryBottomY - mercuryThreadPx;
+
+            // Trapped gas column fill
+            appCtx.fillStyle = getThermalColor(state.thetaC, 0.28);
+            appCtx.fillRect(tubeX, gasTopY, tubeInnerW, tubeBottomY - gasTopY);
+
+            // Animated kinetic gas molecules inside trapped gas column
+            const tempK = Math.max(50, phys.tempK);
+            const speed = Math.sqrt(tempK / 298.15) * 1.35;
+            appCtx.fillStyle = getThermalColor(state.thetaC, 0.96);
+
+            appCtx.save();
+            appCtx.beginPath();
+            appCtx.rect(tubeX + 1, gasTopY + 1, tubeInnerW - 2, Math.max(2, tubeBottomY - gasTopY - 2));
+            appCtx.clip();
+
+            for (const p of state.particles) {
+                p.nx += p.vx * speed * dt * 0.45;
+                p.ny += p.vy * speed * dt * 0.45;
+
+                if (p.nx < 0.12 || p.nx > 0.88) {
+                    p.vx *= -1;
+                    p.nx = Math.max(0.12, Math.min(0.88, p.nx));
+                }
+                if (p.ny < 0.12 || p.ny > 0.88) {
+                    p.vy *= -1;
+                    p.ny = Math.max(0.12, Math.min(0.88, p.ny));
+                }
+
+                const px = tubeX + p.nx * tubeInnerW;
+                const py = gasTopY + p.ny * (tubeBottomY - gasTopY);
+                appCtx.beginPath();
+                appCtx.arc(px, py, p.r * Math.min(1.15, s), 0, Math.PI * 2);
+                appCtx.fill();
+            }
+            appCtx.restore();
+
+            // Shaded Mercury Thread (constant length h)
+            const hgGrad = appCtx.createLinearGradient(tubeX, 0, tubeX + tubeInnerW, 0);
+            hgGrad.addColorStop(0, '#64748b');
+            hgGrad.addColorStop(0.35, '#e2e8f0');
+            hgGrad.addColorStop(0.7, '#cbd5e1');
+            hgGrad.addColorStop(1, '#475569');
+
+            appCtx.fillStyle = hgGrad;
+            appCtx.fillRect(tubeX + 1, mercuryTopY, tubeInnerW - 2, mercuryThreadPx);
+
+            // Top & bottom meniscus highlights on mercury thread
+            appCtx.fillStyle = '#f8fafc';
+            appCtx.fillRect(tubeX + 1, mercuryTopY, tubeInnerW - 2, 2.2 * s);
+            appCtx.fillStyle = '#94a3b8';
+            appCtx.fillRect(tubeX + 1, mercuryBottomY - 2 * s, tubeInnerW - 2, 2 * s);
+
+            // Glass capillary outer walls (open at top)
+            appCtx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
+            appCtx.lineWidth = 2 * s;
+            appCtx.beginPath();
+            appCtx.moveTo(tubeX, tubeTopY);
+            appCtx.lineTo(tubeX, tubeBottomY);
+            appCtx.lineTo(tubeX + tubeInnerW, tubeBottomY);
+            appCtx.lineTo(tubeX + tubeInnerW, tubeTopY);
+            appCtx.stroke();
+
+            // =================================================================
+            // GRADUATED SCALE RULER ALONGSIDE CAPILLARY
+            // =================================================================
+            const rulerX = tubeX + tubeInnerW + 10 * s;
+            const rulerW = 26 * s;
+            appCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            appCtx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            appCtx.lineWidth = 1.2 * s;
+            appCtx.beginPath();
+            appCtx.roundRect(rulerX, tubeTopY + 8 * s, rulerW, tubeBottomY - tubeTopY - 8 * s, 4 * s);
+            appCtx.fill();
+            appCtx.stroke();
+
+            // Tick marks every 10 mm on scale
+            appCtx.font = `${9 * s}px "JetBrains Mono", monospace`;
+            appCtx.textAlign = 'left';
+            appCtx.textBaseline = 'middle';
+            for (let mm = 0; mm <= 90; mm += 10) {
+                const ty = scaleBottomY - mm * pxPerMmCol;
+                if (ty > tubeTopY + 12 * s && ty < tubeBottomY - 4 * s) {
+                    const isMajor = mm % 20 === 0;
+                    appCtx.strokeStyle = isMajor ? '#e2e8f0' : '#64748b';
+                    appCtx.lineWidth = isMajor ? 1.3 : 1;
+                    appCtx.beginPath();
+                    appCtx.moveTo(rulerX, ty);
+                    appCtx.lineTo(rulerX + (isMajor ? 9 * s : 5 * s), ty);
+                    appCtx.stroke();
+
+                    if (isMajor) {
+                        appCtx.fillStyle = '#94a3b8';
+                        appCtx.fillText(`${mm}`, rulerX + 11 * s, ty);
+                    }
+                }
+            }
+
+            // =================================================================
+            // CALLOUT ANNOTATIONS: P0, MERCURY THREAD h, P1 = P0 + hρg, L
+            // =================================================================
+            const rightCalloutX = rulerX + rulerW + 14 * s;
+
+            // 1. Atmospheric Pressure P0 at open top
+            appCtx.fillStyle = '#e2e8f0';
+            appCtx.font = `700 ${12 * s}px Inter, sans-serif`;
+            appCtx.textAlign = 'center';
+            appCtx.fillText('P₀ (Atmospheric / වායුගෝලීය)', tubeX + tubeInnerW / 2 + 12 * s, tubeTopY - 16 * s);
+
+            // Downward arrow into open top
+            appCtx.strokeStyle = '#38bdf8';
+            appCtx.lineWidth = 1.6 * s;
+            appCtx.beginPath();
+            appCtx.moveTo(tubeX + tubeInnerW / 2, tubeTopY - 10 * s);
+            appCtx.lineTo(tubeX + tubeInnerW / 2, tubeTopY + 4 * s);
+            appCtx.stroke();
+
+            // 2. Mercury Thread length 'h' bracket on left side of tube
+            const leftBracketX = tubeX - 10 * s;
+            appCtx.strokeStyle = '#cbd5e1';
+            appCtx.lineWidth = 1.4 * s;
+            appCtx.beginPath();
+            appCtx.moveTo(leftBracketX, mercuryTopY);
+            appCtx.lineTo(leftBracketX, mercuryBottomY);
+            appCtx.moveTo(leftBracketX - 4 * s, mercuryTopY);
+            appCtx.lineTo(leftBracketX + 2 * s, mercuryTopY);
+            appCtx.moveTo(leftBracketX - 4 * s, mercuryBottomY);
+            appCtx.lineTo(leftBracketX + 2 * s, mercuryBottomY);
+            appCtx.stroke();
+
+            appCtx.fillStyle = '#e2e8f0';
+            appCtx.font = `700 ${11.5 * s}px "JetBrains Mono", monospace`;
+            appCtx.textAlign = 'right';
+            appCtx.fillText(`h = ${phys.threadLengthMm.toFixed(0)} mm`, leftBracketX - 6 * s, (mercuryTopY + mercuryBottomY) / 2);
+
+            // 3. Reference Mark dashed line at V0°C (0°C) column height
+            const ref0Y = scaleBottomY - PHYS.L0_MM * pxPerMmCol;
+            appCtx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+            appCtx.lineWidth = 1.2 * s;
+            appCtx.setLineDash([4 * s, 4 * s]);
+            appCtx.beginPath();
+            appCtx.moveTo(tubeX - 4 * s, ref0Y);
+            appCtx.lineTo(rightCalloutX + 95 * s, ref0Y);
+            appCtx.stroke();
+            appCtx.setLineDash([]);
+
+            if (rightCalloutX + 95 * s < W - 6) {
+                appCtx.fillStyle = '#34d399';
+                appCtx.font = `600 ${10 * s}px Inter, sans-serif`;
+                appCtx.textAlign = 'left';
+                appCtx.fillText('0°C Ref (V₀°C)', rightCalloutX, ref0Y - 6 * s);
+            }
+
+            // 4. Gas Column length L & Pressure P1 = P0 + hρg callout
+            const gasMidY = (gasTopY + tubeBottomY) / 2;
+            appCtx.fillStyle = '#f8fafc';
+            appCtx.font = `700 ${11 * s}px Inter, sans-serif`;
+            appCtx.textAlign = 'right';
+            appCtx.fillText('Trapped Gas', tubeX - 8 * s, gasMidY - 6 * s);
+            appCtx.fillStyle = getThermalColor(state.thetaC, 1);
+            appCtx.font = `600 ${10.5 * s}px "JetBrains Mono", monospace`;
+            appCtx.fillText(`L = ${phys.colLengthMm.toFixed(1)} mm`, tubeX - 8 * s, gasMidY + 8 * s);
+
+            // Pressure formula badge on right side
+            if (rightCalloutX + 125 * s < W - 6) {
+                const boxX = rightCalloutX;
+                const boxY = Math.max(tubeTopY + 12 * s, Math.min(H - 96 * s, gasMidY - 22 * s));
+                const boxW = Math.min(155 * s, W - boxX - 10);
+                const boxH = 44 * s;
+
+                appCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                appCtx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                appCtx.lineWidth = 1.2 * s;
+                appCtx.beginPath();
+                appCtx.roundRect(boxX, boxY, boxW, boxH, 7 * s);
+                appCtx.fill();
+                appCtx.stroke();
+
+                appCtx.fillStyle = '#34d399';
+                appCtx.font = `700 ${10.5 * s}px "JetBrains Mono", monospace`;
+                appCtx.textAlign = 'left';
+                appCtx.fillText('P₁ = P₀ + hρg', boxX + 8 * s, boxY + 16 * s);
+
+                appCtx.fillStyle = '#cbd5e1';
+                appCtx.font = `600 ${10 * s}px "JetBrains Mono", monospace`;
+                appCtx.fillText(`${phys.pressureMmHg.toFixed(1)} mmHg (Const.)`, boxX + 8 * s, boxY + 32 * s);
+            }
+        }
+
+        /**
+         * Draw heating burner (for θ > 10°C) or cooling bath indicator (for θ <= 10°C)
+         */
+        function drawHeaterOrCooler(ctx, cx, bathBottomY, baseY, s, dt) {
+            state.flamePhase += dt * 10;
+
+            if (state.thetaC > 10) {
+                const heatNorm = Math.min(1, (state.thetaC - 10) / 140);
+                const flameH = (10 + heatNorm * 16) * s;
+                const flameW = (5 + heatNorm * 5) * s;
+                const flicker = Math.sin(state.flamePhase) * 1.8 * s * heatNorm;
+
+                // Burner stand
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(cx - 5 * s, bathBottomY + 20 * s, 10 * s, Math.max(4, baseY - bathBottomY - 20 * s));
+
+                // Flame
+                const grad = ctx.createRadialGradient(cx, bathBottomY + 14 * s, 1, cx, bathBottomY + 10 * s, flameH);
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0.9)');
+                grad.addColorStop(0.55, 'rgba(251, 146, 60, 0.9)');
+                grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(cx - flameW, bathBottomY + 20 * s);
+                ctx.quadraticCurveTo(cx - flameW * 1.1, bathBottomY + 12 * s, cx + flicker, bathBottomY + 20 * s - flameH);
+                ctx.quadraticCurveTo(cx + flameW * 1.1, bathBottomY + 12 * s, cx + flameW, bathBottomY + 20 * s);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = `600 ${10.5 * s}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('❄ Ice / Cooling Bath (සිසිල් තටාකය)', cx, bathBottomY + 32 * s);
+            }
+        }
+
+        /**
+         * Draw Live V vs. T(K) Graph with V0°C, Vθ, and V100°C dashed guide lines
+         * and linear extrapolation to 0 K (-273.15 °C)
+         */
+        function drawGraph() {
+            const W = graphCanvas.clientWidth;
+            const H = graphCanvas.clientHeight;
+            graphCtx.clearRect(0, 0, W, H);
+
+            const phys = computePhysics(state.thetaC);
+
+            // Domain: T(K) from 0 K to 450 K; Volume V from 0 cm^3 to 90 cm^3
+            const minT = 0;
+            const maxT = 450;
+            const minV = 0;
+            const maxV = 90;
+
+            const padL = 48;
+            const padR = 18;
+            const padT = 16;
+            const padB = 32;
+            const plotW = Math.max(10, W - padL - padR);
+            const plotH = Math.max(10, H - padT - padB);
+
+            const toX = (tK) => padL + ((tK - minT) / (maxT - minT)) * plotW;
+            const toY = (vCm3) => padT + plotH - ((vCm3 - minV) / (maxV - minV)) * plotH;
+
+            // Grid lines
+            graphCtx.strokeStyle = 'rgba(30, 41, 59, 0.72)';
+            graphCtx.lineWidth = 1;
+            graphCtx.font = '10px "JetBrains Mono", monospace';
+            graphCtx.fillStyle = '#64748b';
+
+            // Horizontal V ticks
+            graphCtx.textAlign = 'right';
+            graphCtx.textBaseline = 'middle';
+            for (let v = 0; v <= maxV; v += 30) {
+                const y = toY(v);
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, y);
+                graphCtx.lineTo(W - padR, y);
+                graphCtx.stroke();
+                graphCtx.fillText(`${v}`, padL - 6, y);
+            }
+
+            // Vertical T(K) ticks
+            graphCtx.textAlign = 'center';
+            graphCtx.textBaseline = 'top';
+            for (let t = 0; t <= maxT; t += 100) {
+                const x = toX(t);
+                graphCtx.beginPath();
+                graphCtx.moveTo(x, padT);
+                graphCtx.lineTo(x, H - padB);
+                graphCtx.stroke();
+                graphCtx.fillText(`${t}`, x, H - padB + 6);
+            }
+
+            // Axes titles
+            graphCtx.fillStyle = '#94a3b8';
+            graphCtx.font = '600 10.5px Inter, sans-serif';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText('Absolute Temperature T (K)', padL + plotW / 2, H - 10);
+
+            graphCtx.save();
+            graphCtx.translate(13, padT + plotH / 2);
+            graphCtx.rotate(-Math.PI / 2);
+            graphCtx.fillText('Volume V (cm³)', 0, 0);
+            graphCtx.restore();
+
+            // Theoretical Charles's Law line: V(T) = V0 * (T / 273.15) through origin (0 K, 0 cm³)
+            const tEnd = maxT;
+            const vEnd = PHYS.V0_CM3 * (tEnd / PHYS.T0_K);
+
+            graphCtx.save();
+            graphCtx.strokeStyle = '#38bdf8';
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            graphCtx.moveTo(toX(0), toY(0));
+            graphCtx.lineTo(toX(tEnd), toY(vEnd));
+            graphCtx.stroke();
+
+            // Key reference temperatures: 0°C (273.15 K), 100°C (373.15 K), and current theta (phys.tempK)
+            const t0K = PHYS.T0_K;
+            const v0 = PHYS.V0_CM3;
+            const t100K = PHYS.T0_K + 100;
+            const v100 = PHYS.V0_CM3 * (t100K / PHYS.T0_K);
+
+            // Dashed guide lines for V0°C (273.15 K)
+            drawGuideLines(graphCtx, toX, toY, padL, H - padB, t0K, v0, 'V₀°C', '0°C', 'rgba(148, 163, 184, 0.55)', '#94a3b8');
+
+            // Dashed guide lines for V100°C (373.15 K)
+            drawGuideLines(graphCtx, toX, toY, padL, H - padB, t100K, v100, 'V₁₀₀°C', '100°C', 'rgba(251, 146, 60, 0.5)', '#fdba74');
+
+            // Dashed guide lines for current Vθ at T(K)
+            drawGuideLines(graphCtx, toX, toY, padL, H - padB, phys.tempK, phys.volumeCm3, 'Vθ', 'θ', 'rgba(52, 211, 153, 0.65)', '#34d399');
+
+            // Recorded calibration markers
+            const calPts = [
+                state.cal.v0.recorded ? { tK: state.cal.v0.tempC + PHYS.T0_K, v: state.cal.v0.volCm3 } : null,
+                state.cal.vTheta.recorded ? { tK: state.cal.vTheta.tempC + PHYS.T0_K, v: state.cal.vTheta.volCm3 } : null,
+                state.cal.v100.recorded ? { tK: state.cal.v100.tempC + PHYS.T0_K, v: state.cal.v100.volCm3 } : null
+            ].filter(Boolean);
+
+            for (const pt of calPts) {
+                graphCtx.fillStyle = '#34d399';
+                graphCtx.strokeStyle = '#090e1a';
+                graphCtx.lineWidth = 1.5;
+                graphCtx.beginPath();
+                graphCtx.arc(toX(pt.tK), toY(pt.v), 4.5, 0, Math.PI * 2);
+                graphCtx.fill();
+                graphCtx.stroke();
+            }
+
+            // Live cursor marker
+            const curX = toX(phys.tempK);
+            const curY = toY(phys.volumeCm3);
+            graphCtx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            graphCtx.arc(curX, curY, 8, 0, Math.PI * 2);
+            graphCtx.stroke();
+
+            graphCtx.fillStyle = '#fb923c';
+            graphCtx.beginPath();
+            graphCtx.arc(curX, curY, 4.2, 0, Math.PI * 2);
+            graphCtx.fill();
+
+            graphCtx.restore();
+        }
+
+        /**
+         * Helper: Draw dashed horizontal (to V axis) and vertical (to T axis) guide lines
+         */
+        function drawGuideLines(ctx, toX, toY, axisLeftX, axisBottomY, tK, vCm3, vLabel, tLabel, strokeColor, textColor) {
+            const px = toX(tK);
+            const py = toY(vCm3);
+
+            ctx.save();
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([3.5, 3.5]);
+
+            // Horizontal guide to V axis
+            ctx.beginPath();
+            ctx.moveTo(axisLeftX, py);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Vertical guide to T axis
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px, axisBottomY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // V-axis label
+            ctx.fillStyle = textColor;
+            ctx.font = '600 9.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(vLabel, axisLeftX - 18, py);
+
+            // T-axis top/bottom tag
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(tLabel, px, py - 6);
+
+            ctx.restore();
+        }
+
+        /**
+         * Main animation loop
+         */
+        let lastTs = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTs) / 1000);
+            lastTs = now;
+
+            drawApparatus(dt);
+            drawGraph();
+
+            requestAnimationFrame(loop);
+        }
+
+        // =====================================================================
+        // EVENT HANDLERS
+        // =====================================================================
+        tempSlider.addEventListener('input', (e) => {
+            state.thetaC = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        presetIceBtn.addEventListener('click', () => {
+            state.thetaC = 0.0;
+            syncUI();
+            showToast('Bath set to Ice Point: 0.0 °C (273.15 K)');
+        });
+
+        presetThetaBtn.addEventListener('click', () => {
+            state.thetaC = state.testThetaC;
+            syncUI();
+            showToast(`Bath set to Test Point θ = ${state.testThetaC.toFixed(1)} °C`);
+        });
+
+        presetSteamBtn.addEventListener('click', () => {
+            state.thetaC = 100.0;
+            syncUI();
+            showToast('Bath set to Steam Point: 100.0 °C (373.15 K)');
+        });
+
+        rec0Btn.addEventListener('click', () => {
+            const p = computePhysics(state.thetaC);
+            state.cal.v0 = { tempC: state.thetaC, volCm3: p.volumeCm3, recorded: true };
+            syncUI();
+            showToast(`Recorded V₀°C = ${p.volumeCm3.toFixed(1)} cm³ at ${state.thetaC.toFixed(1)} °C`);
+        });
+
+        recThetaBtn.addEventListener('click', () => {
+            const p = computePhysics(state.thetaC);
+            state.testThetaC = state.thetaC;
+            state.cal.vTheta = { tempC: state.thetaC, volCm3: p.volumeCm3, recorded: true };
+            syncUI();
+            showToast(`Recorded Vθ = ${p.volumeCm3.toFixed(1)} cm³ at θ = ${state.thetaC.toFixed(1)} °C`);
+        });
+
+        rec100Btn.addEventListener('click', () => {
+            const p = computePhysics(state.thetaC);
+            state.cal.v100 = { tempC: state.thetaC, volCm3: p.volumeCm3, recorded: true };
+            syncUI();
+            showToast(`Recorded V₁₀₀°C = ${p.volumeCm3.toFixed(1)} cm³ at ${state.thetaC.toFixed(1)} °C`);
+        });
+
+        clearCalBtn.addEventListener('click', () => {
+            state.cal.v0.recorded = false;
+            state.cal.vTheta.recorded = false;
+            state.cal.v100.recorded = false;
+            syncUI();
+            showToast('Cleared recorded calibration points');
+        });
+
+        guideToggleBtn.addEventListener('click', () => {
+            guideBanner.classList.toggle('open');
+            resizeCanvases();
+        });
+
+        guideCloseBtn.addEventListener('click', () => {
+            guideBanner.classList.remove('open');
+            resizeCanvases();
+        });
+
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('load', () => {
+            initParticles();
+            syncUI();
+            resizeCanvases();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

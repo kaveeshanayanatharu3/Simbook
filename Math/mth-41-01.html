@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cone of Friction Simulation</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS for proper math markup -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+
+  <!-- Three.js (r128) & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0f19;
+      color: #e5e7eb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Compact custom range sliders */
+    input[type="range"].sim-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1f2937;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].sim-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--thumb-color, #38bdf8);
+      border: 2px solid #0b0f19;
+      box-shadow: 0 0 8px var(--thumb-color, rgba(56, 189, 248, 0.5));
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].sim-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"].sim-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--thumb-color, #38bdf8);
+      border: 2px solid #0b0f19;
+      box-shadow: 0 0 8px var(--thumb-color, rgba(56, 189, 248, 0.5));
+    }
+
+    /* Slightly smaller KaTeX for compact dock */
+    .katex {
+      font-size: 0.92em !important;
+      color: #f3f4f6;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Desktop 100vh lock with graceful mobile fallback */
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-gray-100 flex flex-col min-h-screen lg:h-screen p-2.5 sm:p-3 gap-2.5">
+
+  <!-- Top Compact Header Bar -->
+  <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#111827] border border-[#1f2937] shadow-lg">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
+        <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 20h16L12 2z" />
+          <ellipse cx="12" cy="20" rx="8" ry="2.2" />
+          <line x1="12" y1="2" x2="12" y2="20" stroke-dasharray="2 2" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white leading-tight">
+          Cone of Friction Simulation
+        </h1>
+        <p class="text-[11px] text-gray-400 leading-tight hidden sm:block">
+          Interactive 3D Contact Force &amp; Particle Free Body Diagram
+        </p>
+      </div>
+    </div>
+
+    <!-- Live Equilibrium Status Badge -->
+    <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border transition-colors duration-200 bg-cyan-500/15 text-cyan-300 border-cyan-500/40">
+      <span id="statusDot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span id="statusText">Pure Normal</span>
+    </div>
+  </header>
+
+  <!-- Main Viewport: Side-by-Side 3D Model & Free Body Diagram -->
+  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+
+    <!-- Left Panel: 3D Model (Three.js) -->
+    <section class="relative flex flex-col min-h-[300px] lg:min-h-0 rounded-2xl bg-[#111827] border border-[#1f2937] overflow-hidden shadow-xl">
+      <div class="shrink-0 flex items-center justify-between px-3.5 py-2 border-b border-[#1f2937]/80 bg-[#0f1623]/70">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-200">3D Model</h2>
+        </div>
+        <span class="text-[10px] text-gray-400 hidden sm:inline">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+      </div>
+
+      <!-- Three.js Mount Container -->
+      <div id="threeContainer" class="relative flex-1 min-h-0 w-full cursor-grab active:cursor-grabbing">
+        <!-- Legend Overlay -->
+        <div class="pointer-events-none absolute bottom-2.5 left-2.5 flex flex-wrap gap-1.5 text-[10px] font-medium bg-[#0b0f19]/80 backdrop-blur-sm border border-[#1f2937] rounded-lg px-2.5 py-1.5">
+          <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>Normal R</span>
+          <span class="flex items-center gap-1 text-purple-300"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span>Applied P</span>
+          <span class="flex items-center gap-1" id="legendF"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block" id="legendFBar"></span>Friction f</span>
+          <span class="flex items-center gap-1" id="legendRp"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block" id="legendRpBar"></span>Resultant R'</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Free Body Diagram (Crisp 2D SVG) -->
+    <section class="relative flex flex-col min-h-[300px] lg:min-h-0 rounded-2xl bg-[#111827] border border-[#1f2937] overflow-hidden shadow-xl">
+      <div class="shrink-0 flex items-center justify-between px-3.5 py-2 border-b border-[#1f2937]/80 bg-[#0f1623]/70">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-200">Free Body Diagram</h2>
+        </div>
+        <span class="text-[10px] text-gray-400">Cross-section along push plane (φ = <span id="fbdPhiLabel" class="mono text-gray-200">0°</span>)</span>
+      </div>
+
+      <div class="flex-1 min-h-0 w-full flex items-center justify-center p-1 sm:p-2 bg-[#0d1320]">
+        <svg id="fbdSvg" viewBox="0 0 600 400" class="w-full h-full max-w-full max-h-full select-none" role="img" aria-label="Particle Free Body Diagram for Cone of Friction">
+          <defs>
+            <!-- Ground hatching pattern -->
+            <pattern id="groundHatch" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="12" stroke="#334155" stroke-width="1.6" />
+            </pattern>
+
+            <!-- Arrowhead markers -->
+            <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#22d3ee" />
+            </marker>
+            <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9ca3af" />
+            </marker>
+            <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a855f7" />
+            </marker>
+            <marker id="arrowState" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path id="arrowStatePath" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#10b981" />
+            </marker>
+            <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f59e0b" />
+            </marker>
+          </defs>
+
+          <!-- Subtle background grid -->
+          <g opacity="0.12" stroke="#64748b" stroke-width="0.6">
+            <line x1="60" y1="220" x2="540" y2="220" />
+            <line x1="300" y1="20" x2="300" y2="380" />
+          </g>
+
+          <!-- Shaded cone of friction cross-section wedge (apex at particle) -->
+          <polygon id="fbdConeWedge" points="300,220 220,90 380,90" fill="rgba(16, 185, 129, 0.12)" stroke="rgba(16, 185, 129, 0.45)" stroke-width="1.2" stroke-dasharray="4 3" />
+
+          <!-- Top rim line of cone cross-section -->
+          <line id="fbdConeRim" x1="220" y1="90" x2="380" y2="90" stroke="rgba(16, 185, 129, 0.6)" stroke-width="1.4" stroke-dasharray="5 3" />
+
+          <!-- Dashed projection box showing vector addition R' = R + f -->
+          <line id="fbdProjV" x1="240" y1="220" x2="240" y2="90" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4" />
+          <line id="fbdProjH" x1="300" y1="90" x2="240" y2="90" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4" />
+
+          <!-- Ground hatching & surface line -->
+          <rect x="40" y="220" width="520" height="22" fill="url(#groundHatch)" opacity="0.7" />
+          <line x1="40" y1="220" x2="560" y2="220" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Limiting angle lambda (λ) arc from normal axis to cone boundary -->
+          <path id="fbdLambdaArc" d="" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.85" />
+          <text id="fbdLambdaLabel" x="300" y="130" fill="#fbbf24" font-size="12" font-weight="600" text-anchor="middle">λ</text>
+
+          <!-- Tilt angle theta (θ) arc from normal axis to R' -->
+          <path id="fbdThetaArc" d="" fill="none" stroke="#10b981" stroke-width="2" />
+          <text id="fbdThetaLabel" x="280" y="155" fill="#34d399" font-size="12" font-weight="600" text-anchor="middle">θ</text>
+
+          <!-- Vector: Weight W (downward) -->
+          <line id="vecW" x1="300" y1="220" x2="300" y2="335" stroke="#9ca3af" stroke-width="2.8" marker-end="url(#arrowGray)" />
+          <text id="lblW" x="314" y="330" fill="#d1d5db" font-size="13" font-weight="600">W</text>
+
+          <!-- Vector: Normal Reaction R (upward) -->
+          <line id="vecR" x1="300" y1="220" x2="300" y2="95" stroke="#22d3ee" stroke-width="3" marker-end="url(#arrowCyan)" />
+          <text id="lblR" x="314" y="102" fill="#22d3ee" font-size="13" font-weight="700">R</text>
+
+          <!-- Vector: Applied Horizontal Force P (rightward) -->
+          <line id="vecP" x1="300" y1="220" x2="400" y2="220" stroke="#a855f7" stroke-width="3" marker-end="url(#arrowPurple)" />
+          <text id="lblP" x="408" y="210" fill="#c084fc" font-size="13" font-weight="700">P</text>
+
+          <!-- Vector: Static Friction f (leftward, opposing P) -->
+          <line id="vecF" x1="300" y1="220" x2="230" y2="220" stroke="#10b981" stroke-width="3" marker-end="url(#arrowState)" />
+          <text id="lblF" x="220" y="210" fill="#34d399" font-size="13" font-weight="700" text-anchor="end">f</text>
+
+          <!-- Vector: Resultant Contact Force R' = R + f -->
+          <line id="vecRp" x1="300" y1="220" x2="230" y2="95" stroke="#10b981" stroke-width="3.2" marker-end="url(#arrowState)" />
+          <text id="lblRp" x="218" y="88" fill="#34d399" font-size="13" font-weight="700" text-anchor="end">R'</text>
+
+          <!-- Particle at the origin (300, 220) -->
+          <circle cx="300" cy="220" r="8" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" />
+          <circle cx="300" cy="220" r="2.5" fill="#0f172a" />
+          <text x="300" y="256" fill="#94a3b8" font-size="11" font-weight="500" text-anchor="middle">Particle</text>
+
+          <!-- Slipping indicator banner inside FBD -->
+          <g id="fbdSlipBanner" opacity="0">
+            <rect x="380" y="28" width="192" height="28" rx="8" fill="rgba(239, 68, 68, 0.16)" stroke="rgba(239, 68, 68, 0.55)" />
+            <text x="476" y="46" fill="#fca5a5" font-size="11" font-weight="600" text-anchor="middle">Slipping → (P &gt; μR)</text>
+          </g>
+
+          <!-- Annotation for cone region -->
+          <text id="fbdConeNote" x="30" y="38" fill="#94a3b8" font-size="11">Cone cross-section: half-angle λ = arctan(μ)</text>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Compact Control & Equations Dock -->
+  <footer class="shrink-0 rounded-2xl bg-[#111827] border border-[#1f2937] p-2.5 sm:px-4 sm:py-2.5 shadow-xl">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
+
+      <!-- Parameter Sliders (6 cols) -->
+      <div class="xl:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2">
+        <!-- R (= W) -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <label for="sliderR" class="font-medium text-cyan-300 flex items-center gap-1">Normal <span id="lblMathR"></span></label>
+            <span id="valR" class="mono text-gray-200 font-semibold">50 N</span>
+          </div>
+          <input id="sliderR" type="range" min="10" max="100" step="1" value="50" class="sim-slider" style="--thumb-color: #22d3ee;" />
+        </div>
+
+        <!-- Applied Force P -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <label for="sliderP" class="font-medium text-purple-300 flex items-center gap-1">Applied <span id="lblMathP"></span></label>
+            <span id="valP" class="mono text-gray-200 font-semibold">18 N</span>
+          </div>
+          <input id="sliderP" type="range" min="0" max="100" step="0.5" value="18" class="sim-slider" style="--thumb-color: #a855f7;" />
+        </div>
+
+        <!-- Coefficient of Static Friction mu -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <label for="sliderMu" class="font-medium text-amber-300 flex items-center gap-1">Friction <span id="lblMathMu"></span></label>
+            <span id="valMu" class="mono text-gray-200 font-semibold">0.50</span>
+          </div>
+          <input id="sliderMu" type="range" min="0.10" max="1.20" step="0.02" value="0.50" class="sim-slider" style="--thumb-color: #f59e0b;" />
+        </div>
+
+        <!-- Azimuth Angle phi -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <label for="sliderPhi" class="font-medium text-gray-300 flex items-center gap-1">Direction <span id="lblMathPhi"></span></label>
+            <span id="valPhi" class="mono text-gray-200 font-semibold">0°</span>
+          </div>
+          <input id="sliderPhi" type="range" min="0" max="360" step="1" value="0" class="sim-slider" style="--thumb-color: #94a3b8;" />
+        </div>
+      </div>
+
+      <!-- Live KaTeX Math Readouts (4 cols) -->
+      <div class="xl:col-span-4 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-1.5 text-center">
+        <div id="eqFmax" class="px-2 py-1 rounded-lg bg-[#0b0f19] border border-[#1f2937] flex items-center justify-center min-h-[28px]"></div>
+        <div id="eqF" class="px-2 py-1 rounded-lg bg-[#0b0f19] border border-[#1f2937] flex items-center justify-center min-h-[28px]"></div>
+        <div id="eqRp" class="px-2 py-1 rounded-lg bg-[#0b0f19] border border-[#1f2937] flex items-center justify-center min-h-[28px]"></div>
+        <div id="eqAngle" class="px-2 py-1 rounded-lg bg-[#0b0f19] border border-[#1f2937] flex items-center justify-center min-h-[28px]"></div>
+      </div>
+
+      <!-- Action Buttons & Quick Presets (2 cols) -->
+      <div class="xl:col-span-2 flex flex-col gap-1.5 justify-center min-w-0">
+        <div class="grid grid-cols-3 gap-1 w-full">
+          <button id="btnStatic" class="px-1.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer whitespace-nowrap">Static</button>
+          <button id="btnLimiting" class="px-1.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition cursor-pointer whitespace-nowrap">Limiting</button>
+          <button id="btnSlipping" class="px-1.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 transition cursor-pointer whitespace-nowrap">Slipping</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1 w-full">
+          <button id="btnAutoSweep" class="px-1.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-lg bg-[#1f2937] hover:bg-[#374151] text-gray-200 border border-[#374151] transition cursor-pointer whitespace-nowrap">Auto-Sweep</button>
+          <button id="btnResetView" class="px-1.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-lg bg-[#1f2937] hover:bg-[#374151] text-gray-200 border border-[#374151] transition cursor-pointer whitespace-nowrap">Reset View</button>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    // --- Application State ---
+    const state = {
+      R: 50,          // Normal reaction = Weight (N)
+      P: 18,          // Applied horizontal force (N)
+      mu: 0.50,       // Coefficient of static friction
+      phi: 0,         // Azimuth angle in degrees (0 - 360)
+      autoSweep: false
+    };
+
+    // --- DOM References ---
+    const sliderR = document.getElementById('sliderR');
+    const sliderP = document.getElementById('sliderP');
+    const sliderMu = document.getElementById('sliderMu');
+    const sliderPhi = document.getElementById('sliderPhi');
+
+    const valR = document.getElementById('valR');
+    const valP = document.getElementById('valP');
+    const valMu = document.getElementById('valMu');
+    const valPhi = document.getElementById('valPhi');
+    const fbdPhiLabel = document.getElementById('fbdPhiLabel');
+
+    const statusBadge = document.getElementById('statusBadge');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    const eqFmax = document.getElementById('eqFmax');
+    const eqF = document.getElementById('eqF');
+    const eqRp = document.getElementById('eqRp');
+    const eqAngle = document.getElementById('eqAngle');
+
+    const btnStatic = document.getElementById('btnStatic');
+    const btnLimiting = document.getElementById('btnLimiting');
+    const btnSlipping = document.getElementById('btnSlipping');
+    const btnAutoSweep = document.getElementById('btnAutoSweep');
+    const btnResetView = document.getElementById('btnResetView');
+
+    const legendF = document.getElementById('legendF');
+    const legendFBar = document.getElementById('legendFBar');
+    const legendRp = document.getElementById('legendRp');
+    const legendRpBar = document.getElementById('legendRpBar');
+
+    // --- Three.js Scene Globals ---
+    let scene, camera, renderer, controls;
+    let coneMesh, coneEdgeRing;
+    let arrowR, arrowF, arrowP, arrowRp;
+    let groundRing;
+    const SCALE_3D = 0.045; // Maps Newtons to 3D world units
+
+    // --- KaTeX Helper ---
+    function renderMath(el, tex) {
+      if (!el) return;
+      if (window.katex) {
+        try {
+          window.katex.render(tex, el, { throwOnError: false, displayMode: false });
+        } catch (err) {
+          el.textContent = tex;
+        }
+      } else {
+        el.textContent = tex;
+      }
+    }
+
+    // Render static KaTeX slider labels once on load
+    function renderStaticLabels() {
+      renderMath(document.getElementById('lblMathR'), 'R = W');
+      renderMath(document.getElementById('lblMathP'), 'P');
+      renderMath(document.getElementById('lblMathMu'), '\\mu');
+      renderMath(document.getElementById('lblMathPhi'), '\\phi');
+    }
+
+    // --- Physics Calculation ---
+    function computePhysics() {
+      const fMax = state.mu * state.R;
+      const f = Math.min(state.P, fMax);
+      const Rp = Math.sqrt(state.R * state.R + f * f);
+      const thetaDeg = (Math.atan2(f, state.R) * 180) / Math.PI;
+      const lambdaDeg = (Math.atan(state.mu) * 180) / Math.PI;
+      const eps = 0.01 * Math.max(1, fMax);
+
+      let regime = 'static';
+      let label = 'Static Equilibrium — Inside Cone';
+      let colorHex = '#10b981'; // emerald
+      let colorNum = 0x10b981;
+
+      if (state.P < 0.05) {
+        regime = 'pure';
+        label = 'Pure Normal';
+        colorHex = '#22d3ee'; // cyan
+        colorNum = 0x22d3ee;
+      } else if (state.P > fMax + eps) {
+        regime = 'slipping';
+        label = 'Slipping — Outside Cone';
+        colorHex = '#ef4444'; // red
+        colorNum = 0xef4444;
+      } else if (Math.abs(state.P - fMax) <= eps) {
+        regime = 'limiting';
+        label = 'Limiting Equilibrium — On Boundary';
+        colorHex = '#f59e0b'; // amber
+        colorNum = 0xf59e0b;
+      }
+
+      return { fMax, f, Rp, thetaDeg, lambdaDeg, regime, label, colorHex, colorNum };
+    }
+
+    // --- Initialize Three.js Scene ---
+    function initThree() {
+      const container = document.getElementById('threeContainer');
+      const width = container.clientWidth || 500;
+      const height = container.clientHeight || 350;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0f19);
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.set(4.6, 3.8, 5.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height);
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.target.set(0, 1.1, 0);
+      controls.minDistance = 2.2;
+      controls.maxDistance = 16;
+      controls.update();
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(5, 9, 6);
+      scene.add(dirLight);
+
+      // Ground plane & grid
+      const groundGeo = new THREE.PlaneGeometry(10, 10);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0x111827,
+        transparent: true,
+        opacity: 0.72,
+        side: THREE.DoubleSide
+      });
+      const groundPlane = new THREE.Mesh(groundGeo, groundMat);
+      groundPlane.rotation.x = -Math.PI / 2;
+      scene.add(groundPlane);
+
+      const gridHelper = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
+      gridHelper.position.y = 0.002;
+      scene.add(gridHelper);
+
+      // Particle at origin
+      const particleGeo = new THREE.SphereGeometry(0.11, 24, 24);
+      const particleMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.25,
+        roughness: 0.2
+      });
+      const particle = new THREE.Mesh(particleGeo, particleMat);
+      scene.add(particle);
+
+      // Cone of Friction (inverted cone: apex at origin, base ring at y = height)
+      const coneGeo = new THREE.ConeGeometry(1, 1, 64, 1, true);
+      // Shift & invert so apex is at (0,0,0) and base is at y=+1
+      coneGeo.rotateX(Math.PI);
+      coneGeo.translate(0, 0.5, 0);
+
+      const coneMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.20,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      coneMesh = new THREE.Mesh(coneGeo, coneMat);
+      scene.add(coneMesh);
+
+      // Top circular rim ring representing 360° limiting friction circle
+      const ringGeo = new THREE.TorusGeometry(1, 0.018, 12, 72);
+      ringGeo.rotateX(Math.PI / 2);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+      coneEdgeRing = new THREE.Mesh(ringGeo, ringMat);
+      scene.add(coneEdgeRing);
+
+      // Projection ring on the ground showing f_max radius
+      const gRingGeo = new THREE.RingGeometry(0.985, 1.015, 64);
+      gRingGeo.rotateX(-Math.PI / 2);
+      const gRingMat = new THREE.MeshBasicMaterial({
+        color: 0x475569,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.55
+      });
+      groundRing = new THREE.Mesh(gRingGeo, gRingMat);
+      groundRing.position.y = 0.005;
+      scene.add(groundRing);
+
+      // Vector Arrows emanating from origin
+      arrowR = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 2, 0x22d3ee, 0.24, 0.14);
+      arrowP = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1, 0xa855f7, 0.22, 0.13);
+      arrowF = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 0), 1, 0x10b981, 0.22, 0.13);
+      arrowRp = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 2, 0x10b981, 0.26, 0.15);
+
+      scene.add(arrowR, arrowP, arrowF, arrowRp);
+
+      // Resize observer for responsive canvas
+      const resizeObserver = new ResizeObserver(() => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+      resizeObserver.observe(container);
+    }
+
+    // --- Update 3D Scene ---
+    function updateThree(phys) {
+      if (!coneMesh) return;
+
+      const h = state.R * SCALE_3D;
+      const rCone = phys.fMax * SCALE_3D;
+      const phiRad = (state.phi * Math.PI) / 180;
+
+      // Update cone size & color
+      coneMesh.scale.set(Math.max(0.01, rCone), Math.max(0.01, h), Math.max(0.01, rCone));
+      coneMesh.material.color.setHex(phys.colorNum);
+      coneMesh.material.opacity = phys.regime === 'slipping' ? 0.26 : 0.19;
+
+      // Update top rim ring
+      coneEdgeRing.scale.set(Math.max(0.01, rCone), 1, Math.max(0.01, rCone));
+      coneEdgeRing.position.y = h;
+      coneEdgeRing.material.color.setHex(phys.colorNum);
+
+      // Update ground projection ring
+      groundRing.scale.set(Math.max(0.01, rCone), 1, Math.max(0.01, rCone));
+
+      // Push direction vector on XZ plane
+      const px = Math.cos(phiRad);
+      const pz = Math.sin(phiRad);
+
+      // Normal R (upward)
+      arrowR.setLength(Math.max(0.05, h), 0.24, 0.13);
+
+      // Applied force P
+      const pLen = state.P * SCALE_3D;
+      if (pLen > 0.01) {
+        arrowP.visible = true;
+        arrowP.setDirection(new THREE.Vector3(px, 0, pz));
+        arrowP.setLength(pLen, Math.min(0.24, pLen * 0.4), Math.min(0.14, pLen * 0.25));
+      } else {
+        arrowP.visible = false;
+      }
+
+      // Static friction f (opposing P)
+      const fLen = phys.f * SCALE_3D;
+      if (fLen > 0.01) {
+        arrowF.visible = true;
+        arrowF.setDirection(new THREE.Vector3(-px, 0, -pz));
+        arrowF.setLength(fLen, Math.min(0.24, fLen * 0.4), Math.min(0.14, fLen * 0.25));
+        arrowF.setColor(phys.colorNum);
+      } else {
+        arrowF.visible = false;
+      }
+
+      // Resultant Contact Force R' = R + f
+      const rpVec = new THREE.Vector3(-px * fLen, h, -pz * fLen);
+      const rpLen = rpVec.length();
+      arrowRp.setDirection(rpVec.clone().normalize());
+      arrowRp.setLength(Math.max(0.05, rpLen), 0.26, 0.15);
+      arrowRp.setColor(phys.colorNum);
+    }
+
+    // --- Helper for SVG Arc Path ---
+    function describeArc(cx, cy, radius, startAngleDeg, endAngleDeg) {
+      // 0 deg = straight up (negative Y in SVG)
+      const toRad = (d) => ((d - 90) * Math.PI) / 180;
+      const start = {
+        x: cx + radius * Math.cos(toRad(startAngleDeg)),
+        y: cy + radius * Math.sin(toRad(startAngleDeg))
+      };
+      const end = {
+        x: cx + radius * Math.cos(toRad(endAngleDeg)),
+        y: cy + radius * Math.sin(toRad(endAngleDeg))
+      };
+      const largeArc = Math.abs(endAngleDeg - startAngleDeg) <= 180 ? '0' : '1';
+      const sweep = endAngleDeg >= startAngleDeg ? '1' : '0';
+      return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${radius} ${radius} 0 ${largeArc} ${sweep} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+    }
+
+    // --- Update 2D SVG Free Body Diagram ---
+    function updateFBD(phys) {
+      const cx = 300;
+      const cy = 220;
+      const pxScale = 1.55; // pixels per Newton
+
+      const rPx = state.R * pxScale;
+      const pPx = Math.min(state.P * pxScale, 250);
+      const fPx = phys.f * pxScale;
+      const fMaxPx = Math.min(phys.fMax * pxScale, 250);
+
+      // Update colors
+      document.getElementById('arrowStatePath').setAttribute('fill', phys.colorHex);
+      const wedge = document.getElementById('fbdConeWedge');
+      const rim = document.getElementById('fbdConeRim');
+      wedge.setAttribute('points', `${cx},${cy} ${cx - fMaxPx},${cy - rPx} ${cx + fMaxPx},${cy - rPx}`);
+      wedge.setAttribute('fill', `${phys.colorHex}20`);
+      wedge.setAttribute('stroke', `${phys.colorHex}80`);
+
+      rim.setAttribute('x1', cx - fMaxPx);
+      rim.setAttribute('x2', cx + fMaxPx);
+      rim.setAttribute('y1', cy - rPx);
+      rim.setAttribute('y2', cy - rPx);
+      rim.setAttribute('stroke', `${phys.colorHex}99`);
+
+      // Projection dashed box for R' = R + f
+      const projV = document.getElementById('fbdProjV');
+      const projH = document.getElementById('fbdProjH');
+      projV.setAttribute('x1', cx - fPx);
+      projV.setAttribute('x2', cx - fPx);
+      projV.setAttribute('y1', cy);
+      projV.setAttribute('y2', cy - rPx);
+      projH.setAttribute('x1', cx);
+      projH.setAttribute('x2', cx - fPx);
+      projH.setAttribute('y1', cy - rPx);
+      projH.setAttribute('y2', cy - rPx);
+
+      // Weight W (downward, clamped slightly so it stays inside viewBox)
+      const wPx = Math.min(rPx, 145);
+      document.getElementById('vecW').setAttribute('y2', cy + wPx);
+      document.getElementById('lblW').setAttribute('y', cy + wPx - 4);
+
+      // Normal Reaction R (upward)
+      document.getElementById('vecR').setAttribute('y2', cy - rPx);
+      document.getElementById('lblR').setAttribute('y', cy - rPx + 8);
+
+      // Applied Force P (rightward)
+      const vecP = document.getElementById('vecP');
+      const lblP = document.getElementById('lblP');
+      vecP.setAttribute('x2', cx + pPx);
+      vecP.setAttribute('opacity', state.P > 0.1 ? '1' : '0');
+      lblP.setAttribute('x', Math.min(cx + pPx + 8, 565));
+      lblP.setAttribute('opacity', state.P > 0.1 ? '1' : '0');
+
+      // Static Friction f (leftward)
+      const vecF = document.getElementById('vecF');
+      const lblF = document.getElementById('lblF');
+      vecF.setAttribute('x2', cx - fPx);
+      vecF.setAttribute('stroke', phys.colorHex);
+      vecF.setAttribute('opacity', phys.f > 0.1 ? '1' : '0');
+      lblF.setAttribute('x', Math.max(cx - fPx - 8, 28));
+      lblF.setAttribute('fill', phys.colorHex);
+      lblF.setAttribute('opacity', phys.f > 0.1 ? '1' : '0');
+
+      // Resultant R'
+      const vecRp = document.getElementById('vecRp');
+      const lblRp = document.getElementById('lblRp');
+      vecRp.setAttribute('x2', cx - fPx);
+      vecRp.setAttribute('y2', cy - rPx);
+      vecRp.setAttribute('stroke', phys.colorHex);
+      lblRp.setAttribute('x', Math.max(cx - fPx - 8, 28));
+      lblRp.setAttribute('y', Math.max(cy - rPx - 8, 24));
+      lblRp.setAttribute('fill', phys.colorHex);
+
+      // Slipping banner inside FBD (main R' stays locked on cone boundary)
+      const slipBanner = document.getElementById('fbdSlipBanner');
+      slipBanner.setAttribute('opacity', phys.regime === 'slipping' ? '1' : '0');
+
+      // Limiting angle λ arc (right side of normal)
+      const arcRadL = Math.max(36, Math.min(68, rPx * 0.55));
+      document.getElementById('fbdLambdaArc').setAttribute('d', describeArc(cx, cy, arcRadL, 0, phys.lambdaDeg));
+      const lMidRad = ((phys.lambdaDeg * 0.5 - 90) * Math.PI) / 180;
+      document.getElementById('fbdLambdaLabel').setAttribute('x', cx + (arcRadL + 14) * Math.cos(lMidRad));
+      document.getElementById('fbdLambdaLabel').setAttribute('y', cy + (arcRadL + 14) * Math.sin(lMidRad) + 4);
+
+      // Actual tilt angle θ arc (left side of normal)
+      const thetaArc = document.getElementById('fbdThetaArc');
+      const thetaLbl = document.getElementById('fbdThetaLabel');
+      if (phys.thetaDeg > 0.6) {
+        const arcRadT = Math.max(28, Math.min(54, rPx * 0.44));
+        thetaArc.setAttribute('d', describeArc(cx, cy, arcRadT, -phys.thetaDeg, 0));
+        thetaArc.setAttribute('stroke', phys.colorHex);
+        thetaArc.setAttribute('opacity', '1');
+        const tMidRad = ((-phys.thetaDeg * 0.5 - 90) * Math.PI) / 180;
+        thetaLbl.setAttribute('x', cx + (arcRadT + 14) * Math.cos(tMidRad));
+        thetaLbl.setAttribute('y', cy + (arcRadT + 14) * Math.sin(tMidRad) + 4);
+        thetaLbl.setAttribute('fill', phys.colorHex);
+        thetaLbl.setAttribute('opacity', '1');
+      } else {
+        thetaArc.setAttribute('opacity', '0');
+        thetaLbl.setAttribute('opacity', '0');
+      }
+
+      fbdPhiLabel.textContent = `${Math.round(state.phi)}°`;
+    }
+
+    // --- Update UI Readouts & KaTeX ---
+    function updateAll() {
+      const phys = computePhysics();
+
+      // Slider numeric labels
+      valR.textContent = `${state.R} N`;
+      valP.textContent = `${state.P.toFixed(1)} N`;
+      valMu.textContent = state.mu.toFixed(2);
+      valPhi.textContent = `${Math.round(state.phi)}°`;
+
+      // Status badge styling
+      statusText.textContent = phys.label;
+      statusBadge.style.color = phys.colorHex;
+      statusBadge.style.borderColor = `${phys.colorHex}66`;
+      statusBadge.style.backgroundColor = `${phys.colorHex}1f`;
+      statusDot.style.backgroundColor = phys.colorHex;
+
+      // Update legend bars
+      legendF.style.color = phys.colorHex;
+      legendFBar.style.backgroundColor = phys.colorHex;
+      legendRp.style.color = phys.colorHex;
+      legendRpBar.style.backgroundColor = phys.colorHex;
+
+      // KaTeX equations
+      renderMath(eqFmax, `f_{\\max} = \\mu R = ${phys.fMax.toFixed(1)}\\,\\text{N}`);
+      renderMath(eqF, `f = \\min(P, f_{\\max}) = ${phys.f.toFixed(1)}\\,\\text{N}`);
+      renderMath(eqRp, `R' = \\sqrt{R^2 + f^2} = ${phys.Rp.toFixed(1)}\\,\\text{N}`);
+      renderMath(eqAngle, `\\theta = ${phys.thetaDeg.toFixed(1)}^\\circ \\;\\text{vs}\\; \\lambda = ${phys.lambdaDeg.toFixed(1)}^\\circ`);
+
+      updateThree(phys);
+      updateFBD(phys);
+    }
+
+    // --- Event Listeners ---
+    sliderR.addEventListener('input', (e) => { state.R = parseFloat(e.target.value); updateAll(); });
+    sliderP.addEventListener('input', (e) => { state.P = parseFloat(e.target.value); updateAll(); });
+    sliderMu.addEventListener('input', (e) => { state.mu = parseFloat(e.target.value); updateAll(); });
+    sliderPhi.addEventListener('input', (e) => { state.phi = parseFloat(e.target.value); updateAll(); });
+
+    btnStatic.addEventListener('click', () => {
+      state.R = 50; state.mu = 0.60; state.P = 18;
+      sliderR.value = state.R; sliderMu.value = state.mu; sliderP.value = state.P;
+      updateAll();
+    });
+
+    btnLimiting.addEventListener('click', () => {
+      state.R = 50; state.mu = 0.50; state.P = 25;
+      sliderR.value = state.R; sliderMu.value = state.mu; sliderP.value = state.P;
+      updateAll();
+    });
+
+    btnSlipping.addEventListener('click', () => {
+      state.R = 50; state.mu = 0.40; state.P = 38;
+      sliderR.value = state.R; sliderMu.value = state.mu; sliderP.value = state.P;
+      updateAll();
+    });
+
+    btnAutoSweep.addEventListener('click', () => {
+      state.autoSweep = !state.autoSweep;
+      if (state.autoSweep) {
+        btnAutoSweep.textContent = 'Stop Sweep';
+        btnAutoSweep.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+      } else {
+        btnAutoSweep.textContent = 'Auto-Sweep';
+        btnAutoSweep.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+      }
+    });
+
+    btnResetView.addEventListener('click', () => {
+      camera.position.set(4.6, 3.8, 5.2);
+      controls.target.set(0, 1.1, 0);
+      controls.update();
+    });
+
+    // --- Animation Loop ---
+    function animate() {
+      requestAnimationFrame(animate);
+      if (state.autoSweep) {
+        state.phi = (state.phi + 0.7) % 360;
+        sliderPhi.value = Math.round(state.phi);
+        updateAll();
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Boot everything on window load
+    window.onload = function () {
+      renderStaticLabels();
+      initThree();
+      updateAll();
+      animate();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometric Proof: d/dx(√x) = 1 / (2√x)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Sleek custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-blue::-webkit-slider-thumb { background-color: #2563eb; }
+    input[type="range"].slider-amber::-webkit-slider-thumb { background-color: #d97706; }
+
+    /* Compact custom scrollbar fallback for tiny screens */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased lg:h-screen lg:overflow-hidden flex flex-col select-none">
+
+  <!-- Compact Header Bar -->
+  <header class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs">
+        √x
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+          Geometric Proof: $\frac{d}{dx}(\sqrt{x}) = \frac{1}{2\sqrt{x}}$
+        </h1>
+        <p class="text-[11px] text-slate-500 hidden sm:block">
+          Square area expansion: $(\sqrt{x} + d\sqrt{x})^2 = x + dx \implies dx = 2\sqrt{x}\cdot d\sqrt{x} + (d\sqrt{x})^2$
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Action Controls -->
+    <div class="flex items-center gap-2">
+      <button id="btn-toggle-plot" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer" title="Toggle d√x vs (d√x)² decay chart">
+        <span class="w-2 h-2 rounded-full bg-sky-500" id="plot-dot"></span>
+        <span>Decay Plot: ON</span>
+      </button>
+      <button id="btn-separate-mode" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition flex items-center gap-1.5 cursor-pointer">
+        <span id="separate-btn-text">Separate Strips: OFF</span>
+      </button>
+      <button id="btn-animate-limit" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        <span id="animate-btn-text">Limit $dx \to 0$</span>
+      </button>
+      <button id="btn-reset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Single-Screen Workspace (100vh on desktop) -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+
+    <!-- LEFT/CENTER STAGE (~58%): Interactive Geometric Diagram & Decay Inset -->
+    <section class="flex-1 flex flex-col p-3 lg:p-3.5 min-h-[400px] lg:min-h-0 relative">
+      <div id="canvas-wrapper" class="flex-1 bg-slate-900 rounded-xl border border-slate-800 shadow-sm relative overflow-hidden flex flex-col">
+
+        <!-- Top Filter / Highlight Pills -->
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto bg-slate-900/85 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-slate-700/80 shadow-md">
+            <button data-highlight="all" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-900 transition cursor-pointer">
+              All Pieces
+            </button>
+            <button data-highlight="core" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-blue-500"></span> Core ($x$)
+            </button>
+            <button data-highlight="strips" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-400/20 text-amber-200 border border-amber-400/40 hover:bg-amber-400/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-yellow-400"></span> 2 Strips ($2\sqrt{x}\cdot d\sqrt{x}$)
+            </button>
+            <button data-highlight="corner" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-rose-500"></span> Corner $(d\sqrt{x})^2$
+            </button>
+          </div>
+
+          <div id="drag-hint" class="hidden xl:flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-lg text-[11px]">
+            <span>💡 Drag square edges or toggle "Separate Strips"</span>
+          </div>
+        </div>
+
+        <!-- Main Interactive HTML5 Canvas -->
+        <canvas id="geom-canvas" class="w-full h-full block touch-none"></canvas>
+
+        <!-- Bottom-Left Quick View Switcher -->
+        <div class="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 bg-slate-900/85 backdrop-blur-xs p-1 rounded-lg border border-slate-700/80">
+          <button id="mode-assembled" class="px-2.5 py-1 text-[10.5px] font-semibold bg-indigo-600 text-white rounded transition cursor-pointer">1. Square View</button>
+          <button id="mode-grouped" class="px-2.5 py-1 text-[10.5px] font-semibold text-slate-300 hover:bg-slate-700 rounded transition cursor-pointer">2. Grouped Strips View</button>
+        </div>
+
+        <!-- Bottom-Right Inset: Blue Grid Infinitesimal Decay Chart (d√x vs (d√x)²) -->
+        <div id="inset-plot-card" class="absolute bottom-3 right-3 z-10 w-[230px] sm:w-[260px] bg-sky-50/95 backdrop-blur-xs rounded-xl border border-sky-300 shadow-lg p-2.5 transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10.5px] font-bold text-sky-950 tracking-tight">Decay Rate: $d\sqrt{x}$ vs $(d\sqrt{x})^2$</span>
+            <span id="inset-u-badge" class="font-mono text-[10px] font-bold px-1.5 py-0.2 bg-sky-200 text-sky-950 rounded">u=0.35</span>
+          </div>
+          <div class="w-full h-[112px] relative rounded-lg overflow-hidden border border-sky-300 bg-[#8ecae6]/35">
+            <canvas id="decay-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[9.5px] font-mono font-semibold text-sky-950">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-blue-700 inline-block"></span>$u = d\sqrt{x}$ (Linear)</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-rose-600 inline-block"></span>$u^2 = (d\sqrt{x})^2$ (Corner)</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL (~42%): Sliders, Live Readouts, & Step-by-Step Algebra -->
+    <aside class="w-full lg:w-[450px] xl:w-[495px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col justify-between p-3 lg:p-3.5 gap-2.5 lg:overflow-y-auto">
+
+      <!-- 1. Precision Parameter Controls -->
+      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90 space-y-2 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Base Area x -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-x" class="text-[11.5px] font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                Square Area $x$
+              </label>
+              <span id="val-x" class="font-mono text-[11px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">4.00</span>
+            </div>
+            <input id="slider-x" type="range" min="1.00" max="12.00" step="0.05" value="4.00" class="w-full slider-blue" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+              <span>Side $\sqrt{x}$:</span>
+              <span id="val-sqrtx" class="font-bold text-slate-700">2.0000</span>
+            </div>
+          </div>
+
+          <!-- Added Area dx -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-dx" class="text-[11.5px] font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                Added Area $dx$
+              </label>
+              <span id="val-dx" class="font-mono text-[11px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">1.50</span>
+            </div>
+            <input id="slider-dx" type="range" min="0.005" max="4.50" step="0.005" value="1.50" class="w-full slider-amber" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+              <span>Strip width $d\sqrt{x}$:</span>
+              <span id="val-dsqrtx" class="font-bold text-rose-600">0.3452</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Live Area Decomposition & Derivative Cards -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <!-- Core Square x -->
+        <div class="bg-blue-50/75 border border-blue-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-blue-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span>Core Square
+            </span>
+            <span class="font-mono text-[10.5px] font-semibold text-blue-700">$(\sqrt{x})^2$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="area-core" class="font-mono text-sm font-bold text-blue-900">4.0000</span>
+            <span class="text-[10px] text-blue-600 font-medium">Area $= x$</span>
+          </div>
+        </div>
+
+        <!-- Two Side Strips 2 * sqrt(x) * d(sqrt(x)) -->
+        <div class="bg-amber-50/85 border border-amber-300 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-yellow-400 border border-amber-500 inline-block"></span>2 Side Strips
+            </span>
+            <span class="font-mono text-[10px] font-semibold text-amber-800">$2\sqrt{x}\cdot d\sqrt{x}$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="area-strips" class="font-mono text-sm font-bold text-amber-900">1.3808</span>
+            <span id="pct-strips" class="font-mono text-[10px] font-semibold text-amber-800 bg-amber-200/70 px-1 rounded">92.1% of dx</span>
+          </div>
+        </div>
+
+        <!-- Corner Square (d(sqrt(x)))^2 -->
+        <div class="bg-rose-50/80 border border-rose-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-rose-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>Corner Square
+            </span>
+            <span class="font-mono text-[10px] font-semibold text-rose-700">$(d\sqrt{x})^2$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="area-corner" class="font-mono text-sm font-bold text-rose-800">0.1192</span>
+            <span id="pct-corner" class="font-mono text-[10px] font-semibold text-rose-700 bg-rose-100 px-1 rounded">7.9% of dx</span>
+          </div>
+        </div>
+
+        <!-- Secant Slope vs Exact Derivative -->
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-indigo-950">Ratio vs. Exact</span>
+            <span class="font-mono text-[10px] font-semibold text-indigo-700">$\frac{d\sqrt{x}}{dx}$ vs $\frac{1}{2\sqrt{x}}$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5 font-mono text-xs">
+            <span id="num-secant" class="font-bold text-indigo-700">0.2301</span>
+            <span class="text-slate-400">vs</span>
+            <span id="num-exact" class="font-bold text-emerald-700">0.2500</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Step-by-Step Algebraic Proof -->
+      <div class="flex-1 bg-slate-50 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between min-h-0">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1 mb-1">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Step-by-Step Derivation</h2>
+          <span id="limit-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+            Finite $dx = 1.50$
+          </span>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-700 overflow-y-auto pr-0.5">
+          <!-- Step 1 -->
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span>Square Area Expansion</span>
+            </div>
+            <p class="mt-0.5 text-[11px] text-slate-600">
+              A square of side $\sqrt{x}$ has area $x$. Increasing side length by $d\sqrt{x}$ adds total area $dx$:
+            </p>
+            <div class="mt-1 text-center font-medium text-slate-800 bg-slate-50 py-1 px-1.5 rounded text-[11px]">
+              $dx = 2\sqrt{x} \cdot d\sqrt{x} + (d\sqrt{x})^2$
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span>Divide Both Sides by $dx$</span>
+            </div>
+            <div class="mt-1 text-center font-medium text-slate-800 bg-slate-50 py-1 px-1.5 rounded text-[11px]">
+              $1 = 2\sqrt{x} \cdot \frac{d\sqrt{x}}{dx} + \frac{(d\sqrt{x})^2}{dx}$
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-2 rounded-lg bg-rose-50/60 border border-rose-200/90">
+            <div class="font-semibold text-rose-950 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-rose-200 text-rose-900 text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+              <span>Infinitesimal Corner Vanishes as $dx \to 0$</span>
+            </div>
+            <p class="mt-0.5 text-[11px] leading-snug text-rose-900/90">
+              Since $(d\sqrt{x})^2 \propto (dx)^2$, the corner ratio $\frac{(d\sqrt{x})^2}{dx} \to 0$ faster than $dx$.
+            </p>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="p-2 rounded-lg bg-indigo-50/80 border border-indigo-200">
+            <div class="font-semibold text-indigo-950 flex items-center justify-between text-[11.5px]">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">4</span>
+                <span>Solve for $\frac{d\sqrt{x}}{dx}$</span>
+              </div>
+              <span class="text-[10px] font-mono text-indigo-700">$1 = 2\sqrt{x}\frac{d\sqrt{x}}{dx}$</span>
+            </div>
+            <div class="mt-1 text-center font-bold text-indigo-950 bg-white/95 py-1 rounded border border-indigo-100 text-[12px]">
+              $\frac{d(\sqrt{x})}{dx} = \frac{1}{2\sqrt{x}}$
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // STATE & CONFIGURATION
+      // =========================================================================
+      const state = {
+        x: 4.00,
+        dx: 1.50,
+        separateProgress: 0.0, // 0 = assembled square, 1 = separated strips + dashed box
+        targetSeparate: 0.0,
+        highlight: 'all',      // 'all' | 'core' | 'strips' | 'corner'
+        showPlot: true,
+        dragging: null,        // 'core' | 'strip' | null
+        hovering: null,        // 'core' | 'strip' | null
+        animatingLimit: false,
+        limitAnimId: null,
+        morphAnimId: null
+      };
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const geomCanvas = document.getElementById('geom-canvas');
+      const gCtx = geomCanvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvas-wrapper');
+
+      const decayCanvas = document.getElementById('decay-canvas');
+      const dCtx = decayCanvas.getContext('2d');
+      const insetPlotCard = document.getElementById('inset-plot-card');
+      const insetUBadge = document.getElementById('inset-u-badge');
+
+      const sliderX = document.getElementById('slider-x');
+      const sliderDx = document.getElementById('slider-dx');
+      const valX = document.getElementById('val-x');
+      const valDx = document.getElementById('val-dx');
+      const valSqrtX = document.getElementById('val-sqrtx');
+      const valDSqrtX = document.getElementById('val-dsqrtx');
+
+      const areaCore = document.getElementById('area-core');
+      const areaStrips = document.getElementById('area-strips');
+      const areaCorner = document.getElementById('area-corner');
+      const pctStrips = document.getElementById('pct-strips');
+      const pctCorner = document.getElementById('pct-corner');
+      const numSecant = document.getElementById('num-secant');
+      const numExact = document.getElementById('num-exact');
+      const limitBadge = document.getElementById('limit-badge');
+
+      const btnTogglePlot = document.getElementById('btn-toggle-plot');
+      const plotDot = document.getElementById('plot-dot');
+      const btnSeparateMode = document.getElementById('btn-separate-mode');
+      const separateBtnText = document.getElementById('separate-btn-text');
+      const btnAnimateLimit = document.getElementById('btn-animate-limit');
+      const animateBtnText = document.getElementById('animate-btn-text');
+      const btnReset = document.getElementById('btn-reset');
+      const modeAssembled = document.getElementById('mode-assembled');
+      const modeGrouped = document.getElementById('mode-grouped');
+      const regionPills = document.querySelectorAll('.region-pill');
+
+      // =========================================================================
+      // DRAWING HELPERS (Curly Braces & Labels)
+      // =========================================================================
+      function drawHorizontalBrace(ctx, x1, x2, y, height, pointDown, color, label) {
+        const span = Math.abs(x2 - x1);
+        if (span < 6) return;
+        const midX = (x1 + x2) / 2;
+        const dir = pointDown ? 1 : -1;
+        const tipY = y + dir * height;
+        const shoulderY = y + dir * (height * 0.45);
+        const r = Math.min(6, span / 4, height * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.quadraticCurveTo(x1, shoulderY, x1 + r, shoulderY);
+        ctx.lineTo(midX - r, shoulderY);
+        ctx.quadraticCurveTo(midX, shoulderY, midX, tipY);
+        ctx.quadraticCurveTo(midX, shoulderY, midX + r, shoulderY);
+        ctx.lineTo(x2 - r, shoulderY);
+        ctx.quadraticCurveTo(x2, shoulderY, x2, y);
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = pointDown ? 'top' : 'bottom';
+          ctx.fillText(label, midX, tipY + dir * 4);
+        }
+        ctx.restore();
+      }
+
+      function drawVerticalBrace(ctx, yTop, yBottom, x, width, pointRight, color, label) {
+        const span = Math.abs(yBottom - yTop);
+        if (span < 6) return;
+        const midY = (yTop + yBottom) / 2;
+        const dir = pointRight ? 1 : -1;
+        const tipX = x + dir * width;
+        const shoulderX = x + dir * (width * 0.45);
+        const r = Math.min(6, span / 4, width * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.quadraticCurveTo(shoulderX, yTop, shoulderX, yTop + r);
+        ctx.lineTo(shoulderX, midY - r);
+        ctx.quadraticCurveTo(shoulderX, midY, tipX, midY);
+        ctx.quadraticCurveTo(shoulderX, midY, shoulderX, midY + r);
+        ctx.lineTo(shoulderX, yBottom - r);
+        ctx.quadraticCurveTo(shoulderX, yBottom, x, yBottom);
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textAlign = pointRight ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, tipX + dir * 5, midY);
+        }
+        ctx.restore();
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      // =========================================================================
+      // MAIN GEOMETRIC STAGE RENDERER
+      // =========================================================================
+      function getStageGeometry() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = geomCanvas.width / dpr;
+        const h = geomCanvas.height / dpr;
+
+        const sqrtX = Math.sqrt(state.x);
+        const dSqrtX = Math.sqrt(state.x + state.dx) - sqrtX;
+        const totalSide = sqrtX + dSqrtX;
+
+        // Scale so max side (sqrt(16.5) ≈ 4.06) fits comfortably with room for labels & inset
+        const availW = w - (state.showPlot && w > 640 ? 275 : 130);
+        const availH = h - 135;
+        const pxPerUnit = Math.max(36, Math.min(availW, availH) / 4.25);
+
+        const corePx = sqrtX * pxPerUnit;
+        const stripPx = Math.max(2.5, dSqrtX * pxPerUnit);
+
+        // Origin for Assembled Square View
+        const asmLeft = Math.max(68, (availW - (corePx + stripPx)) / 2 + 25);
+        const asmTop = Math.max(76, (h - (corePx + stripPx)) / 2 + 6);
+
+        return {
+          w, h, pxPerUnit, sqrtX, dSqrtX,
+          corePx, stripPx, asmLeft, asmTop
+        };
+      }
+
+      function renderGeometry() {
+        const g = getStageGeometry();
+        const t = easeInOutCubic(state.separateProgress);
+        const hl = state.highlight;
+        const alphaFor = (region) => (hl === 'all' || hl === region) ? 1 : 0.16;
+
+        gCtx.clearRect(0, 0, g.w, g.h);
+
+        // Subtle studio radial background
+        const grad = gCtx.createRadialGradient(g.w * 0.42, g.h * 0.46, 20, g.w * 0.45, g.h * 0.5, Math.max(g.w, g.h) * 0.75);
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(1, '#0f172a');
+        gCtx.fillStyle = grad;
+        gCtx.fillRect(0, 0, g.w, g.h);
+
+        // Subtle engineering grid
+        gCtx.save();
+        gCtx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        gCtx.lineWidth = 1;
+        const gridStep = 28;
+        for (let gx = 0; gx < g.w; gx += gridStep) {
+          gCtx.beginPath();
+          gCtx.moveTo(gx, 0);
+          gCtx.lineTo(gx, g.h);
+          gCtx.stroke();
+        }
+        for (let gy = 0; gy < g.h; gy += gridStep) {
+          gCtx.beginPath();
+          gCtx.moveTo(0, gy);
+          gCtx.lineTo(g.w, gy);
+          gCtx.stroke();
+        }
+        gCtx.restore();
+
+        // ---------------------------------------------------------------------
+        // ASSEMBLED POSITIONS (t = 0)
+        // ---------------------------------------------------------------------
+        const gapAsm = 4; // Crisp visual gap between pieces like the reference diagram
+        const coreAsm = { x: g.asmLeft, y: g.asmTop, w: g.corePx, h: g.corePx };
+        const rightAsm = { x: g.asmLeft + g.corePx + gapAsm, y: g.asmTop, w: g.stripPx, h: g.corePx };
+        const botAsm = { x: g.asmLeft, y: g.asmTop + g.corePx + gapAsm, w: g.corePx, h: g.stripPx };
+        const cornerAsm = { x: g.asmLeft + g.corePx + gapAsm, y: g.asmTop + g.corePx + gapAsm, w: g.stripPx, h: g.stripPx };
+
+        // ---------------------------------------------------------------------
+        // SEPARATED / GROUPED STRIPS POSITIONS (t = 1)
+        // Matches the 2nd panel of the user's diagram:
+        // Two vertical yellow strips side-by-side inside a dashed box with "+",
+        // and the tiny corner square d√x × d√x isolated to the right!
+        // ---------------------------------------------------------------------
+        const stripHGroup = Math.min(g.corePx, g.h - 175);
+        const stripWGroup = Math.max(6, g.stripPx);
+        const betweenStrips = Math.max(54, Math.min(96, stripWGroup * 2 + 44));
+
+        const groupBoxW = stripWGroup * 2 + betweenStrips + 56;
+        const groupBoxH = stripHGroup + 44;
+        const groupBoxX = Math.max(46, (g.w - (g.showPlot && g.w > 640 ? 270 : 40) - (groupBoxW + stripWGroup + 75)) / 2 + 24);
+        const groupBoxY = Math.max(76, (g.h - groupBoxH) / 2 - 6);
+
+        const strip1Grp = {
+          x: groupBoxX + 28,
+          y: groupBoxY + 22,
+          w: stripWGroup,
+          h: stripHGroup
+        };
+        const strip2Grp = {
+          x: groupBoxX + 28 + stripWGroup + betweenStrips,
+          y: groupBoxY + 22,
+          w: stripWGroup,
+          h: stripHGroup
+        };
+        const cornerGrp = {
+          x: groupBoxX + groupBoxW + 34,
+          y: groupBoxY + groupBoxH * 0.42,
+          w: stripWGroup,
+          h: stripWGroup
+        };
+
+        // ---------------------------------------------------------------------
+        // 1. Draw Blue Core Square (fades out smoothly as t -> 1)
+        // ---------------------------------------------------------------------
+        if (t < 0.98) {
+          gCtx.save();
+          gCtx.globalAlpha = (1 - t) * alphaFor('core');
+          gCtx.fillStyle = '#60a5fa'; // Crisp sky-blue matching diagram's blue square
+          gCtx.fillRect(coreAsm.x, coreAsm.y, coreAsm.w, coreAsm.h);
+
+          gCtx.strokeStyle = '#93c5fd';
+          gCtx.lineWidth = 1.6;
+          gCtx.strokeRect(coreAsm.x, coreAsm.y, coreAsm.w, coreAsm.h);
+
+          // Center "Area = x" label
+          gCtx.fillStyle = '#0f172a';
+          gCtx.font = '700 18px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillText(`x = ${state.x.toFixed(2)}`, coreAsm.x + coreAsm.w / 2, coreAsm.y + coreAsm.h / 2 - 9);
+          gCtx.font = '600 11px "Inter", sans-serif';
+          gCtx.fillStyle = '#1e3a8a';
+          gCtx.fillText('(√x)² = x', coreAsm.x + coreAsm.w / 2, coreAsm.y + coreAsm.h / 2 + 11);
+
+          // Top & Left curly braces for √x
+          if (t < 0.25) {
+            drawHorizontalBrace(gCtx, coreAsm.x, coreAsm.x + coreAsm.w, coreAsm.y - 6, 11, false, '#93c5fd', `√x = ${g.sqrtX.toFixed(2)}`);
+            drawVerticalBrace(gCtx, coreAsm.y, coreAsm.y + coreAsm.h, coreAsm.x - 6, 11, false, '#93c5fd', `√x`);
+          }
+          gCtx.restore();
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. Draw Dashed Grouping Container when Separating (t > 0.15)
+        // ---------------------------------------------------------------------
+        if (t > 0.15) {
+          const boxAlpha = Math.min(1, (t - 0.15) / 0.85);
+          gCtx.save();
+          gCtx.globalAlpha = boxAlpha * alphaFor('strips');
+          gCtx.strokeStyle = '#e2e8f0';
+          gCtx.lineWidth = 2;
+          gCtx.setLineDash([7, 6]);
+          gCtx.beginPath();
+          gCtx.roundRect(groupBoxX, groupBoxY, groupBoxW, groupBoxH, 24);
+          gCtx.stroke();
+          gCtx.setLineDash([]);
+
+          // Plus sign "+" between the two strips
+          const plusX = (strip1Grp.x + strip1Grp.w + strip2Grp.x) / 2;
+          const plusY = groupBoxY + groupBoxH / 2;
+          gCtx.fillStyle = '#f8fafc';
+          gCtx.font = '700 28px "Inter", sans-serif';
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillText('+', plusX, plusY);
+
+          // Label below dashed box: 2√x · d√x
+          gCtx.fillStyle = '#fde047';
+          gCtx.font = '700 14px "JetBrains Mono", monospace';
+          gCtx.fillText(`2√x · d√x = ${(2 * g.sqrtX * g.dSqrtX).toFixed(4)}`, groupBoxX + groupBoxW / 2, groupBoxY + groupBoxH + 20);
+          gCtx.restore();
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. Draw Right Yellow Strip (interpolates from rightAsm to strip2Grp)
+        // ---------------------------------------------------------------------
+        const rStrip = {
+          x: lerp(rightAsm.x, strip2Grp.x, t),
+          y: lerp(rightAsm.y, strip2Grp.y, t),
+          w: lerp(rightAsm.w, strip2Grp.w, t),
+          h: lerp(rightAsm.h, strip2Grp.h, t)
+        };
+
+        gCtx.save();
+        gCtx.globalAlpha = alphaFor('strips');
+        gCtx.fillStyle = '#facc15'; // Vivid yellow matching user's diagram
+        gCtx.fillRect(rStrip.x, rStrip.y, rStrip.w, rStrip.h);
+        gCtx.strokeStyle = '#fef08a';
+        gCtx.lineWidth = 1.4;
+        gCtx.strokeRect(rStrip.x, rStrip.y, rStrip.w, rStrip.h);
+
+        // Labels for right strip in Assembled Mode
+        if (t < 0.25) {
+          if (rStrip.w >= 10) {
+            drawHorizontalBrace(gCtx, rStrip.x, rStrip.x + rStrip.w, rStrip.y - 6, 9, false, '#f87171', `d√x=${g.dSqrtX.toFixed(3)}`);
+          } else {
+            gCtx.fillStyle = '#f87171';
+            gCtx.font = '700 11px "JetBrains Mono", monospace';
+            gCtx.textAlign = 'left';
+            gCtx.fillText(`d√x=${g.dSqrtX.toFixed(3)}`, rStrip.x, rStrip.y - 10);
+          }
+
+          // Area label to the right of the vertical yellow strip: √x · d√x
+          gCtx.fillStyle = '#fde047';
+          gCtx.font = '700 12px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'left';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillText(`√x · d√x`, rStrip.x + rStrip.w + 10, rStrip.y + rStrip.h / 2 - 7);
+          gCtx.fillStyle = '#cbd5e1';
+          gCtx.font = '500 10.5px "JetBrains Mono", monospace';
+          gCtx.fillText(`= ${(g.sqrtX * g.dSqrtX).toFixed(4)}`, rStrip.x + rStrip.w + 10, rStrip.y + rStrip.h / 2 + 8);
+        }
+        gCtx.restore();
+
+        // ---------------------------------------------------------------------
+        // 4. Draw Bottom Yellow Strip (rotates smoothly into vertical strip1Grp)
+        // ---------------------------------------------------------------------
+        gCtx.save();
+        gCtx.globalAlpha = alphaFor('strips');
+        if (t < 0.02) {
+          gCtx.fillStyle = '#facc15';
+          gCtx.fillRect(botAsm.x, botAsm.y, botAsm.w, botAsm.h);
+          gCtx.strokeStyle = '#fef08a';
+          gCtx.lineWidth = 1.4;
+          gCtx.strokeRect(botAsm.x, botAsm.y, botAsm.w, botAsm.h);
+
+          // Left brace for d√x height
+          if (botAsm.h >= 8) {
+            drawVerticalBrace(gCtx, botAsm.y, botAsm.y + botAsm.h, botAsm.x - 6, 9, false, '#f87171', `d√x`);
+          } else {
+            gCtx.fillStyle = '#f87171';
+            gCtx.font = '700 11px "JetBrains Mono", monospace';
+            gCtx.textAlign = 'right';
+            gCtx.textBaseline = 'middle';
+            gCtx.fillText(`d√x`, botAsm.x - 10, botAsm.y + botAsm.h / 2);
+          }
+
+          // Bottom area label: √x · d√x
+          gCtx.fillStyle = '#fde047';
+          gCtx.font = '700 12px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'top';
+          gCtx.fillText(`√x · d√x = ${(g.sqrtX * g.dSqrtX).toFixed(4)}`, botAsm.x + botAsm.w / 2, botAsm.y + botAsm.h + 8);
+        } else {
+          // Smoothly rotate -90 degrees around its center while translating to strip1Grp
+          const cx0 = botAsm.x + botAsm.w / 2;
+          const cy0 = botAsm.y + botAsm.h / 2;
+          const cx1 = strip1Grp.x + strip1Grp.w / 2;
+          const cy1 = strip1Grp.y + strip1Grp.h / 2;
+
+          const curCx = lerp(cx0, cx1, t);
+          const curCy = lerp(cy0, cy1, t);
+          const curLen = lerp(botAsm.w, strip1Grp.h, t);
+          const curThick = lerp(botAsm.h, strip1Grp.w, t);
+          const angle = lerp(0, -Math.PI / 2, t);
+
+          gCtx.translate(curCx, curCy);
+          gCtx.rotate(angle);
+          gCtx.fillStyle = '#facc15';
+          gCtx.fillRect(-curLen / 2, -curThick / 2, curLen, curThick);
+          gCtx.strokeStyle = '#fef08a';
+          gCtx.lineWidth = 1.4;
+          gCtx.strokeRect(-curLen / 2, -curThick / 2, curLen, curThick);
+        }
+        gCtx.restore();
+
+        // ---------------------------------------------------------------------
+        // 5. Draw Tiny Corner Square (d√x × d√x)
+        // ---------------------------------------------------------------------
+        const cSq = {
+          x: lerp(cornerAsm.x, cornerGrp.x, t),
+          y: lerp(cornerAsm.y, cornerGrp.y, t),
+          w: lerp(cornerAsm.w, cornerGrp.w, t),
+          h: lerp(cornerAsm.h, cornerGrp.h, t)
+        };
+
+        gCtx.save();
+        gCtx.globalAlpha = alphaFor('corner');
+        gCtx.fillStyle = '#fb7185'; // Rose-coral highlight to distinguish corner square clearly
+        gCtx.fillRect(cSq.x, cSq.y, cSq.w, cSq.h);
+        gCtx.strokeStyle = '#ffe4e6';
+        gCtx.lineWidth = 1.4;
+        gCtx.strokeRect(cSq.x, cSq.y, cSq.w, cSq.h);
+
+        // Corner Square Dimensions & Area Callout
+        if (t > 0.65) {
+          gCtx.fillStyle = '#fda4af';
+          gCtx.font = '700 12px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'bottom';
+          gCtx.fillText(`d√x`, cSq.x + cSq.w / 2, cSq.y - 5);
+
+          gCtx.textAlign = 'left';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillText(`d√x`, cSq.x + cSq.w + 6, cSq.y + cSq.h / 2);
+
+          gCtx.fillStyle = '#fecdd3';
+          gCtx.font = '600 11px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'center';
+          gCtx.textBaseline = 'top';
+          gCtx.fillText(`Area = (d√x)²`, cSq.x + cSq.w / 2, cSq.y + cSq.h + 8);
+          gCtx.fillText(`= ${(g.dSqrtX * g.dSqrtX).toFixed(5)}`, cSq.x + cSq.w / 2, cSq.y + cSq.h + 22);
+        } else if (t < 0.25) {
+          gCtx.fillStyle = '#fda4af';
+          gCtx.font = '700 11px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'left';
+          gCtx.textBaseline = 'top';
+          gCtx.fillText(`(d√x)² = ${(g.dSqrtX * g.dSqrtX).toFixed(4)}`, cSq.x + cSq.w + 8, cSq.y + 2);
+        }
+        gCtx.restore();
+
+        // ---------------------------------------------------------------------
+        // 6. Interactive Draggable Handles (in Assembled Mode)
+        // ---------------------------------------------------------------------
+        if (t < 0.05) {
+          // Handle A: Core Square Bottom-Right Corner (controls x)
+          drawDragHandle(
+            coreAsm.x + coreAsm.w,
+            coreAsm.y + coreAsm.h,
+            '#3b82f6',
+            state.dragging === 'core' || state.hovering === 'core'
+          );
+
+          // Handle B: Outer Corner of Expansion (controls dx)
+          drawDragHandle(
+            cornerAsm.x + cornerAsm.w,
+            cornerAsm.y + cornerAsm.h,
+            '#f59e0b',
+            state.dragging === 'strip' || state.hovering === 'strip'
+          );
+        }
+      }
+
+      function drawDragHandle(cx, cy, color, active) {
+        gCtx.save();
+        if (active) {
+          gCtx.beginPath();
+          gCtx.arc(cx, cy, 13, 0, Math.PI * 2);
+          gCtx.fillStyle = color + '44';
+          gCtx.fill();
+        }
+        gCtx.beginPath();
+        gCtx.arc(cx, cy, active ? 7 : 5.5, 0, Math.PI * 2);
+        gCtx.fillStyle = color;
+        gCtx.fill();
+        gCtx.lineWidth = 2;
+        gCtx.strokeStyle = '#ffffff';
+        gCtx.stroke();
+        gCtx.restore();
+      }
+
+      // =========================================================================
+      // 2D INSET DECAY GRAPH: u = d√x (Linear) vs u² = (d√x)² (Quadratic)
+      // Matches the blue graph-paper plot in the reference image
+      // =========================================================================
+      function renderDecayPlot() {
+        if (!state.showPlot) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = decayCanvas.width / dpr;
+        const h = decayCanvas.height / dpr;
+
+        dCtx.clearRect(0, 0, w, h);
+
+        const padL = 26;
+        const padR = 10;
+        const padT = 10;
+        const padB = 18;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const maxU = 1.05;
+        const maxY = 1.10;
+
+        const toX = (u) => padL + (u / maxU) * plotW;
+        const toY = (val) => padT + plotH - (val / maxY) * plotH;
+
+        // Blue graph paper grid
+        dCtx.strokeStyle = 'rgba(3, 105, 161, 0.16)';
+        dCtx.lineWidth = 0.8;
+        for (let gx = 0; gx <= maxU; gx += 0.2) {
+          const px = toX(gx);
+          dCtx.beginPath();
+          dCtx.moveTo(px, padT);
+          dCtx.lineTo(px, padT + plotH);
+          dCtx.stroke();
+        }
+        for (let gy = 0; gy <= maxY; gy += 0.25) {
+          const py = toY(gy);
+          dCtx.beginPath();
+          dCtx.moveTo(padL, py);
+          dCtx.lineTo(padL + plotW, py);
+          dCtx.stroke();
+        }
+
+        // Axes
+        dCtx.strokeStyle = '#0c4a6e';
+        dCtx.lineWidth = 1.2;
+        dCtx.beginPath();
+        dCtx.moveTo(padL, padT);
+        dCtx.lineTo(padL, padT + plotH);
+        dCtx.lineTo(padL + plotW, padT + plotH);
+        dCtx.stroke();
+
+        // Tick labels
+        dCtx.fillStyle = '#0c4a6e';
+        dCtx.font = '600 8.5px "JetBrains Mono", monospace';
+        dCtx.textAlign = 'center';
+        dCtx.fillText('0', padL, padT + plotH + 10);
+        dCtx.fillText('0.5', toX(0.5), padT + plotH + 10);
+        dCtx.fillText('1.0', toX(1.0), padT + plotH + 10);
+
+        dCtx.textAlign = 'right';
+        dCtx.textBaseline = 'middle';
+        dCtx.fillText('1.0', padL - 3, toY(1.0));
+
+        // Curve 1: Linear y = u (where u = d√x)
+        dCtx.strokeStyle = '#1d4ed8';
+        dCtx.lineWidth = 2;
+        dCtx.beginPath();
+        dCtx.moveTo(toX(0), toY(0));
+        dCtx.lineTo(toX(maxU), toY(maxU));
+        dCtx.stroke();
+
+        // Curve 2: Quadratic y = u² (where u² = (d√x)²)
+        dCtx.strokeStyle = '#e11d48';
+        dCtx.lineWidth = 2;
+        dCtx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const u = (i / 50) * maxU;
+          const px = toX(u);
+          const py = toY(u * u);
+          if (i === 0) dCtx.moveTo(px, py);
+          else dCtx.lineTo(px, py);
+        }
+        dCtx.stroke();
+
+        // Live tracking markers at u = d√x
+        const uCur = Math.min(maxU, Math.sqrt(state.x + state.dx) - Math.sqrt(state.x));
+        const curX = toX(uCur);
+
+        dCtx.save();
+        dCtx.strokeStyle = '#0f172a';
+        dCtx.lineWidth = 1;
+        dCtx.setLineDash([2, 2]);
+        dCtx.beginPath();
+        dCtx.moveTo(curX, padT);
+        dCtx.lineTo(curX, padT + plotH);
+        dCtx.stroke();
+        dCtx.restore();
+
+        // Linear dot
+        dCtx.beginPath();
+        dCtx.arc(curX, toY(uCur), 3.4, 0, Math.PI * 2);
+        dCtx.fillStyle = '#1d4ed8';
+        dCtx.fill();
+        dCtx.strokeStyle = '#ffffff';
+        dCtx.lineWidth = 1;
+        dCtx.stroke();
+
+        // Quadratic dot
+        dCtx.beginPath();
+        dCtx.arc(curX, toY(uCur * uCur), 3.4, 0, Math.PI * 2);
+        dCtx.fillStyle = '#e11d48';
+        dCtx.fill();
+        dCtx.strokeStyle = '#ffffff';
+        dCtx.lineWidth = 1;
+        dCtx.stroke();
+      }
+
+      // =========================================================================
+      // SYNCHRONIZE NUMERICAL READOUTS & UI
+      // =========================================================================
+      function updateAll() {
+        const x = state.x;
+        const dx = state.dx;
+        const sqrtX = Math.sqrt(x);
+        const dSqrtX = Math.sqrt(x + dx) - sqrtX;
+
+        const stripsArea = 2 * sqrtX * dSqrtX;
+        const cornerArea = dSqrtX * dSqrtX;
+        const secantRatio = dSqrtX / dx;
+        const exactDeriv = 1 / (2 * sqrtX);
+
+        sliderX.value = x.toFixed(2);
+        sliderDx.value = dx.toFixed(3);
+
+        valX.textContent = x.toFixed(2);
+        valDx.textContent = dx < 0.05 ? dx.toFixed(3) : dx.toFixed(2);
+        valSqrtX.textContent = sqrtX.toFixed(4);
+        valDSqrtX.textContent = dSqrtX.toFixed(4);
+        insetUBadge.textContent = `u=${dSqrtX.toFixed(3)}`;
+
+        areaCore.textContent = x.toFixed(4);
+        areaStrips.textContent = stripsArea.toFixed(4);
+        areaCorner.textContent = cornerArea.toFixed(5);
+
+        pctStrips.textContent = `${((stripsArea / dx) * 100).toFixed(1)}% of dx`;
+        pctCorner.textContent = `${((cornerArea / dx) * 100).toFixed(1)}% of dx`;
+
+        numSecant.textContent = secantRatio.toFixed(4);
+        numExact.textContent = exactDeriv.toFixed(4);
+
+        if (dx <= 0.03) {
+          limitBadge.textContent = 'Limit dx → 0 Reached!';
+          limitBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          limitBadge.textContent = `Finite dx = ${dx.toFixed(2)}`;
+          limitBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+
+        renderGeometry();
+        renderDecayPlot();
+      }
+
+      // =========================================================================
+      // RESIZE HANDLING
+      // =========================================================================
+      function handleResize() {
+        const dpr = window.devicePixelRatio || 1;
+
+        const rectMain = canvasWrapper.getBoundingClientRect();
+        geomCanvas.width = rectMain.width * dpr;
+        geomCanvas.height = rectMain.height * dpr;
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const rectPlot = decayCanvas.parentElement.getBoundingClientRect();
+        decayCanvas.width = rectPlot.width * dpr;
+        decayCanvas.height = rectPlot.height * dpr;
+        dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        updateAll();
+      }
+
+      // =========================================================================
+      // INTERACTIONS: SLIDERS, DRAG HANDLES, SEPARATE MORPH, & LIMIT ANIMATION
+      // =========================================================================
+      sliderX.addEventListener('input', (e) => {
+        stopLimitAnimation();
+        state.x = parseFloat(e.target.value);
+        updateAll();
+      });
+
+      sliderDx.addEventListener('input', (e) => {
+        stopLimitAnimation();
+        state.dx = parseFloat(e.target.value);
+        updateAll();
+      });
+
+      // Smooth morph between Assembled Square (0) and Separated Strips (1)
+      function setSeparateMode(target) {
+        state.targetSeparate = target;
+        const isSep = target > 0.5;
+        separateBtnText.textContent = isSep ? 'Separate Strips: ON' : 'Separate Strips: OFF';
+
+        if (isSep) {
+          modeGrouped.className = 'px-2.5 py-1 text-[10.5px] font-semibold bg-indigo-600 text-white rounded transition cursor-pointer';
+          modeAssembled.className = 'px-2.5 py-1 text-[10.5px] font-semibold text-slate-300 hover:bg-slate-700 rounded transition cursor-pointer';
+        } else {
+          modeAssembled.className = 'px-2.5 py-1 text-[10.5px] font-semibold bg-indigo-600 text-white rounded transition cursor-pointer';
+          modeGrouped.className = 'px-2.5 py-1 text-[10.5px] font-semibold text-slate-300 hover:bg-slate-700 rounded transition cursor-pointer';
+        }
+
+        if (state.morphAnimId) cancelAnimationFrame(state.morphAnimId);
+        const stepMorph = () => {
+          const diff = state.targetSeparate - state.separateProgress;
+          if (Math.abs(diff) < 0.01) {
+            state.separateProgress = state.targetSeparate;
+            renderGeometry();
+            return;
+          }
+          state.separateProgress += diff * 0.16;
+          renderGeometry();
+          state.morphAnimId = requestAnimationFrame(stepMorph);
+        };
+        state.morphAnimId = requestAnimationFrame(stepMorph);
+      }
+
+      btnSeparateMode.addEventListener('click', () => {
+        setSeparateMode(state.targetSeparate > 0.5 ? 0.0 : 1.0);
+      });
+
+      modeAssembled.addEventListener('click', () => setSeparateMode(0.0));
+      modeGrouped.addEventListener('click', () => setSeparateMode(1.0));
+
+      // Pointer Dragging on Canvas Handles
+      function getPointerPos(evt) {
+        const rect = geomCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function hitTest(px, py) {
+        if (state.separateProgress > 0.05) return null;
+        const g = getStageGeometry();
+        const coreCornerX = g.asmLeft + g.corePx;
+        const coreCornerY = g.asmTop + g.corePx;
+        const outerCornerX = coreCornerX + 4 + g.stripPx;
+        const outerCornerY = coreCornerY + 4 + g.stripPx;
+
+        if (Math.hypot(px - outerCornerX, py - outerCornerY) < 22) return 'strip';
+        if (Math.hypot(px - coreCornerX, py - coreCornerY) < 22) return 'core';
+        return null;
+      }
+
+      geomCanvas.addEventListener('mousedown', (e) => {
+        const pos = getPointerPos(e);
+        const hit = hitTest(pos.x, pos.y);
+        if (hit) {
+          stopLimitAnimation();
+          state.dragging = hit;
+          geomCanvas.style.cursor = 'grabbing';
+          renderGeometry();
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const pos = getPointerPos(e);
+        if (state.dragging) {
+          const g = getStageGeometry();
+          if (state.dragging === 'core') {
+            const newSidePx = Math.max(g.pxPerUnit * 1.0, Math.min(g.pxPerUnit * Math.sqrt(12.0), pos.x - g.asmLeft));
+            const newSqrtX = newSidePx / g.pxPerUnit;
+            state.x = Math.round(newSqrtX * newSqrtX * 20) / 20;
+          } else if (state.dragging === 'strip') {
+            const rawStripPx = Math.max(1, pos.x - (g.asmLeft + g.corePx + 4));
+            const newDSqrtX = rawStripPx / g.pxPerUnit;
+            const newTotalSide = g.sqrtX + newDSqrtX;
+            const rawDx = newTotalSide * newTotalSide - state.x;
+            state.dx = Math.max(0.005, Math.min(4.50, Math.round(rawDx * 200) / 200));
+          }
+          updateAll();
+        } else {
+          const hit = hitTest(pos.x, pos.y);
+          if (hit !== state.hovering) {
+            state.hovering = hit;
+            geomCanvas.style.cursor = hit ? 'nwse-resize' : 'default';
+            renderGeometry();
+          }
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.dragging) {
+          state.dragging = null;
+          geomCanvas.style.cursor = state.hovering ? 'nwse-resize' : 'default';
+          renderGeometry();
+        }
+      });
+
+      geomCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const pos = getPointerPos(e);
+          const hit = hitTest(pos.x, pos.y);
+          if (hit) {
+            stopLimitAnimation();
+            state.dragging = hit;
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!state.dragging || e.touches.length !== 1) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const g = getStageGeometry();
+        if (state.dragging === 'core') {
+          const newSidePx = Math.max(g.pxPerUnit * 1.0, Math.min(g.pxPerUnit * Math.sqrt(12.0), pos.x - g.asmLeft));
+          const newSqrtX = newSidePx / g.pxPerUnit;
+          state.x = Math.round(newSqrtX * newSqrtX * 20) / 20;
+        } else if (state.dragging === 'strip') {
+          const rawStripPx = Math.max(1, pos.x - (g.asmLeft + g.corePx + 4));
+          const newDSqrtX = rawStripPx / g.pxPerUnit;
+          const newTotalSide = g.sqrtX + newDSqrtX;
+          const rawDx = newTotalSide * newTotalSide - state.x;
+          state.dx = Math.max(0.005, Math.min(4.50, Math.round(rawDx * 200) / 200));
+        }
+        updateAll();
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => {
+        state.dragging = null;
+      });
+
+      // Highlight Filter Pills
+      regionPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.highlight = pill.dataset.highlight;
+          regionPills.forEach((p) => {
+            if (p === pill) p.classList.add('ring-2', 'ring-white');
+            else p.classList.remove('ring-2', 'ring-white');
+          });
+          renderGeometry();
+        });
+      });
+
+      // Toggle Inset Plot
+      btnTogglePlot.addEventListener('click', () => {
+        state.showPlot = !state.showPlot;
+        insetPlotCard.style.display = state.showPlot ? 'block' : 'none';
+        btnTogglePlot.querySelector('span:last-child').textContent = state.showPlot ? 'Decay Plot: ON' : 'Decay Plot: OFF';
+        plotDot.className = state.showPlot ? 'w-2 h-2 rounded-full bg-sky-500' : 'w-2 h-2 rounded-full bg-slate-300';
+        handleResize();
+      });
+
+      // Limit dx -> 0 Animation
+      function stopLimitAnimation() {
+        if (state.animatingLimit) {
+          state.animatingLimit = false;
+          cancelAnimationFrame(state.limitAnimId);
+          animateBtnText.textContent = 'Limit dx → 0';
+        }
+      }
+
+      btnAnimateLimit.addEventListener('click', () => {
+        if (state.animatingLimit) {
+          stopLimitAnimation();
+          return;
+        }
+        if (state.dx <= 0.02) {
+          state.dx = 2.50;
+        }
+        state.animatingLimit = true;
+        animateBtnText.textContent = 'Pause';
+
+        const tick = () => {
+          if (!state.animatingLimit) return;
+          const target = 0.005;
+          const diff = state.dx - target;
+          if (diff < 0.002) {
+            state.dx = target;
+            updateAll();
+            stopLimitAnimation();
+            return;
+          }
+          state.dx -= Math.max(0.003, diff * 0.045);
+          updateAll();
+          state.limitAnimId = requestAnimationFrame(tick);
+        };
+        state.limitAnimId = requestAnimationFrame(tick);
+      });
+
+      // Reset Button
+      btnReset.addEventListener('click', () => {
+        stopLimitAnimation();
+        state.x = 4.00;
+        state.dx = 1.50;
+        state.highlight = 'all';
+        regionPills.forEach((p) => p.classList.remove('ring-2', 'ring-white'));
+        setSeparateMode(0.0);
+        updateAll();
+      });
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('load', handleResize);
+    })();
+  </script>
+</body>
+</html>

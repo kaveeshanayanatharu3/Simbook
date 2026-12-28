@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometric Proof: Derivative of f(x) = 1/x</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom range slider styling for crisp math controls */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #2563eb;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].dx-slider::-webkit-slider-thumb {
+      background-color: #059669;
+    }
+    /* Custom subtle scrollbar only if screen is very small */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased lg:h-screen lg:overflow-hidden flex flex-col select-none">
+
+  <!-- Compact Header Bar -->
+  <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs">
+        1/x
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+          Geometric Proof of $\frac{d}{dx}\left(\frac{1}{x}\right) = -\frac{1}{x^2}$
+        </h1>
+        <p class="text-xs text-slate-500 hidden sm:block">
+          Constant unit area $x \cdot \frac{1}{x} = 1 \implies \text{Area Gained by } dx = \text{Area Reduced by } d\left(\frac{1}{x}\right)$
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Action & View Toggles -->
+    <div class="flex items-center gap-2">
+      <button id="btn-toggle-labels" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer" title="Toggle dimension brackets and labels">
+        <span class="w-2 h-2 rounded-full bg-indigo-500" id="label-dot"></span>
+        <span>Labels: ON</span>
+      </button>
+      <button id="btn-animate-limit" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        <span id="animate-btn-text">Limit $dx \to 0$</span>
+      </button>
+      <button id="btn-reset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Single-Viewport Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+
+    <!-- LEFT/CENTER PANEL: Interactive Geometric Graph Canvas -->
+    <section class="flex-1 flex flex-col p-3 lg:p-4 min-h-[380px] lg:min-h-0 relative">
+      <div class="flex-1 bg-white rounded-xl border border-slate-200 shadow-xs relative overflow-hidden flex flex-col" id="canvas-wrapper">
+        
+        <!-- Top Overlay Legend / Region Highlighter Pills -->
+        <div class="absolute top-3 left-14 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto bg-white/90 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-slate-200/80 shadow-xs">
+            <button data-highlight="all" class="region-pill active px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-white transition cursor-pointer">
+              All Regions
+            </button>
+            <button data-highlight="core" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition flex items-center gap-1 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-blue-400"></span> Core
+            </button>
+            <button data-highlight="lost" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-rose-500"></span> Reduced: $x \cdot |d\frac{1}{x}|$
+            </button>
+            <button data-highlight="gained" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-emerald-500"></span> Gained: $(\frac{1}{x} - |d\frac{1}{x}|)dx$
+            </button>
+            <button data-highlight="corner" class="region-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-amber-400"></span> Corner: $dx \cdot |d\frac{1}{x}|$
+            </button>
+          </div>
+
+          <div class="hidden xl:flex items-center gap-1.5 bg-amber-50/95 border border-amber-200 text-amber-900 px-2.5 py-1 rounded-lg text-[11px] font-medium shadow-xs">
+            <span>💡 Drag points on curve or use sliders</span>
+          </div>
+        </div>
+
+        <!-- Responsive HTML5 Canvas -->
+        <canvas id="proof-canvas" class="w-full h-full block touch-none"></canvas>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Sliders, Live Readouts, & Step-by-Step Algebraic Proof -->
+    <aside class="w-full lg:w-[440px] xl:w-[480px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col justify-between p-3 lg:p-4 gap-2.5 lg:overflow-y-auto">
+
+      <!-- 1. Interactive Parameter Controls -->
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2.5 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+          <!-- Slider X -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-x" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                Base Position $x$
+              </label>
+              <span id="val-x" class="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">1.15</span>
+            </div>
+            <input id="slider-x" type="range" min="0.50" max="2.60" step="0.01" value="1.15" class="w-full" />
+          </div>
+
+          <!-- Slider dX -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-dx" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                Increment $dx$
+              </label>
+              <span id="val-dx" class="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">0.55</span>
+            </div>
+            <input id="slider-dx" type="range" min="0.005" max="1.20" step="0.005" value="0.55" class="w-full dx-slider" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Live Area & Derivative Numerical Readouts -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <!-- Area Reduced -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-rose-800">Area Reduced (Top)</span>
+            <span class="text-[10px] font-mono text-rose-600">$x \cdot |d\frac{1}{x}|$</span>
+          </div>
+          <div id="readout-lost" class="font-mono text-sm font-bold text-rose-700 mt-0.5">0.32353</div>
+        </div>
+
+        <!-- Area Gained -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-emerald-800">Area Gained (Right)</span>
+            <span class="text-[10px] font-mono text-emerald-600">$(\frac{1}{x}-|d\frac{1}{x}|)dx$</span>
+          </div>
+          <div id="readout-gained" class="font-mono text-sm font-bold text-emerald-700 mt-0.5">0.32353</div>
+        </div>
+
+        <!-- Vanishing Corner Term -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-amber-900">Corner Term</span>
+            <span class="text-[10px] font-mono text-amber-700">$dx \cdot |d\frac{1}{x}|$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="readout-corner" class="font-mono text-sm font-bold text-amber-800">0.15473</span>
+            <span id="readout-ratio" class="font-mono text-[10px] text-amber-700" title="Ratio of corner area to dx">ratio: 0.281</span>
+          </div>
+        </div>
+
+        <!-- Secant vs Exact Derivative -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-indigo-900">Slope Comparison</span>
+            <span class="text-[10px] font-mono text-indigo-600">$\frac{d(1/x)}{dx}$ vs $-\frac{1}{x^2}$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5 font-mono text-xs">
+            <span id="readout-secant" class="font-bold text-indigo-700">-0.5115</span>
+            <span class="text-slate-400">vs</span>
+            <span id="readout-exact" class="font-bold text-slate-800">-0.7561</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Step-by-Step Geometric & Algebraic Derivation -->
+      <div class="flex-1 bg-slate-50 rounded-xl border border-slate-200/90 p-3 flex flex-col justify-between min-h-0">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-1.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Step-by-Step Derivation</h2>
+          <span id="limit-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 transition">
+            Finite $dx$
+          </span>
+        </div>
+
+        <div class="space-y-2 text-xs text-slate-700 overflow-y-auto pr-0.5">
+          <!-- Step 1 -->
+          <div id="step-1" class="p-2 rounded-lg bg-white border border-slate-200/80 transition">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span>Constant Unit Area Invariant</span>
+            </div>
+            <p class="mt-1 text-[11.5px] leading-relaxed text-slate-600">
+              Every point on $y = \frac{1}{x}$ bounds a rectangle of area $x \cdot \frac{1}{x} = 1$. Expanding $x \to x + dx$ shrinks height by $|d\frac{1}{x}|$, keeping total area equal to $1$:
+            </p>
+            <div class="mt-1 text-center font-medium text-slate-800 bg-slate-50 py-1 rounded">
+              $\text{Area gained by } dx = \text{Area reduced by } d\frac{1}{x}$
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="step-2" class="p-2 rounded-lg bg-white border border-slate-200/80 transition">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span>Equating the Two Strips</span>
+            </div>
+            <div class="mt-1 text-[11.5px] text-slate-700 space-y-1 text-center bg-slate-50 py-1.5 px-2 rounded">
+              <div>$x \cdot \left|d\frac{1}{x}\right| = \left(\frac{1}{x} - \left|d\frac{1}{x}\right|\right) \cdot dx$</div>
+              <div>$x \cdot \left|d\frac{1}{x}\right| = \frac{1}{x} \cdot dx - dx \cdot \left|d\frac{1}{x}\right|$</div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="step-3" class="p-2 rounded-lg bg-amber-50/60 border border-amber-200/90 transition">
+            <div class="font-semibold text-amber-950 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+              <span>Infinitesimal Corner Assumption</span>
+            </div>
+            <p class="mt-1 text-[11.5px] leading-relaxed text-amber-900/90">
+              The overlap corner $dx \cdot \left|d\frac{1}{x}\right| \propto (dx)^2$ shrinks to $0$ <strong>faster than $dx$ does</strong> as $dx \to 0$.
+            </p>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="step-4" class="p-2 rounded-lg bg-indigo-50/70 border border-indigo-200 transition">
+            <div class="font-semibold text-indigo-950 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">4</span>
+                <span>Resulting Derivative</span>
+              </div>
+              <span class="text-[10px] font-mono text-indigo-700">Negating sign for decrease</span>
+            </div>
+            <div class="mt-1 text-center font-semibold text-indigo-950 bg-white/90 py-1.5 rounded border border-indigo-100">
+              $x \cdot \left|d\frac{1}{x}\right| \approx \frac{1}{x}dx \implies \frac{d(1/x)}{dx} = -\frac{1}{x^2}$
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // STATE & CONFIGURATION
+      // =========================================================================
+      const state = {
+        x: 1.15,
+        dx: 0.55,
+        showLabels: true,
+        highlight: 'all', // 'all' | 'core' | 'lost' | 'gained' | 'corner'
+        dragging: null,   // 'x' | 'dx' | null
+        hovering: null,   // 'x' | 'dx' | null
+        animating: false,
+        animFrameId: null
+      };
+
+      // World coordinate bounds matching the reference diagram
+      const world = {
+        xMin: 0,
+        xMax: 3.9,
+        yMin: 0,
+        yMax: 2.65
+      };
+
+      // DOM Elements
+      const canvas = document.getElementById('proof-canvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvas-wrapper');
+
+      const sliderX = document.getElementById('slider-x');
+      const sliderDx = document.getElementById('slider-dx');
+      const valX = document.getElementById('val-x');
+      const valDx = document.getElementById('val-dx');
+
+      const readoutLost = document.getElementById('readout-lost');
+      const readoutGained = document.getElementById('readout-gained');
+      const readoutCorner = document.getElementById('readout-corner');
+      const readoutRatio = document.getElementById('readout-ratio');
+      const readoutSecant = document.getElementById('readout-secant');
+      const readoutExact = document.getElementById('readout-exact');
+      const limitBadge = document.getElementById('limit-badge');
+
+      const btnToggleLabels = document.getElementById('btn-toggle-labels');
+      const labelDot = document.getElementById('label-dot');
+      const btnAnimateLimit = document.getElementById('btn-animate-limit');
+      const animateBtnText = document.getElementById('animate-btn-text');
+      const btnReset = document.getElementById('btn-reset');
+      const regionPills = document.querySelectorAll('.region-pill');
+
+      // =========================================================================
+      // COORDINATE MAPPING HELPERS
+      // =========================================================================
+      function getPlotMetrics() {
+        const dpr = window.devicePixelRatio || 1;
+        const width = canvas.width / dpr;
+        const height = canvas.height / dpr;
+
+        const padLeft = 46;
+        const padRight = 24;
+        const padTop = 54;
+        const padBottom = 42;
+
+        const plotW = Math.max(100, width - padLeft - padRight);
+        const plotH = Math.max(100, height - padTop - padBottom);
+
+        return { width, height, padLeft, padRight, padTop, padBottom, plotW, plotH };
+      }
+
+      function toCanvasX(wx, m) {
+        return m.padLeft + ((wx - world.xMin) / (world.xMax - world.xMin)) * m.plotW;
+      }
+
+      function toCanvasY(wy, m) {
+        return m.padTop + m.plotH - ((wy - world.yMin) / (world.yMax - world.yMin)) * m.plotH;
+      }
+
+      function toWorldX(cx, m) {
+        return world.xMin + ((cx - m.padLeft) / m.plotW) * (world.xMax - world.xMin);
+      }
+
+      function toWorldY(cy, m) {
+        return world.yMin + ((m.padTop + m.plotH - cy) / m.plotH) * (world.yMax - world.yMin);
+      }
+
+      // =========================================================================
+      // RESIZE HANDLING
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      // =========================================================================
+      // DRAWING HELPERS (Curly Braces & Crisp Text)
+      // =========================================================================
+      function drawHorizontalBrace(x1, x2, y, height, pointDown, color, label, sublabel) {
+        const span = Math.abs(x2 - x1);
+        if (span < 6) return;
+        const midX = (x1 + x2) / 2;
+        const dir = pointDown ? 1 : -1;
+        const tipY = y + dir * height;
+        const shoulderY = y + dir * (height * 0.45);
+        const r = Math.min(6, span / 4, height * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        // Left hook
+        ctx.moveTo(x1, y);
+        ctx.quadraticCurveTo(x1, shoulderY, x1 + r, shoulderY);
+        // Line to center tip
+        ctx.lineTo(midX - r, shoulderY);
+        ctx.quadraticCurveTo(midX, shoulderY, midX, tipY);
+        // Center tip to right shoulder
+        ctx.quadraticCurveTo(midX, shoulderY, midX + r, shoulderY);
+        // Right hook
+        ctx.lineTo(x2 - r, shoulderY);
+        ctx.quadraticCurveTo(x2, shoulderY, x2, y);
+        ctx.stroke();
+
+        // Label
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = pointDown ? 'top' : 'bottom';
+          const textY = tipY + dir * 3;
+          ctx.fillText(label, midX, textY);
+          if (sublabel) {
+            ctx.font = '500 10px "Inter", sans-serif';
+            ctx.fillText(sublabel, midX, textY + dir * 13);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawVerticalBrace(yTop, yBottom, x, width, pointRight, color, label) {
+        const span = Math.abs(yBottom - yTop);
+        if (span < 6) return;
+        const midY = (yTop + yBottom) / 2;
+        const dir = pointRight ? 1 : -1;
+        const tipX = x + dir * width;
+        const shoulderX = x + dir * (width * 0.45);
+        const r = Math.min(6, span / 4, width * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.quadraticCurveTo(shoulderX, yTop, shoulderX, yTop + r);
+        ctx.lineTo(shoulderX, midY - r);
+        ctx.quadraticCurveTo(shoulderX, midY, tipX, midY);
+        ctx.quadraticCurveTo(shoulderX, midY, shoulderX, midY + r);
+        ctx.lineTo(shoulderX, yBottom - r);
+        ctx.quadraticCurveTo(shoulderX, yBottom, x, yBottom);
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.textAlign = pointRight ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, tipX + dir * 5, midY);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // MAIN RENDER LOOP
+      // =========================================================================
+      function render() {
+        const m = getPlotMetrics();
+        ctx.clearRect(0, 0, m.width, m.height);
+
+        const x = state.x;
+        const dx = state.dx;
+        const x2 = x + dx;
+        const y1 = 1 / x;
+        const y2 = 1 / x2;
+        const dyMag = y1 - y2; // |d(1/x)|
+
+        // Pixel coordinates of key points
+        const px0 = toCanvasX(0, m);
+        const py0 = toCanvasY(0, m);
+        const px1 = toCanvasX(x, m);
+        const px2 = toCanvasX(x2, m);
+        const py1 = toCanvasY(y1, m);
+        const py2 = toCanvasY(y2, m);
+
+        // ---------------------------------------------------------------------
+        // 1. Subtle Mathematical Grid (inspired by classic graph paper)
+        // ---------------------------------------------------------------------
+        ctx.save();
+        // Minor grid lines every 0.1
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= world.xMax + 0.001; gx += 0.1) {
+          const cx = toCanvasX(gx, m);
+          ctx.beginPath();
+          ctx.moveTo(cx, m.padTop);
+          ctx.lineTo(cx, py0);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy <= world.yMax + 0.001; gy += 0.1) {
+          const cy = toCanvasY(gy, m);
+          ctx.beginPath();
+          ctx.moveTo(px0, cy);
+          ctx.lineTo(m.padLeft + m.plotW, cy);
+          ctx.stroke();
+        }
+
+        // Major grid lines every 0.2
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748b';
+
+        for (let gx = 0; gx <= world.xMax + 0.001; gx += 0.2) {
+          const cx = toCanvasX(gx, m);
+          ctx.beginPath();
+          ctx.moveTo(cx, m.padTop);
+          ctx.lineTo(cx, py0);
+          ctx.stroke();
+
+          if (Math.round(gx * 10) % 2 === 0 && gx > 0.01) {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(gx.toFixed(1), cx, py0 + 6);
+          }
+        }
+
+        for (let gy = 0; gy <= world.yMax + 0.001; gy += 0.2) {
+          const cy = toCanvasY(gy, m);
+          ctx.beginPath();
+          ctx.moveTo(px0, cy);
+          ctx.lineTo(m.padLeft + m.plotW, cy);
+          ctx.stroke();
+
+          if (Math.round(gy * 10) % 2 === 0 && gy > 0.01) {
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(gy.toFixed(1), px0 - 6, cy);
+          }
+        }
+        ctx.restore();
+
+        // ---------------------------------------------------------------------
+        // 2. Color-Coded Geometric Regions
+        // ---------------------------------------------------------------------
+        const hl = state.highlight;
+        const alphaFor = (region) => (hl === 'all' || hl === region) ? 1 : 0.16;
+
+        // A. Shared Core Rectangle: width x, height 1/(x + dx)
+        ctx.save();
+        ctx.globalAlpha = alphaFor('core');
+        ctx.fillStyle = 'rgba(96, 165, 250, 0.28)'; // Soft Blue
+        ctx.fillRect(px0, py2, px1 - px0, py0 - py2);
+        ctx.restore();
+
+        // B. Area Reduced (Top Strip): width x, height |d(1/x)|
+        ctx.save();
+        ctx.globalAlpha = alphaFor('lost');
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.36)'; // Warm Coral / Rose
+        ctx.fillRect(px0, py1, px1 - px0, py2 - py1);
+        ctx.strokeStyle = 'rgba(225, 29, 72, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(px0, py1, px1 - px0, py2 - py1);
+        ctx.restore();
+
+        // C. Area Gained (Right Strip): width dx, height 1/(x + dx)
+        ctx.save();
+        ctx.globalAlpha = alphaFor('gained');
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.36)'; // Emerald / Teal
+        ctx.fillRect(px1, py2, px2 - px1, py0 - py2);
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(px1, py2, px2 - px1, py0 - py2);
+        ctx.restore();
+
+        // D. Vanishing Corner Rectangle (Top-Right): width dx, height |d(1/x)|
+        ctx.save();
+        ctx.globalAlpha = alphaFor('corner');
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.55)'; // Amber / Gold
+        ctx.fillRect(px1, py1, px2 - px1, py2 - py1);
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.95)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 2]);
+        ctx.strokeRect(px1, py1, px2 - px1, py2 - py1);
+        ctx.restore();
+
+        // Dashed structural borders matching the reference diagram
+        ctx.save();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        // Horizontal dashed line at y = 1/(x+dx) across x
+        ctx.beginPath();
+        ctx.moveTo(px0, py2);
+        ctx.lineTo(px2, py2);
+        ctx.stroke();
+        // Vertical dashed line at x across y = 1/x
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px1, py0);
+        ctx.stroke();
+        ctx.restore();
+
+        // Inside-core "Area = 1" watermark
+        if (px1 - px0 > 55 && py0 - py2 > 40) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(30, 58, 138, 0.55)';
+          ctx.font = '700 13px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Shared Core', (px0 + px1) / 2, (py2 + py0) / 2 - 8);
+          ctx.font = '500 11px "JetBrains Mono", monospace';
+          ctx.fillText('x · (1/x) = 1', (px0 + px1) / 2, (py2 + py0) / 2 + 8);
+          ctx.restore();
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. Axes Lines
+        // ---------------------------------------------------------------------
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        // Y axis
+        ctx.moveTo(px0, m.padTop - 6);
+        ctx.lineTo(px0, py0);
+        // X axis
+        ctx.lineTo(m.padLeft + m.plotW + 6, py0);
+        ctx.stroke();
+
+        // Origin '0'
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('0', px0 - 6, py0 + 5);
+        ctx.restore();
+
+        // ---------------------------------------------------------------------
+        // 4. Reciprocal Curve y = 1/x
+        // ---------------------------------------------------------------------
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(px0, m.padTop, m.plotW, m.plotH);
+        ctx.clip();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        const step = 0.015;
+        for (let wx = 0.25; wx <= world.xMax; wx += step) {
+          const wy = 1 / wx;
+          const cx = toCanvasX(wx, m);
+          const cy = toCanvasY(wy, m);
+          if (!started) {
+            ctx.moveTo(cx, cy);
+            started = true;
+          } else {
+            ctx.lineTo(cx, cy);
+          }
+        }
+        ctx.stroke();
+
+        // Secant line connecting (x, 1/x) and (x+dx, 1/(x+dx))
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Curve equation badge on upper right of curve
+        const eqX = toCanvasX(2.85, m);
+        const eqY = toCanvasY(1 / 2.85, m) - 18;
+        ctx.save();
+        ctx.fillStyle = '#334155';
+        ctx.font = 'italic 700 14px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('y = 1/x', eqX, eqY);
+        ctx.restore();
+
+        // ---------------------------------------------------------------------
+        // 5. Dimension Brackets & Geometric Labels (Toggleable)
+        // ---------------------------------------------------------------------
+        if (state.showLabels) {
+          // Top bracket for x
+          drawHorizontalBrace(px0, px1, py1 - 6, 12, false, '#1d4ed8', `x = ${x.toFixed(2)}`);
+
+          // Bottom bracket for dx
+          if (px2 - px1 >= 10) {
+            drawHorizontalBrace(px1, px2, py0 + 18, 10, true, '#047857', `dx=${dx.toFixed(2)}`);
+          } else {
+            // Compact callout when dx is tiny
+            ctx.save();
+            ctx.fillStyle = '#047857';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`dx=${dx.toFixed(3)}`, (px1 + px2) / 2, py0 + 26);
+            ctx.restore();
+          }
+
+          // Right bracket for |d(1/x)|
+          if (py2 - py1 >= 8) {
+            drawVerticalBrace(py1, py2, px2 + 8, 10, true, '#be123c', `|d(1/x)| = ${dyMag.toFixed(3)}`);
+          } else {
+            ctx.save();
+            ctx.fillStyle = '#be123c';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`|d(1/x)|=${dyMag.toFixed(3)}`, px2 + 12, (py1 + py2) / 2);
+            ctx.restore();
+          }
+
+          // Right bracket for 1/(x+dx)
+          if (py0 - py2 >= 24) {
+            drawVerticalBrace(py2, py0, px2 + 8, 10, true, '#0f766e', `1/(x+dx)`);
+          }
+
+          // Callout label pointing to the vanishing corner if large enough
+          if (px2 - px1 > 22 && py2 - py1 > 14) {
+            ctx.save();
+            ctx.fillStyle = '#92400e';
+            ctx.font = '700 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('dx·d(1/x)', (px1 + px2) / 2, (py1 + py2) / 2);
+            ctx.restore();
+          }
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. Interactive Draggable Handles on Curve
+        // ---------------------------------------------------------------------
+        drawHandle(px1, py1, '#2563eb', state.dragging === 'x' || state.hovering === 'x', 'P(x, 1/x)');
+        drawHandle(px2, py2, '#059669', state.dragging === 'dx' || state.hovering === 'dx', 'Q(x+dx)');
+      }
+
+      function drawHandle(cx, cy, color, isActive, label) {
+        ctx.save();
+        // Outer halo when hovered or dragged
+        if (isActive) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+          ctx.fillStyle = color + '33';
+          ctx.fill();
+        }
+        // Main circle
+        ctx.beginPath();
+        ctx.arc(cx, cy, isActive ? 7.5 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Point badge
+        if (state.showLabels) {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(label, cx + 9, cy - 6);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SYNCHRONIZE UI & NUMERICAL READOUTS
+      // =========================================================================
+      function updateUI() {
+        const x = state.x;
+        const dx = state.dx;
+        const y1 = 1 / x;
+        const y2 = 1 / (x + dx);
+        const dyMag = y1 - y2;
+
+        const areaLost = x * dyMag;
+        const areaGained = y2 * dx;
+        const areaCorner = dx * dyMag;
+        const ratio = areaCorner / dx;
+        const secantSlope = -dyMag / dx;
+        const exactDeriv = -1 / (x * x);
+
+        sliderX.value = x.toFixed(2);
+        sliderDx.value = dx.toFixed(3);
+        valX.textContent = x.toFixed(2);
+        valDx.textContent = dx < 0.05 ? dx.toFixed(3) : dx.toFixed(2);
+
+        readoutLost.textContent = areaLost.toFixed(5);
+        readoutGained.textContent = areaGained.toFixed(5);
+        readoutCorner.textContent = areaCorner.toFixed(5);
+        readoutRatio.textContent = `ratio: ${ratio.toFixed(4)}`;
+        readoutSecant.textContent = secantSlope.toFixed(4);
+        readoutExact.textContent = exactDeriv.toFixed(4);
+
+        // Highlight step 3/4 visually when dx is very small
+        if (dx <= 0.04) {
+          limitBadge.textContent = 'Limit dx → 0 Reached!';
+          limitBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 transition';
+        } else {
+          limitBadge.textContent = `Finite dx = ${dx.toFixed(2)}`;
+          limitBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 transition';
+        }
+
+        render();
+      }
+
+      // =========================================================================
+      // INTERACTION: SLIDERS, DRAGGING ON CANVAS, ANIMATION
+      // =========================================================================
+      sliderX.addEventListener('input', (e) => {
+        stopAnimation();
+        state.x = parseFloat(e.target.value);
+        // Clamp dx so x + dx fits nicely inside graph
+        if (state.x + state.dx > 3.85) {
+          state.dx = Math.max(0.005, 3.85 - state.x);
+        }
+        updateUI();
+      });
+
+      sliderDx.addEventListener('input', (e) => {
+        stopAnimation();
+        state.dx = parseFloat(e.target.value);
+        if (state.x + state.dx > 3.85) {
+          state.x = Math.max(0.50, 3.85 - state.dx);
+        }
+        updateUI();
+      });
+
+      // Pointer / Touch Hit-Testing on Canvas
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function hitTestHandles(px, py) {
+        const m = getPlotMetrics();
+        const p1x = toCanvasX(state.x, m);
+        const p1y = toCanvasY(1 / state.x, m);
+        const p2x = toCanvasX(state.x + state.dx, m);
+        const p2y = toCanvasY(1 / (state.x + state.dx), m);
+
+        const dist1 = Math.hypot(px - p1x, py - p1y);
+        const dist2 = Math.hypot(px - p2x, py - p2y);
+
+        // Prioritize Q handle if close together so user can always pull dx apart
+        if (dist2 < 22) return 'dx';
+        if (dist1 < 22) return 'x';
+        return null;
+      }
+
+      function onPointerDown(evt) {
+        const pos = getPointerPos(evt);
+        const hit = hitTestHandles(pos.x, pos.y);
+        if (hit) {
+          stopAnimation();
+          state.dragging = hit;
+          canvas.style.cursor = 'grabbing';
+          render();
+          evt.preventDefault();
+        }
+      }
+
+      function onPointerMove(evt) {
+        const pos = getPointerPos(evt);
+        if (state.dragging) {
+          evt.preventDefault();
+          const m = getPlotMetrics();
+          const wx = toWorldX(pos.x, m);
+
+          if (state.dragging === 'x') {
+            const newX = Math.min(2.60, Math.max(0.50, wx));
+            state.x = Math.round(newX * 100) / 100;
+            if (state.x + state.dx > 3.85) {
+              state.dx = Math.max(0.005, 3.85 - state.x);
+            }
+          } else if (state.dragging === 'dx') {
+            const rawDx = wx - state.x;
+            const newDx = Math.min(1.20, Math.max(0.005, rawDx));
+            state.dx = Math.round(newDx * 1000) / 1000;
+          }
+          updateUI();
+        } else {
+          const hit = hitTestHandles(pos.x, pos.y);
+          if (hit !== state.hovering) {
+            state.hovering = hit;
+            canvas.style.cursor = hit ? 'grab' : 'default';
+            render();
+          }
+        }
+      }
+
+      function onPointerUp() {
+        if (state.dragging) {
+          state.dragging = null;
+          canvas.style.cursor = state.hovering ? 'grab' : 'default';
+          render();
+        }
+      }
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      // Toggle Labels Button
+      btnToggleLabels.addEventListener('click', () => {
+        state.showLabels = !state.showLabels;
+        btnToggleLabels.querySelector('span:last-child').textContent = state.showLabels ? 'Labels: ON' : 'Labels: OFF';
+        labelDot.className = state.showLabels ? 'w-2 h-2 rounded-full bg-indigo-500' : 'w-2 h-2 rounded-full bg-slate-300';
+        render();
+      });
+
+      // Region Highlight Pills
+      regionPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.highlight = pill.dataset.highlight;
+          regionPills.forEach(p => {
+            if (p === pill) {
+              p.classList.add('ring-2', 'ring-slate-400', 'font-bold');
+            } else {
+              p.classList.remove('ring-2', 'ring-slate-400', 'font-bold');
+            }
+          });
+          render();
+        });
+      });
+
+      // Limit dx -> 0 Smooth Animation
+      function stopAnimation() {
+        if (state.animating) {
+          state.animating = false;
+          cancelAnimationFrame(state.animFrameId);
+          animateBtnText.textContent = 'Limit dx → 0';
+        }
+      }
+
+      btnAnimateLimit.addEventListener('click', () => {
+        if (state.animating) {
+          stopAnimation();
+          return;
+        }
+        // If dx is already tiny, expand it first so the user sees the full shrink
+        if (state.dx <= 0.02) {
+          state.dx = 0.75;
+        }
+        state.animating = true;
+        animateBtnText.textContent = 'Pause';
+
+        function stepLimit() {
+          if (!state.animating) return;
+          // Exponential decay toward 0.005
+          const target = 0.005;
+          const diff = state.dx - target;
+          if (diff < 0.0015) {
+            state.dx = target;
+            updateUI();
+            stopAnimation();
+            return;
+          }
+          state.dx -= Math.max(0.002, diff * 0.045);
+          updateUI();
+          state.animFrameId = requestAnimationFrame(stepLimit);
+        }
+        state.animFrameId = requestAnimationFrame(stepLimit);
+      });
+
+      // Reset Button
+      btnReset.addEventListener('click', () => {
+        stopAnimation();
+        state.x = 1.15;
+        state.dx = 0.55;
+        state.highlight = 'all';
+        regionPills.forEach(p => p.classList.remove('ring-2', 'ring-slate-400', 'font-bold'));
+        updateUI();
+      });
+
+      // Initialize on load and resize
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        updateUI();
+      });
+    })();
+  </script>
+</body>
+</html>

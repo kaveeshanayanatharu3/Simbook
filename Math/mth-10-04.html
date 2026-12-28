@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometric Proof: d/dx(sin x) = cos x &amp; d/dx(cos x) = -sin x</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for proper mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Sleek custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb { background-color: #d97706; }
+    input[type="range"].slider-emerald::-webkit-slider-thumb { background-color: #059669; }
+
+    /* Compact custom scrollbar fallback for tiny viewports */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+    /* Keep KaTeX inline math crisp and vertically aligned inside flex/heading containers */
+    .math-inline .katex {
+      font-size: 0.95em;
+    }
+    .header-math .katex {
+      font-size: 0.9em;
+    }
+    .legend-math .katex {
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased lg:h-screen lg:overflow-hidden flex flex-col select-none">
+
+  <!-- Compact Top Header -->
+  <header class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white inline-flex items-center justify-center font-mono font-bold text-[11px] leading-none tracking-tight whitespace-nowrap shrink-0 shadow-xs">
+        sin/cos
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5 header-math">
+          <span>Geometric Proof:</span>
+          <span class="text-emerald-700">\(\frac{d}{dx}(\sin x) = \cos x\)</span>
+          <span class="text-slate-400 font-normal">&amp;</span>
+          <span class="text-blue-700">\(\frac{d}{dx}(\cos x) = -\sin x\)</span>
+        </h1>
+        <p class="text-[11px] text-slate-500 hidden sm:flex items-center gap-1 leading-snug header-math">
+          <span>Unit circle tangent rotation: arc</span>
+          <span class="font-semibold text-amber-700">\(dx\)</span>
+          <span>forms a rotated right triangle with top angle</span>
+          <span class="font-semibold text-amber-700">\(x\)</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Header Quick Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-toggle-altitude" type="button" class="h-8 px-2.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition inline-flex items-center justify-center gap-1.5 leading-none whitespace-nowrap cursor-pointer" title="Toggle split geometry inside the zoomed triangle">
+        <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0" id="alt-dot"></span>
+        <span class="leading-none">Split Triangle: ON</span>
+      </button>
+      <button id="btn-animate-limit" type="button" class="h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-xs inline-flex items-center justify-center gap-1.5 leading-none whitespace-nowrap cursor-pointer">
+        <svg class="w-3.5 h-3.5 shrink-0 block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        <span id="animate-btn-text" class="leading-none">Animate Limit dx → 0</span>
+      </button>
+      <button id="btn-reset" type="button" class="h-8 px-2.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition inline-flex items-center justify-center leading-none whitespace-nowrap cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Single-Screen Workspace (100vh on desktop) -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+
+    <!-- LEFT STAGE (~62%): Dual-Linked Unit Circle + Magnified Infinitesimal Triangle Canvas -->
+    <section class="flex-1 flex flex-col p-3 lg:p-3.5 min-h-[410px] lg:min-h-0 relative">
+      <div id="canvas-wrapper" class="flex-1 bg-white rounded-xl border border-slate-200 shadow-xs relative overflow-hidden flex flex-col">
+
+        <!-- Top Overlay Bar: Legend Pills & View Switcher -->
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <!-- Color-Coded Component Legend -->
+          <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto bg-white/95 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-xs legend-math">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5 leading-none">
+              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+              <span>Angle \(x\) &amp; Arc \(dx\)</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1.5 leading-none">
+              <span class="w-2 h-2 rounded-xs bg-emerald-500 shrink-0"></span>
+              <span>\(d(\sin x) = \cos x\,dx\)</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 inline-flex items-center gap-1.5 leading-none">
+              <span class="w-2 h-2 rounded-xs bg-blue-500 shrink-0"></span>
+              <span>\(d(\cos x) = -\sin x\,dx\)</span>
+            </span>
+          </div>
+
+          <!-- View Mode Switcher -->
+          <div class="flex items-center gap-1 pointer-events-auto bg-slate-100 p-1 rounded-lg border border-slate-200 shadow-xs">
+            <button data-view="dual" type="button" class="view-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition leading-none cursor-pointer">
+              Dual View
+            </button>
+            <button data-view="zoom" type="button" class="view-btn px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition leading-none cursor-pointer">
+              Zoomed Triangle
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive HTML5 Canvas -->
+        <canvas id="trig-canvas" class="w-full h-full block touch-none"></canvas>
+
+        <!-- Bottom Drag Hint Pill -->
+        <div class="absolute bottom-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-1.5 bg-slate-50/95 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-lg text-[11px] shadow-xs math-inline">
+          <span>Drag point <strong class="text-slate-900">\(P(x)\)</strong> or <strong class="text-amber-700">\(Q(x+dx)\)</strong> directly on the unit circle</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL (~38%): Controls, Step-by-Step Derivation & Live Numerical Comparison -->
+    <aside class="w-full lg:w-[440px] xl:w-[475px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col justify-between p-3 lg:p-3.5 gap-2.5 lg:overflow-y-auto math-inline">
+
+      <!-- 1. Interactive Angle x & Increment dx Controls -->
+      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90 space-y-2.5 shrink-0">
+        <!-- Angle x Slider + Quick Presets -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="slider-x" class="text-[11.5px] font-semibold text-slate-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+              <span>Angle \(x\)</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <button data-deg="30" type="button" class="preset-deg px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-white border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-300 transition cursor-pointer">30°</button>
+              <button data-deg="45" type="button" class="preset-deg px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-white border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-300 transition cursor-pointer">45°</button>
+              <button data-deg="60" type="button" class="preset-deg px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-white border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-300 transition cursor-pointer">60°</button>
+              <span id="val-x" class="font-mono text-[11px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 ml-1">40.0° (0.70 rad)</span>
+            </div>
+          </div>
+          <input id="slider-x" type="range" min="5" max="85" step="0.5" value="40" class="w-full slider-amber" />
+        </div>
+
+        <!-- Increment dx Slider -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="slider-dx" class="text-[11.5px] font-semibold text-slate-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block shrink-0"></span>
+              <span>Infinitesimal Arc \(dx\)</span>
+            </label>
+            <span id="val-dx" class="font-mono text-[11px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">0.220 rad (12.6°)</span>
+          </div>
+          <input id="slider-dx" type="range" min="0.01" max="0.45" step="0.005" value="0.22" class="w-full slider-emerald" />
+        </div>
+      </div>
+
+      <!-- 2. Live Numerical Comparison Table (Exact Finite Difference vs. Derivative) -->
+      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90 shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Live Quotient vs. Derivative</span>
+          <span id="limit-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+            Finite dx = 0.220
+          </span>
+        </div>
+
+        <div class="overflow-hidden rounded-lg border border-slate-200 bg-white text-[11px]">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-1.5 px-2">Quantity</th>
+                <th class="py-1.5 px-2 text-right font-mono">Finite (\(\Delta/dx\))</th>
+                <th class="py-1.5 px-2 text-right font-mono">Limit (\(dx \to 0\))</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-mono">
+              <tr class="bg-emerald-50/35">
+                <td class="py-1.5 px-2 font-sans font-semibold text-emerald-900">
+                  \(\frac{d}{dx}(\sin x)\) <span class="text-[10px] font-normal text-emerald-700">(\(\cos x\))</span>
+                </td>
+                <td id="num-dsin-finite" class="py-1.5 px-2 text-right font-bold text-emerald-700">0.6908</td>
+                <td id="num-dsin-exact" class="py-1.5 px-2 text-right font-bold text-slate-900">0.7660</td>
+              </tr>
+              <tr class="bg-blue-50/35">
+                <td class="py-1.5 px-2 font-sans font-semibold text-blue-900">
+                  \(\frac{d}{dx}(\cos x)\) <span class="text-[10px] font-normal text-blue-700">(\(-\sin x\))</span>
+                </td>
+                <td id="num-dcos-finite" class="py-1.5 px-2 text-right font-bold text-blue-700">-0.7176</td>
+                <td id="num-dcos-exact" class="py-1.5 px-2 text-right font-bold text-slate-900">-0.6428</td>
+              </tr>
+              <tr class="bg-amber-50/35">
+                <td class="py-1.5 px-2 font-sans font-semibold text-amber-950">
+                  Arc \(dx\) vs. Chord
+                </td>
+                <td id="num-arc-chord" class="py-1.5 px-2 text-right font-bold text-amber-800">0.2200 / 0.2196</td>
+                <td id="num-ratio" class="py-1.5 px-2 text-right font-bold text-emerald-700">ratio: 0.9980</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Step-by-Step Geometric Derivation Card -->
+      <div class="flex-1 bg-slate-50 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between min-h-0">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1 mb-1">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Step-by-Step Geometric Logic</h2>
+          <span class="text-[10px] font-mono font-semibold text-indigo-700">Radius \(R = 1\)</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-700 overflow-y-auto pr-0.5">
+          <!-- Step 1 -->
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span>Tangent \(\perp\) Radius \(\Rightarrow\) Top Angle Equals \(x\)</span>
+            </div>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-600">
+              At <span class="font-semibold text-slate-800">\(P(\cos x, \sin x)\)</span>, the radius makes angle <span class="font-semibold text-amber-700">\(x\)</span> with the horizontal. Because the tangent line is perpendicular (\(90^\circ\)) to the radius, the rotated infinitesimal right triangle has top angle <span class="font-semibold text-amber-700">\(x\)</span>.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-800 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span>Arc Becomes Straight Hypotenuse \(dx\)</span>
+            </div>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-600">
+              For an angle increment <span class="font-semibold">\(dx\)</span> on a unit circle (<span class="font-semibold">\(R = 1\)</span>), arc length <span class="font-semibold">\(PQ = 1\cdot dx = dx\)</span>. As <span class="font-semibold">\(dx \to 0\)</span>, the arc coincides with the tangent hypotenuse.
+            </p>
+          </div>
+
+          <!-- Step 3: Vertical Change -->
+          <div class="p-2 rounded-lg bg-emerald-50/75 border border-emerald-200">
+            <div class="font-semibold text-emerald-950 flex items-center justify-between gap-1 text-[11.5px]">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+                <span>Vertical Rise: Derivative of \(\sin x\)</span>
+              </div>
+              <span class="text-[10.5px] font-bold text-emerald-800">\(d(\sin x) = \cos x\,dx\)</span>
+            </div>
+            <div class="mt-1 text-center font-bold text-emerald-950 bg-white/95 py-1 rounded border border-emerald-200/80 text-[11.5px]">
+              \(\frac{d(\sin x)}{dx} = \cos x\)
+            </div>
+          </div>
+
+          <!-- Step 4: Horizontal Change -->
+          <div class="p-2 rounded-lg bg-blue-50/75 border border-blue-200">
+            <div class="font-semibold text-blue-950 flex items-center justify-between gap-1 text-[11.5px]">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">4</span>
+                <span>Leftward Shift: Derivative of \(\cos x\)</span>
+              </div>
+              <span class="text-[10.5px] font-bold text-blue-800">\(d(\cos x) = -\sin x\,dx\)</span>
+            </div>
+            <div class="mt-1 text-center font-bold text-blue-950 bg-white/95 py-1 rounded border border-blue-200/80 text-[11.5px]">
+              \(\frac{d(\cos x)}{dx} = -\sin x\)
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        xDeg: 40.0,
+        dx: 0.22,
+        viewMode: 'dual',
+        showSplit: true,
+        dragging: null,
+        hovering: null,
+        animating: false,
+        animId: null
+      };
+
+      const canvas = document.getElementById('trig-canvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvas-wrapper');
+
+      const sliderX = document.getElementById('slider-x');
+      const sliderDx = document.getElementById('slider-dx');
+      const valX = document.getElementById('val-x');
+      const valDx = document.getElementById('val-dx');
+
+      const numDsinFinite = document.getElementById('num-dsin-finite');
+      const numDsinExact = document.getElementById('num-dsin-exact');
+      const numDcosFinite = document.getElementById('num-dcos-finite');
+      const numDcosExact = document.getElementById('num-dcos-exact');
+      const numArcChord = document.getElementById('num-arc-chord');
+      const numRatio = document.getElementById('num-ratio');
+      const limitBadge = document.getElementById('limit-badge');
+
+      const btnToggleAltitude = document.getElementById('btn-toggle-altitude');
+      const altDot = document.getElementById('alt-dot');
+      const btnAnimateLimit = document.getElementById('btn-animate-limit');
+      const animateBtnText = document.getElementById('animate-btn-text');
+      const btnReset = document.getElementById('btn-reset');
+      const viewBtns = document.querySelectorAll('.view-btn');
+      const presetDegBtns = document.querySelectorAll('.preset-deg');
+
+      function renderMathInDom() {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(document.body, {
+            delimiters: [
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        }
+      }
+
+      function drawHorizontalBrace(x1, x2, y, height, pointDown, color, label, sublabel) {
+        const span = Math.abs(x2 - x1);
+        if (span < 10) return;
+        const left = Math.min(x1, x2);
+        const right = Math.max(x1, x2);
+        const midX = (left + right) / 2;
+        const dir = pointDown ? 1 : -1;
+        const tipY = y + dir * height;
+        const shoulderY = y + dir * (height * 0.45);
+        const r = Math.min(7, span / 4, height * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.quadraticCurveTo(left, shoulderY, left + r, shoulderY);
+        ctx.lineTo(midX - r, shoulderY);
+        ctx.quadraticCurveTo(midX, shoulderY, midX, tipY);
+        ctx.quadraticCurveTo(midX, shoulderY, midX + r, shoulderY);
+        ctx.lineTo(right - r, shoulderY);
+        ctx.quadraticCurveTo(right, shoulderY, right, y);
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = pointDown ? 'top' : 'bottom';
+          const textY = tipY + dir * 4;
+          ctx.fillText(label, midX, textY);
+          if (sublabel) {
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(sublabel, midX, textY + dir * 14);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawVerticalBrace(yTop, yBottom, x, width, pointRight, color, label, sublabel) {
+        const span = Math.abs(yBottom - yTop);
+        if (span < 10) return;
+        const top = Math.min(yTop, yBottom);
+        const bot = Math.max(yTop, yBottom);
+        const midY = (top + bot) / 2;
+        const dir = pointRight ? 1 : -1;
+        const tipX = x + dir * width;
+        const shoulderX = x + dir * (width * 0.45);
+        const r = Math.min(7, span / 4, width * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.quadraticCurveTo(shoulderX, top, shoulderX, top + r);
+        ctx.lineTo(shoulderX, midY - r);
+        ctx.quadraticCurveTo(shoulderX, midY, tipX, midY);
+        ctx.quadraticCurveTo(shoulderX, midY, shoulderX, midY + r);
+        ctx.lineTo(shoulderX, bot - r);
+        ctx.quadraticCurveTo(shoulderX, bot, x, bot);
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = color;
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textAlign = pointRight ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          const textX = tipX + dir * 6;
+          ctx.fillText(label, textX, sublabel ? midY - 7 : midY);
+          if (sublabel) {
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(sublabel, textX, midY + 8);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawRightAngle(vx, vy, ux1, uy1, ux2, uy2, size, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(vx + ux1 * size, vy + uy1 * size);
+        ctx.lineTo(vx + (ux1 + ux2) * size, vy + (uy1 + uy2) * size);
+        ctx.lineTo(vx + ux2 * size, vy + uy2 * size);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function getLayout() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+
+        if (state.viewMode === 'zoom' || w < 560) {
+          return {
+            w, h,
+            showCircle: false,
+            zoomBox: { x: 16, y: 54, w: Math.max(80, w - 32), h: Math.max(80, h - 70) }
+          };
+        }
+
+        const splitX = Math.round(w * 0.53);
+        const circlePadL = 44;
+        const circlePadB = 48;
+        const circlePadT = 62;
+        const circlePadR = 24;
+
+        const availW = splitX - circlePadL - circlePadR;
+        const availH = h - circlePadT - circlePadB;
+        const radiusPx = Math.max(90, Math.min(availW * 0.86, availH * 0.86));
+
+        const originX = circlePadL + (availW - radiusPx) * 0.35;
+        const originY = circlePadT + availH * 0.5 + radiusPx * 0.45;
+
+        return {
+          w, h,
+          showCircle: true,
+          splitX,
+          originX,
+          originY,
+          radiusPx,
+          zoomBox: {
+            x: splitX + 12,
+            y: 54,
+            w: Math.max(80, w - splitX - 26),
+            h: Math.max(80, h - 70)
+          }
+        };
+      }
+
+      function renderUnitCircle(layout) {
+        const { originX: ox, originY: oy, radiusPx: R } = layout;
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const x2Rad = xRad + state.dx;
+
+        const px = ox + R * Math.cos(xRad);
+        const py = oy - R * Math.sin(xRad);
+
+        const qx = ox + R * Math.cos(x2Rad);
+        const qy = oy - R * Math.sin(x2Rad);
+
+        ctx.save();
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        const step = R / 5;
+        for (let gx = ox - step; gx <= ox + R * 1.18; gx += step) {
+          ctx.beginPath();
+          ctx.moveTo(gx, oy - R * 1.18);
+          ctx.lineTo(gx, oy + step * 0.8);
+          ctx.stroke();
+        }
+        for (let gy = oy + step * 0.8; gy >= oy - R * 1.18; gy -= step) {
+          ctx.beginPath();
+          ctx.moveTo(ox - step, gy);
+          ctx.lineTo(ox + R * 1.18, gy);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ox - 18, oy);
+        ctx.lineTo(ox + R * 1.15, oy);
+        ctx.moveTo(ox, oy + 18);
+        ctx.lineTo(ox, oy - R * 1.15);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ox, oy, R, -Math.PI * 0.58, 0.12);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(ox, oy, R, -x2Rad, -xRad);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(px, oy);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(px, oy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        drawRightAngle(px, oy, -1, 0, 0, -1, 8, '#64748b');
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(qx, qy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const tx = -Math.sin(xRad);
+        const ty = -Math.cos(xRad);
+        const tanLen = R * 0.42;
+
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px - tx * tanLen * 0.55, py - ty * tanLen * 0.55);
+        ctx.lineTo(px + tx * tanLen, py + ty * tanLen);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const rx = -Math.cos(xRad);
+        const ry = Math.sin(xRad);
+        drawRightAngle(px, py, rx, ry, tx, ty, 9, '#4f46e5');
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(qx, py);
+        ctx.lineTo(qx, qy);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(qx, py);
+        ctx.stroke();
+
+        const midArcX = (px + qx) / 2;
+        const midArcY = (py + qy) / 2;
+        const lensRadius = Math.max(24, Math.hypot(px - qx, py - qy) * 0.85 + 14);
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(midArcX, midArcY, lensRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(midArcX + lensRadius, midArcY);
+        ctx.lineTo(layout.zoomBox.x, layout.zoomBox.y + layout.zoomBox.h * 0.25);
+        ctx.stroke();
+
+        const arcR1 = Math.min(44, R * 0.24);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ox, oy, arcR1, -xRad, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('x', ox + (arcR1 + 8) * Math.cos(xRad * 0.5), oy - (arcR1 + 8) * Math.sin(xRad * 0.5));
+
+        const arcR2 = arcR1 + 14;
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ox, oy, arcR2, -x2Rad, -xRad);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('R = 1', ox + R * 0.52 * Math.cos(xRad) - 8, oy - R * 0.52 * Math.sin(xRad) - 6);
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`cos x = ${Math.cos(xRad).toFixed(2)}`, (ox + px) / 2, oy + 6);
+
+        ctx.fillStyle = '#047857';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`sin x = ${Math.sin(xRad).toFixed(2)}`, px + 7, (oy + py) / 2);
+
+        drawHandle(px, py, '#1e293b', state.dragging === 'P' || state.hovering === 'P', 'P(x)');
+        drawHandle(qx, qy, '#d97706', state.dragging === 'Q' || state.hovering === 'Q', 'Q(x+dx)');
+
+        ctx.restore();
+      }
+
+      function drawHandle(cx, cy, color, active, label) {
+        ctx.save();
+        if (active) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+          ctx.fillStyle = color + '33';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, active ? 7.5 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(label, cx + 9, cy - 6);
+        ctx.restore();
+      }
+
+      function renderZoomedTriangle(layout) {
+        const box = layout.zoomBox;
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const dx = state.dx;
+
+        ctx.save();
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(box.x, box.y, box.w, box.h, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '700 11.5px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Magnified Infinitesimal Triangle at P', box.x + 12, box.y + 10);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`top angle = x (${state.xDeg.toFixed(1)}°)`, box.x + box.w - 12, box.y + 11);
+
+        const maxTriH = Math.max(40, box.h - 115);
+        const maxTriW = Math.max(40, box.w - 145);
+        const hypScale = Math.min(maxTriH / Math.max(0.35, Math.cos(xRad)), maxTriW / Math.max(0.35, Math.sin(xRad)));
+        const hypPx = Math.min(hypScale * 0.85, Math.min(maxTriH, maxTriW) * 0.92);
+
+        const vertPx = hypPx * Math.cos(xRad);
+        const horizPx = hypPx * Math.sin(xRad);
+
+        const centerX = box.x + box.w * 0.54;
+        const centerY = box.y + box.h * 0.48;
+
+        const cx = centerX - horizPx * 0.35;
+        const cy = centerY + vertPx * 0.45;
+
+        const qx = cx;
+        const qy = cy - vertPx;
+
+        const px = cx + horizPx;
+        const py = cy;
+
+        if (state.showSplit) {
+          const clampedBotY = Math.min(box.y + box.h - 46, cy + vertPx * 0.55);
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+          ctx.beginPath();
+          ctx.moveTo(qx, qy);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(px, py);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.06)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, py);
+          ctx.lineTo(cx, clampedBotY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, clampedBotY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px, clampedBotY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = 'rgba(99, 102, 241, 0.07)';
+          ctx.beginPath();
+          ctx.moveTo(qx, qy);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(px, py);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(qx, qy);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(qx, qy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        const sagitta = hypPx * (dx * 0.28);
+        const midHx = (qx + px) / 2;
+        const midHy = (qy + py) / 2;
+        const nx = Math.cos(xRad);
+        const ny = -Math.sin(xRad);
+        const ctrlX = midHx + nx * sagitta * 2;
+        const ctrlY = midHy + ny * sagitta * 2;
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(qx, qy);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, px, py);
+        ctx.stroke();
+
+        drawRightAngle(cx, cy, 1, 0, 0, -1, 10, '#475569');
+
+        const angleArcR = Math.min(34, vertPx * 0.35, hypPx * 0.35);
+        if (angleArcR > 10) {
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(qx, qy, angleArcR, Math.PI / 2 - xRad, Math.PI / 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#b45309';
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const midAng = Math.PI / 2 - xRad * 0.5;
+          ctx.fillText('x', qx + (angleArcR + 12) * Math.cos(midAng), qy + (angleArcR + 12) * Math.sin(midAng));
+        }
+
+        const dSinVal = Math.cos(xRad) * dx;
+        const dCosVal = -Math.sin(xRad) * dx;
+
+        drawVerticalBrace(
+          qy, cy, cx - 8, 12, false, '#dc2626',
+          'cos x · dx',
+          `≈ ${dSinVal.toFixed(4)}`
+        );
+
+        const braceY = state.showSplit
+          ? Math.min(box.y + box.h - 42, cy + vertPx * 0.55 + 6)
+          : cy + 8;
+
+        drawHorizontalBrace(
+          cx, px, braceY, 12, true, '#dc2626',
+          '-sin x · dx',
+          `≈ ${dCosVal.toFixed(4)}`
+        );
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 13px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`dx = ${dx.toFixed(3)}`, midHx + nx * (sagitta + 8) + 4, midHy + ny * (sagitta + 8) - 2);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('P', px + 8, py + 4);
+
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(qx, qy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('Q', qx - 16, qy - 4);
+
+        ctx.restore();
+      }
+
+      function render() {
+        const layout = getLayout();
+        ctx.clearRect(0, 0, layout.w, layout.h);
+
+        if (layout.showCircle) {
+          renderUnitCircle(layout);
+        }
+        renderZoomedTriangle(layout);
+      }
+
+      function updateUI() {
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const dx = state.dx;
+
+        const finiteDSin = (Math.sin(xRad + dx) - Math.sin(xRad)) / dx;
+        const finiteDCos = (Math.cos(xRad + dx) - Math.cos(xRad)) / dx;
+
+        const exactDSin = Math.cos(xRad);
+        const exactDCos = -Math.sin(xRad);
+
+        const chordLen = 2 * Math.sin(dx / 2);
+        const chordRatio = chordLen / dx;
+
+        sliderX.value = state.xDeg.toFixed(1);
+        sliderDx.value = dx.toFixed(3);
+
+        valX.textContent = `${state.xDeg.toFixed(1)}° (${xRad.toFixed(2)} rad)`;
+        const dxDeg = (dx * 180) / Math.PI;
+        valDx.textContent = `${dx.toFixed(3)} rad (${dxDeg.toFixed(1)}°)`;
+
+        numDsinFinite.textContent = finiteDSin.toFixed(4);
+        numDsinExact.textContent = exactDSin.toFixed(4);
+
+        numDcosFinite.textContent = finiteDCos.toFixed(4);
+        numDcosExact.textContent = exactDCos.toFixed(4);
+
+        numArcChord.textContent = `${dx.toFixed(3)} / ${chordLen.toFixed(3)}`;
+        numRatio.textContent = `ratio: ${chordRatio.toFixed(4)}`;
+
+        if (dx <= 0.025) {
+          limitBadge.textContent = 'Limit dx → 0 Reached!';
+          limitBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          limitBadge.textContent = `Finite dx = ${dx.toFixed(3)}`;
+          limitBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+
+        render();
+      }
+
+      function handleResize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = wrapper.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      function stopLimitAnimation() {
+        if (state.animating) {
+          state.animating = false;
+          if (state.animId !== null) {
+            cancelAnimationFrame(state.animId);
+            state.animId = null;
+          }
+          animateBtnText.textContent = 'Animate Limit dx → 0';
+        }
+      }
+
+      sliderX.addEventListener('input', (e) => {
+        stopLimitAnimation();
+        state.xDeg = parseFloat(e.target.value);
+        updateUI();
+      });
+
+      sliderDx.addEventListener('input', (e) => {
+        stopLimitAnimation();
+        state.dx = parseFloat(e.target.value);
+        updateUI();
+      });
+
+      presetDegBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopLimitAnimation();
+          state.xDeg = parseFloat(btn.dataset.deg);
+          updateUI();
+        });
+      });
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.view;
+          viewBtns.forEach((b) => {
+            if (b === btn) {
+              b.className = 'view-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition leading-none cursor-pointer';
+            } else {
+              b.className = 'view-btn px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition leading-none cursor-pointer';
+            }
+          });
+          render();
+        });
+      });
+
+      btnToggleAltitude.addEventListener('click', () => {
+        state.showSplit = !state.showSplit;
+        btnToggleAltitude.querySelector('span:last-child').textContent = state.showSplit ? 'Split Triangle: ON' : 'Split Triangle: OFF';
+        altDot.className = state.showSplit ? 'w-2 h-2 rounded-full bg-indigo-500 shrink-0' : 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
+        render();
+      });
+
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function hitTestCircleHandles(mx, my) {
+        const layout = getLayout();
+        if (!layout.showCircle) return null;
+
+        const { originX: ox, originY: oy, radiusPx: R } = layout;
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const x2Rad = xRad + state.dx;
+
+        const px = ox + R * Math.cos(xRad);
+        const py = oy - R * Math.sin(xRad);
+        const qx = ox + R * Math.cos(x2Rad);
+        const qy = oy - R * Math.sin(x2Rad);
+
+        const distP = Math.hypot(mx - px, my - py);
+        const distQ = Math.hypot(mx - qx, my - qy);
+        const hitRadius = 20;
+
+        if (distP <= hitRadius && distQ <= hitRadius) {
+          return distP <= distQ ? 'P' : 'Q';
+        }
+        if (distP <= hitRadius) return 'P';
+        if (distQ <= hitRadius) return 'Q';
+        return null;
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const pos = getPointerPos(e);
+        const hit = hitTestCircleHandles(pos.x, pos.y);
+        if (hit) {
+          stopLimitAnimation();
+          state.dragging = hit;
+          canvas.style.cursor = 'grabbing';
+          render();
+        }
+      });
+
+      function onWindowMouseMove(e) {
+        const pos = getPointerPos(e);
+        if (state.dragging) {
+          const layout = getLayout();
+          if (!layout.showCircle) return;
+          const angleRad = Math.atan2(layout.originY - pos.y, pos.x - layout.originX);
+          if (state.dragging === 'P') {
+            const deg = (angleRad * 180) / Math.PI;
+            state.xDeg = Math.max(5, Math.min(85, Math.round(deg * 2) / 2));
+          } else if (state.dragging === 'Q') {
+            const xRad = (state.xDeg * Math.PI) / 180;
+            const rawDx = angleRad - xRad;
+            state.dx = Math.max(0.01, Math.min(0.45, Math.round(rawDx * 200) / 200));
+          }
+          updateUI();
+        } else {
+          const hit = hitTestCircleHandles(pos.x, pos.y);
+          if (hit !== state.hovering) {
+            state.hovering = hit;
+            canvas.style.cursor = hit ? 'grab' : 'default';
+            render();
+          }
+        }
+      }
+
+      function onWindowMouseUp() {
+        if (state.dragging) {
+          state.dragging = null;
+          canvas.style.cursor = state.hovering ? 'grab' : 'default';
+          render();
+        }
+      }
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const pos = getPointerPos(e);
+          const hit = hitTestCircleHandles(pos.x, pos.y);
+          if (hit) {
+            stopLimitAnimation();
+            state.dragging = hit;
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+
+      function onWindowTouchMove(e) {
+        if (!state.dragging || e.touches.length !== 1) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const layout = getLayout();
+        if (!layout.showCircle) return;
+        const angleRad = Math.atan2(layout.originY - pos.y, pos.x - layout.originX);
+        if (state.dragging === 'P') {
+          const deg = (angleRad * 180) / Math.PI;
+          state.xDeg = Math.max(5, Math.min(85, Math.round(deg * 2) / 2));
+        } else if (state.dragging === 'Q') {
+          const xRad = (state.xDeg * Math.PI) / 180;
+          const rawDx = angleRad - xRad;
+          state.dx = Math.max(0.01, Math.min(0.45, Math.round(rawDx * 200) / 200));
+        }
+        updateUI();
+      }
+
+      function onWindowTouchEnd() {
+        state.dragging = null;
+      }
+
+      window.addEventListener('mousemove', onWindowMouseMove);
+      window.addEventListener('mouseup', onWindowMouseUp);
+      window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
+      window.addEventListener('touchend', onWindowTouchEnd);
+
+      btnAnimateLimit.addEventListener('click', () => {
+        if (state.animating) {
+          stopLimitAnimation();
+          return;
+        }
+        if (state.dx <= 0.025) {
+          state.dx = 0.36;
+        }
+        state.animating = true;
+        animateBtnText.textContent = 'Pause';
+
+        const tick = () => {
+          if (!state.animating) return;
+          const target = 0.01;
+          const diff = state.dx - target;
+          if (diff < 0.0015) {
+            state.dx = target;
+            updateUI();
+            stopLimitAnimation();
+            return;
+          }
+          state.dx -= Math.max(0.0018, diff * 0.045);
+          updateUI();
+          state.animId = requestAnimationFrame(tick);
+        };
+        state.animId = requestAnimationFrame(tick);
+      });
+
+      btnReset.addEventListener('click', () => {
+        stopLimitAnimation();
+        state.xDeg = 40.0;
+        state.dx = 0.22;
+        state.showSplit = true;
+        btnToggleAltitude.querySelector('span:last-child').textContent = 'Split Triangle: ON';
+        altDot.className = 'w-2 h-2 rounded-full bg-indigo-500 shrink-0';
+        updateUI();
+      });
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('DOMContentLoaded', renderMathInDom);
+      window.addEventListener('load', () => {
+        renderMathInDom();
+        handleResize();
+        updateUI();
+      });
+
+      window.__cleanupTrigProof = function cleanup() {
+        stopLimitAnimation();
+        window.removeEventListener('mousemove', onWindowMouseMove);
+        window.removeEventListener('mouseup', onWindowMouseUp);
+        window.removeEventListener('touchmove', onWindowTouchMove);
+        window.removeEventListener('touchend', onWindowTouchEnd);
+        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('DOMContentLoaded', renderMathInDom);
+      };
+    })();
+  </script>
+</body>
+</html>

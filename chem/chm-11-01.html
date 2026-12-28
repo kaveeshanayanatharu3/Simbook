@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coupled Stoichiometric Rates — Interactive Simulation</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgDeep: '#0b0f17',
+            cardDark: '#131926',
+            cardBorder: '#232d42',
+            specA: '#22d3ee', // cyan-400
+            specB: '#fbbf24', // amber-400
+            specC: '#34d399', // emerald-400
+            specD: '#a78bfa', // violet-400
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Subtle dark glassmorphism cards */
+    .glass-card {
+      background: rgba(19, 25, 38, 0.85);
+      border: 1px solid #232d42;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Custom range slider styling */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #22d3ee;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+      border: 2px solid #0b0f17;
+      transition: transform 0.12s ease;
+    }
+    input[type='range']::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Custom scrollbar for step log table */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3a54;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e5073;
+    }
+
+    /* KaTeX color & spacing adjustments for dark theme */
+    .katex {
+      font-size: 1.05em;
+      color: #f1f5f9;
+    }
+    .katex-display {
+      margin: 0.35em 0 !important;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 lg:p-6 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            Coupled Stoichiometric Reaction Rates
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Visualizing how different concentration curves remain strictly locked in their instantaneous derivative ratio via a shared extent of reaction
+          <span id="header-xi-math" class="inline-block ml-1"></span>.
+        </p>
+      </div>
+      <!-- Live Reaction Equation rendered with KaTeX -->
+      <div class="bg-[#0b0f17]/80 border border-cardBorder rounded-xl px-4 py-2.5 text-center shrink-0">
+        <div id="reaction-equation-katex"></div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- LEFT COLUMN: Controls & Setup -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- Time & Playback Control Card -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Time & Progress Control</h2>
+            <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-cyan-300" id="time-badge">t = 0.00 s</span>
+          </div>
+
+          <!-- Progress Function Selector -->
+          <div class="space-y-1.5">
+            <label for="progress-fn" class="text-xs font-medium text-slate-400">Progress Function <span id="label-xi-t"></span></label>
+            <select id="progress-fn" class="w-full bg-[#0b0f17] border border-cardBorder rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 transition">
+              <option value="quadratic">Quadratic: ξ(t) = 0.5 t² (your notebook example)</option>
+              <option value="linear">Linear (Constant Rate): ξ(t) = t</option>
+              <option value="exponential">Exponential Approach (1st-order style)</option>
+              <option value="sigmoid">Sigmoid / S-Curve (autocatalytic style)</option>
+            </select>
+            <div id="xi-formula-box" class="bg-[#0b0f17]/70 border border-cardBorder/80 rounded-lg px-3 py-2 text-center text-xs mt-1.5"></div>
+          </div>
+
+          <!-- Time Slider -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>Current Time <span class="font-mono text-slate-200">t</span></span>
+              <span id="xi-readout" class="font-mono text-cyan-300">ξ = 0.00 mol</span>
+            </div>
+            <input id="time-slider" type="range" min="0" max="10" step="0.01" value="0" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span>0 s</span>
+              <span id="tmax-label">t_max</span>
+            </div>
+          </div>
+
+          <!-- Playback & Discrete Step Buttons -->
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-play" class="col-span-1 py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#0b0f17] font-semibold text-sm transition flex items-center justify-center gap-1.5 shadow-[0_0_16px_rgba(34,211,238,0.3)]">
+              <span id="play-icon">▶</span>
+              <span id="play-text">Play</span>
+            </button>
+            <button id="btn-reset" class="col-span-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-sm transition">
+              ↺ Reset
+            </button>
+            <button id="btn-step" class="col-span-1 py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-semibold text-xs sm:text-sm transition" title="Advance ξ by Δξ and record in table">
+              + Step Δξ
+            </button>
+          </div>
+
+          <!-- Discrete Step Size -->
+          <div class="flex items-center justify-between gap-3 pt-1 border-t border-cardBorder/80">
+            <label for="step-size" class="text-xs text-slate-400">Discrete Step Size (<span class="font-mono text-amber-300">Δξ</span>):</label>
+            <input id="step-size" type="number" min="0.5" max="10" step="0.5" value="1" class="w-20 bg-[#0b0f17] border border-cardBorder rounded-lg px-2 py-1 text-xs font-mono text-right text-slate-100 focus:outline-none focus:border-amber-400" />
+          </div>
+        </section>
+
+        <!-- Reaction Setup Panel -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Reaction Setup (1 m³ Box)</h2>
+            <button id="btn-preset-toggle" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+              Preset: 40, 60, 0, 0
+            </button>
+          </div>
+
+          <!-- Stoichiometric Coefficients -->
+          <div class="space-y-2">
+            <div class="text-xs text-slate-400 font-medium">Stoichiometric Coefficients</div>
+            <div class="grid grid-cols-4 gap-2">
+              <div class="bg-[#0b0f17] border border-cyan-500/30 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-semibold text-cyan-400 mb-1">a (A)</div>
+                <input id="coef-a" type="number" min="1" max="10" value="2" class="w-full bg-transparent text-center font-mono text-sm font-bold text-white focus:outline-none" />
+              </div>
+              <div class="bg-[#0b0f17] border border-amber-500/30 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-semibold text-amber-400 mb-1">b (B)</div>
+                <input id="coef-b" type="number" min="1" max="10" value="3" class="w-full bg-transparent text-center font-mono text-sm font-bold text-white focus:outline-none" />
+              </div>
+              <div class="bg-[#0b0f17] border border-emerald-500/30 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-semibold text-emerald-400 mb-1">c (C)</div>
+                <input id="coef-c" type="number" min="1" max="12" value="5" class="w-full bg-transparent text-center font-mono text-sm font-bold text-white focus:outline-none" />
+              </div>
+              <div class="bg-[#0b0f17] border border-violet-500/30 rounded-xl p-2 text-center">
+                <div class="text-[11px] font-semibold text-violet-400 mb-1">d (D)</div>
+                <input id="coef-d" type="number" min="1" max="12" value="7" class="w-full bg-transparent text-center font-mono text-sm font-bold text-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Initial Molar Amounts -->
+          <div class="space-y-2">
+            <div class="text-xs text-slate-400 font-medium">Initial Amounts in 1 m³ (mol = mol/m³)</div>
+            <div class="grid grid-cols-4 gap-2">
+              <div class="bg-[#0b0f17] border border-cardBorder rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono text-cyan-400 mb-1">n_A0</div>
+                <input id="init-a" type="number" min="10" max="200" value="40" class="w-full bg-transparent text-center font-mono text-sm text-white focus:outline-none" />
+              </div>
+              <div class="bg-[#0b0f17] border border-cardBorder rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono text-amber-400 mb-1">n_B0</div>
+                <input id="init-b" type="number" min="10" max="200" value="60" class="w-full bg-transparent text-center font-mono text-sm text-white focus:outline-none" />
+              </div>
+              <div class="bg-[#0b0f17] border border-cardBorder rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono text-emerald-400 mb-1">n_C0</div>
+                <input id="init-c" type="number" min="0" max="200" value="0" class="w-full bg-transparent text-center font-mono text-sm text-white focus:outline-none" />
+              </div>
+              <div class="bg-[#0b0f17] border border-cardBorder rounded-xl p-2 text-center">
+                <div class="text-[11px] font-mono text-violet-400 mb-1">n_D0</div>
+                <input id="init-d" type="number" min="0" max="200" value="0" class="w-full bg-transparent text-center font-mono text-sm text-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggle C & D on Graph -->
+          <div class="flex items-center justify-between pt-2 border-t border-cardBorder/80">
+            <label for="toggle-products" class="text-xs text-slate-300 cursor-pointer select-none">Show C & D curves on graph</label>
+            <input id="toggle-products" type="checkbox" class="h-4 w-4 accent-emerald-400 rounded cursor-pointer" />
+          </div>
+        </section>
+
+        <!-- Live Ratio Lock Readout (KaTeX) -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-cyan-500/20">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Live Ratio Lock</h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">LOCKED</span>
+          </div>
+
+          <div class="bg-[#0b0f17]/80 border border-cardBorder rounded-xl p-3 space-y-2.5 overflow-x-auto">
+            <div id="live-derivs-katex" class="text-center"></div>
+            <div class="h-px bg-cardBorder"></div>
+            <div id="live-ratio-lock-katex" class="text-center"></div>
+          </div>
+
+          <!-- Contrast with Total Ratio [A]/[B] -->
+          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-xs space-y-1">
+            <div class="font-semibold text-amber-300 flex items-center justify-between">
+              <span>Contrast: Total Amount Ratio</span>
+              <span id="total-ratio-val" class="font-mono text-amber-200">--</span>
+            </div>
+            <p class="text-slate-400 leading-relaxed">
+              Unlike the <span class="text-cyan-300 font-medium">rate ratio</span> (always pinned to <span id="stoich-pair-text" class="font-mono text-white">2:3</span>), the ratio of <span class="text-slate-200">totals</span> <span class="font-mono">[A](t)/[B](t)</span> drifts freely if starting values aren't stoichiometric!
+            </p>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- RIGHT COLUMN: Visualizations & Step-Down Table -->
+      <main class="lg:col-span-8 space-y-5">
+
+        <!-- Top Visuals Row: 1 m³ Box + Dual Concentration Graph -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- 1 m³ Reaction Box (Canvas Particle Sim) -->
+          <section class="glass-card rounded-2xl p-4 sm:p-5 xl:col-span-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-200">1 m³ Reaction Vessel</h2>
+              <span class="text-[11px] font-mono text-slate-400">V = 1 m³ fixed</span>
+            </div>
+
+            <div class="relative w-full aspect-square max-h-[300px] mx-auto rounded-xl overflow-hidden border border-cyan-500/25 bg-[#070a10] shadow-inner">
+              <canvas id="particle-canvas"></canvas>
+              <!-- Subtle 3D cube corner overlay badge -->
+              <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm border border-white/10 text-[10px] font-mono text-slate-300">
+                Live Particles (1:1 mol visual)
+              </div>
+            </div>
+
+            <!-- Live Species Counts Legend -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2 text-xs font-mono">
+              <div class="flex items-center justify-between bg-[#0b0f17] border border-cardBorder rounded-lg px-2.5 py-1.5">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"></span>A</span>
+                <span id="count-a" class="text-cyan-300 font-semibold">40.0</span>
+              </div>
+              <div class="flex items-center justify-between bg-[#0b0f17] border border-cardBorder rounded-lg px-2.5 py-1.5">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>B</span>
+                <span id="count-b" class="text-amber-300 font-semibold">60.0</span>
+              </div>
+              <div class="flex items-center justify-between bg-[#0b0f17] border border-cardBorder rounded-lg px-2.5 py-1.5">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>C</span>
+                <span id="count-c" class="text-emerald-300 font-semibold">0.0</span>
+              </div>
+              <div class="flex items-center justify-between bg-[#0b0f17] border border-cardBorder rounded-lg px-2.5 py-1.5">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_6px_#a78bfa]"></span>D</span>
+                <span id="count-d" class="text-violet-300 font-semibold">0.0</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Concentration vs. Time Graph with Live Tangents -->
+          <section class="glass-card rounded-2xl p-4 sm:p-5 xl:col-span-7 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-200">Concentration vs. Time & Tangent Slopes</h2>
+                <p class="text-[11px] text-slate-400">Dashed tangent lines show instantaneous rates <span class="font-mono text-cyan-300">d[A]/dt</span> and <span class="font-mono text-amber-300">d[B]/dt</span></p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono">
+                <span class="flex items-center gap-1 text-cyan-300"><span class="w-3 h-0.5 bg-cyan-400 inline-block"></span> [A](t)</span>
+                <span class="flex items-center gap-1 text-amber-300"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> [B](t)</span>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[290px] sm:h-[320px] rounded-xl overflow-hidden border border-cardBorder bg-[#070a10]">
+              <canvas id="graph-canvas"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- Discrete Step-Down Log Table -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-200">Discrete Step-Down Log Table</h2>
+              <p class="text-xs text-slate-400">Click <span class="font-mono text-amber-300">+ Step Δξ</span> to advance the reaction in discrete steps and watch the coupled jumps (<span id="step-formula-inline"></span>).</p>
+            </div>
+            <button id="btn-clear-log" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+              Clear Log
+            </button>
+          </div>
+
+          <div class="overflow-x-auto max-h-64 rounded-xl border border-cardBorder bg-[#0b0f17]/70">
+            <table class="w-full text-left text-xs font-mono border-collapse">
+              <thead class="sticky top-0 bg-[#131926] text-slate-400 border-b border-cardBorder">
+                <tr>
+                  <th class="py-2.5 px-3">Step</th>
+                  <th class="py-2.5 px-3">Δξ</th>
+                  <th class="py-2.5 px-3 text-cyan-400">[A] (ΔA)</th>
+                  <th class="py-2.5 px-3 text-amber-400">[B] (ΔB)</th>
+                  <th class="py-2.5 px-3 text-emerald-400">[C] (ΔC)</th>
+                  <th class="py-2.5 px-3 text-violet-400">[D] (ΔD)</th>
+                </tr>
+              </thead>
+              <tbody id="step-log-body" class="divide-y divide-cardBorder/60 text-slate-200">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- DOM Elements ----------
+      const el = {
+        headerXiMath: document.getElementById('header-xi-math'),
+        reactionEq: document.getElementById('reaction-equation-katex'),
+        labelXiT: document.getElementById('label-xi-t'),
+        xiFormulaBox: document.getElementById('xi-formula-box'),
+        progressFn: document.getElementById('progress-fn'),
+        timeSlider: document.getElementById('time-slider'),
+        timeBadge: document.getElementById('time-badge'),
+        tmaxLabel: document.getElementById('tmax-label'),
+        xiReadout: document.getElementById('xi-readout'),
+        btnPlay: document.getElementById('btn-play'),
+        playIcon: document.getElementById('play-icon'),
+        playText: document.getElementById('play-text'),
+        btnReset: document.getElementById('btn-reset'),
+        btnStep: document.getElementById('btn-step'),
+        stepSize: document.getElementById('step-size'),
+        btnPresetToggle: document.getElementById('btn-preset-toggle'),
+        coefA: document.getElementById('coef-a'),
+        coefB: document.getElementById('coef-b'),
+        coefC: document.getElementById('coef-c'),
+        coefD: document.getElementById('coef-d'),
+        initA: document.getElementById('init-a'),
+        initB: document.getElementById('init-b'),
+        initC: document.getElementById('init-c'),
+        initD: document.getElementById('init-d'),
+        toggleProducts: document.getElementById('toggle-products'),
+        liveDerivsKatex: document.getElementById('live-derivs-katex'),
+        liveRatioLockKatex: document.getElementById('live-ratio-lock-katex'),
+        totalRatioVal: document.getElementById('total-ratio-val'),
+        stoichPairText: document.getElementById('stoich-pair-text'),
+        countA: document.getElementById('count-a'),
+        countB: document.getElementById('count-b'),
+        countC: document.getElementById('count-c'),
+        countD: document.getElementById('count-d'),
+        stepFormulaInline: document.getElementById('step-formula-inline'),
+        stepLogBody: document.getElementById('step-log-body'),
+        btnClearLog: document.getElementById('btn-clear-log'),
+        particleCanvas: document.getElementById('particle-canvas'),
+        graphCanvas: document.getElementById('graph-canvas'),
+      };
+
+      const pCtx = el.particleCanvas.getContext('2d');
+      const gCtx = el.graphCanvas.getContext('2d');
+
+      // ---------- Simulation State ----------
+      const state = {
+        a: 2, b: 3, c: 5, d: 7,
+        nA0: 40, nB0: 60, nC0: 0, nD0: 0,
+        presetMode: 'zero', // 'zero' -> (40,60,0,0), 'notebook' -> (40,60,100,140)
+        fnType: 'quadratic',
+        t: 0,
+        tMax: 10,
+        xiMax: 20,
+        isPlaying: false,
+        lastFrameTime: null,
+        showProducts: false,
+        stepCount: 0,
+        particles: [],
+      };
+
+      const COLORS = {
+        A: '#22d3ee',
+        B: '#fbbf24',
+        C: '#34d399',
+        D: '#a78bfa',
+      };
+
+      // Safe KaTeX rendering helper
+      function renderMath(container, tex, displayMode = false) {
+        if (!window.katex || !container) return;
+        try {
+          katex.render(tex, container, {
+            throwOnError: false,
+            displayMode,
+          });
+        } catch (err) {
+          container.textContent = tex;
+        }
+      }
+
+      // Compute maximum physically possible extent of reaction (limiting reactant)
+      function computeLimits() {
+        const maxFromA = state.nA0 / state.a;
+        const maxFromB = state.nB0 / state.b;
+        state.xiMax = Math.max(0.1, Math.min(maxFromA, maxFromB));
+
+        if (state.fnType === 'quadratic') {
+          // ξ(t) = 0.5 t^2 => tMax = sqrt(2 * xiMax)
+          state.tMax = Math.sqrt(2 * state.xiMax);
+        } else if (state.fnType === 'linear') {
+          // ξ(t) = t => tMax = xiMax
+          state.tMax = state.xiMax;
+        } else if (state.fnType === 'exponential') {
+          // ξ(t) = xiMax * (1 - e^{-0.5 t})
+          state.tMax = 10;
+        } else if (state.fnType === 'sigmoid') {
+          state.tMax = 10;
+        }
+
+        el.timeSlider.max = state.tMax.toFixed(2);
+        el.tmaxLabel.textContent = `${state.tMax.toFixed(2)} s`;
+        if (state.t > state.tMax) state.t = state.tMax;
+        el.timeSlider.value = state.t;
+      }
+
+      // Evaluate ξ(t) and dξ/dt for the selected progress function
+      function evalXi(t) {
+        const xm = state.xiMax;
+        if (state.fnType === 'quadratic') {
+          const xi = Math.min(xm, 0.5 * t * t);
+          const dxi = xi >= xm && t > 0 ? 0 : t;
+          return { xi, dxi };
+        }
+        if (state.fnType === 'linear') {
+          const xi = Math.min(xm, t);
+          const dxi = xi >= xm && t > 0 ? 0 : 1;
+          return { xi, dxi };
+        }
+        if (state.fnType === 'exponential') {
+          const k = 0.45;
+          const expTerm = Math.exp(-k * t);
+          return {
+            xi: xm * (1 - expTerm),
+            dxi: xm * k * expTerm,
+          };
+        }
+        // Sigmoid / S-curve
+        const k = 1.1;
+        const t0 = 4.5;
+        const s = 1 / (1 + Math.exp(-k * (t - t0)));
+        return {
+          xi: xm * s,
+          dxi: xm * k * s * (1 - s),
+        };
+      }
+
+      // Inverse lookup to jump time t when user clicks "+ Step Δξ"
+      function timeForXi(targetXi) {
+        const xi = Math.max(0, Math.min(state.xiMax, targetXi));
+        if (state.fnType === 'quadratic') return Math.sqrt(2 * xi);
+        if (state.fnType === 'linear') return xi;
+        if (state.fnType === 'exponential') {
+          const k = 0.45;
+          if (xi >= state.xiMax * 0.999) return state.tMax;
+          return -Math.log(1 - xi / state.xiMax) / k;
+        }
+        // Sigmoid inverse
+        const k = 1.1;
+        const t0 = 4.5;
+        const p = Math.max(0.001, Math.min(0.999, xi / state.xiMax));
+        return Math.max(0, Math.min(state.tMax, t0 + Math.log(p / (1 - p)) / k));
+      }
+
+      // Get current concentrations & derivatives
+      function getCurrentValues(t = state.t) {
+        const { xi, dxi } = evalXi(t);
+        return {
+          xi,
+          dxi,
+          A: Math.max(0, state.nA0 - state.a * xi),
+          B: Math.max(0, state.nB0 - state.b * xi),
+          C: state.nC0 + state.c * xi,
+          D: state.nD0 + state.d * xi,
+          dA: -state.a * dxi,
+          dB: -state.b * dxi,
+          dC: state.c * dxi,
+          dD: state.d * dxi,
+        };
+      }
+
+      // ---------- KaTeX Static Formula Updates ----------
+      function updateStaticMath() {
+        renderMath(el.headerXiMath, '\\xi(t)');
+        renderMath(el.labelXiT, '\\xi(t)');
+        renderMath(
+          el.reactionEq,
+          `${state.a}\\,\\text{A} + ${state.b}\\,\\text{B} \\longrightarrow ${state.c}\\,\\text{C} + ${state.d}\\,\\text{D}`,
+          false
+        );
+        renderMath(
+          el.stepFormulaInline,
+          `\\Delta A=-${state.a}\\Delta\\xi,\\; \\Delta B=-${state.b}\\Delta\\xi`
+        );
+        el.stoichPairText.textContent = `${state.a}:${state.b}`;
+
+        let fnTex = '';
+        if (state.fnType === 'quadratic') {
+          fnTex = `\\xi(t) = \\tfrac{1}{2}t^2 \\implies \\frac{d\\xi}{dt} = t`;
+        } else if (state.fnType === 'linear') {
+          fnTex = `\\xi(t) = t \\implies \\frac{d\\xi}{dt} = 1`;
+        } else if (state.fnType === 'exponential') {
+          fnTex = `\\xi(t) = \\xi_{\\max}(1-e^{-0.45t})`;
+        } else {
+          fnTex = `\\xi(t) = \\frac{\\xi_{\\max}}{1+e^{-1.1(t-4.5)}}`;
+        }
+        renderMath(el.xiFormulaBox, fnTex, false);
+      }
+
+      // ---------- Particle System (1 m³ Vessel) ----------
+      function createParticle(species, width, height) {
+        const speed = 28 + Math.random() * 42;
+        const angle = Math.random() * Math.PI * 2;
+        return {
+          species,
+          x: 10 + Math.random() * Math.max(10, width - 20),
+          y: 10 + Math.random() * Math.max(10, height - 20),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: species === 'A' ? 3.2 : species === 'B' ? 3.6 : species === 'C' ? 3.4 : 3.0,
+        };
+      }
+
+      function syncParticles(vals) {
+        const w = el.particleCanvas.clientWidth || 260;
+        const h = el.particleCanvas.clientHeight || 260;
+
+        const targets = {
+          A: Math.round(vals.A),
+          B: Math.round(vals.B),
+          C: Math.round(vals.C),
+          D: Math.round(vals.D),
+        };
+
+        // Group existing particles by species
+        const grouped = { A: [], B: [], C: [], D: [] };
+        for (const p of state.particles) grouped[p.species].push(p);
+
+        const next = [];
+        for (const sp of ['A', 'B', 'C', 'D']) {
+          const list = grouped[sp];
+          const target = Math.min(200, Math.max(0, targets[sp]));
+          if (list.length > target) {
+            next.push(...list.slice(0, target));
+          } else {
+            next.push(...list);
+            for (let i = list.length; i < target; i++) {
+              next.push(createParticle(sp, w, h));
+            }
+          }
+        }
+        state.particles = next;
+      }
+
+      function resizeCanvas(canvas, ctx) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawParticles(dt) {
+        const w = el.particleCanvas.clientWidth;
+        const h = el.particleCanvas.clientHeight;
+        if (!w || !h) return;
+
+        pCtx.clearRect(0, 0, w, h);
+
+        // Subtle grid lines inside 1 m³ box
+        pCtx.strokeStyle = 'rgba(35, 45, 66, 0.4)';
+        pCtx.lineWidth = 1;
+        const step = 40;
+        for (let x = step; x < w; x += step) {
+          pCtx.beginPath();
+          pCtx.moveTo(x, 0);
+          pCtx.lineTo(x, h);
+          pCtx.stroke();
+        }
+        for (let y = step; y < h; y += step) {
+          pCtx.beginPath();
+          pCtx.moveTo(0, y);
+          pCtx.lineTo(w, y);
+          pCtx.stroke();
+        }
+
+        // Update & render particles
+        for (const p of state.particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx); }
+          if (p.x > w - p.r) { p.x = w - p.r; p.vx = -Math.abs(p.vx); }
+          if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy); }
+          if (p.y > h - p.r) { p.y = h - p.r; p.vy = -Math.abs(p.vy); }
+
+          pCtx.beginPath();
+          pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          pCtx.fillStyle = COLORS[p.species];
+          pCtx.shadowColor = COLORS[p.species];
+          pCtx.shadowBlur = 7;
+          pCtx.fill();
+        }
+        pCtx.shadowBlur = 0;
+      }
+
+      // ---------- Graph Canvas (Curves + Live Tangents) ----------
+      function drawGraph(vals) {
+        const w = el.graphCanvas.clientWidth;
+        const h = el.graphCanvas.clientHeight;
+        if (!w || !h) return;
+
+        gCtx.clearRect(0, 0, w, h);
+
+        const pad = { top: 22, right: 24, bottom: 38, left: 46 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        // Determine Y max based on toggled curves
+        let yMax = Math.max(state.nA0, state.nB0, 10);
+        if (state.showProducts) {
+          yMax = Math.max(
+            yMax,
+            state.nC0 + state.c * state.xiMax,
+            state.nD0 + state.d * state.xiMax
+          );
+        }
+        yMax = Math.ceil(yMax * 1.12 / 10) * 10;
+
+        const mapX = (t) => pad.left + (t / state.tMax) * plotW;
+        const mapY = (val) => pad.top + plotH - (val / yMax) * plotH;
+
+        // Grid
+        gCtx.strokeStyle = 'rgba(35, 45, 66, 0.55)';
+        gCtx.lineWidth = 1;
+        gCtx.font = '10px "JetBrains Mono", monospace';
+        gCtx.fillStyle = '#64748b';
+        gCtx.textAlign = 'right';
+        gCtx.textBaseline = 'middle';
+
+        const yTicks = 5;
+        for (let i = 0; i <= yTicks; i++) {
+          const v = (yMax / yTicks) * i;
+          const y = mapY(v);
+          gCtx.beginPath();
+          gCtx.moveTo(pad.left, y);
+          gCtx.lineTo(w - pad.right, y);
+          gCtx.stroke();
+          gCtx.fillText(Math.round(v), pad.left - 8, y);
+        }
+
+        // X Ticks
+        gCtx.textAlign = 'center';
+        gCtx.textBaseline = 'top';
+        const xTicks = 5;
+        for (let i = 0; i <= xTicks; i++) {
+          const tv = (state.tMax / xTicks) * i;
+          const x = mapX(tv);
+          gCtx.beginPath();
+          gCtx.moveTo(x, pad.top);
+          gCtx.lineTo(x, pad.top + plotH);
+          gCtx.stroke();
+          gCtx.fillText(tv.toFixed(1), x, pad.top + plotH + 8);
+        }
+
+        // Axes labels
+        gCtx.fillStyle = '#94a3b8';
+        gCtx.fillText('Time t (s)', pad.left + plotW / 2, h - 14);
+        gCtx.save();
+        gCtx.translate(14, pad.top + plotH / 2);
+        gCtx.rotate(-Math.PI / 2);
+        gCtx.textAlign = 'center';
+        gCtx.fillText('[X] (mol/m³)', 0, 0);
+        gCtx.restore();
+
+        // Draw curve helper
+        const samples = 140;
+        function drawCurve(getVal, color) {
+          gCtx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const tv = (state.tMax / samples) * i;
+            const v = getCurrentValues(tv);
+            const x = mapX(tv);
+            const y = mapY(getVal(v));
+            if (i === 0) gCtx.moveTo(x, y);
+            else gCtx.lineTo(x, y);
+          }
+          gCtx.strokeStyle = color;
+          gCtx.lineWidth = 2.4;
+          gCtx.stroke();
+        }
+
+        if (state.showProducts) {
+          drawCurve((v) => v.C, COLORS.C);
+          drawCurve((v) => v.D, COLORS.D);
+        }
+        drawCurve((v) => v.A, COLORS.A);
+        drawCurve((v) => v.B, COLORS.B);
+
+        // Vertical time cursor line
+        const curX = mapX(state.t);
+        gCtx.beginPath();
+        gCtx.setLineDash([4, 4]);
+        gCtx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+        gCtx.lineWidth = 1.2;
+        gCtx.moveTo(curX, pad.top);
+        gCtx.lineTo(curX, pad.top + plotH);
+        gCtx.stroke();
+        gCtx.setLineDash([]);
+
+        // Tangent line helper
+        function drawTangent(yVal, slope, color, label) {
+          const dtSpan = state.tMax * 0.14;
+          const t1 = Math.max(0, state.t - dtSpan);
+          const t2 = Math.min(state.tMax, state.t + dtSpan);
+          const y1 = yVal + slope * (t1 - state.t);
+          const y2 = yVal + slope * (t2 - state.t);
+
+          gCtx.beginPath();
+          gCtx.setLineDash([5, 3]);
+          gCtx.strokeStyle = color;
+          gCtx.lineWidth = 2;
+          gCtx.moveTo(mapX(t1), mapY(y1));
+          gCtx.lineTo(mapX(t2), mapY(y2));
+          gCtx.stroke();
+          gCtx.setLineDash([]);
+
+          // Current point dot
+          const px = mapX(state.t);
+          const py = mapY(yVal);
+          gCtx.beginPath();
+          gCtx.arc(px, py, 5, 0, Math.PI * 2);
+          gCtx.fillStyle = color;
+          gCtx.shadowColor = color;
+          gCtx.shadowBlur = 10;
+          gCtx.fill();
+          gCtx.shadowBlur = 0;
+
+          // Slope pill label
+          const lx = Math.min(w - pad.right - 68, Math.max(pad.left + 8, px + 10));
+          const ly = Math.max(pad.top + 12, Math.min(pad.top + plotH - 12, py - 10));
+          gCtx.fillStyle = 'rgba(11, 15, 23, 0.85)';
+          gCtx.strokeStyle = color;
+          gCtx.lineWidth = 1;
+          gCtx.beginPath();
+          gCtx.roundRect(lx, ly - 9, 76, 18, 5);
+          gCtx.fill();
+          gCtx.stroke();
+
+          gCtx.fillStyle = color;
+          gCtx.font = '600 10px "JetBrains Mono", monospace';
+          gCtx.textAlign = 'left';
+          gCtx.textBaseline = 'middle';
+          gCtx.fillText(`${label}:${slope.toFixed(2)}`, lx + 5, ly);
+        }
+
+        drawTangent(vals.A, vals.dA, COLORS.A, 'mA');
+        drawTangent(vals.B, vals.dB, COLORS.B, 'mB');
+      }
+
+      // ---------- UI & KaTeX Live Readouts ----------
+      function updateUI() {
+        const vals = getCurrentValues();
+
+        el.timeBadge.textContent = `t = ${state.t.toFixed(2)} s`;
+        el.xiReadout.textContent = `ξ = ${vals.xi.toFixed(2)} mol`;
+        el.timeSlider.value = state.t;
+
+        el.countA.textContent = vals.A.toFixed(1);
+        el.countB.textContent = vals.B.toFixed(1);
+        el.countC.textContent = vals.C.toFixed(1);
+        el.countD.textContent = vals.D.toFixed(1);
+
+        // Live KaTeX derivatives
+        renderMath(
+          el.liveDerivsKatex,
+          `\\frac{d[\\text{A}]}{dt} = ${vals.dA.toFixed(2)}, \\quad \\frac{d[\\text{B}]}{dt} = ${vals.dB.toFixed(2)}`
+        );
+
+        // Live Ratio Lock check
+        const absA = Math.abs(vals.dA);
+        const absB = Math.abs(vals.dB);
+        const ratioDisplay = absB > 0.0001
+          ? `${(absA / absB * state.b).toFixed(2)} : ${state.b}`
+          : `${state.a} : ${state.b}`;
+
+        renderMath(
+          el.liveRatioLockKatex,
+          `\\left|\\frac{d[\\text{A}]}{dt}\\right| : \\left|\\frac{d[\\text{B}]}{dt}\\right| = ${ratioDisplay} \\equiv ${state.a} : ${state.b}`
+        );
+
+        // Contrast: Total ratio [A]/[B]
+        el.totalRatioVal.textContent = vals.B > 0.01
+          ? (vals.A / vals.B).toFixed(3)
+          : '∞';
+
+        syncParticles(vals);
+        drawGraph(vals);
+      }
+
+      // ---------- Discrete Step-Down Log ----------
+      function appendLogRow(stepNum, dxi, vals) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        const dA = stepNum === 0 ? '' : ` (-${(state.a * dxi).toFixed(1)})`;
+        const dB = stepNum === 0 ? '' : ` (-${(state.b * dxi).toFixed(1)})`;
+        const dC = stepNum === 0 ? '' : ` (+${(state.c * dxi).toFixed(1)})`;
+        const dD = stepNum === 0 ? '' : ` (+${(state.d * dxi).toFixed(1)})`;
+
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-slate-400">${stepNum === 0 ? 'Init' : '#' + stepNum}</td>
+          <td class="py-2 px-3 text-slate-300">${stepNum === 0 ? '—' : '+' + dxi.toFixed(1)}</td>
+          <td class="py-2 px-3"><span class="text-cyan-300 font-semibold">${vals.A.toFixed(1)}</span><span class="text-cyan-500/80 text-[11px]">${dA}</span></td>
+          <td class="py-2 px-3"><span class="text-amber-300 font-semibold">${vals.B.toFixed(1)}</span><span class="text-amber-500/80 text-[11px]">${dB}</span></td>
+          <td class="py-2 px-3"><span class="text-emerald-300 font-semibold">${vals.C.toFixed(1)}</span><span class="text-emerald-500/80 text-[11px]">${dC}</span></td>
+          <td class="py-2 px-3"><span class="text-violet-300 font-semibold">${vals.D.toFixed(1)}</span><span class="text-violet-500/80 text-[11px]">${dD}</span></td>
+        `;
+        el.stepLogBody.appendChild(tr);
+        el.stepLogBody.parentElement.parentElement.scrollTop = el.stepLogBody.parentElement.parentElement.scrollHeight;
+      }
+
+      function resetSimulation(clearLog = true) {
+        state.isPlaying = false;
+        el.playIcon.textContent = '▶';
+        el.playText.textContent = 'Play';
+        state.t = 0;
+        computeLimits();
+        updateStaticMath();
+        if (clearLog) {
+          state.stepCount = 0;
+          el.stepLogBody.innerHTML = '';
+          appendLogRow(0, 0, getCurrentValues(0));
+        }
+        updateUI();
+      }
+
+      // ---------- Animation Loop ----------
+      function animate(now) {
+        if (!state.lastFrameTime) state.lastFrameTime = now;
+        const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+        state.lastFrameTime = now;
+
+        if (state.isPlaying) {
+          state.t += dt;
+          if (state.t >= state.tMax) {
+            state.t = state.tMax;
+            state.isPlaying = false;
+            el.playIcon.textContent = '▶';
+            el.playText.textContent = 'Play';
+          }
+          updateUI();
+        }
+
+        drawParticles(dt);
+        requestAnimationFrame(animate);
+      }
+
+      // ---------- Event Listeners ----------
+      el.btnPlay.addEventListener('click', () => {
+        if (state.t >= state.tMax) state.t = 0;
+        state.isPlaying = !state.isPlaying;
+        el.playIcon.textContent = state.isPlaying ? '⏸' : '▶';
+        el.playText.textContent = state.isPlaying ? 'Pause' : 'Play';
+      });
+
+      el.btnReset.addEventListener('click', () => resetSimulation(true));
+
+      el.btnClearLog.addEventListener('click', () => {
+        state.stepCount = 0;
+        el.stepLogBody.innerHTML = '';
+        appendLogRow(0, 0, getCurrentValues());
+      });
+
+      el.btnStep.addEventListener('click', () => {
+        state.isPlaying = false;
+        el.playIcon.textContent = '▶';
+        el.playText.textContent = 'Play';
+
+        const dxi = Math.max(0.1, parseFloat(el.stepSize.value) || 1);
+        const cur = getCurrentValues();
+        const nextXi = Math.min(state.xiMax, cur.xi + dxi);
+        const actualDxi = nextXi - cur.xi;
+        if (actualDxi <= 0.0001) return;
+
+        state.t = timeForXi(nextXi);
+        state.stepCount += 1;
+        updateUI();
+        appendLogRow(state.stepCount, actualDxi, getCurrentValues());
+      });
+
+      el.timeSlider.addEventListener('input', (e) => {
+        state.isPlaying = false;
+        el.playIcon.textContent = '▶';
+        el.playText.textContent = 'Play';
+        state.t = parseFloat(e.target.value) || 0;
+        updateUI();
+      });
+
+      el.progressFn.addEventListener('change', (e) => {
+        state.fnType = e.target.value;
+        resetSimulation(true);
+      });
+
+      el.toggleProducts.addEventListener('change', (e) => {
+        state.showProducts = e.target.checked;
+        drawGraph(getCurrentValues());
+      });
+
+      el.btnPresetToggle.addEventListener('click', () => {
+        if (state.presetMode === 'zero') {
+          state.presetMode = 'notebook';
+          el.initA.value = 40; el.initB.value = 60;
+          el.initC.value = 100; el.initD.value = 140;
+          el.btnPresetToggle.textContent = 'Preset: 40, 60, 100, 140';
+        } else {
+          state.presetMode = 'zero';
+          el.initA.value = 40; el.initB.value = 60;
+          el.initC.value = 0; el.initD.value = 0;
+          el.btnPresetToggle.textContent = 'Preset: 40, 60, 0, 0';
+        }
+        syncInputsAndReset();
+      });
+
+      function syncInputsAndReset() {
+        state.a = Math.max(1, parseInt(el.coefA.value, 10) || 1);
+        state.b = Math.max(1, parseInt(el.coefB.value, 10) || 1);
+        state.c = Math.max(1, parseInt(el.coefC.value, 10) || 1);
+        state.d = Math.max(1, parseInt(el.coefD.value, 10) || 1);
+
+        state.nA0 = Math.max(1, parseFloat(el.initA.value) || 10);
+        state.nB0 = Math.max(1, parseFloat(el.initB.value) || 10);
+        state.nC0 = Math.max(0, parseFloat(el.initC.value) || 0);
+        state.nD0 = Math.max(0, parseFloat(el.initD.value) || 0);
+
+        resetSimulation(true);
+      }
+
+      [el.coefA, el.coefB, el.coefC, el.coefD, el.initA, el.initB, el.initC, el.initD].forEach((input) => {
+        input.addEventListener('change', syncInputsAndReset);
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas(el.particleCanvas, pCtx);
+        resizeCanvas(el.graphCanvas, gCtx);
+        drawGraph(getCurrentValues());
+      });
+
+      // Initialize on window load
+      window.addEventListener('load', () => {
+        resizeCanvas(el.particleCanvas, pCtx);
+        resizeCanvas(el.graphCanvas, gCtx);
+        resetSimulation(true);
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>

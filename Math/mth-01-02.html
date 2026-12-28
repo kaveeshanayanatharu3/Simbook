@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometric Proof: sec x = 1/cos x &amp; csc x = 1/sin x</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, JetBrains Mono, and STIX Two Text for authentic math typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=STIX+Two+Text:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            math: ['"STIX Two Text"', 'Georgia', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Sleek custom range sliders for light theme */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb { background-color: #f59e0b; }
+    input[type="range"].slider-indigo::-webkit-slider-thumb { background-color: #818cf8; }
+
+    /* Authentic mathematical typography: upright function names, italic variables, stacked fractions */
+    .math-expr {
+      font-family: 'STIX Two Text', Georgia, serif;
+      font-size: 1.05em;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      font-size: 0.8em;
+      line-height: 1.05;
+      margin: 0 3px;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 3px 1.5px;
+      white-space: nowrap;
+    }
+    .frac > span:last-child {
+      padding: 1.5px 3px 0;
+      white-space: nowrap;
+    }
+    .m-var {
+      font-family: 'STIX Two Text', Georgia, serif;
+      font-style: italic;
+    }
+    .m-fn {
+      font-family: 'STIX Two Text', Georgia, serif;
+      font-style: normal;
+    }
+
+    /* Subtle thin scrollbar fallback for small mobile screens */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased lg:h-screen lg:overflow-hidden flex flex-col select-none">
+
+  <!-- TOP HEADER RIBBON (~60px fixed height on desktop, single-row aligned) -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-2 lg:h-[60px] flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 shrink-0 shadow-xs">
+    <!-- Left: Indigo Icon Badge + Title + Subtitle -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex flex-col items-center justify-center font-math font-semibold text-[10.5px] leading-none shadow-xs shrink-0">
+        <span class="border-b border-indigo-300/80 pb-[1.5px] px-1">sec</span>
+        <span class="pt-[2px] px-1">csc</span>
+      </div>
+      <div class="min-w-0 flex flex-col justify-center">
+        <div class="flex items-center gap-2 whitespace-nowrap">
+          <h1 class="text-sm sm:text-[15px] font-bold text-slate-100 tracking-tight flex items-center gap-1.5">
+            <span>Geometric Proof:</span>
+            <span class="math-expr text-indigo-300 font-semibold">
+              <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i>
+              <span class="mx-1">=</span>
+              <span class="frac">
+                <span>1</span>
+                <span><span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></span>
+              </span>
+            </span>
+            <span class="text-slate-500 font-normal mx-1">&amp;</span>
+            <span class="math-expr text-rose-300 font-semibold">
+              <span class="m-fn">csc</span>&nbsp;<i class="m-var">x</i>
+              <span class="mx-1">=</span>
+              <span class="frac">
+                <span>1</span>
+                <span><span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i></span>
+              </span>
+            </span>
+          </h1>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block truncate leading-tight mt-0.5">
+          Unit circle tangent geometry &amp; similar triangle scaling (<span class="math-expr font-semibold text-indigo-300"><i class="m-var">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> = 1 &rArr; <i class="m-var">k</i> = <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i></span>)
+        </p>
+      </div>
+    </div>
+
+    <!-- Right: Action Buttons -->
+    <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+      <button id="btn-flip-copy" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 active:scale-[0.98] transition flex items-center gap-1.5 cursor-pointer" title="Flip a copy of the unit-circle right triangle so cos x aligns with hypotenuse 1">
+        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+        <span id="flip-btn-text">Flip Over Copy</span>
+      </button>
+      <button id="btn-snap-k" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 active:scale-[0.98] transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span>Snap <i class="m-var">k</i> = <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i></span>
+      </button>
+      <button id="btn-reset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 active:scale-[0.98] transition cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SINGLE-SCREEN WORKSPACE (100vh zero-scroll on desktop) -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+
+    <!-- LEFT STAGE (~62%): Interactive Dual-Pane Unit Circle & Triangle Flip/Scale Canvas -->
+    <section class="flex-1 flex flex-col p-3 lg:p-3.5 min-h-[430px] lg:min-h-0 relative">
+      <div id="canvas-wrapper" class="flex-1 bg-slate-900 rounded-xl border border-slate-800 shadow-xs relative overflow-hidden flex flex-col">
+
+        <!-- Top Overlay Bar: Legend Pills & View Switcher (in flow so canvas never collides underneath) -->
+        <div id="canvas-topbar" class="z-10 flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-1.5 bg-slate-900/95 border-b border-slate-800 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/80 px-2 py-1 rounded-lg border border-slate-800">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+              <span>Radius = 1</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/35 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-xs bg-blue-400"></span>
+              <span class="math-expr"><span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> / <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i></span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-xs bg-emerald-400"></span>
+              <span class="math-expr"><span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i> / <span class="m-fn">csc</span>&nbsp;<i class="m-var">x</i></span>
+            </span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-xs bg-amber-400"></span>
+              <span class="math-expr"><span class="m-fn">tan</span>&nbsp;<i class="m-var">x</i> / <span class="m-fn">cot</span>&nbsp;<i class="m-var">x</i></span>
+            </span>
+          </div>
+
+          <!-- View Switcher Pills -->
+          <div class="flex items-center gap-1 bg-slate-950/90 p-1 rounded-lg border border-slate-800">
+            <button id="view-dual" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-white shadow-xs transition cursor-pointer">
+              Dual View
+            </button>
+            <button id="view-similarity" class="px-2.5 py-1 text-[11px] font-semibold rounded-md text-slate-400 hover:text-slate-100 transition cursor-pointer">
+              Similarity Proof
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive HTML5 Canvas (fills remaining height cleanly below topbar) -->
+        <div class="flex-1 relative min-h-0">
+          <canvas id="trig-canvas" class="w-full h-full block touch-none"></canvas>
+
+          <!-- Bottom Hint Pill -->
+          <div class="absolute bottom-2.5 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-1.5 bg-slate-900/95 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-lg text-[11px] shadow-xs">
+            <span>🖱️ Drag point <strong class="text-white font-math">P(<i class="m-var">x</i>)</strong> on the unit circle, or use <strong class="text-amber-300">Flip Over Copy</strong> &amp; slider <i class="m-var font-bold text-indigo-300">k</i></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR (~38%): Controls, All 6 Trig Functions + k Grid, & Step-by-Step Geometric Logic -->
+    <aside class="w-full lg:w-[445px] xl:w-[480px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800 bg-slate-900 flex flex-col justify-between p-3 lg:p-3.5 gap-2.5 lg:overflow-y-auto">
+
+      <!-- Card 1: Interactive Sliders (Angle x and Scaling Constant k) -->
+      <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 space-y-2 shrink-0">
+        <!-- Angle x Slider + Quick Presets -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="slider-x" class="text-[11.5px] font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+              <span>Angle <i class="m-var font-bold text-white text-sm">x</i></span>
+            </label>
+            <div class="flex items-center gap-1">
+              <button data-deg="30" class="preset-deg px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-900 border border-slate-700 text-slate-300 hover:bg-amber-500/20 hover:text-amber-200 hover:border-amber-500/40 transition cursor-pointer">30°</button>
+              <button data-deg="45" class="preset-deg px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-900 border border-slate-700 text-slate-300 hover:bg-amber-500/20 hover:text-amber-200 hover:border-amber-500/40 transition cursor-pointer">45°</button>
+              <button data-deg="60" class="preset-deg px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-900 border border-slate-700 text-slate-300 hover:bg-amber-500/20 hover:text-amber-200 hover:border-amber-500/40 transition cursor-pointer">60°</button>
+              <span id="val-x" class="font-mono text-[11px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/35 ml-1">36.0° (0.63 rad)</span>
+            </div>
+          </div>
+          <input id="slider-x" type="range" min="15" max="75" step="0.5" value="36" class="w-full slider-amber" />
+        </div>
+
+        <!-- Scaling Constant k Slider (align cos x with 1) -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="slider-k" class="text-[11.5px] font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
+              <span>Scaling Constant <i class="m-var font-bold text-indigo-300 text-sm">k</i> <span class="text-[10.5px] font-normal text-slate-400">(align <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> with 1)</span></span>
+            </label>
+            <span id="val-k" class="font-mono text-[11px] font-bold text-indigo-300 bg-indigo-500/15 px-1.5 py-0.5 rounded border border-indigo-500/35">k = 1.000</span>
+          </div>
+          <input id="slider-k" type="range" min="0.50" max="4.00" step="0.01" value="1.00" class="w-full slider-indigo" />
+          <div class="flex items-center justify-between text-[10.5px] mt-1">
+            <span id="k-cos-readout" class="font-mono text-slate-400">
+              <i class="m-var font-bold">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> = <strong class="text-slate-100">0.809</strong> (target: <strong class="text-emerald-300">1.000</strong>)
+            </span>
+            <span id="target-sec-readout" class="font-mono font-semibold text-indigo-300">
+              Target <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i> = 1.236
+            </span>
+          </div>
+        </div>
+
+        <!-- Embedded Quick Action Bar inside Controls Card -->
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button id="card-btn-flip" class="py-1.5 px-2 text-[11px] font-semibold rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🔄 Flip Triangle Copy</span>
+          </button>
+          <button id="card-btn-align" class="py-1.5 px-2 text-[11px] font-semibold rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🎯 Align <i class="m-var">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> = 1</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: ALL 6 TRIGONOMETRIC FUNCTIONS & SCALING PARAMETERS GRID -->
+      <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">All 6 Trig Functions &amp; Scaling Parameters</span>
+          <span id="align-status-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            Unaligned (<i class="m-var">k</i> &ne; <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i>)
+          </span>
+        </div>
+
+        <!-- 3x3 Parameter Grid -->
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <!-- Row 1: Primary Functions (sin x, cos x, tan x) -->
+          <div class="bg-slate-900 border border-emerald-500/35 rounded-lg px-2 py-1.5">
+            <div class="text-[10.5px] text-emerald-300 font-semibold math-expr"><span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i></div>
+            <div id="p-sin" class="font-mono text-xs font-bold text-slate-100 mt-0.5">0.5878</div>
+          </div>
+
+          <div class="bg-slate-900 border border-blue-500/35 rounded-lg px-2 py-1.5">
+            <div class="text-[10.5px] text-blue-300 font-semibold math-expr"><span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></div>
+            <div id="p-cos" class="font-mono text-xs font-bold text-slate-100 mt-0.5">0.8090</div>
+          </div>
+
+          <div class="bg-slate-900 border border-amber-500/35 rounded-lg px-2 py-1.5">
+            <div class="text-[10.5px] text-amber-300 font-semibold math-expr"><span class="m-fn">tan</span>&nbsp;<i class="m-var">x</i></div>
+            <div id="p-tan" class="font-mono text-xs font-bold text-slate-100 mt-0.5">0.7265</div>
+          </div>
+
+          <!-- Row 2: Reciprocal Functions (csc x, sec x, cot x) -->
+          <div class="bg-rose-500/10 border border-rose-500/35 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-rose-300 font-semibold math-expr flex items-center justify-between">
+              <span><span class="m-fn">csc</span>&nbsp;<i class="m-var">x</i></span>
+              <span class="text-[9.5px] text-rose-400">= 1/<span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i></span>
+            </div>
+            <div id="p-csc" class="font-mono text-xs font-bold text-rose-200 mt-0.5">1.7013</div>
+          </div>
+
+          <div class="bg-indigo-500/10 border border-indigo-500/35 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-indigo-300 font-semibold math-expr flex items-center justify-between">
+              <span><span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i></span>
+              <span class="text-[9.5px] text-indigo-400">= 1/<span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></span>
+            </div>
+            <div id="p-sec" class="font-mono text-xs font-bold text-indigo-200 mt-0.5">1.2361</div>
+          </div>
+
+          <div class="bg-amber-500/10 border border-amber-500/35 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-amber-300 font-semibold math-expr flex items-center justify-between">
+              <span><span class="m-fn">cot</span>&nbsp;<i class="m-var">x</i></span>
+              <span class="text-[9.5px] text-amber-400">= 1/<span class="m-fn">tan</span>&nbsp;<i class="m-var">x</i></span>
+            </div>
+            <div id="p-cot" class="font-mono text-xs font-bold text-amber-200 mt-0.5">1.3764</div>
+          </div>
+
+          <!-- Row 3: Scaling Parameters (k, k·cos x, k·1 = k) -->
+          <div class="bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-slate-400 font-semibold math-expr">Scale <i class="m-var font-bold text-indigo-300 ml-1">k</i></div>
+            <div id="p-k" class="font-mono text-xs font-bold text-indigo-300 mt-0.5">1.0000</div>
+          </div>
+
+          <div id="card-kcos" class="bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1.5 transition">
+            <div class="text-[10px] text-slate-400 font-semibold math-expr"><i class="m-var">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></div>
+            <div id="p-kcos" class="font-mono text-xs font-bold text-slate-100 mt-0.5">0.8090</div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-slate-400 font-semibold math-expr">Hyp <i class="m-var ml-0.5">k</i>&middot;1 = <i class="m-var">k</i></div>
+            <div id="p-khyp" class="font-mono text-xs font-bold text-slate-100 mt-0.5">1.0000</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: STEP-BY-STEP GEOMETRIC LOGIC -->
+      <div class="flex-1 bg-slate-950/70 rounded-xl border border-slate-800 p-2.5 flex flex-col justify-between min-h-0">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Step-by-Step Geometric Logic</h2>
+          <span class="text-[11px] math-expr font-semibold text-indigo-300">Similar Triangles</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-300 overflow-y-auto pr-0.5">
+          <!-- Step 1 -->
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-semibold text-slate-100 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-slate-800 text-slate-200 border border-slate-700 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span>Inner Unit Circle Right Triangle</span>
+            </div>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-400">
+              At <span class="math-expr font-semibold text-slate-200">P(<span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i>, <span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i>)</span> on the unit circle, the inner right triangle has hypotenuse <strong class="font-mono text-slate-200">1</strong>, adjacent leg <span class="math-expr font-semibold text-blue-300"><span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></span>, and opposite leg <span class="math-expr font-semibold text-emerald-300"><span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i></span>.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-semibold text-slate-100 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span>Tangent at P Forms Outer Right Triangles</span>
+            </div>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-400">
+              Extending the tangent at <strong class="font-math text-slate-200">P</strong> to both axes produces outer right triangles with sides <span class="math-expr font-semibold text-slate-200">(1, <span class="m-fn">tan</span>&nbsp;<i class="m-var">x</i>, <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i>)</span> and <span class="math-expr font-semibold text-slate-200">(1, <span class="m-fn">cot</span>&nbsp;<i class="m-var">x</i>, <span class="m-fn">csc</span>&nbsp;<i class="m-var">x</i>)</span>.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/35">
+            <div class="font-semibold text-indigo-200 flex items-center gap-1.5 text-[11.5px] mb-1">
+              <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+              <span>Flip Copy &amp; Scale by <i class="m-var font-bold">k</i> Until <i class="m-var font-bold">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var font-bold">x</i> = 1</span>
+            </div>
+            <p class="text-[11px] leading-snug text-slate-300 mb-1">
+              Flip a copy of the inner triangle so <span class="math-expr font-semibold text-blue-300"><span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></span> lies along the unit radius <strong class="font-mono text-white">1</strong>, then scale all sides by <i class="m-var font-bold">k</i>:
+            </p>
+            <div class="grid grid-cols-2 gap-1.5 text-center bg-slate-900/95 p-1.5 rounded border border-indigo-500/25">
+              <div class="border-r border-slate-800 pr-1">
+                <div class="font-bold text-indigo-300 math-expr text-[11.5px]">
+                  <i class="m-var">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> = 1 &rArr; <i class="m-var">k</i> = <span class="frac"><span>1</span><span><span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i></span></span> = <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i>
+                </div>
+              </div>
+              <div class="pl-1">
+                <div class="font-bold text-rose-300 math-expr text-[11.5px]">
+                  <i class="m-var">k</i>&#8242; &middot; <span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i> = 1 &rArr; <i class="m-var">k</i>&#8242; = <span class="frac"><span>1</span><span><span class="m-fn">sin</span>&nbsp;<i class="m-var">x</i></span></span> = <span class="m-fn">csc</span>&nbsp;<i class="m-var">x</i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // STATE MANAGEMENT
+      // =========================================================================
+      const state = {
+        xDeg: 36.0,            // Angle x in degrees [15, 75]
+        k: 1.00,               // Scaling factor k [0.50, 4.00]
+        flipProgress: 0.0,     // 0 = unflipped copy, 1 = flipped over so cos x aligns with hypotenuse 1
+        targetFlip: 0.0,
+        viewMode: 'dual',      // 'dual' | 'similarity'
+        draggingP: false,
+        hoveringP: false,
+        flipAnimId: null,
+        snapAnimId: null
+      };
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const canvas = document.getElementById('trig-canvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = canvas.parentElement;
+
+      const sliderX = document.getElementById('slider-x');
+      const sliderK = document.getElementById('slider-k');
+      const valX = document.getElementById('val-x');
+      const valK = document.getElementById('val-k');
+      const kCosReadout = document.getElementById('k-cos-readout');
+      const targetSecReadout = document.getElementById('target-sec-readout');
+
+      const pSin = document.getElementById('p-sin');
+      const pCos = document.getElementById('p-cos');
+      const pTan = document.getElementById('p-tan');
+      const pCsc = document.getElementById('p-csc');
+      const pSec = document.getElementById('p-sec');
+      const pCot = document.getElementById('p-cot');
+      const pK = document.getElementById('p-k');
+      const pKcos = document.getElementById('p-kcos');
+      const pKhyp = document.getElementById('p-khyp');
+      const cardKcos = document.getElementById('card-kcos');
+      const alignStatusPill = document.getElementById('align-status-pill');
+
+      const btnFlipCopy = document.getElementById('btn-flip-copy');
+      const flipBtnText = document.getElementById('flip-btn-text');
+      const cardBtnFlip = document.getElementById('card-btn-flip');
+      const btnSnapK = document.getElementById('btn-snap-k');
+      const cardBtnAlign = document.getElementById('card-btn-align');
+      const btnReset = document.getElementById('btn-reset');
+      const viewDual = document.getElementById('view-dual');
+      const viewSimilarity = document.getElementById('view-similarity');
+      const presetDegBtns = document.querySelectorAll('.preset-deg');
+
+      // =========================================================================
+      // MATH & DRAWING HELPERS
+      // =========================================================================
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function drawRightAngle(vx, vy, ux1, uy1, ux2, uy2, size, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(vx + ux1 * size, vy + uy1 * size);
+        ctx.lineTo(vx + (ux1 + ux2) * size, vy + (uy1 + uy2) * size);
+        ctx.lineTo(vx + ux2 * size, vy + uy2 * size);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDimensionArrow(x1, y1, x2, y2, color, label, offset) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 12) return;
+
+        // Unit vector along segment and outward normal
+        const ux = dx / len;
+        const uy = dy / len;
+        const nx = -uy;
+        const ny = ux;
+
+        const sx1 = x1 + nx * offset;
+        const sy1 = y1 + ny * offset;
+        const sx2 = x2 + nx * offset;
+        const sy2 = y2 + ny * offset;
+
+        ctx.save();
+        // Dashed extension lines from endpoints to dimension line
+        ctx.strokeStyle = color + '66';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(sx1, sy1);
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(sx2, sy2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Main dimension line
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx1, sy1);
+        ctx.lineTo(sx2, sy2);
+        ctx.stroke();
+
+        // Arrowheads at both ends
+        const head = 6;
+        const drawHead = (px, py, dirX, dirY) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - dirX * head + dirY * (head * 0.45), py - dirY * head - dirX * (head * 0.45));
+          ctx.lineTo(px - dirX * head - dirY * (head * 0.45), py - dirY * head + dirX * (head * 0.45));
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawHead(sx1, sy1, -ux, -uy);
+        drawHead(sx2, sy2, ux, uy);
+
+        // Label pill along dimension line
+        if (label) {
+          const mx = (sx1 + sx2) / 2;
+          const my = (sy1 + sy2) / 2;
+          ctx.font = 'italic 700 11.5px "STIX Two Text", Georgia, serif';
+          const tw = ctx.measureText(label).width + 10;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.beginPath();
+          ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 4);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.85)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, mx, my + 0.5);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // LAYOUT METRICS (Guaranteed non-overlapping margins for all angles)
+      // =========================================================================
+      function getMetrics() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        const isDual = state.viewMode === 'dual';
+
+        if (!isDual) {
+          return {
+            w,
+            h,
+            isDual: false,
+            leftW: 0,
+            ox: 0,
+            oy: 0,
+            R: 0,
+            rightBox: {
+              x: 14,
+              y: 12,
+              w: Math.max(160, w - 28),
+              h: Math.max(180, h - 54)
+            }
+          };
+        }
+
+        const leftW = Math.max(240, w * 0.51);
+        const padT = 36;    // Room above top of circle for csc x arrow
+        const padB = 68;    // Room below horizontal axis for sec x dimension arrow & drag hint
+        const padL = 56;    // Room left of vertical axis for csc x dimension arrow
+        const padR = 26;
+
+        const availW = Math.max(120, leftW - padL - padR);
+        const availH = Math.max(120, h - padT - padB);
+
+        // Choose radius R so sec x (up to ~2.4 at 65 deg) & csc x fit with clear padding
+        const R = Math.max(52, Math.min(availW * 0.42, availH * 0.44));
+        const ox = padL + R * 0.18;
+        const oy = padT + availH * 0.62;
+
+        return {
+          w,
+          h,
+          isDual: true,
+          leftW,
+          ox,
+          oy,
+          R,
+          rightBox: {
+            x: leftW + 6,
+            y: 12,
+            w: Math.max(180, w - leftW - 20),
+            h: Math.max(180, h - 24)
+          }
+        };
+      }
+
+      // =========================================================================
+      // RENDER LEFT PANEL: ALL 6 TRIG FUNCTIONS ON THE UNIT CIRCLE
+      // =========================================================================
+      function renderUnitCircle(m) {
+        const { ox, oy, R, leftW, h } = m;
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const cosX = Math.cos(xRad);
+        const sinX = Math.sin(xRad);
+        const tanX = Math.tan(xRad);
+        const cotX = 1 / tanX;
+        const secX = 1 / cosX;
+        const cscX = 1 / sinX;
+
+        // Clip left pane so long sec x / csc x extensions never bleed into right card
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, leftW, h);
+        ctx.clip();
+
+        // Subtle graph-paper grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        const gStep = R / 3;
+        for (let gx = ox - gStep; gx < leftW; gx += gStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 8);
+          ctx.lineTo(gx, h - 40);
+          ctx.stroke();
+        }
+        for (let gy = oy + gStep * 2; gy > 8; gy -= gStep) {
+          ctx.beginPath();
+          ctx.moveTo(8, gy);
+          ctx.lineTo(leftW - 6, gy);
+          ctx.stroke();
+        }
+
+        // Main Axes through Origin O
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(ox - 18, oy);
+        ctx.lineTo(leftW - 10, oy);
+        ctx.moveTo(ox, oy + 24);
+        ctx.lineTo(ox, 10);
+        ctx.stroke();
+
+        // Unit Circle (radius R = 1)
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.arc(ox, oy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Key Points:
+        const pPt = { x: ox + R * cosX, y: oy - R * sinX };
+        const hPt = { x: ox + R * cosX, y: oy };
+        const sPt = { x: ox + R * secX, y: oy };
+        const cPt = { x: ox, y: oy - R * cscX };
+
+        // 1. Shaded Inner Unit Triangle (O - H - P)
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(hPt.x, hPt.y);
+        ctx.lineTo(pPt.x, pPt.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Shaded Outer Tangent Triangle (O - P - S)
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.11)';
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(pPt.x, pPt.y);
+        ctx.lineTo(sPt.x, sPt.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2. Inner Triangle Segments: cos x (blue), sin x (emerald), radius 1 (slate)
+        // cos x
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(hPt.x, hPt.y);
+        ctx.stroke();
+
+        // sin x
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(hPt.x, hPt.y);
+        ctx.lineTo(pPt.x, pPt.y);
+        ctx.stroke();
+
+        // Right angle at H
+        drawRightAngle(hPt.x, hPt.y, -1, 0, 0, -1, 7, '#94a3b8');
+
+        // Radius OP = 1
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(pPt.x, pPt.y);
+        ctx.stroke();
+
+        // Label "1" offset cleanly perpendicular to radius OP (above-left)
+        ctx.save();
+        const rMidX = (ox + pPt.x) / 2 - sinX * 11;
+        const rMidY = (oy + pPt.y) / 2 - cosX * 11;
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 12px "STIX Two Text", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1', rMidX, rMidY);
+        ctx.restore();
+
+        // Angle x arc at O
+        const arcR = Math.min(30, R * 0.26);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ox, oy, arcR, -xRad, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'italic 700 12.5px "STIX Two Text", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('x', ox + (arcR + 6) * Math.cos(xRad * 0.5), oy - (arcR + 6) * Math.sin(xRad * 0.5));
+
+        // 3. Tangent Line at P: tan x (from P to S) and cot x (from P to C)
+        // Segment PS = tan x (solid amber)
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pPt.x, pPt.y);
+        ctx.lineTo(sPt.x, sPt.y);
+        ctx.stroke();
+
+        // Segment PC = cot x (dashed amber)
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.9;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pPt.x, pPt.y);
+        ctx.lineTo(cPt.x, cPt.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Right-angle marker at P between radius OP and tangent line
+        drawRightAngle(pPt.x, pPt.y, -cosX, sinX, sinX, cosX, 8, '#f8fafc');
+
+        // Label tan x offset along outward normal of PS (up-right)
+        const tanMidX = (pPt.x + sPt.x) / 2 + cosX * 10;
+        const tanMidY = (pPt.y + sPt.y) / 2 - sinX * 10;
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'italic 700 11.5px "STIX Two Text", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`tan x = ${tanX.toFixed(2)}`, tanMidX, tanMidY);
+
+        // Label cot x offset along outward normal of PC (up-right)
+        if (cPt.y > 22) {
+          const cotMidX = (pPt.x + cPt.x) / 2 + cosX * 10;
+          const cotMidY = (pPt.y + cPt.y) / 2 - sinX * 10;
+          ctx.fillText(`cot x = ${cotX.toFixed(2)}`, cotMidX, cotMidY);
+        }
+
+        // 4. Dimension Arrows for sec x (below horizontal axis) & csc x (left of vertical axis)
+        const clampedSx = Math.min(leftW - 14, sPt.x);
+        drawDimensionArrow(ox, oy, clampedSx, oy, '#818cf8', `sec x = ${secX.toFixed(2)}`, 22);
+
+        const clampedCy = Math.max(18, cPt.y);
+        drawDimensionArrow(ox, oy, ox, clampedCy, '#fb7185', `csc x = ${cscX.toFixed(2)}`, -26);
+
+        // Labels for cos x (just above horizontal leg inside triangle or below if narrow) and sin x (to the left of vertical leg)
+        ctx.fillStyle = '#60a5fa';
+        ctx.font = 'italic 700 11px "STIX Two Text", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('cos x', (ox + hPt.x) / 2, oy + 3);
+
+        ctx.fillStyle = '#34d399';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('sin x', hPt.x - 5, (oy + pPt.y) / 2);
+
+        // 5. Draggable Point P on Unit Circle
+        if (state.draggingP || state.hoveringP) {
+          ctx.beginPath();
+          ctx.arc(pPt.x, pPt.y, 13, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(129, 140, 248, 0.24)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(pPt.x, pPt.y, state.draggingP || state.hoveringP ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 11.5px "STIX Two Text", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('P(x)', pPt.x + 8, pPt.y - 7);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // RENDER RIGHT PANEL: TRIANGLE COPY FLIP OVER & SCALE BY k STAGE
+      // Partitioned cleanly with responsive header, clamped triangle scale, and
+      // non-overlapping edge labels for all angles x and scales k.
+      // =========================================================================
+      function renderSimilarityStage(m) {
+        const box = m.rightBox;
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const cosX = Math.cos(xRad);
+        const sinX = Math.sin(xRad);
+        const secX = 1 / cosX;
+        const k = state.k;
+        const flipT = easeInOutCubic(state.flipProgress);
+
+        // Card container inside canvas
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(box.x, box.y, box.w, box.h, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Clip everything inside right card so large k values never overflow borders
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(box.x, box.y, box.w, box.h, 12);
+        ctx.clip();
+
+        // Responsive card header: two-tier if narrow (< 345px) so title and status pill NEVER overlap
+        const isNarrowHeader = box.w < 355;
+        const headerH = isNarrowHeader ? 50 : 36;
+
+        // Subtle engineering grid inside card below header
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 0.7;
+        for (let gx = box.x + 22; gx < box.x + box.w; gx += 26) {
+          ctx.beginPath();
+          ctx.moveTo(gx, box.y + headerH);
+          ctx.lineTo(gx, box.y + box.h);
+          ctx.stroke();
+        }
+        for (let gy = box.y + headerH; gy < box.y + box.h; gy += 26) {
+          ctx.beginPath();
+          ctx.moveTo(box.x, gy);
+          ctx.lineTo(box.x + box.w, gy);
+          ctx.stroke();
+        }
+
+        // Card Header Title
+        ctx.fillStyle = '#818cf8';
+        ctx.beginPath();
+        ctx.arc(box.x + 14, box.y + 16, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '700 11.5px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Triangle Copy: Flip Over & Scale by k', box.x + 24, box.y + 16);
+
+        // Status Pill Badge
+        const isAligned = Math.abs(k * cosX - 1) < 0.015 && flipT > 0.85;
+        const statusText = isAligned ? 'Aligned! k = sec x' : `k · cos x = ${(k * cosX).toFixed(3)}`;
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        const pillW = ctx.measureText(statusText).width + 14;
+        const pillX = isNarrowHeader ? box.x + 24 : box.x + box.w - pillW - 10;
+        const pillY = isNarrowHeader ? box.y + 26 : box.y + 8;
+
+        ctx.fillStyle = isAligned ? 'rgba(16, 185, 129, 0.2)' : 'rgba(99, 102, 241, 0.2)';
+        ctx.strokeStyle = isAligned ? 'rgba(52, 211, 153, 0.5)' : 'rgba(129, 140, 248, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, 19, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isAligned ? '#6ee7b7' : '#c7d2fe';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(statusText, pillX + pillW / 2, pillY + 10);
+
+        // Divider line under card header
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(box.x, box.y + headerH);
+        ctx.lineTo(box.x + box.w, box.y + headerH);
+        ctx.stroke();
+
+        // ---------------------------------------------------------------------
+        // DYNAMIC GEOMETRY SCALING (Clamped to stay safely inside card bounds)
+        // ---------------------------------------------------------------------
+        const workTop = box.y + headerH + 26;
+        const workBottom = box.y + box.h - 46; // Leave room for bottom gauge bar
+        const workH = Math.max(90, workBottom - workTop);
+        const workW = Math.max(120, box.w - 64);
+
+        // Maximum horizontal span in unit lengths is max(secX, k, k * cosX)
+        const maxUnitSpanX = Math.max(1.25, secX * 1.08, k * 1.06);
+        // Maximum vertical span in unit lengths is max(sinX, k * sinX)
+        const maxUnitSpanY = Math.max(0.85, sinX * 1.15, k * sinX * 1.12);
+
+        const unitPx = Math.max(28, Math.min(workW / maxUnitSpanX, workH / maxUnitSpanY));
+
+        const anchorX = box.x + 26;
+        const anchorY = workBottom - 16;
+
+        // Reference Target Outer Triangle (O - P - S with sides 1, tan x, sec x)
+        const refP = {
+          x: anchorX + unitPx * cosX,
+          y: anchorY - unitPx * sinX
+        };
+        const refS = {
+          x: anchorX + unitPx * secX,
+          y: anchorY
+        };
+
+        // Faint target outer triangle
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(anchorX, anchorY);
+        ctx.lineTo(refP.x, refP.y);
+        ctx.lineTo(refS.x, refS.y);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Highlight the target unit segment of length "1" along OP
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(anchorX, anchorY);
+        ctx.lineTo(refP.x, refP.y);
+        ctx.stroke();
+
+        // Target Unit Side = 1 label positioned cleanly above-left of OP
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 11px "STIX Two Text", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Target Unit Side = 1', anchorX + 4, Math.max(workTop - 4, refP.y - 10));
+
+        // ---------------------------------------------------------------------
+        // ANIMATED FLIPPED & SCALED TRIANGLE COPY
+        // ---------------------------------------------------------------------
+        const adjLen = unitPx * k * cosX;
+        const oppLen = unitPx * k * sinX;
+
+        const adjAngle = lerp(0, xRad, flipT);
+        const perpSign = lerp(1, -1, flipT);
+
+        const v0 = { x: anchorX, y: anchorY };
+        const v1 = {
+          x: anchorX + adjLen * Math.cos(adjAngle),
+          y: anchorY - adjLen * Math.sin(adjAngle)
+        };
+        const v2 = {
+          x: v1.x - perpSign * oppLen * Math.sin(adjAngle),
+          y: v1.y - perpSign * oppLen * Math.cos(adjAngle)
+        };
+
+        // Fill Scaled Triangle Copy
+        ctx.fillStyle = isAligned ? 'rgba(16, 185, 129, 0.2)' : 'rgba(99, 102, 241, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(v0.x, v0.y);
+        ctx.lineTo(v1.x, v1.y);
+        ctx.lineTo(v2.x, v2.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Adjacent side: k · cos x (Blue)
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(v0.x, v0.y);
+        ctx.lineTo(v1.x, v1.y);
+        ctx.stroke();
+
+        // Opposite side: k · sin x (Emerald)
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(v1.x, v1.y);
+        ctx.lineTo(v2.x, v2.y);
+        ctx.stroke();
+
+        // Hypotenuse: k · 1 = k (Indigo)
+        ctx.strokeStyle = '#818cf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(v0.x, v0.y);
+        ctx.lineTo(v2.x, v2.y);
+        ctx.stroke();
+
+        // Right-angle square marker at V1
+        const uAdjX = Math.cos(adjAngle);
+        const uAdjY = -Math.sin(adjAngle);
+        const uOppX = -perpSign * Math.sin(adjAngle);
+        const uOppY = -perpSign * Math.cos(adjAngle);
+        drawRightAngle(v1.x, v1.y, -uAdjX, -uAdjY, uOppX, uOppY, 8, '#cbd5e1');
+
+        // Angle x arc at V0
+        const arcR = Math.min(26, adjLen * 0.34);
+        if (arcR > 8) {
+          const ang1 = -adjAngle;
+          const ang2 = Math.atan2(v2.y - v0.y, v2.x - v0.x);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(v0.x, v0.y, arcR, Math.min(ang1, ang2), Math.max(ang1, ang2));
+          ctx.stroke();
+
+          const midA = (ang1 + ang2) / 2;
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'italic 700 12px "STIX Two Text", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('x', v0.x + (arcR + 9) * Math.cos(midA), v0.y + (arcR + 9) * Math.sin(midA));
+        }
+
+        // Side Labels on Scaled Copy with pill backgrounds so they never clash with lines
+        const drawTag = (text, tx, ty, color, align = 'center') => {
+          ctx.save();
+          ctx.font = 'italic 700 11px "STIX Two Text", Georgia, serif';
+          const tw = ctx.measureText(text).width + 8;
+          let drawX = tx;
+          if (align === 'left') drawX = tx + tw / 2;
+          if (align === 'right') drawX = tx - tw / 2;
+          // Clamp horizontally inside box
+          drawX = Math.max(box.x + tw / 2 + 6, Math.min(box.x + box.w - tw / 2 - 6, drawX));
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(drawX - tw / 2, ty - 8, tw, 16, 4);
+          ctx.fill();
+
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, drawX, ty + 0.5);
+          ctx.restore();
+        };
+
+        // Adjacent label: k · cos x
+        const adjMidX = (v0.x + v1.x) / 2;
+        const adjMidY = (v0.y + v1.y) / 2;
+        if (flipT > 0.5) {
+          drawTag(`k·cos x = ${(k * cosX).toFixed(2)}`, adjMidX - 18, adjMidY - 12, '#60a5fa', 'right');
+        } else {
+          drawTag(`k·cos x = ${(k * cosX).toFixed(2)}`, adjMidX, adjMidY + 12, '#60a5fa', 'center');
+        }
+
+        // Hypotenuse label: k · 1 = k
+        const hypMidX = (v0.x + v2.x) / 2;
+        const hypMidY = (v0.y + v2.y) / 2;
+        if (flipT > 0.5) {
+          drawTag(`k·1 = ${k.toFixed(2)}`, hypMidX, hypMidY + 13, '#a5b4fc', 'center');
+        } else {
+          drawTag(`k·1 = ${k.toFixed(2)}`, hypMidX - 14, hypMidY - 12, '#a5b4fc', 'right');
+        }
+
+        // Opposite label: k · sin x
+        const oppMidX = (v1.x + v2.x) / 2;
+        const oppMidY = (v1.y + v2.y) / 2;
+        drawTag(`k·sin x = ${(k * sinX).toFixed(2)}`, oppMidX + 8, oppMidY, '#34d399', 'left');
+
+        // ---------------------------------------------------------------------
+        // BOTTOM ALIGNMENT RULER BAR: Visual comparison of `k · cos x` vs `1`
+        // ---------------------------------------------------------------------
+        const barX = box.x + 12;
+        const barW = box.w - 24;
+        const barY = box.y + box.h - 34;
+
+        ctx.fillStyle = '#020617';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, 25, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Responsive gauge bar width so text on right never collides with gauge
+        const eqLabel = isAligned
+          ? `k·cos x = 1.000 ⇒ k = sec x = ${secX.toFixed(3)}`
+          : `k·cos x = ${(k * cosX).toFixed(3)} (Goal: 1.000)`;
+
+        ctx.font = '700 10.5px "STIX Two Text", Georgia, serif';
+        const labelW = ctx.measureText(eqLabel).width;
+        const gaugeLeft = barX + 10;
+        const gaugeW = Math.max(36, barW - labelW - 28);
+        const gaugeY = barY + 12.5;
+
+        if (gaugeW >= 40) {
+          // Track
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(gaugeLeft, gaugeY);
+          ctx.lineTo(gaugeLeft + gaugeW, gaugeY);
+          ctx.stroke();
+
+          // Target tick at 1.0 (located at 62% of gauge width)
+          const targetTickX = gaugeLeft + gaugeW * 0.62;
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(targetTickX, gaugeY - 5);
+          ctx.lineTo(targetTickX, gaugeY + 5);
+          ctx.stroke();
+
+          // Current k * cos x fill bar
+          const fillRatio = Math.min(1.0, Math.max(0.05, (k * cosX) * 0.62));
+          ctx.strokeStyle = isAligned ? '#10b981' : '#818cf8';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(gaugeLeft, gaugeY);
+          ctx.lineTo(gaugeLeft + gaugeW * fillRatio, gaugeY);
+          ctx.stroke();
+        }
+
+        // Live equation readout on right side of ruler bar
+        ctx.fillStyle = isAligned ? '#6ee7b7' : '#e2e8f0';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(eqLabel, barX + barW - 10, gaugeY + 0.5);
+
+        ctx.restore(); // End right card clip
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // MAIN RENDER & UI SYNCHRONIZATION
+      // =========================================================================
+      function render() {
+        const m = getMetrics();
+        ctx.clearRect(0, 0, m.w, m.h);
+
+        if (m.isDual) {
+          renderUnitCircle(m);
+        }
+        renderSimilarityStage(m);
+      }
+
+      function updateAll() {
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const sinX = Math.sin(xRad);
+        const cosX = Math.cos(xRad);
+        const tanX = Math.tan(xRad);
+        const cscX = 1 / sinX;
+        const secX = 1 / cosX;
+        const cotX = 1 / tanX;
+        const k = state.k;
+        const kCos = k * cosX;
+
+        // Sliders & Header Readouts
+        sliderX.value = state.xDeg.toFixed(1);
+        sliderK.value = k.toFixed(2);
+
+        valX.textContent = `${state.xDeg.toFixed(1)}° (${xRad.toFixed(2)} rad)`;
+        valK.textContent = `k = ${k.toFixed(3)}`;
+
+        kCosReadout.innerHTML = `<i class="m-var font-bold">k</i> &middot; <span class="m-fn">cos</span>&nbsp;<i class="m-var">x</i> = <strong class="text-slate-100">${kCos.toFixed(3)}</strong> (target: <strong class="text-emerald-300">1.000</strong>)`;
+        targetSecReadout.innerHTML = `Target <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i> = ${secX.toFixed(3)}`;
+
+        // 3x3 Parameter Grid Readouts
+        pSin.textContent = sinX.toFixed(4);
+        pCos.textContent = cosX.toFixed(4);
+        pTan.textContent = tanX.toFixed(4);
+
+        pCsc.textContent = cscX.toFixed(4);
+        pSec.textContent = secX.toFixed(4);
+        pCot.textContent = cotX.toFixed(4);
+
+        pK.textContent = k.toFixed(4);
+        pKcos.textContent = kCos.toFixed(4);
+        pKhyp.textContent = k.toFixed(4);
+
+        // Alignment Status Pill & Highlight
+        const aligned = Math.abs(kCos - 1) < 0.015;
+        if (aligned) {
+          alignStatusPill.innerHTML = 'Aligned! <i class="m-var">k</i> = <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i>';
+          alignStatusPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          cardKcos.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-lg px-2 py-1.5 transition';
+        } else {
+          alignStatusPill.innerHTML = 'Unaligned (<i class="m-var">k</i> &ne; <span class="m-fn">sec</span>&nbsp;<i class="m-var">x</i>)';
+          alignStatusPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+          cardKcos.className = 'bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1.5 transition';
+        }
+
+        render();
+      }
+
+      // =========================================================================
+      // RESIZE HANDLING
+      // =========================================================================
+      function handleResize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = wrapper.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateAll();
+      }
+
+      // =========================================================================
+      // ANIMATIONS: FLIP OVER COPY & SNAP k = sec x
+      // =========================================================================
+      function animateFlipTo(target) {
+        state.targetFlip = target;
+        const isFlipped = target > 0.5;
+        flipBtnText.textContent = isFlipped ? 'Unflip Copy' : 'Flip Over Copy';
+        cardBtnFlip.innerHTML = isFlipped ? '<span>🔄 Unflip Triangle Copy</span>' : '<span>🔄 Flip Triangle Copy</span>';
+
+        if (state.flipAnimId) cancelAnimationFrame(state.flipAnimId);
+        const step = () => {
+          const diff = state.targetFlip - state.flipProgress;
+          if (Math.abs(diff) < 0.008) {
+            state.flipProgress = state.targetFlip;
+            render();
+            return;
+          }
+          state.flipProgress += diff * 0.16;
+          render();
+          state.flipAnimId = requestAnimationFrame(step);
+        };
+        state.flipAnimId = requestAnimationFrame(step);
+      }
+
+      function snapKToSecX() {
+        // Ensure copy is flipped over so user sees cos x dock onto unit side 1
+        if (state.targetFlip < 0.5) {
+          animateFlipTo(1.0);
+        }
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const targetK = 1 / Math.cos(xRad);
+
+        if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+        const step = () => {
+          const diff = targetK - state.k;
+          if (Math.abs(diff) < 0.001) {
+            state.k = parseFloat(targetK.toFixed(4));
+            updateAll();
+            return;
+          }
+          state.k += diff * 0.18;
+          updateAll();
+          state.snapAnimId = requestAnimationFrame(step);
+        };
+        state.snapAnimId = requestAnimationFrame(step);
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS (Sliders, Buttons, Unit Circle Dragging)
+      // =========================================================================
+      sliderX.addEventListener('input', (e) => {
+        if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+        state.xDeg = parseFloat(e.target.value);
+        updateAll();
+      });
+
+      sliderK.addEventListener('input', (e) => {
+        if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+        state.k = parseFloat(e.target.value);
+        updateAll();
+      });
+
+      presetDegBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+          state.xDeg = parseFloat(btn.dataset.deg);
+          updateAll();
+        });
+      });
+
+      btnFlipCopy.addEventListener('click', () => {
+        animateFlipTo(state.targetFlip > 0.5 ? 0.0 : 1.0);
+      });
+
+      cardBtnFlip.addEventListener('click', () => {
+        animateFlipTo(state.targetFlip > 0.5 ? 0.0 : 1.0);
+      });
+
+      btnSnapK.addEventListener('click', snapKToSecX);
+      cardBtnAlign.addEventListener('click', snapKToSecX);
+
+      viewDual.addEventListener('click', () => {
+        state.viewMode = 'dual';
+        viewDual.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-white shadow-xs transition cursor-pointer';
+        viewSimilarity.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md text-slate-400 hover:text-slate-100 transition cursor-pointer';
+        render();
+      });
+
+      viewSimilarity.addEventListener('click', () => {
+        state.viewMode = 'similarity';
+        viewSimilarity.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-white shadow-xs transition cursor-pointer';
+        viewDual.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md text-slate-400 hover:text-slate-100 transition cursor-pointer';
+        render();
+      });
+
+      btnReset.addEventListener('click', () => {
+        if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+        state.xDeg = 36.0;
+        state.k = 1.00;
+        animateFlipTo(0.0);
+        updateAll();
+      });
+
+      // Unit Circle Point P Dragging
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function hitTestP(px, py) {
+        const m = getMetrics();
+        if (!m.isDual) return false;
+        const xRad = (state.xDeg * Math.PI) / 180;
+        const pX = m.ox + m.R * Math.cos(xRad);
+        const pY = m.oy - m.R * Math.sin(xRad);
+        return Math.hypot(px - pX, py - pY) < 22;
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const pos = getPointerPos(e);
+        if (hitTestP(pos.x, pos.y)) {
+          if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+          state.draggingP = true;
+          canvas.style.cursor = 'grabbing';
+          render();
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const pos = getPointerPos(e);
+        if (state.draggingP) {
+          const m = getMetrics();
+          const ang = Math.atan2(m.oy - pos.y, pos.x - m.ox);
+          const deg = Math.max(15, Math.min(75, (ang * 180) / Math.PI));
+          state.xDeg = Math.round(deg * 2) / 2;
+          updateAll();
+        } else {
+          const hit = hitTestP(pos.x, pos.y);
+          if (hit !== state.hoveringP) {
+            state.hoveringP = hit;
+            canvas.style.cursor = hit ? 'grab' : 'default';
+            render();
+          }
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.draggingP) {
+          state.draggingP = false;
+          canvas.style.cursor = state.hoveringP ? 'grab' : 'default';
+          render();
+        }
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const pos = getPointerPos(e);
+          if (hitTestP(pos.x, pos.y)) {
+            if (state.snapAnimId) cancelAnimationFrame(state.snapAnimId);
+            state.draggingP = true;
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!state.draggingP || e.touches.length !== 1) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const m = getMetrics();
+        const ang = Math.atan2(m.oy - pos.y, pos.x - m.ox);
+        const deg = Math.max(15, Math.min(75, (ang * 180) / Math.PI));
+        state.xDeg = Math.round(deg * 2) / 2;
+        updateAll();
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => {
+        state.draggingP = false;
+      });
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('load', handleResize);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thermocouple Thermometer — Interactive Physics Simulation</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & DARK SLATE SCIENTIFIC THEME (#0b0f17 / #111827)
+           Zero external dependencies — standalone single-file CSS
+           ===================================================================== */
+        :root {
+            --bg-canvas: #0b0f17;
+            --bg-card: #111827;
+            --bg-card-deep: #0d131f;
+            --bg-elevated: #182234;
+            --border-subtle: #1e293b;
+            --border-strong: #334155;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-cu: #f59e0b;
+            --accent-cu-soft: rgba(245, 158, 11, 0.14);
+            --accent-fe: #60a5fa;
+            --accent-fe-soft: rgba(96, 165, 250, 0.14);
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #34d399;
+            --accent-violet: #a78bfa;
+            --accent-rose: #fb7185;
+
+            --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --radius-xl: 16px;
+            --radius-lg: 12px;
+            --radius-md: 9px;
+            --radius-sm: 6px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =====================================================================
+           HEADER BAR
+           ===================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11, 15, 23, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .topbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(96, 165, 250, 0.22));
+            border: 1px solid var(--border-strong);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .pill-fast {
+            border-color: rgba(52, 211, 153, 0.4);
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--accent-emerald);
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+        }
+
+        /* =====================================================================
+           MAIN GRID LAYOUT
+           ===================================================================== */
+        .workspace {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 20px 28px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.95fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 1060px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .card-caption {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           CANVAS CONTAINERS
+           ===================================================================== */
+        .apparatus-wrap {
+            position: relative;
+            width: 100%;
+            height: 455px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card-deep);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .graph-wrap {
+            position: relative;
+            width: 100%;
+            height: 255px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card-deep);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            margin: 8px 0 10px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* =====================================================================
+           CONTROLS & SELECTORS
+           ===================================================================== */
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .control-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .control-val {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--accent-cu);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 7px;
+            border-radius: var(--radius-pill);
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 16%, #f59e0b 55%, #ef4444 100%);
+            outline: none;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-cu);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-cu);
+            cursor: pointer;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        @media (max-width: 640px) {
+            .presets-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .preset-btn {
+            padding: 7px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card-deep);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-fe);
+            background: var(--bg-elevated);
+        }
+
+        .preset-btn.active {
+            border-color: var(--accent-cu);
+            background: var(--accent-cu-soft);
+            color: #fde68a;
+        }
+
+        .pair-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 540px) {
+            .pair-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pair-btn {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card-deep);
+            color: var(--text-primary);
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.14s ease;
+        }
+
+        .pair-btn:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-elevated);
+        }
+
+        .pair-btn.active {
+            border-color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        .pair-name {
+            font-size: 12px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .pair-meta {
+            font-size: 10.5px;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 1px;
+        }
+
+        .mode-toggle-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-deep);
+            border: 1px solid var(--border-subtle);
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .seg-group {
+            display: inline-flex;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            overflow: hidden;
+        }
+
+        .seg-btn {
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .seg-btn.active {
+            background: var(--accent-fe);
+            color: #07101d;
+        }
+
+        /* =====================================================================
+           TELEMETRY GRID
+           ===================================================================== */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .tele-card {
+            background: var(--bg-card-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+
+        .tele-card.span-2 {
+            grid-column: span 2;
+        }
+
+        .tele-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .tele-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .tele-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .c-cold { color: var(--accent-fe); }
+        .c-hot { color: var(--accent-cu); }
+        .c-emf { color: var(--accent-emerald); }
+        .c-cyan { color: var(--accent-cyan); }
+
+        /* =====================================================================
+           GRAPH ACTIONS & PHYSICS NOTES
+           ===================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 11.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            transition: all 0.14s ease;
+        }
+
+        .btn:hover {
+            background: #24334d;
+            border-color: #64748b;
+        }
+
+        .btn-record {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--accent-emerald);
+        }
+
+        .btn-record:hover {
+            background: rgba(52, 211, 153, 0.24);
+        }
+
+        .graph-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .swatch {
+            width: 10px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .points-list {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            max-height: 54px;
+            overflow-y: auto;
+        }
+
+        .notes-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .notes-list li {
+            padding-left: 12px;
+            border-left: 2px solid var(--border-strong);
+        }
+
+        .notes-list strong {
+            color: var(--text-primary);
+        }
+
+        /* =====================================================================
+           TOAST STATUS BANNER (Replaces alert())
+           ===================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 50;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-badge" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 18v-5a7 7 0 0 1 14 0v5"></path>
+                        <circle cx="12" cy="5" r="2" stroke="#60a5fa"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Thermocouple Thermometer</h1>
+                    <p class="brand-subtitle">Two-Junction Seebeck Circuit • Cold Junction (0 °C Melting Ice) &amp; Hot Junction (θ)</p>
+                </div>
+            </div>
+
+            <div class="header-pills">
+                <span class="pill pill-fast" title="Small junction mass heats or cools rapidly with minimal thermal lag.">
+                    <span class="pulse-dot"></span>
+                    <span>Fast Thermal Response ("So fast")</span>
+                </span>
+                <span class="pill mono">T_cold = 0.00 °C</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Simulation Workspace -->
+    <main class="workspace">
+        <!-- Left/Center Column: Two-Junction Circuit Canvas + Controls + Physics Notes -->
+        <section class="col-stack">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Two-Junction Thermocouple Circuit</div>
+                        <div class="card-caption">Dissimilar metal loop with cold reference junction (0 °C), hot junction (θ), and millivoltmeter/galvanometer</div>
+                    </div>
+                    <span id="circuitPairBadge" class="mono card-caption" style="color: var(--accent-cu);">Cu – Fe Loop</span>
+                </div>
+
+                <div class="apparatus-wrap">
+                    <canvas id="circuitCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Controls Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Junction Temperature &amp; Metal Pair Controls</div>
+                    <span id="modelFormulaBadge" class="mono card-caption">Quadratic Seebeck: E(θ) = aθ + bθ²</span>
+                </div>
+
+                <div class="controls-section">
+                    <!-- Hot Junction Temperature Slider -->
+                    <div>
+                        <div class="control-row-top">
+                            <label for="hotTempSlider" class="control-label">
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cu); display: inline-block;"></span>
+                                Hot Junction Temperature (θ)
+                            </label>
+                            <span id="hotTempLabel" class="mono control-val">100.0 °C (ΔT = +100.0 K)</span>
+                        </div>
+                        <input id="hotTempSlider" type="range" min="-50" max="500" step="0.5" value="100" />
+                    </div>
+
+                    <!-- Quick Temperature Presets -->
+                    <div class="presets-grid">
+                        <button type="button" class="preset-btn" data-temp="0">0 °C Ice</button>
+                        <button type="button" class="preset-btn" data-temp="25">25 °C Room</button>
+                        <button type="button" class="preset-btn active" data-temp="100">100 °C Boiling</button>
+                        <button type="button" class="preset-btn" data-temp="250">250 °C Hot Bath</button>
+                        <button type="button" class="preset-btn" data-temp="400">400 °C High</button>
+                    </div>
+
+                    <!-- Metal Pair Selector -->
+                    <div>
+                        <div class="control-row-top">
+                            <span class="control-label">Dissimilar Metal Pair</span>
+                            <span id="pairSensLabel" class="mono card-caption">Cu–Fe: Moderate EMF + inversion curvature</span>
+                        </div>
+                        <div class="pair-grid">
+                            <button type="button" class="pair-btn active" data-pair="cu-fe">
+                                <span class="pair-name">Cu – Fe (Default)</span>
+                                <span class="pair-meta mono">Copper – Iron</span>
+                            </button>
+                            <button type="button" class="pair-btn" data-pair="type-k">
+                                <span class="pair-name">Chromel – Alumel</span>
+                                <span class="pair-meta mono">Type K (~41 µV/°C)</span>
+                            </button>
+                            <button type="button" class="pair-btn" data-pair="type-t">
+                                <span class="pair-name">Cu – Constantan</span>
+                                <span class="pair-meta mono">Type T (~43 µV/°C)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- EMF Model Toggle (Quadratic Realistic vs Linear Approximation) -->
+                    <div class="mode-toggle-bar">
+                        <span>Seebeck curve model (both vanish at θ = 0 °C):</span>
+                        <div class="seg-group" role="group" aria-label="EMF Curve Model">
+                            <button id="modelQuadBtn" type="button" class="seg-btn active">Quadratic E(θ) = aθ + bθ²</button>
+                            <button id="modelLinBtn" type="button" class="seg-btn">Linear E ≈ S·θ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concise Physics Notes Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Physics Notes: How a Thermocouple Thermometer Works</div>
+                    <span class="mono card-caption">Seebeck Effect</span>
+                </div>
+                <ul class="notes-list">
+                    <li>
+                        <strong>Two Dissimilar Metals &amp; Two Junctions:</strong> Joining two different conductors (such as <strong>Cu</strong> and <strong>Fe</strong>) at two junctions creates a temperature-dependent thermal EMF (Seebeck effect). Using two junctions—one held in <strong>melting ice at 0 °C</strong> (cold/reference junction) and the other placed in the bath at unknown temperature <strong>θ</strong> (hot junction)—establishes a fixed reference temperature so net EMF tracks <strong>ΔT = θ − 0 °C</strong>.
+                    </li>
+                    <li>
+                        <strong>Why It Is "So Fast":</strong> Because the welded or twisted metal junction has a very small mass and high thermal conductivity, it reaches thermal equilibrium with a bath or flame in a fraction of a second compared to bulky liquid-in-glass or gas bulbs.
+                    </li>
+                    <li>
+                        <strong>Calibration &amp; Curvature:</strong> Real metal pairs have slight non-linearity (a quadratic term <span class="mono">bθ²</span>, which for Cu–Fe causes thermal EMF to peak and reverse at high temperatures). Recording calibration points on the <span class="mono">E</span> vs. <span class="mono">θ</span> curve lets you read unknown temperatures accurately from measured millivolts.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Right Column: Live Telemetry + Live EMF vs. θ Graph -->
+        <section class="col-stack">
+            <!-- Live Telemetry Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Live Junction &amp; Meter Telemetry</div>
+                    <span id="neutralPointNote" class="mono card-caption">E(0°C) = 0.000 mV</span>
+                </div>
+
+                <div class="telemetry-grid">
+                    <div class="tele-card">
+                        <div class="tele-label">Cold Junction (Melting Ice)</div>
+                        <div class="tele-value mono c-cold">0.00 °C</div>
+                        <div class="tele-sub mono">273.15 K (Reference)</div>
+                    </div>
+
+                    <div class="tele-card">
+                        <div class="tele-label">Hot Junction (Bath θ)</div>
+                        <div id="tHotVal" class="tele-value mono c-hot">100.00 °C</div>
+                        <div id="tHotKVal" class="tele-sub mono">373.15 K</div>
+                    </div>
+
+                    <div class="tele-card">
+                        <div class="tele-label">Temperature Difference (ΔT)</div>
+                        <div id="tDeltaVal" class="tele-value mono c-cyan">+100.00 K</div>
+                        <div class="tele-sub mono">T_hot − T_cold</div>
+                    </div>
+
+                    <div class="tele-card">
+                        <div class="tele-label">Thermal EMF (E)</div>
+                        <div id="tEmfVal" class="tele-value mono c-emf">+1.240 mV</div>
+                        <div id="tEmfUvVal" class="tele-sub mono">1240 µV</div>
+                    </div>
+
+                    <div class="tele-card span-2">
+                        <div class="tele-label">Galvanometer Deflection &amp; Drift Direction</div>
+                        <div id="tDirVal" class="tele-value mono" style="font-size: 13.5px;">Clockwise • Cu → Hot → Fe → Cold → Cu</div>
+                        <div id="tCompareVal" class="tele-sub mono">Linear approx: +1.350 mV</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live EMF vs. Temperature (θ) Plot Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Thermal EMF vs. Temperature (<span class="mono">E</span> vs. <span class="mono">θ</span>)</div>
+                        <div class="card-caption">Reference curve from (0 °C, 0 mV) with live state &amp; calibration points</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button id="recordBtn" type="button" class="btn btn-record">Record Calibration Point</button>
+                        <button id="clearBtn" type="button" class="btn">Clear Points</button>
+                    </div>
+                </div>
+
+                <div class="graph-wrap">
+                    <canvas id="emfGraphCanvas"></canvas>
+                </div>
+
+                <div class="graph-footer">
+                    <div class="legend-row">
+                        <span class="legend-item">
+                            <span class="swatch" style="background: #22d3ee;"></span>
+                            <span class="mono">E(θ) Curve</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="swatch" style="background: #34d399;"></span>
+                            <span>Calibration Points</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="swatch" style="background: #f59e0b;"></span>
+                            <span>Live (θ, E)</span>
+                        </span>
+                    </div>
+                    <span id="pointCountTag" class="mono" style="color: var(--text-muted);">1 point</span>
+                </div>
+
+                <div id="recordedList" class="points-list mono">
+                    Recorded: (0.0 °C, 0.000 mV)
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification (No alert() used) -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <span class="pulse-dot"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * THERMOCOUPLE THERMOMETER SIMULATION (TWO-JUNCTION SEEBECK CIRCUIT)
+         * Standalone HTML/CSS/JS — Zero External Dependencies
+         * =====================================================================
+         *
+         * Physics Model:
+         * - Cold junction is maintained at T_cold = 0.0 °C (melting ice bath).
+         * - Hot junction is at bath temperature theta (°C), so deltaT = theta - 0.
+         * - For each metal pair, E(0) = 0 mV at theta = 0 °C.
+         * - Quadratic Seebeck relation: E(theta) = a * theta + b * theta^2 (in mV),
+         *   where 'a' is in mV/°C and 'b' is in mV/°C^2.
+         *   For Cu–Fe, a = +0.0140 mV/°C and b = -0.000025 mV/°C^2, giving a
+         *   realistic gentle curvature and peak/inversion around 280 °C in the
+         *   quadratic mode, while linear mode uses E_lin = a * theta.
+         */
+
+        const T_COLD_C = 0.0;
+        const KELVIN_OFFSET = 273.15;
+
+        const METAL_PAIRS = {
+            'cu-fe': {
+                id: 'cu-fe',
+                name: 'Cu – Fe',
+                fullLabel: 'Cu – Fe Loop',
+                metalA: 'Cu',
+                metalB: 'Fe',
+                colorA: '#f59e0b', // Copper amber
+                colorB: '#60a5fa', // Iron steel-blue
+                a: 0.0140,       // mV / °C
+                b: -0.000025,    // mV / °C^2 (shows realistic curvature / inversion)
+                sensitivityText: 'Cu–Fe: Moderate EMF + inversion curvature'
+            },
+            'type-k': {
+                id: 'type-k',
+                name: 'Chromel – Alumel',
+                fullLabel: 'Type K (Chromel – Alumel)',
+                metalA: 'Chr',
+                metalB: 'Alu',
+                colorA: '#f59e0b',
+                colorB: '#a78bfa',
+                a: 0.0410,       // ~41 µV/°C = 0.041 mV/°C
+                b: -0.000004,
+                sensitivityText: 'Type K: ~41 µV/°C high-range industrial pair'
+            },
+            'type-t': {
+                id: 'type-t',
+                name: 'Cu – Constantan',
+                fullLabel: 'Type T (Cu – Constantan)',
+                metalA: 'Cu',
+                metalB: 'Con',
+                colorA: '#f59e0b',
+                colorB: '#22d3ee',
+                a: 0.0387,       // ~38.7–43 µV/°C
+                b: 0.000043,
+                sensitivityText: 'Type T: ~40 µV/°C accurate low/medium range'
+            }
+        };
+
+        const state = {
+            hotTempC: 100.0,
+            pairKey: 'cu-fe',
+            useQuadratic: true,
+            calibrationPoints: [
+                { tempC: 0.0, emfMv: 0.0, pairKey: 'cu-fe' }
+            ],
+            carrierPhase: 0,
+            flamePhase: 0,
+            lastFrameTime: performance.now()
+        };
+
+        // DOM Elements
+        const circuitCanvas = document.getElementById('circuitCanvas');
+        const cCtx = circuitCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('emfGraphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+
+        const hotTempSlider = document.getElementById('hotTempSlider');
+        const hotTempLabel = document.getElementById('hotTempLabel');
+        const circuitPairBadge = document.getElementById('circuitPairBadge');
+        const modelFormulaBadge = document.getElementById('modelFormulaBadge');
+        const pairSensLabel = document.getElementById('pairSensLabel');
+        const neutralPointNote = document.getElementById('neutralPointNote');
+
+        const tHotVal = document.getElementById('tHotVal');
+        const tHotKVal = document.getElementById('tHotKVal');
+        const tDeltaVal = document.getElementById('tDeltaVal');
+        const tEmfVal = document.getElementById('tEmfVal');
+        const tEmfUvVal = document.getElementById('tEmfUvVal');
+        const tDirVal = document.getElementById('tDirVal');
+        const tCompareVal = document.getElementById('tCompareVal');
+
+        const modelQuadBtn = document.getElementById('modelQuadBtn');
+        const modelLinBtn = document.getElementById('modelLinBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const pointCountTag = document.getElementById('pointCountTag');
+        const recordedList = document.getElementById('recordedList');
+
+        const toastEl = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toastText.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2300);
+        }
+
+        function getActivePair() {
+            return METAL_PAIRS[state.pairKey] || METAL_PAIRS['cu-fe'];
+        }
+
+        /**
+         * Compute thermal EMF (in mV) at hot junction temperature thetaC
+         * relative to cold junction at 0 °C.
+         */
+        function computeEmfMv(thetaC = state.hotTempC, pair = getActivePair(), quadratic = state.useQuadratic) {
+            const linearMv = pair.a * thetaC;
+            if (!quadratic) {
+                return { emfMv: linearMv, linearMv, quadMv: pair.a * thetaC + pair.b * thetaC * thetaC };
+            }
+            const quadMv = pair.a * thetaC + pair.b * thetaC * thetaC;
+            return { emfMv: quadMv, linearMv, quadMv };
+        }
+
+        /**
+         * Update all numeric telemetry readouts and UI badges
+         */
+        function updateTelemetry() {
+            const pair = getActivePair();
+            const deltaT = state.hotTempC - T_COLD_C;
+            const hotK = state.hotTempC + KELVIN_OFFSET;
+            const { emfMv, linearMv, quadMv } = computeEmfMv(state.hotTempC, pair, state.useQuadratic);
+            const emfUv = emfMv * 1000;
+
+            const signT = deltaT >= 0 ? '+' : '';
+            const signE = emfMv >= 0 ? '+' : '';
+
+            hotTempSlider.value = state.hotTempC.toFixed(1);
+            hotTempLabel.textContent = `${state.hotTempC.toFixed(1)} °C (ΔT = ${signT}${deltaT.toFixed(1)} K)`;
+
+            circuitPairBadge.textContent = pair.fullLabel;
+            pairSensLabel.textContent = pair.sensitivityText;
+            modelFormulaBadge.textContent = state.useQuadratic
+                ? `Quadratic: E = ${pair.a.toFixed(4)}θ ${pair.b >= 0 ? '+' : '−'} ${Math.abs(pair.b).toFixed(6)}θ²`
+                : `Linear: E ≈ ${pair.a.toFixed(4)}θ`;
+
+            tHotVal.textContent = `${state.hotTempC.toFixed(2)} °C`;
+            tHotKVal.textContent = `${hotK.toFixed(2)} K`;
+            tDeltaVal.textContent = `${signT}${deltaT.toFixed(2)} K`;
+
+            tEmfVal.textContent = `${signE}${emfMv.toFixed(3)} mV`;
+            tEmfUvVal.textContent = `${emfUv >= 0 ? '+' : ''}${Math.round(emfUv)} µV`;
+
+            if (Math.abs(emfMv) < 0.002) {
+                tDirVal.textContent = 'Zero Deflection • No net thermal current (E ≈ 0 mV)';
+            } else if (emfMv > 0) {
+                tDirVal.textContent = `Clockwise • ${pair.metalA} → Hot → ${pair.metalB} → Cold → ${pair.metalA}`;
+            } else {
+                tDirVal.textContent = `Counter-Clockwise (Reversed) • ${pair.metalB} → Hot → ${pair.metalA}`;
+            }
+
+            tCompareVal.textContent = state.useQuadratic
+                ? `Linear approx: ${linearMv >= 0 ? '+' : ''}${linearMv.toFixed(3)} mV`
+                : `Quadratic actual: ${quadMv >= 0 ? '+' : ''}${quadMv.toFixed(3)} mV`;
+
+            // Inversion / neutral info hint for Cu-Fe in quadratic mode
+            if (pair.id === 'cu-fe' && state.useQuadratic) {
+                const peakTemp = -pair.a / (2 * pair.b); // 0.014 / (2 * 0.000025) = 280 °C
+                neutralPointNote.textContent = `Cu–Fe peak ~${peakTemp.toFixed(0)} °C (inversion ~${(peakTemp * 2).toFixed(0)} °C)`;
+            } else {
+                neutralPointNote.textContent = `E(0 °C) = 0.000 mV`;
+            }
+
+            // Preset active button highlight
+            document.querySelectorAll('.preset-btn').forEach((btn) => {
+                const val = parseFloat(btn.dataset.temp);
+                btn.classList.toggle('active', Math.abs(state.hotTempC - val) < 0.25);
+            });
+
+            // Recorded points summary
+            pointCountTag.textContent = `${state.calibrationPoints.length} ${state.calibrationPoints.length === 1 ? 'point' : 'points'}`;
+            if (state.calibrationPoints.length === 0) {
+                recordedList.textContent = 'No calibration points recorded yet. Click "Record Calibration Point".';
+            } else {
+                recordedList.textContent = 'Recorded: ' + state.calibrationPoints
+                    .map((p) => `(${p.tempC.toFixed(1)} °C, ${p.emfMv >= 0 ? '+' : ''}${p.emfMv.toFixed(3)} mV)`)
+                    .join('  •  ');
+            }
+        }
+
+        /**
+         * Resize canvas elements cleanly for Retina / HiDPI displays
+         */
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const cRect = circuitCanvas.parentElement.getBoundingClientRect();
+            circuitCanvas.width = Math.max(1, Math.floor(cRect.width * dpr));
+            circuitCanvas.height = Math.max(1, Math.floor(cRect.height * dpr));
+            cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const gRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = Math.max(1, Math.floor(gRect.width * dpr));
+            graphCanvas.height = Math.max(1, Math.floor(gRect.height * dpr));
+            gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * Draw the Two-Junction Thermocouple Circuit Apparatus:
+         * - Left Beaker: Cold Junction in Melting Ice (0 °C) with ice cubes & water level
+         * - Right Beaker: Hot Junction in Temperature Bath (θ) with adjustable flame/heater
+         * - Dissimilar Metal Loop (Metal A & Metal B) joining at both junctions
+         * - Top Galvanometer / Millivoltmeter with animated needle & charge drift
+         */
+        function drawCircuitApparatus(dt) {
+            const W = circuitCanvas.clientWidth;
+            const H = circuitCanvas.clientHeight;
+            cCtx.clearRect(0, 0, W, H);
+
+            const pair = getActivePair();
+            const { emfMv } = computeEmfMv(state.hotTempC, pair, state.useQuadratic);
+
+            // Subtle technical grid
+            cCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            cCtx.lineWidth = 1;
+            for (let x = 0; x < W; x += 24) {
+                cCtx.beginPath();
+                cCtx.moveTo(x, 0);
+                cCtx.lineTo(x, H);
+                cCtx.stroke();
+            }
+            for (let y = 0; y < H; y += 24) {
+                cCtx.beginPath();
+                cCtx.moveTo(0, y);
+                cCtx.lineTo(W, y);
+                cCtx.stroke();
+            }
+
+            const s = Math.min(W / 660, H / 455);
+
+            // Layout coordinates
+            const coldCenterX = W * 0.25;
+            const hotCenterX = W * 0.75;
+            const beakerW = Math.min(165 * s, W * 0.28);
+            const beakerH = 128 * s;
+            const beakerTopY = H * 0.56;
+            const beakerBotY = beakerTopY + beakerH;
+            const waterLineY = beakerTopY + 26 * s;
+
+            const coldJuncX = coldCenterX;
+            const coldJuncY = beakerBotY - 22 * s;
+            const hotJuncX = hotCenterX;
+            const hotJuncY = beakerBotY - 22 * s;
+
+            const topBusY = H * 0.22;
+            const meterX = (coldCenterX + hotCenterX) * 0.5;
+            const meterY = H * 0.17;
+            const meterR = Math.min(34 * s, W * 0.06);
+
+            // 1. Draw Beakers (Cold Junction = 0 °C Melting Ice, Hot Junction = θ Bath)
+            drawColdBeaker(cCtx, coldCenterX - beakerW / 2, beakerTopY, beakerW, beakerH, waterLineY, s);
+            drawHotBeaker(cCtx, hotCenterX - beakerW / 2, beakerTopY, beakerW, beakerH, waterLineY, state.hotTempC, s, dt);
+
+            // 2. Draw Dissimilar Metal Closed Loop (Metal A on Left/Top-Left, Metal B on Right/Top-Right)
+            // Left path: Cold Junction -> up to top bus -> left of meter
+            // Right path: Hot Junction -> up to top bus -> right of meter
+            cCtx.lineCap = 'round';
+            cCtx.lineJoin = 'round';
+            cCtx.lineWidth = 4.2 * s;
+
+            // Metal A (e.g., Cu) wire from Cold Junction up to meter left terminal
+            cCtx.strokeStyle = pair.colorA;
+            cCtx.beginPath();
+            cCtx.moveTo(coldJuncX, coldJuncY);
+            cCtx.lineTo(coldJuncX, topBusY);
+            cCtx.lineTo(meterX - meterR, topBusY);
+            cCtx.stroke();
+
+            // Metal B (e.g., Fe) wire from Hot Junction up to meter right terminal
+            cCtx.strokeStyle = pair.colorB;
+            cCtx.beginPath();
+            cCtx.moveTo(hotJuncX, hotJuncY);
+            cCtx.lineTo(hotJuncX, topBusY);
+            cCtx.lineTo(meterX + meterR, topBusY);
+            cCtx.stroke();
+
+            // Bottom bridge/return connection between cold & hot junctions through the dissimilar metals
+            // Metal A segment from Cold Junction to midpoint
+            const midX = (coldJuncX + hotJuncX) * 0.5;
+            const midBotY = beakerBotY + 42 * s;
+
+            cCtx.strokeStyle = pair.colorA;
+            cCtx.beginPath();
+            cCtx.moveTo(coldJuncX, coldJuncY);
+            cCtx.lineTo(coldJuncX, midBotY);
+            cCtx.lineTo(midX, midBotY);
+            cCtx.stroke();
+
+            // Metal B segment from midpoint to Hot Junction
+            cCtx.strokeStyle = pair.colorB;
+            cCtx.beginPath();
+            cCtx.moveTo(midX, midBotY);
+            cCtx.lineTo(hotJuncX, midBotY);
+            cCtx.lineTo(hotJuncX, hotJuncY);
+            cCtx.stroke();
+
+            // Junction weld nodes at Cold & Hot junctions
+            cCtx.fillStyle = '#f8fafc';
+            cCtx.beginPath();
+            cCtx.arc(coldJuncX, coldJuncY, 4.5 * s, 0, Math.PI * 2);
+            cCtx.arc(hotJuncX, hotJuncY, 4.5 * s, 0, Math.PI * 2);
+            cCtx.fill();
+
+            // Metal labels along wires
+            cCtx.font = `700 ${11.5 * s}px "JetBrains Mono", monospace`;
+            cCtx.textAlign = 'center';
+            cCtx.fillStyle = pair.colorA;
+            cCtx.fillText(pair.metalA, coldJuncX - 18 * s, (coldJuncY + topBusY) * 0.5);
+            cCtx.fillText(pair.metalA, (coldJuncX + midX) * 0.5, midBotY - 7 * s);
+
+            cCtx.fillStyle = pair.colorB;
+            cCtx.fillText(pair.metalB, hotJuncX + 18 * s, (hotJuncY + topBusY) * 0.5);
+            cCtx.fillText(pair.metalB, (midX + hotJuncX) * 0.5, midBotY - 7 * s);
+
+            // 3. Animated Charge Carriers / Drift Flow along closed loop
+            const normEmf = Math.max(-1, Math.min(1, emfMv / 18.0));
+            const driftSpeed = normEmf * 1.45; // cycles per second
+            state.carrierPhase = (state.carrierPhase + driftSpeed * dt) % 1;
+            if (state.carrierPhase < 0) state.carrierPhase += 1;
+
+            const numCarriers = 14;
+            for (let i = 0; i < numCarriers; i++) {
+                const t = (i / numCarriers + state.carrierPhase) % 1;
+                const pt = sampleLoopPoint(t, {
+                    coldJuncX, coldJuncY,
+                    hotJuncX, hotJuncY,
+                    topBusY, midBotY,
+                    meterX, meterR
+                });
+
+                cCtx.fillStyle = Math.abs(emfMv) < 0.002 ? '#94a3b8' : (emfMv > 0 ? '#34d399' : '#fb7185');
+                cCtx.beginPath();
+                cCtx.arc(pt.x, pt.y, 3.1 * s, 0, Math.PI * 2);
+                cCtx.fill();
+            }
+
+            // 4. Galvanometer / Millivoltmeter Dial at top
+            drawGalvanometer(cCtx, meterX, meterY, meterR, emfMv, s);
+
+            // 5. Junction Labels & Fast-Response Callout
+            cCtx.textAlign = 'center';
+            cCtx.font = `700 ${11 * s}px Inter, sans-serif`;
+            cCtx.fillStyle = '#93c5fd';
+            cCtx.fillText('Cold Junction (0 °C)', coldJuncX, beakerBotY + 60 * s);
+
+            cCtx.fillStyle = '#fcd34d';
+            cCtx.fillText(`Hot Junction (${state.hotTempC.toFixed(1)} °C)`, hotJuncX, beakerBotY + 60 * s);
+
+            // Fast response badge near hot junction
+            const badgeW = 142 * s;
+            const badgeH = 22 * s;
+            const badgeX = hotCenterX - badgeW / 2;
+            const badgeY = beakerTopY - 32 * s;
+            cCtx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            cCtx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+            cCtx.lineWidth = 1.2 * s;
+            cCtx.beginPath();
+            cCtx.roundRect(badgeX, badgeY, badgeW, badgeH, 6 * s);
+            cCtx.fill();
+            cCtx.stroke();
+
+            cCtx.fillStyle = '#34d399';
+            cCtx.font = `700 ${10 * s}px "JetBrains Mono", monospace`;
+            cCtx.fillText('⚡ Fast Response ("So fast")', hotCenterX, badgeY + badgeH * 0.64);
+        }
+
+        /**
+         * Sample a point along the closed thermocouple loop for t in [0..1]
+         * Clockwise order: Cold Junc -> Up -> Top Bus -> Hot Junc -> Bottom Bridge -> Cold Junc
+         */
+        function sampleLoopPoint(t, g) {
+            const segments = [
+                { x1: g.coldJuncX, y1: g.coldJuncY, x2: g.coldJuncX, y2: g.topBusY },
+                { x1: g.coldJuncX, y1: g.topBusY, x2: g.meterX - g.meterR, y2: g.topBusY },
+                { x1: g.meterX + g.meterR, y1: g.topBusY, x2: g.hotJuncX, y2: g.topBusY },
+                { x1: g.hotJuncX, y1: g.topBusY, x2: g.hotJuncX, y2: g.hotJuncY },
+                { x1: g.hotJuncX, y1: g.hotJuncY, x2: g.hotJuncX, y2: g.midBotY },
+                { x1: g.hotJuncX, y1: g.midBotY, x2: g.coldJuncX, y2: g.midBotY },
+                { x1: g.coldJuncX, y1: g.midBotY, x2: g.coldJuncX, y2: g.coldJuncY }
+            ];
+
+            const lengths = segments.map((seg) => Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1));
+            const totalLen = lengths.reduce((acc, v) => acc + v, 0) || 1;
+            let target = t * totalLen;
+
+            for (let i = 0; i < segments.length; i++) {
+                if (target <= lengths[i] || i === segments.length - 1) {
+                    const frac = Math.max(0, Math.min(1, target / (lengths[i] || 1)));
+                    return {
+                        x: segments[i].x1 + (segments[i].x2 - segments[i].x1) * frac,
+                        y: segments[i].y1 + (segments[i].y2 - segments[i].y1) * frac
+                    };
+                }
+                target -= lengths[i];
+            }
+            return { x: g.coldJuncX, y: g.coldJuncY };
+        }
+
+        function drawColdBeaker(ctx, x, y, w, h, waterY, s) {
+            // Melting ice water
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.beginPath();
+            ctx.roundRect(x + 2, waterY, w - 4, h - (waterY - y) - 2, [0, 0, 10 * s, 10 * s]);
+            ctx.fill();
+
+            // Ice cubes floating in 0 °C melting ice bath
+            const cubes = [
+                { dx: 0.24, dy: 0.26, sz: 18 * s, rot: -0.15 },
+                { dx: 0.52, dy: 0.22, sz: 20 * s, rot: 0.12 },
+                { dx: 0.74, dy: 0.30, sz: 17 * s, rot: -0.08 }
+            ];
+            for (const c of cubes) {
+                ctx.save();
+                ctx.translate(x + w * c.dx, y + h * c.dy);
+                ctx.rotate(c.rot);
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+                ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+                ctx.lineWidth = 1.3 * s;
+                ctx.beginPath();
+                ctx.roundRect(-c.sz / 2, -c.sz / 2, c.sz, c.sz, 3 * s);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Glass beaker outline
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+            ctx.lineWidth = 2 * s;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + h - 10 * s);
+            ctx.quadraticCurveTo(x, y + h, x + 10 * s, y + h);
+            ctx.lineTo(x + w - 10 * s, y + h);
+            ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - 10 * s);
+            ctx.lineTo(x + w, y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = `700 ${10 * s}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText('MELTING ICE (0 °C)', x + w / 2, y + h - 7 * s);
+        }
+
+        function drawHotBeaker(ctx, x, y, w, h, waterY, hotTempC, s, dt) {
+            state.flamePhase += dt * 11;
+            const normHeat = Math.max(0, Math.min(1, (hotTempC + 50) / 550));
+
+            const r = Math.round(59 + normHeat * 196);
+            const g = Math.round(130 + (1 - Math.abs(normHeat - 0.4)) * 75);
+            const b = Math.round(246 - normHeat * 205);
+
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.25)`;
+            ctx.beginPath();
+            ctx.roundRect(x + 2, waterY, w - 4, h - (waterY - y) - 2, [0, 0, 10 * s, 10 * s]);
+            ctx.fill();
+
+            // Glass beaker outline
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+            ctx.lineWidth = 2 * s;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + h - 10 * s);
+            ctx.quadraticCurveTo(x, y + h, x + 10 * s, y + h);
+            ctx.lineTo(x + w - 10 * s, y + h);
+            ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - 10 * s);
+            ctx.lineTo(x + w, y);
+            ctx.stroke();
+
+            // Heater flame under hot bath when above 15 °C
+            if (hotTempC > 15) {
+                const flameH = (8 + normHeat * 16) * s;
+                const flameW = (6 + normHeat * 6) * s;
+                const flicker = Math.sin(state.flamePhase) * 1.8 * s * normHeat;
+                const fy = y + h + 8 * s;
+
+                const grad = ctx.createRadialGradient(x + w / 2, fy + flameH * 0.6, 1, x + w / 2, fy + flameH * 0.3, flameH);
+                grad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+                grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.88)');
+                grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(x + w / 2 - flameW, fy + flameH);
+                ctx.quadraticCurveTo(x + w / 2 - flameW * 1.1, fy + flameH * 0.4, x + w / 2 + flicker, fy);
+                ctx.quadraticCurveTo(x + w / 2 + flameW * 1.1, fy + flameH * 0.4, x + w / 2 + flameW, fy + flameH);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = `700 ${10 * s}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`BATH θ = ${hotTempC.toFixed(1)} °C`, x + w / 2, y + h - 7 * s);
+        }
+
+        function drawGalvanometer(ctx, cx, cy, r, emfMv, s) {
+            // Meter housing
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.2 * s;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Scale arc (-60 deg to +60 deg around top vertical)
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.4 * s;
+            ctx.beginPath();
+            ctx.arc(cx, cy + 4 * s, r * 0.72, -Math.PI * 0.82, -Math.PI * 0.18);
+            ctx.stroke();
+
+            // Needle deflection proportional to EMF (clamped to ±58 deg)
+            const clampedNorm = Math.max(-1, Math.min(1, emfMv / 16.0));
+            const needleAngle = -Math.PI / 2 + clampedNorm * (Math.PI * 0.34);
+
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2.2 * s;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + 6 * s);
+            ctx.lineTo(cx + Math.cos(needleAngle) * r * 0.68, cy + 6 * s + Math.sin(needleAngle) * r * 0.68);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 6 * s, 3 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#34d399';
+            ctx.font = `700 ${9.5 * s}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`${emfMv >= 0 ? '+' : ''}${emfMv.toFixed(2)}mV`, cx, cy + r * 0.76);
+        }
+
+        /**
+         * Draw Live Thermal EMF (mV) vs. Hot Junction Temperature theta (°C) Graph
+         */
+        function drawEmfGraph() {
+            const W = graphCanvas.clientWidth;
+            const H = graphCanvas.clientHeight;
+            gCtx.clearRect(0, 0, W, H);
+
+            const pair = getActivePair();
+            const liveData = computeEmfMv(state.hotTempC, pair, state.useQuadratic);
+
+            const minT = -50;
+            const maxT = 500;
+
+            // Compute symmetric/clean EMF range across [-50..500 °C] for active pair & mode
+            let sampleMin = 0;
+            let sampleMax = 0;
+            for (let t = minT; t <= maxT; t += 10) {
+                const v = computeEmfMv(t, pair, state.useQuadratic).emfMv;
+                if (v < sampleMin) sampleMin = v;
+                if (v > sampleMax) sampleMax = v;
+            }
+            for (const pt of state.calibrationPoints) {
+                if (pt.emfMv < sampleMin) sampleMin = pt.emfMv;
+                if (pt.emfMv > sampleMax) sampleMax = pt.emfMv;
+            }
+
+            const padAbs = Math.max(2, (sampleMax - sampleMin) * 0.14);
+            const minE = Math.min(-2, Math.floor((sampleMin - padAbs) / 2) * 2);
+            const maxE = Math.max(6, Math.ceil((sampleMax + padAbs) / 2) * 2);
+
+            const padL = 50;
+            const padR = 16;
+            const padT = 16;
+            const padB = 32;
+            const plotW = Math.max(10, W - padL - padR);
+            const plotH = Math.max(10, H - padT - padB);
+
+            const toX = (th) => padL + ((th - minT) / (maxT - minT)) * plotW;
+            const toY = (mv) => padT + plotH - ((mv - minE) / (maxE - minE)) * plotH;
+
+            // Grid lines
+            gCtx.strokeStyle = 'rgba(30, 41, 59, 0.75)';
+            gCtx.lineWidth = 1;
+            gCtx.font = '10px "JetBrains Mono", monospace';
+            gCtx.fillStyle = '#64748b';
+
+            const eStep = Math.max(2, Math.round(((maxE - minE) / 4) / 2) * 2);
+            gCtx.textAlign = 'right';
+            gCtx.textBaseline = 'middle';
+            for (let e = Math.ceil(minE / eStep) * eStep; e <= maxE; e += eStep) {
+                const y = toY(e);
+                gCtx.strokeStyle = e === 0 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(30, 41, 59, 0.75)';
+                gCtx.beginPath();
+                gCtx.moveTo(padL, y);
+                gCtx.lineTo(W - padR, y);
+                gCtx.stroke();
+                gCtx.fillText(`${e}`, padL - 6, y);
+            }
+
+            gCtx.textAlign = 'center';
+            gCtx.textBaseline = 'top';
+            for (let th = -50; th <= 500; th += 100) {
+                const x = toX(th);
+                gCtx.strokeStyle = th === 0 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(30, 41, 59, 0.75)';
+                gCtx.beginPath();
+                gCtx.moveTo(x, padT);
+                gCtx.lineTo(x, H - padB);
+                gCtx.stroke();
+                gCtx.fillText(`${th}`, x, H - padB + 6);
+            }
+
+            // Axis labels
+            gCtx.fillStyle = '#94a3b8';
+            gCtx.font = '600 10.5px Inter, sans-serif';
+            gCtx.textAlign = 'center';
+            gCtx.fillText('Hot Junction Temperature θ (°C)', padL + plotW / 2, H - 10);
+
+            gCtx.save();
+            gCtx.translate(13, padT + plotH / 2);
+            gCtx.rotate(-Math.PI / 2);
+            gCtx.fillText('Thermal EMF E (mV)', 0, 0);
+            gCtx.restore();
+
+            // Plot E(θ) curve
+            gCtx.strokeStyle = '#22d3ee';
+            gCtx.lineWidth = 2.2;
+            gCtx.beginPath();
+            for (let i = 0; i <= 110; i++) {
+                const t = minT + (i / 110) * (maxT - minT);
+                const e = computeEmfMv(t, pair, state.useQuadratic).emfMv;
+                const px = toX(t);
+                const py = toY(e);
+                if (i === 0) gCtx.moveTo(px, py);
+                else gCtx.lineTo(px, py);
+            }
+            gCtx.stroke();
+
+            // Reference origin (0 °C, 0 mV) marker
+            const xRef = toX(0);
+            const yRef = toY(0);
+            gCtx.fillStyle = '#94a3b8';
+            gCtx.beginPath();
+            gCtx.arc(xRef, yRef, 3.8, 0, Math.PI * 2);
+            gCtx.fill();
+
+            // Recorded calibration points
+            for (const pt of state.calibrationPoints) {
+                const px = toX(pt.tempC);
+                const py = toY(pt.emfMv);
+                gCtx.fillStyle = '#34d399';
+                gCtx.strokeStyle = '#064e3b';
+                gCtx.lineWidth = 1.5;
+                gCtx.beginPath();
+                gCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+                gCtx.fill();
+                gCtx.stroke();
+            }
+
+            // Live operating point (theta, E)
+            const curX = toX(state.hotTempC);
+            const curY = toY(liveData.emfMv);
+            gCtx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+            gCtx.lineWidth = 2;
+            gCtx.beginPath();
+            gCtx.arc(curX, curY, 8, 0, Math.PI * 2);
+            gCtx.stroke();
+
+            gCtx.fillStyle = '#f59e0b';
+            gCtx.beginPath();
+            gCtx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+            gCtx.fill();
+        }
+
+        /**
+         * Main animation loop
+         */
+        function loop(now) {
+            const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+            state.lastFrameTime = now;
+
+            drawCircuitApparatus(dt);
+            drawEmfGraph();
+
+            requestAnimationFrame(loop);
+        }
+
+        // =====================================================================
+        // EVENT HANDLERS
+        // =====================================================================
+        hotTempSlider.addEventListener('input', (e) => {
+            state.hotTempC = parseFloat(e.target.value);
+            updateTelemetry();
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.hotTempC = parseFloat(btn.dataset.temp);
+                updateTelemetry();
+                showToast(`Hot junction set to ${state.hotTempC.toFixed(1)} °C`);
+            });
+        });
+
+        document.querySelectorAll('.pair-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.pair-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.pairKey = btn.dataset.pair;
+                updateTelemetry();
+                showToast(`Switched metal pair to ${getActivePair().fullLabel}`);
+            });
+        });
+
+        modelQuadBtn.addEventListener('click', () => {
+            state.useQuadratic = true;
+            modelQuadBtn.classList.add('active');
+            modelLinBtn.classList.remove('active');
+            updateTelemetry();
+        });
+
+        modelLinBtn.addEventListener('click', () => {
+            state.useQuadratic = false;
+            modelLinBtn.classList.add('active');
+            modelQuadBtn.classList.remove('active');
+            updateTelemetry();
+        });
+
+        recordBtn.addEventListener('click', () => {
+            const { emfMv } = computeEmfMv(state.hotTempC, getActivePair(), state.useQuadratic);
+            state.calibrationPoints.push({
+                tempC: state.hotTempC,
+                emfMv,
+                pairKey: state.pairKey
+            });
+            updateTelemetry();
+            showToast(`Recorded (${state.hotTempC.toFixed(1)} °C, ${emfMv >= 0 ? '+' : ''}${emfMv.toFixed(3)} mV)`);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            state.calibrationPoints = [];
+            updateTelemetry();
+            showToast('Cleared recorded calibration points');
+        });
+
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('load', () => {
+            updateTelemetry();
+            resizeCanvases();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

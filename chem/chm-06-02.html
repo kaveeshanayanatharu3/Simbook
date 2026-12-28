@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>1 සහ 2 කාණ්ඩ: s-ගොනුවේ අකාබනික රසායනය — අන්තර්ක්‍රියාකාරී මාර්ගෝපදේශය</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Serif+Sinhala:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing Style Core Tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Non-Latin Sinhala-first font stacks */
+      --font-headline: 'Noto Serif Sinhala', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans Sinhala', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: 0;
+      --label-tracking: 0;
+
+      /* 2. Domain-Specific Semantic & Lab Visualization Tokens */
+      --positive: #1f6b4a;
+      --positive-bg: #e7f4ed;
+      --warning: #8f5b00;
+      --warning-bg: #fdf3dc;
+      --error-bg: #fdeceb;
+      --focus: #1f4e5f;
+
+      /* Flame test & dark laboratory chamber tokens */
+      --lab-chamber: #11151c;
+      --lab-chamber-surface: #1b212c;
+      --lab-chamber-border: #2e3748;
+      --lab-chamber-text: #f3f2ed;
+      --lab-chamber-muted: #a6adb9;
+
+      --flame-base: #2a7fff;
+      --flame-li: #e62e2d;
+      --flame-na: #ffcb1f;
+      --flame-k: #c79cff;
+      --flame-rb: #c6388d;
+      --flame-cs: #7d5cff;
+      --flame-ca: #ff5b1f;
+      --flame-sr: #dc143c;
+      --flame-ba: #9be838;
+      --flame-none: #4690ff;
+
+      /* 3. Shared Foundation Tokens */
+      --display-size: clamp(2.15rem, 1.35rem + 2.8vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.05rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.325rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.68;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Briefing Dossier Header & Section Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography */
+    h1.hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.22;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.5;
+      max-width: 68ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.28;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    h3.sub-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-deck {
+      color: var(--secondary);
+      font-weight: 600;
+      margin: 0 0 var(--space-md) 0;
+      max-width: 66ch;
+    }
+    .prose {
+      max-width: 66ch;
+      margin: 0 0 var(--space-md) 0;
+    }
+    .chem-eq {
+      font-family: var(--font-label);
+      font-size: 0.95em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: 0.1rem 0.4rem;
+      border-radius: var(--badge-radius);
+      font-weight: 500;
+      display: inline-block;
+      direction: ltr;
+    }
+
+    /* Navigation Strip */
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      text-decoration: none;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+    .toc-link .toc-idx {
+      font-family: var(--font-label);
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    /* Cards & Grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .equal-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .stat-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .stat-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      margin-bottom: var(--space-xs);
+    }
+    .stat-note {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    /* Interactive Buttons & Chips */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .control-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .chip-btn {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .chip-btn[aria-pressed="true"], .chip-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .chip-btn.secondary-active[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .chip-btn.gold-active[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    /* Element selector strip */
+    .element-grid-selector {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .el-btn {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-xs);
+      cursor: pointer;
+      text-align: center;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .el-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+    .el-btn.active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .el-btn.g2.active {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .el-sym {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.1;
+    }
+    .el-grp-tag {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      height: 340px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+      background: var(--surface-container-low);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.data-table tr.highlighted-row td {
+      background: var(--warning-bg);
+    }
+    .sol-badge {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--badge-radius);
+      min-width: 2.3rem;
+      text-align: center;
+    }
+    .sol-aq { background: var(--positive-bg); color: var(--positive); }
+    .sol-ss { background: var(--warning-bg); color: var(--warning); }
+    .sol-is { background: var(--error-bg); color: var(--error); }
+
+    /* Reaction Simulator */
+    .reaction-stage {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .eq-banner {
+      background: var(--surface-container-low);
+      border-left: 4px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+    }
+    .vigour-meter {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .vigour-track {
+      flex: 1;
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--badge-radius);
+      overflow: hidden;
+    }
+    .vigour-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    /* Polarizing Power Interactive */
+    .range-input {
+      width: 100%;
+      accent-color: var(--secondary);
+      height: 44px;
+      cursor: pointer;
+    }
+
+    /* Flame Test Dark Laboratory Chamber */
+    .flame-lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .dark-chamber {
+      background: var(--lab-chamber);
+      color: var(--lab-chamber-text);
+      border: 1px solid var(--lab-chamber-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 390px;
+    }
+    .dark-chamber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--lab-chamber-border);
+      padding-bottom: var(--space-sm);
+    }
+    .cobalt-toggle {
+      background: var(--lab-chamber-surface);
+      color: var(--lab-chamber-text);
+      border: 1px solid var(--lab-chamber-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .cobalt-toggle[aria-pressed="true"] {
+      background: var(--secondary);
+      border-color: var(--flame-base);
+    }
+    .flame-svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: var(--space-md) 0;
+      position: relative;
+    }
+    .cobalt-overlay-badge {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      background: var(--secondary);
+      color: var(--lab-chamber-text);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      border: 1px solid var(--flame-base);
+      display: none;
+    }
+    .cobalt-overlay-badge.visible {
+      display: inline-block;
+    }
+
+    /* Spectrum bar */
+    .spectrum-bar {
+      height: 12px;
+      border-radius: var(--badge-radius);
+      background: linear-gradient(90deg, var(--flame-cs) 0%, var(--flame-base) 20%, var(--flame-ba) 48%, var(--flame-na) 65%, var(--flame-ca) 82%, var(--flame-sr) 100%);
+      position: relative;
+      margin: var(--space-md) 0 var(--space-xs) 0;
+    }
+    .spectrum-marker {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 22px;
+      background: var(--on-surface);
+      border: 1px solid var(--surface-container-low);
+      transform: translateX(-50%);
+      transition: left var(--dur-short) var(--ease-out);
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+    .quiz-opt-btn {
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.96rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .quiz-opt-btn.correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .quiz-opt-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.94rem;
+      display: none;
+    }
+    .quiz-feedback.visible {
+      display: block;
+    }
+    .quiz-feedback.ok {
+      background: var(--positive-bg);
+      border-left: 4px solid var(--positive);
+    }
+    .quiz-feedback.bad {
+      background: var(--error-bg);
+      border-left: 4px solid var(--error);
+    }
+
+    /* Collapsible details */
+    details.note-drawer {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+    }
+    details.note-drawer summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--secondary);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-section {
+      opacity: 1;
+    }
+    @media (max-width: 820px) {
+      .two-col-grid, .equal-two-col, .flame-lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .element-grid-selector {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HERO / DOSSIER OPENING -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">G.C.E. (A/L) රසායන විද්‍යාව · ඒකකය 06</span>
+          <span class="dossier-meta">s-ගොනුවේ මූලද්‍රව්‍ය · අන්තර්ක්‍රියාකාරී දෘශ්‍ය මාර්ගෝපදේශය</span>
+        </div>
+        <span class="index-num">1 සහ 2 කාණ්ඩ</span>
+      </div>
+
+      <h1 class="hero-title">1 සහ 2 කාණ්ඩ: ක්ෂාර හා ක්ෂාරීය පාංශු ලෝහ</h1>
+      <p class="standfirst">
+        සංයුජතා කවචයේ පවතින <strong>ns¹</strong> සහ <strong>ns²</strong> ඉලෙක්ට්‍රෝන වින්‍යාසයත්, කාණ්ඩයේ පහළට යන විට වැඩිවන පරමාණුක අරයත් මගින් මෙම ලෝහවල ප්‍රතික්‍රියාශීලීතාව, ලවණවල තාප ස්ථායීතාව, ද්‍රාව්‍යතා රටා සහ පහන් සිළු වර්ණ සියල්ල පාලනය වන ආකාරය පියවරෙන් පියවර ගවේෂණය කරන්න.
+      </p>
+
+      <div class="card-grid" style="margin-bottom: var(--space-lg);">
+        <article class="figure-card">
+          <span class="stat-label">1 වන කාණ්ඩය — ක්ෂාර ලෝහ (Alkali Metals)</span>
+          <div class="stat-value">ns¹ · +1</div>
+          <p class="stat-note">Li, Na, K, Rb, Cs (H අලෝහයකි). ඉතා මෘදු, අඩු ඝනත්ව හා ඉහළ ප්‍රතික්‍රියාශීලී අයනික සංයෝග සාදයි.</p>
+        </article>
+        <article class="figure-card">
+          <span class="stat-label">2 වන කාණ්ඩය — ක්ෂාරීය පාංශු ලෝහ (Alkaline Earth)</span>
+          <div class="stat-value">ns² · +2</div>
+          <p class="stat-note">Be, Mg, Ca, Sr, Ba. පූර්ණ ns² වින්‍යාසය නිසා 1 වන කාණ්ඩයට වඩා ඉහළ අයනීකරණ ශක්තියක් සහ අඩු ප්‍රතික්‍රියාශීලීතාවක් දක්වයි.</p>
+        </article>
+        <article class="figure-card">
+          <span class="stat-label">ප්‍රධාන ස්වාභාවික ඛනිජ මූලාශ්‍ර</span>
+          <div class="stat-value">NaCl · CaCO₃·MgCO₃</div>
+          <p class="stat-note">පාෂාණ ලුණු (NaCl), බෝරැක්ස්, සිල්වයිට් (KCl), කානලයිට්, ඩොලමයිට් සහ මැග්නසයිට් ලෙස ස්වභාවධර්මයේ පවතී.</p>
+        </article>
+      </div>
+
+      <nav class="toc-nav" aria-label="මාතෘකා අනුක්‍රමණිකාව">
+        <a class="toc-link" href="#sec-trends"><span class="toc-idx">01</span> කාණ්ඩ ප්‍රවණතා</a>
+        <a class="toc-link" href="#sec-reactions"><span class="toc-idx">02</span> ජලය, වාතය හා අම්ල ප්‍රතික්‍රියා</a>
+        <a class="toc-link" href="#sec-stability"><span class="toc-idx">03</span> ලවණවල තාප ස්ථායීතාව</a>
+        <a class="toc-link" href="#sec-solubility"><span class="toc-idx">04</span> ලවණවල ද්‍රාව්‍යතාව</a>
+        <a class="toc-link" href="#sec-flame"><span class="toc-idx">05</span> පහන් සිළු පරීක්ෂාව සහ වර්ණ</a>
+        <a class="toc-link" href="#sec-quiz"><span class="toc-idx">06</span> ස්වයං ඇගයීම</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 01: GROUP TRENDS -->
+    <section id="sec-trends" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">01</span>
+          <span class="dossier-meta">භෞතික ගුණ සහ ආවර්තිතා ප්‍රවණතා</span>
+        </div>
+        <span class="dossier-meta">වගුව 4.1 සහ 4.4 දත්ත</span>
+      </div>
+      <h2 class="section-title">කාණ්ඩයේ පහළට යන විට අරය විශාල වීම නිසා අයනීකරණ ශක්තිය අඩු වී ප්‍රතික්‍රියාශීලීතාව ඉහළ යයි</h2>
+      <p class="section-deck">
+        නව ඉලෙක්ට්‍රෝන කවච එකතු වීමත් සමඟ න්‍යෂ්ටිය සහ බාහිරතම ඉලෙක්ට්‍රෝන අතර දුර වැඩි වේ. එහි ප්‍රතිඵලයක් ලෙස ඉලෙක්ට්‍රෝන ඉවත් කිරීම පහසු වේ.
+      </p>
+
+      <div class="two-col-grid">
+        <!-- Chart panel -->
+        <div class="figure-card">
+          <div class="control-group">
+            <span class="control-label">ප්‍රස්තාරයේ සංසන්දනය කිරීමට ගුණාංගය තෝරන්න:</span>
+            <div class="btn-row" role="group" aria-label="ප්‍රවණතා මිනුම් තේරීම">
+              <button type="button" class="chip-btn active" id="metric-ie1" aria-pressed="true" onclick="selectTrendMetric('ie1')">1 වන අයනීකරණ ශක්තිය</button>
+              <button type="button" class="chip-btn" id="metric-rad" aria-pressed="false" onclick="selectTrendMetric('rad')">ලෝහමය අරය (pm)</button>
+              <button type="button" class="chip-btn" id="metric-irad" aria-pressed="false" onclick="selectTrendMetric('irad')">අයනික අරය (pm)</button>
+              <button type="button" class="chip-btn" id="metric-mp" aria-pressed="false" onclick="selectTrendMetric('mp')">ද්‍රවාංකය (°C)</button>
+            </div>
+          </div>
+
+          <h3 class="sub-title" id="trend-chart-title">පළමු අයනීකරණ ශක්තිය (kJ mol⁻¹) — 1 සහ 2 කාණ්ඩ</h3>
+          <div class="chart-box">
+            <canvas id="trendChart" aria-label="1 සහ 2 කාණ්ඩ ප්‍රවණතා ප්‍රස්තාරය"></canvas>
+          </div>
+          <p class="stat-note" id="trend-chart-insight" style="margin-top: var(--space-sm);">
+            2 වන කාණ්ඩයේ මූලද්‍රව්‍යවල ස්ථායී ns² වින්‍යාසය සහ වැඩි සඵල න්‍යෂ්ටික ආරෝපණය නිසා එම ආවර්තයේම 1 වන කාණ්ඩයේ මූලද්‍රව්‍යවලට වඩා 1 වන අයනීකරණ ශක්තිය ඉහළ ය.
+          </p>
+        </div>
+
+        <!-- Element Inspector -->
+        <div class="figure-card">
+          <span class="control-label">විස්තර බැලීමට මූලද්‍රව්‍යයක් තෝරන්න:</span>
+          <div style="margin-top: var(--space-xs); margin-bottom: var(--space-sm);">
+            <div class="element-grid-selector" role="group" aria-label="1 වන කාණ්ඩයේ මූලද්‍රව්‍ය">
+              <button type="button" class="el-btn active" id="el-btn-Li" onclick="selectElement('Li')"><span class="el-sym">Li</span><span class="el-grp-tag">G1 · 3</span></button>
+              <button type="button" class="el-btn" id="el-btn-Na" onclick="selectElement('Na')"><span class="el-sym">Na</span><span class="el-grp-tag">G1 · 11</span></button>
+              <button type="button" class="el-btn" id="el-btn-K" onclick="selectElement('K')"><span class="el-sym">K</span><span class="el-grp-tag">G1 · 19</span></button>
+              <button type="button" class="el-btn" id="el-btn-Rb" onclick="selectElement('Rb')"><span class="el-sym">Rb</span><span class="el-grp-tag">G1 · 37</span></button>
+              <button type="button" class="el-btn" id="el-btn-Cs" onclick="selectElement('Cs')"><span class="el-sym">Cs</span><span class="el-grp-tag">G1 · 55</span></button>
+            </div>
+          </div>
+          <div style="margin-bottom: var(--space-md);">
+            <div class="element-grid-selector" role="group" aria-label="2 වන කාණ්ඩයේ මූලද්‍රව්‍ය">
+              <button type="button" class="el-btn g2" id="el-btn-Be" onclick="selectElement('Be')"><span class="el-sym">Be</span><span class="el-grp-tag">G2 · 4</span></button>
+              <button type="button" class="el-btn g2" id="el-btn-Mg" onclick="selectElement('Mg')"><span class="el-sym">Mg</span><span class="el-grp-tag">G2 · 12</span></button>
+              <button type="button" class="el-btn g2" id="el-btn-Ca" onclick="selectElement('Ca')"><span class="el-sym">Ca</span><span class="el-grp-tag">G2 · 20</span></button>
+              <button type="button" class="el-btn g2" id="el-btn-Sr" onclick="selectElement('Sr')"><span class="el-sym">Sr</span><span class="el-grp-tag">G2 · 38</span></button>
+              <button type="button" class="el-btn g2" id="el-btn-Ba" onclick="selectElement('Ba')"><span class="el-sym">Ba</span><span class="el-grp-tag">G2 · 56</span></button>
+            </div>
+          </div>
+
+          <div class="aside-box" id="element-detail-card">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+              <h3 class="sub-title" id="el-name-si" style="margin: 0;">ලිතියම් (Li)</h3>
+              <span class="index-num" id="el-config">[He]2s¹</span>
+            </div>
+            <p id="el-desc-si" style="font-size: 0.92rem; margin: var(--space-sm) 0;">1 වන කාණ්ඩයේ කුඩාම කැටායනය (Li⁺) සාදයි. කාණ්ඩයේ අනෙක් ලෝහවලට වඩා ඉහළ ද්‍රවාංකයක් සහ විශේෂ රසායනික හැසිරීම් පෙන්වයි.</p>
+            <div class="table-wrap" style="margin-top: var(--space-sm);">
+              <table class="data-table">
+                <tbody>
+                  <tr><td>ලෝහමය අරය</td><td style="text-align: right; font-family: var(--font-label);" id="el-mrad">152 pm</td></tr>
+                  <tr><td>අයනික අරය</td><td style="text-align: right; font-family: var(--font-label);" id="el-irad">59 pm (M⁺)</td></tr>
+                  <tr><td>ද්‍රවාංකය</td><td style="text-align: right; font-family: var(--font-label);" id="el-mp">180 °C</td></tr>
+                  <tr><td>1 වන අයනීකරණ ශක්තිය</td><td style="text-align: right; font-family: var(--font-label);" id="el-ie1">520 kJ mol⁻¹</td></tr>
+                  <tr><td>2 වන අයනීකරණ ශක්තිය</td><td style="text-align: right; font-family: var(--font-label);" id="el-ie2">7298 kJ mol⁻¹</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details class="note-drawer">
+        <summary>අමතර කරුණු: 1 සහ 2 කාණ්ඩ ලෝහවල භෞතික ස්වභාවය සහ 2 වන / 3 වන අයනීකරණ ශක්ති වෙනස</summary>
+        <p class="prose" style="margin-top: var(--space-sm); margin-bottom: 0;">
+          1 වන කාණ්ඩයේ සියලු ලෝහ දීප්තිමත් (lustrous) වන අතර තාප හා විද්‍යුත් සන්නායකතාවෙන් ඉහළය; කාණ්ඩයේ පහළට යන විට වඩාත් මෘදු වේ. මෙම කාණ්ඩයේ 1 වන අයනීකරණ ශක්තියත් 2 වන අයනීකරණ ශක්තියත් අතර අතිවිශාල පරතරයක් පවතින බැවින් (උදා: Li හි 520 සිට 7298 kJ mol⁻¹) ඒවා කිසිවිටෙක +2 අවස්ථාවට නොයයි. 2 වන කාණ්ඩයේ 1 වන සහ 2 වන අයනීකරණ ශක්ති අතර පරතරය සාපේක්ෂව අඩු නමුත් 3 වන අයනීකරණ ශක්තිය අතිශයින් ඉහළය (Be: 14850, Mg: 7733 kJ mol⁻¹). එබැවින් සැමවිටම +2 ඔක්සිකරණ අවස්ථාව පමණක් පෙන්වයි.
+        </p>
+      </details>
+    </section>
+
+    <!-- SECTION 02: CHEMICAL REACTIONS -->
+    <section id="sec-reactions" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">02</span>
+          <span class="dossier-meta">ජලය, වාතය (O₂, N₂) සහ අම්ල සමඟ රසායනික ප්‍රතික්‍රියා</span>
+        </div>
+        <span class="dossier-meta">අන්තර්ක්‍රියාකාරී ප්‍රතික්‍රියා පරීක්ෂණාගාරය</span>
+      </div>
+      <h2 class="section-title">විද්‍යුත් ධනතාව වැඩිවීමත් සමඟ ජලය, ඔක්සිජන් සහ අම්ල සමඟ ප්‍රතික්‍රියා වේගවත් වේ</h2>
+      <p class="section-deck">
+        වාතයේ ඇති ඔක්සිජන් හා නයිට්‍රජන් සමඟ ද, ජලය හා අම්ල සමඟ ද මෙම ලෝහ සිදුකරන ප්‍රතික්‍රියාවල සුවිශේෂී වෙනස්කම් (විශේෂයෙන් Li, Na, Be, Mg) පහත පරීක්ෂණාගාරයෙන් අත්හදා බලන්න.
+      </p>
+
+      <div class="figure-card">
+        <div class="two-col-grid">
+          <div>
+            <div class="control-group">
+              <span class="control-label">1. ප්‍රතිකාරක මාධ්‍යය තෝරන්න:</span>
+              <div class="btn-row" role="group" aria-label="ප්‍රතිකාරක තේරීම">
+                <button type="button" class="chip-btn active" id="rx-reag-water" aria-pressed="true" onclick="selectReactionReagent('water')">ජලය (H₂O)</button>
+                <button type="button" class="chip-btn" id="rx-reag-o2" aria-pressed="false" onclick="selectReactionReagent('o2')">වාතය — ඔක්සිජන් (O₂)</button>
+                <button type="button" class="chip-btn" id="rx-reag-n2" aria-pressed="false" onclick="selectReactionReagent('n2')">වාතය — නයිට්‍රජන් (N₂)</button>
+                <button type="button" class="chip-btn" id="rx-reag-acid" aria-pressed="false" onclick="selectReactionReagent('acid')">අම්ල (H⁺ / සාන්ද්‍ර අම්ල)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">2. ලෝහය තෝරන්න:</span>
+              <div class="btn-row" role="group" aria-label="ප්‍රතික්‍රියා ලෝහ තේරීම">
+                <button type="button" class="chip-btn secondary-active active" id="rx-el-li" aria-pressed="true" onclick="selectReactionMetal('li')">Li (ලිතියම්)</button>
+                <button type="button" class="chip-btn secondary-active" id="rx-el-na" aria-pressed="false" onclick="selectReactionMetal('na')">Na (සෝඩියම්)</button>
+                <button type="button" class="chip-btn secondary-active" id="rx-el-k" aria-pressed="false" onclick="selectReactionMetal('k')">K / Rb / Cs</button>
+                <button type="button" class="chip-btn secondary-active" id="rx-el-be" aria-pressed="false" onclick="selectReactionMetal('be')">Be (බෙරිලියම්)</button>
+                <button type="button" class="chip-btn secondary-active" id="rx-el-mg" aria-pressed="false" onclick="selectReactionMetal('mg')">Mg (මැග්නීසියම්)</button>
+                <button type="button" class="chip-btn secondary-active" id="rx-el-ca" aria-pressed="false" onclick="selectReactionMetal('ca')">Ca / Sr / Ba</button>
+              </div>
+            </div>
+
+            <div class="reaction-stage">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                <strong id="rx-title" style="font-family: var(--font-headline); font-size: var(--subhead-size);">ලිතියම් + සිසිල් ජලය</strong>
+                <span class="dossier-pill" id="rx-badge">සාපේක්ෂව සෙමින්</span>
+              </div>
+
+              <div class="eq-banner" id="rx-equation">2Li(s) + 2H₂O(l) → 2LiOH(aq) + H₂(g)</div>
+
+              <div class="vigour-meter">
+                <span class="stat-label" style="margin: 0; white-space: nowrap;">ප්‍රතික්‍රියා වේගවත් බව:</span>
+                <div class="vigour-track"><div class="vigour-fill" id="rx-vigour-bar" style="width: 40%;"></div></div>
+                <span class="dossier-meta" id="rx-vigour-pct">40%</span>
+              </div>
+
+              <p id="rx-explanation" style="margin: 0; font-size: 0.96rem;">
+                ලිතියම් ජලය මත පාවෙමින් සාපේක්ෂව සෙමින් ප්‍රතික්‍රියා කර ලිතියම් හයිඩ්‍රොක්සයිඩ් (LiOH) සහ හයිඩ්‍රජන් වායුව (H₂) නිපදවයි. කාණ්ඩයේ පහළට යන විට ජලය සමඟ ප්‍රතික්‍රියාශීලීතාව වේගයෙන් ඉහළ යයි.
+              </p>
+            </div>
+          </div>
+
+          <!-- Visual SVG Reaction Vessel -->
+          <div class="dark-chamber" style="min-height: 330px;">
+            <div class="dark-chamber-header">
+              <span class="dossier-meta" style="color: var(--lab-chamber-text);">ප්‍රතික්‍රියා නිරීක්ෂණ කුටීරය</span>
+              <span class="dossier-meta" id="rx-phase-label" style="color: var(--primary-container);">H₂ වායු බුබුළු නිකුත් වේ</span>
+            </div>
+            <div class="flame-svg-wrap" style="padding: var(--space-sm) 0;">
+              <svg id="reaction-svg" viewBox="0 0 280 210" width="260" height="195" aria-hidden="true">
+                <!-- Beaker -->
+                <path d="M65,35 L65,175 Q65,188 78,188 L202,188 Q215,188 215,175 L215,35" fill="none" stroke="var(--lab-chamber-muted)" stroke-width="3"/>
+                <path d="M58,35 L65,35 M215,35 L222,35" stroke="var(--lab-chamber-muted)" stroke-width="3" stroke-linecap="round"/>
+                <!-- Liquid layer -->
+                <path id="rx-svg-liquid" d="M67,95 L213,95 L213,175 Q213,186 202,186 L78,186 Q67,186 67,175 Z" fill="var(--secondary)" opacity="0.55"/>
+                <!-- Metal sample -->
+                <rect id="rx-svg-metal" x="122" y="88" width="36" height="16" rx="3" fill="var(--lab-chamber-text)"/>
+                <!-- Glow / spark -->
+                <circle id="rx-svg-glow" cx="140" cy="92" r="24" fill="var(--flame-na)" opacity="0"/>
+                <!-- Gas bubbles -->
+                <g id="rx-svg-bubbles" fill="var(--lab-chamber-text)" opacity="0.85">
+                  <circle cx="126" cy="78" r="3"/>
+                  <circle cx="142" cy="65" r="4"/>
+                  <circle cx="155" cy="75" r="2.5"/>
+                  <circle cx="136" cy="48" r="3.5"/>
+                </g>
+                <!-- Solid/Gas product label inside chamber -->
+                <text id="rx-svg-tag" x="140" y="150" text-anchor="middle" fill="var(--lab-chamber-text)" font-size="13" font-family="Geist Mono, monospace">LiOH(aq) + H₂(g)</text>
+              </svg>
+            </div>
+            <p id="rx-observation" style="margin: 0; font-size: 0.88rem; color: var(--lab-chamber-muted);">
+              නිරීක්ෂණය: ජල පෘෂ්ඨය මත හයිඩ්‍රජන් වායු බුබුළු සෙමින් පිටවේ; ද්‍රාවණය භාෂ්මික වේ.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete Reference Summary Table for Reactions -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ප්‍රතිකාරකය</th>
+              <th>1 වන කාණ්ඩය (ක්ෂාර ලෝහ)</th>
+              <th>2 වන කාණ්ඩය (ක්ෂාරීය පාංශු ලෝහ)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ඔක්සිජන් (O₂)</strong></td>
+              <td>සාමාන්‍ය ඔක්සයිඩ (<span class="chem-eq">M₂O</span>), වැඩිපුර O₂ හිදී <strong>Na</strong> පෙරොක්සයිඩය (<span class="chem-eq">Na₂O₂</span>) ද, <strong>K, Rb, Cs</strong> සුපර්ඔක්සයිඩ (<span class="chem-eq">MO₂</span>) ද සාදයි.</td>
+              <td>මොනොක්සයිඩ (<span class="chem-eq">2M + O₂ → 2MO</span>) සාදයි. වැඩිපුර O₂ සමඟ <strong>Ba</strong> පෙරොක්සයිඩය (<span class="chem-eq">BaO₂</span>) සාදයි. (BeO උභයගුණී වේ; අනෙක්වා භාෂ්මිකයි).</td>
+            </tr>
+            <tr>
+              <td><strong>නයිට්‍රජන් (N₂)</strong></td>
+              <td>රත් කළ විට ස්ථායී නයිට්‍රයිඩයක් සාදන්නේ <strong>Li පමණි</strong> (<span class="chem-eq">6Li + N₂ → 2Li₃N</span>). එය ජලය සමඟ <span class="chem-eq">NH₃</span> දෙයි.</td>
+              <td>ඉහළ උෂ්ණත්වයේදී සියල්ල <span class="chem-eq">M₃N₂</span> සාදයි (<span class="chem-eq">3M + N₂ → M₃N₂</span>). ජලය සමඟ <span class="chem-eq">NH₃</span> සහ <span class="chem-eq">M(OH)₂</span> දෙයි.</td>
+            </tr>
+            <tr>
+              <td><strong>ජලය (H₂O)</strong></td>
+              <td><span class="chem-eq">2M + 2H₂O → 2MOH + H₂</span>. Li සෙමින්; Na, K, Rb, Cs ඉතා වේගවත්ව/පිපිරුම් සහිතව ප්‍රතික්‍රියා කරයි.</td>
+              <td><strong>Be</strong> ජලය සමඟ ප්‍රතික්‍රියා නොකරයි (හුමාලය සමඟ පමණි). <strong>Mg</strong> උණු ජලය සමඟ සෙමින් <span class="chem-eq">Mg(OH)₂</span> ද, හුමාලය සමඟ <span class="chem-eq">MgO</span> ද සාදයි. <strong>Ca, Sr, Ba</strong> සිසිල් ජලය සමඟ ප්‍රතික්‍රියා කරයි.</td>
+            </tr>
+            <tr>
+              <td><strong>අම්ල (H⁺)</strong></td>
+              <td>තනුක අම්ල සමඟ ඉතා තාපදායක හා පිපිරුම් සහිතව ප්‍රතික්‍රියා කරයි: <span class="chem-eq">2M + 2H⁺ → 2M⁺ + H₂</span>.</td>
+              <td>තනුක අම්ල සමඟ: <span class="chem-eq">M + 2H⁺ → M²⁺ + H₂</span>. සාන්ද්‍ර H₂SO₄ සමඟ Mg <span class="chem-eq">SO₂</span> ද, සාන්ද්‍ර HNO₃ සමඟ <span class="chem-eq">NO₂</span> ද පිට කරයි.</td>
+            </tr>
+            <tr>
+              <td><strong>හයිඩ්‍රජන් (H₂)</strong></td>
+              <td>අයනික හයිඩ්‍රයිඩ (<span class="chem-eq">2M + H₂ → 2MH</span>) සාදයි. මෙහි H හි ඔක්සිකරණ අංකය −1 වේ.</td>
+              <td>Be හැර අනෙක්වා <span class="chem-eq">MH₂</span> සාදයි. <span class="chem-eq">CaH₂ + 2H₂O → Ca(OH)₂ + 2H₂</span> ලෙස ජලය සමඟ H₂ නිපදවයි.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 03: THERMAL STABILITY OF SALTS -->
+    <section id="sec-stability" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">03</span>
+          <span class="dossier-meta">ලවණවල තාප ස්ථායීතාව (Thermal Stability)</span>
+        </div>
+        <span class="dossier-meta">කොටස 4.1.3 සහ 4.2.3</span>
+      </div>
+      <h2 class="section-title">කැටායනයේ ප්‍රමාණය විශාල වන විට ධ්‍රැවීකරණ බලය අඩු වී කාබනේට හා නයිට්‍රේටවල තාප ස්ථායීතාව වැඩි වේ</h2>
+      <p class="section-deck">
+        කුඩා, ඉහළ ආරෝපණ ඝනත්වයක් ඇති කැටායන (උදා: Mg²⁺, Li⁺) විශාල කාබනේට (CO₃²⁻) සහ නයිට්‍රේට (NO₃⁻) ඇනායන දැඩි ලෙස ධ්‍රැවීකරණය කරන බැවින් එම ලවණ අඩු උෂ්ණත්වයේදී වියෝජනය වේ.
+      </p>
+
+      <div class="equal-two-col">
+        <!-- Polarizing Power Interactive -->
+        <div class="figure-card">
+          <h3 class="sub-title">2 වන කාණ්ඩයේ කාබනේට තාප වියෝජනය සහ ධ්‍රැවීකරණ බලය</h3>
+          <div class="control-group">
+            <label class="control-label" for="cation-slider">කැටායනය තෝරන්න (කාණ්ඩයේ ඉහළ සිට පහළට):</label>
+            <input type="range" id="cation-slider" class="range-input" min="0" max="3" step="1" value="0" oninput="updatePolarization(this.value)">
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">
+              <span>Mg²⁺ (72 pm)</span>
+              <span>Ca²⁺ (100 pm)</span>
+              <span>Sr²⁺ (126 pm)</span>
+              <span>Ba²⁺ (142 pm)</span>
+            </div>
+          </div>
+
+          <div class="aside-box" style="margin-bottom: var(--space-md);">
+            <svg id="polarize-svg" viewBox="0 0 340 135" width="100%" height="135" aria-hidden="true">
+              <!-- Cation -->
+              <circle id="pol-cation" cx="85" cy="68" r="18" fill="var(--secondary)"/>
+              <text id="pol-cation-txt" x="85" y="73" text-anchor="middle" fill="var(--on-primary)" font-family="Geist Mono, monospace" font-size="12" font-weight="700">Mg²⁺</text>
+              <!-- Polarization arrows -->
+              <line x1="120" y1="68" x2="152" y2="68" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="4 3"/>
+              <!-- Carbonate anion cloud -->
+              <ellipse id="pol-anion" cx="230" cy="68" rx="68" ry="34" fill="var(--primary-container)" fill-opacity="0.35" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="230" y="64" text-anchor="middle" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="13" font-weight="700">CO₃²⁻</text>
+              <text id="pol-anion-note" x="230" y="84" text-anchor="middle" fill="var(--tertiary)" font-family="Noto Sans Sinhala, sans-serif" font-size="11" font-weight="600">ඉහළ ධ්‍රැවීකරණය</text>
+            </svg>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-xs);">
+            <strong id="pol-compound">MgCO₃ → MgO + CO₂</strong>
+            <span class="dossier-pill" id="pol-temp">වියෝජන උෂ්ණත්වය: 540 °C</span>
+          </div>
+          <p id="pol-desc" style="margin: 0; font-size: 0.94rem;">
+            Mg²⁺ අයනය කුඩා බැවින් එහි ආරෝපණ ඝනත්වය ඉහළය. එබැවින් CO₃²⁻ ඇනායනයේ ඉලෙක්ට්‍රෝන වලාකුළ දැඩිව ඇදී C–O බන්ධනය දුර්වල වී 540 °C තරම් අඩු උෂ්ණත්වයේදී වියෝජනය වේ. (BaCO₃ සඳහා මෙය 1360 °C දක්වා ඉහළ යයි).
+          </p>
+        </div>
+
+        <!-- Nitrates, Carbonates & Bicarbonates Comparison -->
+        <div class="figure-card">
+          <h3 class="sub-title">නයිට්‍රේට, කාබනේට සහ බයිකාබනේට වියෝජන රටා</h3>
+          <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="ලවණ වර්ගය තෝරන්න">
+            <button type="button" class="chip-btn active" id="stab-tab-no3" aria-pressed="true" onclick="selectStabilityType('no3')">නයිට්‍රේට (NO₃⁻)</button>
+            <button type="button" class="chip-btn" id="stab-tab-co3" aria-pressed="false" onclick="selectStabilityType('co3')">කාබනේට (CO₃²⁻)</button>
+            <button type="button" class="chip-btn" id="stab-tab-hco3" aria-pressed="false" onclick="selectStabilityType('hco3')">බයිකාබනේට (HCO₃⁻)</button>
+          </div>
+
+          <div id="stab-content" class="reaction-stage">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: SOLUBILITY OF SALTS -->
+    <section id="sec-solubility" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">04</span>
+          <span class="dossier-meta">ලවණවල ද්‍රාව්‍යතාව (Solubility of Salts)</span>
+        </div>
+        <span class="dossier-meta">වගුව 4.5 සහ ගිබ්ස් නිදහස් ශක්තිය</span>
+      </div>
+      <h2 class="section-title">1 වන කාණ්ඩයේ ලවණ බොහෝමයක් ද්‍රාව්‍ය වන අතර 2 වන කාණ්ඩයේ හයිඩ්‍රොක්සයිඩ හා සල්ෆේට ප්‍රතිවිරුද්ධ ප්‍රවණතා දක්වයි</h2>
+      <p class="section-deck">
+        අයනික ඝනයක් ජලයේ දියවීම තීරණය වන්නේ දැලිස් එන්තැල්පියත්, සජලන එන්තැල්පියත්, එන්ට්‍රොපි වෙනසත් අතර සමතුලිතතාවෙන් (ΔG) ය.
+      </p>
+
+      <div class="two-col-grid">
+        <!-- Interactive Table 4.5 -->
+        <div class="figure-card">
+          <div class="control-group">
+            <span class="control-label">වගුව 4.5 — ද්‍රාව්‍යතා රටා පෙරහන (විශේෂ ප්‍රවණතාවක් තෝරන්න):</span>
+            <div class="btn-row" role="group" aria-label="ද්‍රාව්‍යතා පෙරහන">
+              <button type="button" class="chip-btn active" id="sol-f-all" aria-pressed="true" onclick="filterSolubility('all')">සියලුම ඇනායන</button>
+              <button type="button" class="chip-btn" id="sol-f-oh" aria-pressed="false" onclick="filterSolubility('oh')">හයිඩ්‍රොක්සයිඩ (පහළට වැඩිවේ ↑)</button>
+              <button type="button" class="chip-btn" id="sol-f-so4" aria-pressed="false" onclick="filterSolubility('so4')">සල්ෆේට / සල්ෆයිට (පහළට අඩුවේ ↓)</button>
+              <button type="button" class="chip-btn" id="sol-f-multi" aria-pressed="false" onclick="filterSolubility('multi')">අද්‍රාව්‍ය කාබනේට හා පොස්පේට</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="sol-table">
+              <thead>
+                <tr>
+                  <th>ඇනායනය</th>
+                  <th>Na⁺</th>
+                  <th>K⁺</th>
+                  <th>Mg²⁺</th>
+                  <th>Ca²⁺</th>
+                  <th>Sr²⁺</th>
+                  <th>Ba²⁺</th>
+                </tr>
+              </thead>
+              <tbody id="sol-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="stat-note" style="margin-top: var(--space-sm);">
+            කේත: <strong>aq</strong> = ජලයේ ද්‍රාව්‍ය &nbsp;|&nbsp; <strong>SS</strong> = මඳ වශයෙන් ද්‍රාව්‍ය &nbsp;|&nbsp; <strong>IS</strong> = අද්‍රාව්‍ය.
+          </p>
+          <p id="sol-filter-note" style="margin: var(--space-xs) 0 0 0; font-size: 0.92rem;"></p>
+        </div>
+
+        <!-- NaX Gibbs Free Energy & Solubility Chart -->
+        <div class="figure-card">
+          <h3 class="sub-title">සෝඩියම් හේලයිඩ (NaX) ද්‍රාව්‍යතාව සහ ගිබ්ස් නිදහස් ශක්තිය (ΔG)</h3>
+          <p style="font-size: 0.92rem; margin: 0 0 var(--space-sm) 0;">
+            NaF සිට NaI දක්වා ද්‍රාවණීයතාවේ නිදහස් ශක්ති වෙනස (ΔG) වඩාත් සෘණ වන බැවින් ද්‍රාව්‍යතාව 0.99 සිට 12.3 mol L⁻¹ දක්වා කැපී පෙනෙන ලෙස වැඩි වේ.
+          </p>
+          <div class="chart-box" style="min-height: 290px; height: 295px;">
+            <canvas id="naxChart" aria-label="සෝඩියම් හේලයිඩ ද්‍රාව්‍යතාව සහ ΔG ප්‍රස්තාරය"></canvas>
+          </div>
+          <div class="aside-box" style="margin-top: var(--space-md);">
+            <strong style="font-size: var(--label-size); color: var(--secondary);">2 වන කාණ්ඩයේ ප්‍රතිවිරුද්ධ රටාවන්ට හේතුව:</strong>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.88rem;">
+              හයිඩ්‍රොක්සයිඩ (OH⁻) කුඩා ඇනායනයක් බැවින් කැටායනය විශාල වන විට දැලිස් ශක්තිය වේගයෙන් අඩු වී ද්‍රාව්‍යතාව පහළට <strong>වැඩි වේ</strong> (Mg(OH)₂ අද්‍රාව්‍ය → Ba(OH)₂ ද්‍රාව්‍ය). නමුත් සල්ෆේට (SO₄²⁻) විශාල ඇනායනයක් බැවින් කාණ්ඩයේ පහළට සජලන ශක්තිය වේගයෙන් අඩු වී ද්‍රාව්‍යතාව <strong>අඩු වේ</strong> (MgSO₄ ද්‍රාව්‍ය → BaSO₄ අද්‍රාව්‍ය).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: FLAME TESTS -->
+    <section id="sec-flame" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">05</span>
+          <span class="dossier-meta">පහන් සිළු පරීක්ෂාව (Flame Test)</span>
+        </div>
+        <span class="dossier-meta">වර්ණ සහ ඒවා ඇතිවීමට විද්‍යාත්මක හේතුව</span>
+      </div>
+      <h2 class="section-title">උත්තේජිත ඉලෙක්ට්‍රෝන නැවත පහළ ශක්ති මට්ටම් වෙත පැමිණීමේදී දෘශ්‍ය කලාපයේ විකිරණ විමෝචනය වීමෙන් ආවේණික වර්ණ ලැබේ</h2>
+      <p class="section-deck">
+        s-ගොනුවේ මූලද්‍රව්‍ය ජලීය ද්‍රාවණවලදී වර්ණවත් සංකීර්ණ අයන නොසාදන බැවින් ඒවා හඳුනා ගැනීමට බන්සන් දාහකයේ නිර්දීප්ත (නිල්) පහන් සිළුව භාවිතා කරයි.
+      </p>
+
+      <div class="figure-card">
+        <div class="control-group">
+          <span class="control-label">ප්ලැටිනම් / නයික්‍රෝම් කම්බිය මත තැබීමට ලෝහ ලවණය තෝරන්න (සාන්ද්‍ර HCl සමඟ තෙත් කර):</span>
+          <div class="btn-row" role="group" aria-label="පහන් සිළු ලෝහ තේරීම">
+            <button type="button" class="chip-btn active" id="fl-btn-Li" aria-pressed="true" onclick="selectFlameElement('Li')">Li⁺ (රතු)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Na" aria-pressed="false" onclick="selectFlameElement('Na')">Na⁺ (කහ)</button>
+            <button type="button" class="chip-btn" id="fl-btn-K" aria-pressed="false" onclick="selectFlameElement('K')">K⁺ (ලයිලැක්)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Rb" aria-pressed="false" onclick="selectFlameElement('Rb')">Rb⁺ (රතු-දම්)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Cs" aria-pressed="false" onclick="selectFlameElement('Cs')">Cs⁺ (නිල්-දම්)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Mg" aria-pressed="false" onclick="selectFlameElement('Mg')">Be²⁺ / Mg²⁺ (වර්ණ නැත)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Ca" aria-pressed="false" onclick="selectFlameElement('Ca')">Ca²⁺ (තැඹිලි-රතු)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Sr" aria-pressed="false" onclick="selectFlameElement('Sr')">Sr²⁺ (තද රතු)</button>
+            <button type="button" class="chip-btn" id="fl-btn-Ba" aria-pressed="false" onclick="selectFlameElement('Ba')">Ba²⁺ (කහ-කොළ)</button>
+            <button type="button" class="chip-btn gold-active" id="fl-btn-Mix" aria-pressed="false" onclick="selectFlameElement('Mix')">Na⁺ + K⁺ මිශ්‍රණය</button>
+          </div>
+        </div>
+
+        <div class="flame-lab-grid">
+          <!-- Dark Bunsen Burner Chamber -->
+          <div class="dark-chamber">
+            <div class="dark-chamber-header">
+              <div>
+                <span class="dossier-meta" style="color: var(--lab-chamber-muted); display: block;">බන්සන් දාහකය — නිර්දීප්ත කලාපය</span>
+                <strong id="flame-title" style="font-size: var(--subhead-size);">ලිතියම් (Li⁺) — රතු පැහැය</strong>
+              </div>
+              <button type="button" class="cobalt-toggle" id="cobalt-btn" aria-pressed="false" onclick="toggleCobaltGlass()">
+                කොබෝල්ට් වීදුරුව: අක්‍රීයයි
+              </button>
+            </div>
+
+            <div class="flame-svg-wrap">
+              <span class="cobalt-overlay-badge" id="cobalt-badge">නිල් කොබෝල්ට් වීදුරුව තුළින්</span>
+              <svg id="bunsen-svg" viewBox="0 0 260 250" width="240" height="230" aria-hidden="true">
+                <!-- Outer emission flame -->
+                <path id="flame-outer-path" d="M130,22 C164,85 162,135 130,170 C98,135 96,85 130,22 Z" fill="var(--flame-li)" opacity="0.88"/>
+                <!-- Middle luminous zone -->
+                <path id="flame-mid-path" d="M130,52 C148,98 148,138 130,170 C112,138 112,98 130,52 Z" fill="var(--flame-li)" opacity="0.65"/>
+                <!-- Non-luminous blue inner cone -->
+                <path d="M130,110 C140,136 140,156 130,170 C120,156 120,136 130,110 Z" fill="var(--flame-base)" opacity="0.95"/>
+                <!-- Pt/Nichrome wire loop -->
+                <line x1="25" y1="145" x2="122" y2="118" stroke="var(--lab-chamber-muted)" stroke-width="2.5"/>
+                <circle cx="128" cy="116" r="5" fill="none" stroke="var(--lab-chamber-text)" stroke-width="2"/>
+                <!-- Bunsen burner barrel -->
+                <rect x="119" y="170" width="22" height="58" rx="2" fill="var(--lab-chamber-muted)"/>
+                <rect x="95" y="226" width="70" height="12" rx="3" fill="var(--lab-chamber-border)"/>
+              </svg>
+            </div>
+
+            <div>
+              <p id="flame-cobalt-note" style="margin: 0; font-size: 0.9rem; color: var(--lab-chamber-muted);">
+                පරීක්ෂණාගාර සටහන: සාන්ද්‍ර HCl මගින් ප්ලැටිනම්/නයික්‍රෝම් කම්බිය පිරිසිදු කර, ලවණය සාන්ද්‍ර HCl සමඟ තෙත් කර වාෂ්පශීලී ක්ලෝරයිඩ සාදා ගැනීමෙන් පසු දැල්ලට අල්ලනු ලැබේ.
+              </p>
+            </div>
+          </div>
+
+          <!-- Why those colours appear: Electron transition diagram -->
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md);">
+            <div class="aside-box">
+              <h3 class="sub-title" style="margin-bottom: var(--space-xs);">පහන් සිළු වර්ණ ඇතිවන්නේ ඇයි? (පරමාණුක විමෝචන යාන්ත්‍රණය)</h3>
+              <svg viewBox="0 0 380 155" width="100%" height="155" aria-hidden="true">
+                <!-- Ground state & excited state lines -->
+                <line x1="30" y1="125" x2="350" y2="125" stroke="var(--on-surface)" stroke-width="2"/>
+                <text x="32" y="142" font-size="11" fill="var(--on-surface-variant)" font-family="Noto Sans Sinhala, sans-serif">භූමි අවස්ථාව (E₁ - පහළ ශක්ති මට්ටම)</text>
+
+                <line x1="30" y1="35" x2="350" y2="35" stroke="var(--on-surface)" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="32" y="24" font-size="11" fill="var(--on-surface-variant)" font-family="Noto Sans Sinhala, sans-serif">උත්තේජිත අවස්ථාව (E₂ - ඉහළ ශක්ති මට්ටම)</text>
+
+                <!-- Step 1: Absorption -->
+                <line x1="100" y1="122" x2="100" y2="42" stroke="var(--secondary)" stroke-width="2.5"/>
+                <polygon points="100,37 95,47 105,47" fill="var(--secondary)"/>
+                <circle cx="100" cy="125" r="6" fill="var(--secondary)"/>
+                <text x="112" y="76" font-size="11" fill="var(--secondary)" font-weight="700" font-family="Noto Sans Sinhala, sans-serif">1. තාප ශක්තිය</text>
+                <text x="112" y="92" font-size="11" fill="var(--secondary)" font-family="Noto Sans Sinhala, sans-serif">අවශෝෂණය (උත්තේජනය)</text>
+
+                <!-- Step 2: Emission -->
+                <line x1="235" y1="38" x2="235" y2="118" stroke="var(--tertiary)" stroke-width="2.5"/>
+                <polygon points="235,123 230,113 240,113" fill="var(--tertiary)"/>
+                <circle cx="235" cy="35" r="6" fill="var(--tertiary)"/>
+                <text x="247" y="72" font-size="11" fill="var(--tertiary)" font-weight="700" font-family="Noto Sans Sinhala, sans-serif">2. ශක්ති විමෝචනය</text>
+                <text x="247" y="88" font-size="11" fill="var(--tertiary)" font-family="Geist Mono, monospace">ΔE = E₂ − E₁ = hc/λ</text>
+                <text x="247" y="104" font-size="11" fill="var(--on-surface)" font-family="Noto Sans Sinhala, sans-serif" id="diagram-region-text">දෘශ්‍ය කලාපයේ වර්ණය</text>
+              </svg>
+
+              <div class="spectrum-bar" aria-hidden="true">
+                <div class="spectrum-marker" id="spectrum-marker" style="left: 90%;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-family: var(--font-label); font-size: 0.72rem; color: var(--on-surface-variant);">
+                <span>400 nm (දම්)</span>
+                <span>550 nm (කොළ/කහ)</span>
+                <span>700 nm (රතු)</span>
+              </div>
+            </div>
+
+            <div class="reaction-stage" style="gap: var(--space-sm);">
+              <strong id="flame-mech-title" style="color: var(--secondary);">ලිතියම් (Li⁺) — රතු පහන් සිළු වර්ණය</strong>
+              <p id="flame-mech-body" style="margin: 0; font-size: 0.94rem;">
+                දැල්ලේ තාප ශක්තිය උරාගත් විට Li පරමාණුවේ ඉලෙක්ට්‍රෝනයක් ඉහළ ශක්ති මට්ටමකට ගමන් කරයි. එය අස්ථායී බැවින් නැවත පහළ ශක්ති මට්ටමට වැටෙන විට දෘශ්‍ය වර්ණාවලියේ රතු කලාපයට අයත් තරංග ආයාමයකින් විකිරණ පිට කරයි.
+              </p>
+              <p style="margin: 0; font-size: 0.88rem; color: var(--on-surface-variant);">
+                <strong>සැලකිය යුතුයි:</strong> ඕනෑම ඇනායනයක් (උදා: NaCl, Na₂SO₄, Na₂CO₃) තිබුණද ලැබෙන පහන් සිළු වර්ණය රඳා පවතින්නේ <strong>කැටායනය</strong> මත පමණි. කොපර් (Cu) හෝ යකඩ කම්බි භාවිතා නොකරන්නේ Cu ස්වයංක්‍රීයව වර්ණ ලබා දෙන බැවිනි (Pt වඩාත් සුදුසුය).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: SELF-CHECK QUIZ -->
+    <section id="sec-quiz" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">06</span>
+          <span class="dossier-meta">විභාග අභ්‍යාස — ස්වයං ඇගයීම</span>
+        </div>
+        <span class="dossier-meta" id="quiz-score-badge">ලකුණු: 0 / 5</span>
+      </div>
+      <h2 class="section-title">ඔබේ අවබෝධය පරීක්ෂා කරන්න</h2>
+      <p class="section-deck">
+        G.C.E. (A/L) රසායන විද්‍යා විෂය නිර්දේශයට අනුකූලව සැකසූ ප්‍රශ්න 5 ට පිළිතුරු සපයා ක්ෂණික පැහැදිලි කිරීම් ලබා ගන්න.
+      </p>
+
+      <div id="quiz-container" style="display: grid; grid-template-columns: 1fr; gap: var(--space-md);">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="source-footer">
+      <p style="margin: 0 0 var(--space-xs) 0;">
+        <strong>මූලාශ්‍ර:</strong> ජාතික අධ්‍යාපන ආයතනය (NIE) — G.C.E. (A/L) රසායන විද්‍යාව 12 ශ්‍රේණිය සම්පත් පොත (ඒකකය 1 සහ ඒකකය 6: s, p සහ d ගොනු මූලද්‍රව්‍ය රසායනය) සහ G.C.E. (A/L) රසායන විද්‍යා ප්‍රායෝගික අත්පොත.
+      </p>
+      <p style="margin: 0;">
+        වගු 4.1, 4.4, 4.5 හි දක්වා ඇති අයනීකරණ ශක්ති, අරය, ද්‍රවාංක, වියෝජන උෂ්ණත්ව සහ ද්‍රාව්‍යතා අගයන් නිල සම්පත් පොත අනුව නිවැරදිව දක්වා ඇත.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    /* ============================================================
+       DATA MODELS (Grounded strictly in provided source documents)
+       ============================================================ */
+    var ELEMENTS_DATA = {
+      Li: {
+        name: `ලිතියම් (Li)`, group: 1, config: `[He]2s¹`,
+        mrad: 152, irad: 59, mp: 180, ie1: 520, ie2: 7298,
+        desc: `1 වන කාණ්ඩයේ කුඩාම කැටායනය (Li⁺) සාදයි. ඉහළ ආරෝපණ ඝනත්වය නිසා 2 වන කාණ්ඩයේ Mg²⁺ සමඟ සමානකම් පෙන්වයි (ස්ථායී නයිට්‍රයිඩයක් සාදන, සහ කාබනේටය/නයිට්‍රේටය ඔක්සයිඩ බවට වියෝජනය වන එකම ක්ෂාර ලෝහයයි).`
+      },
+      Na: {
+        name: `සෝඩියම් (Na)`, group: 1, config: `[Ne]3s¹`,
+        mrad: 186, irad: 102, mp: 98, ie1: 495, ie2: 4562,
+        desc: `පාෂාණ ලුණු (NaCl) සහ බෝරැක්ස් ලෙස ස්වභාවධර්මයේ පවතී. වැඩිපුර ඔක්සිජන් හි රත් කළ විට පෙරොක්සයිඩය (Na₂O₂) සාදයි. ජලය සමඟ ඉතා වේගවත්ව ප්‍රතික්‍රියා කරයි.`
+      },
+      K: {
+        name: `පොටෑසියම් (K)`, group: 1, config: `[Ar]4s¹`,
+        mrad: 231, irad: 138, mp: 64, ie1: 418, ie2: 3052,
+        desc: `සිල්වයිට් (KCl) සහ කානලයිට් ලෙස පවතී. වැඩිපුර ඔක්සිජන් සමඟ සුපර්ඔක්සයිඩය (KO₂) සාදයි. පහන් සිළුවට ලයිලැක් (ලා දම්) වර්ණය ලබා දේ.`
+      },
+      Rb: {
+        name: `රුබීඩියම් (Rb)`, group: 1, config: `[Kr]5s¹`,
+        mrad: 244, irad: 148, mp: 39, ie1: 403, ie2: 2633,
+        desc: `ඉතා මෘදු, අඩු ද්‍රවාංකයක් ඇති ක්ෂාර ලෝහයකි. වැඩිපුර O₂ සමඟ සුපර්ඔක්සයිඩ (RbO₂) සාදන අතර පහන් සිළුවට රතු-දම් වර්ණය ලබා දේ.`
+      },
+      Cs: {
+        name: `සීසියම් (Cs)`, group: 1, config: `[Xe]6s¹`,
+        mrad: 262, irad: 174, mp: 29, ie1: 375, ie2: 2234,
+        desc: `විශාලතම අරය සහ අඩුම අයනීකරණ ශක්තිය ඇති ස්ථායී ක්ෂාර ලෝහයයි. 29 °C තරම් අඩු ද්‍රවාංකයක් ඇති අතර අතිශයින් ප්‍රතික්‍රියාශීලී වේ.`
+      },
+      Be: {
+        name: `බෙරිලියම් (Be)`, group: 2, config: `[He]2s²`,
+        mrad: 112, irad: 27, mp: 1280, ie1: 899, ie2: 1757,
+        desc: `අළු පැහැති ලෝහයකි. ඉතා කුඩා අරය හා ඉහළ අයනීකරණ ශක්තිය නිසා ජලය සමඟ ප්‍රතික්‍රියා නොකරයි, හයිඩ්‍රයිඩ නොසාදයි, සහ BeO උභයගුණී (amphoteric) ගුණ පෙන්වයි.`
+      },
+      Mg: {
+        name: `මැග්නීසියම් (Mg)`, group: 2, config: `[Ne]3s²`,
+        mrad: 150, irad: 72, mp: 650, ie1: 736, ie2: 1451,
+        desc: `ඩොලමයිට් හා මැග්නසයිට් ලෙස පවතී. කාමර උෂ්ණත්වයේ ජලය සමඟ ප්‍රතික්‍රියාව නොගිණිය හැකි තරම් වුවද උණු ජලය හා හුමාලය සමඟ ප්‍රතික්‍රියා කරයි. පහන් සිළු වර්ණයක් නොදේ.`
+      },
+      Ca: {
+        name: `කැල්සියම් (Ca)`, group: 2, config: `[Ar]4s²`,
+        mrad: 197, irad: 100, mp: 850, ie1: 589, ie2: 1145,
+        desc: `මෘදු රිදී පැහැති ලෝහයකි. සිසිල් ජලය සමඟ පහසුවෙන් ප්‍රතික්‍රියා කර Ca(OH)₂ සහ H₂ සාදයි. පහන් සිළුවට තැඹිලි-රතු වර්ණය ලබා දේ.`
+      },
+      Sr: {
+        name: `ස්ට්‍රොන්ටියම් (Sr)`, group: 2, config: `[Kr]5s²`,
+        mrad: 215, irad: 126, mp: 768, ie1: 548, ie2: 1064,
+        desc: `මෘදු රිදී පැහැති ක්ෂාරීය පාංශු ලෝහයකි. Ca මෙන් සිසිල් ජලය සමඟ ප්‍රතික්‍රියා කරයි. පහන් සිළුවට තද රතු (crimson red) වර්ණය ලබා දේ.`
+      },
+      Ba: {
+        name: `බේරියම් (Ba)`, group: 2, config: `[Xe]6s²`,
+        mrad: 217, irad: 142, mp: 714, ie1: 502, ie2: 965,
+        desc: `වැඩිපුර ඔක්සිජන් සමඟ පෙරොක්සයිඩය (BaO₂) සාදයි. Ba(OH)₂ ජලයේ ද්‍රාව්‍ය ප්‍රබල භෂ්මයක් වන අතර BaSO₄ ජලයේ අද්‍රාව්‍ය වේ.`
+      }
+    };
+
+    var TREND_METRICS = {
+      ie1: {
+        title: `පළමු අයනීකරණ ශක්තිය (kJ mol⁻¹) — 1 සහ 2 කාණ්ඩ`,
+        unit: `kJ mol⁻¹`,
+        g1: [520, 495, 418, 403, 375],
+        g2: [899, 736, 589, 548, 502],
+        insight: `2 වන කාණ්ඩයේ මූලද්‍රව්‍යවල ස්ථායී ns² වින්‍යාසය සහ වැඩි සඵල න්‍යෂ්ටික ආරෝපණය නිසා එම ආවර්තයේම 1 වන කාණ්ඩයේ මූලද්‍රව්‍යවලට වඩා 1 වන අයනීකරණ ශක්තිය ඉහළ ය. කාණ්ඩ දෙකේම පහළට යන විට අගය අඩු වේ.`
+      },
+      rad: {
+        title: `ලෝහමය අරය (pm) — කාණ්ඩයේ පහළට වැඩිවීම`,
+        unit: `pm`,
+        g1: [152, 186, 231, 244, 262],
+        g2: [112, 150, 197, 215, 217],
+        insight: `කාණ්ඩයේ පහළට නව ප්‍රධාන ශක්ති කවච එකතු වන බැවින් ලෝහමය අරය ක්‍රමයෙන් වැඩි වේ. වැඩි න්‍යෂ්ටික ආකර්ෂණය නිසා 2 වන කාණ්ඩයේ අරයන් 1 වන කාණ්ඩයට වඩා කුඩා වේ.`
+      },
+      irad: {
+        title: `අයනික අරය (pm) — M⁺ (1 කාණ්ඩය) සහ M²⁺ (2 කාණ්ඩය)`,
+        unit: `pm`,
+        g1: [59, 102, 138, 148, 174],
+        g2: [27, 72, 100, 126, 142],
+        insight: `M²⁺ කැටායන ඉලෙක්ට්‍රෝන 2ක් ඉවත් කර ඇති බැවින් M⁺ අයනවලට වඩා සැලකිය යුතු ලෙස කුඩා වේ. කුඩා අරය හා +2 ආරෝපණය නිසා Mg²⁺ වැනි අයනවල ධ්‍රැවීකරණ බලය ඉතා ඉහළය.`
+      },
+      mp: {
+        title: `ද්‍රවාංකය (°C) — ලෝහමය බන්ධන ශක්තියේ වෙනස`,
+        unit: `°C`,
+        g1: [180, 98, 64, 39, 29],
+        g2: [1280, 650, 850, 768, 714],
+        insight: `1 වන කාණ්ඩයේ පරමාණුක අරය වැඩිවීමත් සමඟ ලෝහමය බන්ධනය දුර්වල වී ද්‍රවාංකය 180 °C සිට 29 °C දක්වා ක්‍රමයෙන් අඩු වේ. 2 වන කාණ්ඩයේ සංයුජතා ඉලෙක්ට්‍රෝන 2ක් ඇති බැවින් ද්‍රවාංක ඉතා ඉහළ ය.`
+      }
+    };
+
+    var REACTIONS_DB = {
+      water: {
+        li: { title: `ලිතියම් + සිසිල් ජලය`, badge: `සාපේක්ෂව සෙමින්`, eq: `2Li(s) + 2H₂O(l) → 2LiOH(aq) + H₂(g)`, vigour: 40, phase: `H₂ වායු බුබුළු නිකුත් වේ`, obs: `නිරීක්ෂණය: ජල පෘෂ්ඨය මත හයිඩ්‍රජන් වායු බුබුළු සෙමින් පිටවේ; ද්‍රාවණය භාෂ්මික වේ.`, desc: `ලිතියම් ජලය මත පාවෙමින් සාපේක්ෂව සෙමින් ප්‍රතික්‍රියා කර LiOH සහ H₂ වායුව නිපදවයි. කාණ්ඩයේ පහළට යන විට ජලය සමඟ ප්‍රතික්‍රියාශීලීතාව වේගයෙන් ඉහළ යයි.`, glow: false, bubbles: true, tag: `LiOH(aq) + H₂(g)` },
+        na: { title: `සෝඩියම් + සිසිල් ජලය`, badge: `වේගවත් හා තාපදායක`, eq: `2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)`, vigour: 75, phase: `වේගවත් H₂ සහ කහ ගිනි පුපුරු`, obs: `නිරීක්ෂණය: Na ද්‍රව ගෝලයක් බවට පත්ව ජලය මත දුවමින් හයිඩ්‍රජන් පිට කරයි; ගිනි ගැනීමට ඉඩ ඇත.`, desc: `සෝඩියම් ජලය සමඟ ඉතා වේගවත්ව ප්‍රතික්‍රියා කරයි. පිටවන තාපය හේතුවෙන් Na ද්‍රව වී H₂ වායුව ගිනි ගැනීමට පුළුවන (පරීක්ෂණාගාරයේදී ඉතා ප්‍රවේශමෙන් හැසිරවිය යුතුය).`, glow: true, bubbles: true, tag: `NaOH(aq) + H₂(g)` },
+        k: { title: `පොටෑසියම් / Rb / Cs + ජලය`, badge: `අතිශය වේගවත් / පිපිරුම් සහිත`, eq: `2K(s) + 2H₂O(l) → 2KOH(aq) + H₂(g)`, vigour: 96, phase: `ක්ෂණික ගිනි ගැනීම සහ පිපිරුම්`, obs: `නිරීක්ෂණය: ජලය සමඟ ගැටුණු වහාම H₂ වායුව ලයිලැක් දැල්ලකින් ගිනි ගෙන පිපිරුම් හඬක් නගයි.`, desc: `K, Rb සහ Cs වල 1 වන අයනීකරණ ශක්තිය ඉතා අඩු බැවින් ජලය සමඟ ක්ෂණිකව, ප්‍රචණ්ඩ ලෙස ප්‍රතික්‍රියා කරයි.`, glow: true, bubbles: true, tag: `MOH(aq) + H₂(g)` },
+        be: { title: `බෙරිලියම් + ජලය`, badge: `ජලය සමඟ ප්‍රතික්‍රියා නැත`, eq: `Be(s) + H₂O(l) → ප්‍රතික්‍රියාවක් සිදු නොවේ`, vigour: 5, phase: `සිසිල් හා උණු ජලයේ නිෂ්ක්‍රීයයි`, obs: `නිරීක්ෂණය: ජලයේ ගිලී පවතින අතර බුබුළු හෝ විපර්යාසයක් නිරීක්ෂණය නොවේ.`, desc: `බෙරිලියම් සිසිල් හෝ උණු ජලය සමඟ ප්‍රතික්‍රියා නොකරයි. එය ප්‍රතික්‍රියා කරන්නේ ඉහළ උෂ්ණත්වයේදී හුමාලය සමඟ පමණි.`, glow: false, bubbles: false, tag: `ප්‍රතික්‍රියාවක් නැත` },
+        mg: { title: `මැග්නීසියම් + උණු ජලය / හුමාලය`, badge: `උණු ජලය සමඟ සෙමින්`, eq: `Mg(s) + 2H₂O(l, උණු) → Mg(OH)₂ + H₂(g)\nMg(s) + H₂O(g, හුමාලය) → MgO(s) + H₂(g)`, vigour: 30, phase: `උණු ජලයේදී සෙමින් H₂ පිටවේ`, obs: `නිරීක්ෂණය: කාමර උෂ්ණත්වයේ ප්‍රතික්‍රියාව නොගිණිය හැකිය. උණු ජලයේ Mg මතුපිට කුඩා බුබුළු ඇතිවේ.`, desc: `Mg කාමර උෂ්ණත්වයේ ජලය සමඟ ප්‍රතික්‍රියා නොකරන තරම්ය. උණු ජලය සමඟ සෙමින් Mg(OH)₂ සාදන අතර හුමාලය සමඟ MgO සහ H₂ සාදයි.`, glow: false, bubbles: true, tag: `Mg(OH)₂ / MgO + H₂` },
+        ca: { title: `කැල්සියම් / Sr / Ba + සිසිල් ජලය`, badge: `පහසුවෙන් ප්‍රතික්‍රියා කරයි`, eq: `Ca(s) + 2H₂O(l) → Ca(OH)₂(aq) + H₂(g)`, vigour: 62, phase: `අඛණ්ඩ H₂ වායු බුබුළු`, obs: `නිරීක්ෂණය: Ca(OH)₂ සුදු අවලම්බනයක් ලෙස සෑදෙමින් H₂ වායු බුබුළු ස්ථාවරව පිටවේ.`, desc: `Ca, Sr සහ Ba සිසිල් ජලය සමඟ පහසුවෙන් ප්‍රතික්‍රියා කර ලෝහ හයිඩ්‍රොක්සයිඩය සහ H₂ වායුව සාදයි.`, glow: false, bubbles: true, tag: `M(OH)₂ + H₂(g)` }
+      },
+      o2: {
+        li: { title: `ලිතියම් + ඔක්සිජන් (O₂)`, badge: `සාමාන්‍ය ඔක්සයිඩය`, eq: `4Li(s) + O₂(g) → 2Li₂O(s)`, vigour: 55, phase: `රතු දැල්ලකින් දැවී Li₂O සාදයි`, obs: `නිරීක්ෂණය: දැවීමෙන් සුදු පැහැති ලිතියම් ඔක්සයිඩ් (Li₂O) කුඩු සෑදේ.`, desc: `කුඩා Li⁺ කැටායනය O²⁻ අයනය ස්ථායීකරණය කරන බැවින් ලිතියම් ප්‍රධාන වශයෙන් සාමාන්‍ය ඔක්සයිඩය (Li₂O) පමණක් සාදයි.`, glow: true, bubbles: false, tag: `Li₂O(s)` },
+        na: { title: `සෝඩියම් + වැඩිපුර ඔක්සිජන් (O₂)`, badge: `පෙරොක්සයිඩය (O₂²⁻)`, eq: `2Na(s) + O₂(g) → Na₂O₂(s)`, vigour: 72, phase: `කහ දැල්ලකින් දැවී පෙරොක්සයිඩ සාදයි`, obs: `නිරීක්ෂණය: සුදු-ලා කහ පැහැති සෝඩියම් පෙරොක්සයිඩ් (Na₂O₂) ඝනය සෑදේ.`, desc: `වැඩිපුර ඔක්සිජන් හමුවේ රත් කළ විට සෝඩියම් විශේෂයෙන් පෙරොක්සයිඩය (Na₂O₂) සාදයි. ජලය සමඟ ඔක්සයිඩ භාෂ්මික NaOH සාදයි.`, glow: true, bubbles: false, tag: `Na₂O₂(s)` },
+        k: { title: `K / Rb / Cs + වැඩිපුර ඔක්සිජන් (O₂)`, badge: `සුපර්ඔක්සයිඩ (O₂⁻)`, eq: `M(s) + O₂(g) → MO₂(s)  (උදා: KO₂)`, vigour: 88, phase: `වේගයෙන් දැවී සුපර්ඔක්සයිඩ සාදයි`, obs: `නිරීක්ෂණය: තැඹිලි-කහ පැහැති පොටෑසියම් සුපර්ඔක්සයිඩ් (KO₂) සෑදේ.`, desc: `විශාල K⁺, Rb⁺, Cs⁺ කැටායන විශාල O₂⁻ සුපර්ඔක්සයිඩ් ඇනායනය ස්ථායීකරණය කිරීමට සමත් වේ.`, glow: true, bubbles: false, tag: `MO₂(s)` },
+        be: { title: `බෙරිලියම් + ඔක්සිජන් (O₂)`, badge: `උභයගුණී ඔක්සයිඩය`, eq: `2Be(s) + O₂(g) → 2BeO(s)`, vigour: 35, phase: `රත් කළ විට BeO ස්ථරයක් සාදයි`, obs: `නිරීක්ෂණය: ඉහළ උෂ්ණත්වයේදී BeO සාදයි. මෙය අම්ල හා භෂ්ම දෙක සමඟම ප්‍රතික්‍රියා කරයි.`, desc: `Group 2 හි අනෙක් ඔක්සයිඩ භාෂ්මික වුවද, BeO පමණක් උභයගුණී (amphoteric) ගුණ පෙන්වයි.`, glow: false, bubbles: false, tag: `BeO(s) - උභයගුණී` },
+        mg: { title: `මැග්නීසියම් + ඔක්සිජන් (O₂)`, badge: `දීප්තිමත් සුදු දැල්ල`, eq: `2Mg(s) + O₂(g) → 2MgO(s)`, vigour: 65, phase: `දීප්තිමත් සුදු ආලෝකය සහ MgO අළු`, obs: `නිරීක්ෂණය: දීප්තිමත් සුදු දැල්ලකින් දැවී භාෂ්මික සුදු MgO කුඩු සාදයි.`, desc: `Group 2 ලෝහ ඔක්සිජන් හි දැවී සාමාන්‍ය මොනොක්සයිඩ (MO) සාදයි.`, glow: true, bubbles: false, tag: `MgO(s)` },
+        ca: { title: `Ca / Sr / Ba + ඔක්සිජන් (O₂)`, badge: `Ba පෙරොක්සයිඩය සාදයි`, eq: `2M + O₂ → 2MO  |  වැඩිපුර O₂: Ba + O₂ → BaO₂`, vigour: 70, phase: `මොනොක්සයිඩ (Ba පමණක් BaO₂)`, obs: `නිරීක්ෂණය: Ca සහ Sr මොනොක්සයිඩ සාදන අතර වැඩිපුර O₂ හිදී Ba පෙරොක්සයිඩය (BaO₂) සාදයි.`, desc: `විශාල Ba²⁺ කැටායනය O₂²⁻ පෙරොක්සයිඩ් ඇනායනය ස්ථායී කරන බැවින් වැඩිපුර ඔක්සිජන් සමඟ BaO₂ සෑදේ.`, glow: true, bubbles: false, tag: `MO / BaO₂` }
+      },
+      n2: {
+        li: { title: `ලිතියම් + නයිට්‍රජන් (N₂)`, badge: `1 වන කාණ්ඩයේ එකම නයිට්‍රයිඩය`, eq: `6Li(s) + N₂(g) → 2Li₃N(s)\nLi₃N(s) + 3H₂O(l) → 3LiOH(aq) + NH₃(g)`, vigour: 50, phase: `ස්ථායී Li₃N ඝනය සාදයි`, obs: `නිරීක්ෂණය: රත් කළ විට Li₃N සෑදෙන අතර, එය ජලයට දැමූ විට තීව්‍ර ගන්ධයකින් යුත් NH₃ වායුව පිට කරයි.`, desc: `ක්ෂාර ලෝහ අතරින් නයිට්‍රජන් සමඟ සෘජුවම ප්‍රතික්‍රියා කර ස්ථායී නයිට්‍රයිඩයක් සාදන්නේ ලිතියම් පමණි.`, glow: false, bubbles: false, tag: `Li₃N → NH₃(g)` },
+        na: { title: `සෝඩියම් + නයිට්‍රජන් (N₂)`, badge: `ස්ථායී නයිට්‍රයිඩ නොසාදයි`, eq: `Na(s) + N₂(g) → ස්ථායී නයිට්‍රයිඩයක් නොසාදයි`, vigour: 5, phase: `N₂ සමඟ සෘජු ප්‍රතික්‍රියා නැත`, obs: `නිරීක්ෂණය: රත් කළද නයිට්‍රජන් සමඟ ස්ථායී Na₃N නොසෑදේ.`, desc: `Li හැර 1 වන කාණ්ඩයේ අනෙකුත් මූලද්‍රව්‍ය (Na, K, Rb, Cs) නයිට්‍රජන් සමඟ ස්ථායී නයිට්‍රයිඩ නොසාදයි.`, glow: false, bubbles: false, tag: `ප්‍රතික්‍රියාවක් නැත` },
+        k: { title: `K / Rb / Cs + නයිට්‍රජන් (N₂)`, badge: `ස්ථායී නයිට්‍රයිඩ නොසාදයි`, eq: `M(s) + N₂(g) → ස්ථායී නයිට්‍රයිඩයක් නොසාදයි`, vigour: 5, phase: `N₂ සමඟ සෘජු ප්‍රතික්‍රියා නැත`, obs: `නිරීක්ෂණය: විශාල කැටායන සහ N³⁻ අතර දැලිස් ශක්තිය ප්‍රමාණවත් නොවන බැවින් ස්ථායී නයිට්‍රයිඩ නොසෑදේ.`, desc: `1 වන කාණ්ඩයේ ස්ථායී නයිට්‍රයිඩ සෑදීමේ හැකියාව ලිතියම්ට පමණක් සීමා වේ.`, glow: false, bubbles: false, tag: `ප්‍රතික්‍රියාවක් නැත` },
+        be: { title: `බෙරිලියම් + නයිට්‍රජන් (N₂)`, badge: `M₃N₂ නයිට්‍රයිඩය`, eq: `3Be(s) + N₂(g) → Be₃N₂(s)`, vigour: 45, phase: `ඉහළ උෂ්ණත්වයේදී Be₃N₂ සාදයි`, obs: `නිරීක්ෂණය: ඉහළ උෂ්ණත්වයේදී නයිට්‍රජන් හි දැවී Be₃N₂ සාදයි.`, desc: `සියලුම 2 වන කාණ්ඩයේ මූලද්‍රව්‍ය ඉහළ උෂ්ණත්වයේදී N₂ සමඟ M₃N₂ නයිට්‍රයිඩ සාදයි.`, glow: false, bubbles: false, tag: `Be₃N₂(s)` },
+        mg: { title: `මැග්නීසියම් + නයිට්‍රජන් (N₂)`, badge: `Mg₃N₂ සහ ඇමෝනියා (NH₃)`, eq: `3Mg(s) + N₂(g) → Mg₃N₂(s)\nMg₃N₂(s) + 6H₂O(l) → 3Mg(OH)₂(aq) + 2NH₃(g)`, vigour: 58, phase: `Mg₃N₂ → ජලය සමඟ NH₃(g)`, obs: `නිරීක්ෂණය: රත් කළ Mg, N₂ හි දැවී කහ-කොළ Mg₃N₂ සාදයි. ජලය එක් කළ විට NH₃ වායුව නිදහස් වේ.`, desc: `Group 2 නයිට්‍රයිඩ ද Li₃N මෙන් ජලය සමඟ ජල විච්ඡේදනය වී ඇමෝනියා වායුව (NH₃) ලබා දේ.`, glow: true, bubbles: false, tag: `Mg₃N₂ → NH₃(g)` },
+        ca: { title: `Ca / Sr / Ba + නයිට්‍රජන් (N₂)`, badge: `M₃N₂ නයිට්‍රයිඩ`, eq: `3M(s) + N₂(g) → M₃N₂(s)`, vigour: 62, phase: `ඉහළ උෂ්ණත්වයේදී දැවී M₃N₂ සාදයි`, obs: `නිරීක්ෂණය: සෑදෙන M₃N₂ නයිට්‍රයිඩ ජලය සමඟ ප්‍රතික්‍රියා කර M(OH)₂ සහ NH₃ නිපදවයි.`, desc: `සියලුම ක්ෂාරීය පාංශු ලෝහ ඉහළ උෂ්ණත්වයේදී නයිට්‍රජන් හි දැවී M₃N₂ සාදයි.`, glow: true, bubbles: false, tag: `M₃N₂ + H₂O → NH₃` }
+      },
+      acid: {
+        li: { title: `ලිතියම් + තනුක අම්ල`, badge: `තාපදායක හා වේගවත්`, eq: `2Li(s) + 2HNO₃(aq, තනුක) → 2LiNO₃(aq) + H₂(g)`, vigour: 80, phase: `වේගවත් H₂ වායු පිටවීම`, obs: `නිරීක්ෂණය: තනුක අම්ලය තුළදී ඉතා වේගවත්ව H₂ බුබුළු නිකුත් වෙමින් ලිතියම් ලවණය සෑදේ.`, desc: `ලිතියම් තනුක අම්ල සමඟ ඉතා වේගවත්, තාපදායක ප්‍රතික්‍රියාවකින් හයිඩ්‍රජන් වායුව පිට කරයි.`, glow: false, bubbles: true, tag: `Li⁺(aq) + H₂(g)` },
+        na: { title: `සෝඩියම් + තනුක අම්ල`, badge: `පිපිරුම් සහිත ප්‍රතික්‍රියාව`, eq: `2Na(s) + H₂SO₄(aq, තනුක) → Na₂SO₄(aq) + H₂(g)`, vigour: 92, phase: `පිපිරුම් සහිත H₂ පිටවීම`, obs: `නිරීක්ෂණය: අධික තාපදායක හා පිපිරුම් සහිත ප්‍රතික්‍රියාවකි. පරීක්ෂණාගාරයේදී සෘජුවම සිදු කිරීම අනතුරුදායකය.`, desc: `Li, Na සහ K තනුක අම්ල සමඟ පිපිරුම් සහිතව ප්‍රතික්‍රියා කර H₂ වායුව හා ලවණ සාදයි.`, glow: true, bubbles: true, tag: `Na₂SO₄ + H₂(g)` },
+        k: { title: `K / Rb / Cs + තනුක අම්ල`, badge: `අතිශය පිපිරුම් සහිත`, eq: `2M(s) + 2H⁺(aq) → 2M⁺(aq) + H₂(g)`, vigour: 99, phase: `ක්ෂණික පිපිරීම`, obs: `නිරීක්ෂණය: ඉතා ප්‍රචණ්ඩ හා පිපිරුම් සහිත තාපදායක ප්‍රතික්‍රියාවකි.`, desc: `ඉතා පහළ අයනීකරණ ශක්තිය නිසා අම්ලයේ H⁺ අයන ක්ෂණිකව H₂ බවට ඔක්සිහරණය වේ.`, glow: true, bubbles: true, tag: `2M⁺ + H₂(g)` },
+        be: { title: `බෙරිලියම් + අම්ල`, badge: `තනුක අම්ල සමඟ H₂`, eq: `Be(s) + 2H⁺(aq) → Be²⁺(aq) + H₂(g)`, vigour: 35, phase: `සෙමින් H₂ වායු බුබුළු`, obs: `නිරීක්ෂණය: මතුපිට ඔක්සයිඩ් ස්තරය ඉවත් වූ පසු H⁺ සමඟ ප්‍රතික්‍රියා කර H₂ ලබා දේ.`, desc: `Be තනුක අම්ල සමඟ Be²⁺ සහ H₂ ලබා දේ.`, glow: false, bubbles: true, tag: `Be²⁺ + H₂(g)` },
+        mg: { title: `මැග්නීසියම් + තනුක හා සාන්ද්‍ර අම්ල`, badge: `සාන්ද්‍ර අම්ල සමඟ SO₂ / NO₂`, eq: `තනුක: Mg + 2H⁺ → Mg²⁺ + H₂\nසාන්ද්‍ර: Mg + 2H₂SO₄ → MgSO₄ + SO₂ + 2H₂O\nසාන්ද්‍ර: Mg + 4HNO₃ → Mg(NO₃)₂ + 2NO₂ + 2H₂O`, vigour: 72, phase: `H₂ හෝ SO₂ / දුඹුරු NO₂`, obs: `නිරීක්ෂණය: තනුක අම්ල සමඟ අවර්ණ H₂ ද, සාන්ද්‍ර HNO₃ සමඟ දුඹුරු NO₂ වායුව ද පිට කරයි.`, desc: `සාන්ද්‍ර H₂SO₄ හා HNO₃ ඔක්සිකාරක ලෙස ක්‍රියා කරන බැවින් Mg සමඟ H₂ වෙනුවට පිළිවෙළින් SO₂ සහ NO₂ පිට කරයි.`, glow: false, bubbles: true, tag: `H₂ / SO₂ / NO₂` },
+        ca: { title: `Ca / Sr / Ba + තනුක අම්ල`, badge: `වේගවත් H₂ පිටවීම`, eq: `M(s) + 2H⁺(aq) → M²⁺(aq) + H₂(g)`, vigour: 78, phase: `වේගවත් H₂ වායු බුබුළු`, obs: `නිරීක්ෂණය: තනුක අම්ල සමඟ වේගයෙන් H₂ වායු බුබුළු පිට කරයි.`, desc: `Ca, Sr, Ba තනුක අම්ල සමඟ වේගවත්ව ප්‍රතික්‍රියා කර +2 කැටායන සහ H₂ වායුව සාදයි.`, glow: false, bubbles: true, tag: `M²⁺ + H₂(g)` }
+      }
+    };
+
+    var POLARIZE_DATA = [
+      { sym: `Mg²⁺`, r: 17, rx: 68, ry: 34, comp: `MgCO₃ → MgO + CO₂`, temp: `540 °C`, note: `ඉහළ ධ්‍රැවීකරණය`, desc: `Mg²⁺ අයනය කුඩා බැවින් (72 pm) ආරෝපණ ඝනත්වය ඉහළය. CO₃²⁻ ඇනායනය දැඩිව ධ්‍රැවීකරණය වී C–O බන්ධනය දුර්වල වන නිසා 540 °C දී පහසුවෙන් වියෝජනය වේ.` },
+      { sym: `Ca²⁺`, r: 22, rx: 64, ry: 32, comp: `CaCO₃ → CaO + CO₂`, temp: `~900 °C`, note: `මධ්‍යම ධ්‍රැවීකරණය`, desc: `Ca²⁺ අරය (100 pm) Mg²⁺ ට වඩා විශාල බැවින් ධ්‍රැවීකරණ බලය අඩු වේ. එබැවින් වියෝජනය සඳහා MgCO₃ ට වඩා ඉහළ උෂ්ණත්වයක් අවශ්‍ය වේ.` },
+      { sym: `Sr²⁺`, r: 27, rx: 60, ry: 31, comp: `SrCO₃ → SrO + CO₂`, temp: `~1290 °C`, note: `අඩු ධ්‍රැවීකරණය`, desc: `Sr²⁺ අරය (126 pm) තවදුරටත් වැඩිවීමත් සමඟ කැටායනයේ ධ්‍රැවීකරණ බලය තවත් අඩු වී SrCO₃ හි තාප ස්ථායීතාව ඉහළ යයි.` },
+      { sym: `Ba²⁺`, r: 31, rx: 57, ry: 30, comp: `BaCO₃ → BaO + CO₂`, temp: `1360 °C`, note: `ඉතා අඩු ධ්‍රැවීකරණය`, desc: `Ba²⁺ අරය (142 pm) විශාල බැවින් ආරෝපණ ඝනත්වය සහ ධ්‍රැවීකරණ බලය ඉතා අඩුය. එබැවින් BaCO₃ වියෝජනය වීමට 1360 °C තරම් ඉහළ උෂ්ණත්වයක් අවශ්‍ය වේ.` }
+    ];
+
+    var STABILITY_TABS = {
+      no3: {
+        title: `නයිට්‍රේටවල තාප වියෝජනය (NO₃⁻)`,
+        eq1: `4LiNO₃(s) → 2Li₂O(s) + 4NO₂(g) + O₂(g)`,
+        eq2: `2KNO₃(s) → 2KNO₂(s) + O₂(g)   (Na, K, Rb, Cs)`,
+        eq3: `2Mg(NO₃)₂(s) → 2MgO(s) + 4NO₂(g) + O₂(g)   (සියලුම G2)`,
+        text: `1 වන කාණ්ඩයේ LiNO₃ පමණක් ඔක්සයිඩය, දුඹුරු පැහැති NO₂ සහ O₂ සාදයි. අනෙකුත් Group 1 නයිට්‍රේට (NaNO₃, KNO₃ ආදිය) අදාළ නයිට්‍රයිටය (MNO₂) සහ O₂ පමණක් සාදයි. නමුත් සියලුම Group 2 නයිට්‍රේට LiNO₃ මෙන් ඔක්සයිඩය, NO₂ සහ O₂ සාදයි.`
+      },
+      co3: {
+        title: `කාබනේටවල තාප වියෝජනය (CO₃²⁻)`,
+        eq1: `Li₂CO₃(s) → Li₂O(s) + CO₂(g)`,
+        eq2: `Na₂CO₃, K₂CO₃, Rb₂CO₃, Cs₂CO₃ → වියෝජනය නොවී ද්‍රව වේ`,
+        eq3: `MCO₃(s) → MO(s) + CO₂(g)   (MgCO₃: 540 °C → BaCO₃: 1360 °C)`,
+        text: `Li₂CO₃ හැර අනෙකුත් 1 වන කාණ්ඩයේ කාබනේට ඉතා තාප ස්ථායී වන අතර බන්සන් දැල්ලේදී වියෝජනය වීමට පෙර ද්‍රව වේ. 2 වන කාණ්ඩයේ කාබනේට සියල්ල වියෝජනය වන අතර කාණ්ඩයේ පහළට තාප ස්ථායීතාව වැඩි වේ.`
+      },
+      hco3: {
+        title: `හයිඩ්‍රජන් කාබනේට / බයිකාබනේට (HCO₃⁻)`,
+        eq1: `2NaHCO₃(s) → Na₂CO₃(s) + CO₂(g) + H₂O(g)`,
+        eq2: `Ca(HCO₃)₂(aq) → CaCO₃(s) + CO₂(g) + H₂O(l)`,
+        eq3: `සටහන: 2 වන කාණ්ඩයේ බයිකාබනේට ඝන ලෙස නොපවතී`,
+        text: `1 වන කාණ්ඩයේ බයිකාබනේට ඝන අවස්ථාවේ පැවතුණද රත් කළ විට පහසුවෙන් කාබනේට, CO₂ සහ H₂O බවට වියෝජනය වේ. 2 වන කාණ්ඩයේ හයිඩ්‍රජන් කාබනේට කාමර උෂ්ණත්වයේදී ඝන අවස්ථාවේ ස්ථායී නොවන අතර ජලීය ද්‍රාවණවල පමණක් පවතී.`
+      }
+    };
+
+    var SOLUBILITY_ROWS = [
+      { anion: `Cl⁻`, cat: `halide`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `Br⁻`, cat: `halide`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `I⁻`, cat: `halide`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `OH⁻`, cat: `oh`, vals: [`aq`, `aq`, `IS`, `SS`, `SS`, `aq`] },
+      { anion: `CO₃²⁻`, cat: `multi`, vals: [`aq`, `aq`, `IS`, `IS`, `IS`, `IS`] },
+      { anion: `HCO₃⁻`, cat: `uni`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `NO₂⁻`, cat: `uni`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `NO₃⁻`, cat: `uni`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `S²⁻`, cat: `other`, vals: [`aq`, `aq`, `aq`, `aq`, `aq`, `aq`] },
+      { anion: `SO₃²⁻`, cat: `so4`, vals: [`aq`, `aq`, `SS`, `IS`, `IS`, `IS`] },
+      { anion: `SO₄²⁻`, cat: `so4`, vals: [`aq`, `aq`, `aq`, `SS`, `IS`, `IS`] },
+      { anion: `PO₄³⁻`, cat: `multi`, vals: [`aq`, `aq`, `IS`, `IS`, `IS`, `IS`] },
+      { anion: `CrO₄²⁻`, cat: `so4`, vals: [`aq`, `aq`, `aq`, `aq`, `IS`, `IS`] },
+      { anion: `C₂O₄²⁻`, cat: `other`, vals: [`aq`, `aq`, `SS`, `IS`, `IS`, `SS`] }
+    ];
+
+    var FLAME_DATA = {
+      Li: { title: `ලිතියම් (Li⁺) — රතු පැහැය`, colorVar: `--flame-li`, specPos: 90, regionText: `රතු කලාපය (~670 nm)`, mechTitle: `ලිතියම් (Li⁺) — රතු පහන් සිළු වර්ණය`, mechBody: `දැල්ලේ තාප ශක්තිය උරාගත් විට Li පරමාණුවේ ඉලෙක්ට්‍රෝනයක් ඉහළ ශක්ති මට්ටමකට ගමන් කරයි. එය නැවත පහළ ශක්ති මට්ටමට වැටෙන විට දෘශ්‍ය වර්ණාවලියේ රතු කලාපයට අයත් විකිරණ පිට කරයි.`, cobaltColorVar: `--flame-li`, cobaltNote: `කොබෝල්ට් වීදුරුව තුළින් බැලූ විට රතු ආලෝකය බොහෝ දුරට අවශෝෂණය වී ඉතා දුර්වලව පෙනේ.` },
+      Na: { title: `සෝඩියම් (Na⁺) — කහ පැහැය`, colorVar: `--flame-na`, specPos: 65, regionText: `කහ කලාපය (~589 nm)`, mechTitle: `සෝඩියම් (Na⁺) — තීව්‍ර කහ පහන් සිළු වර්ණය`, mechBody: `සෝඩියම් හි 3s ඉලෙක්ට්‍රෝනය 3p මට්ටමට උත්තේජනය වී නැවත පැමිණීමේදී 589 nm ආසන්න තීව්‍ර කහ ආලෝකය විමෝචනය කරයි. මෙය ඉතා ප්‍රබල බැවින් අංශු මාත්‍ර Na⁺ තිබුණද දැල්ල කහ පැහැ ගැන්වේ.`, cobaltColorVar: `--flame-none`, cobaltNote: `නිල් කොබෝල්ට් වීදුරුව මගින් සෝඩියම් හි කහ ආලෝකය සම්පූර්ණයෙන්ම අවශෝෂණය කර ගනී! එබැවින් කහ දැල්ල නොපෙනී යයි.` },
+      K: { title: `පොටෑසියම් (K⁺) — ලයිලැක් (ලා දම්) පැහැය`, colorVar: `--flame-k`, specPos: 12, regionText: `දම් / ලයිලැක් කලාපය`, mechTitle: `පොටෑසියම් (K⁺) — ලයිලැක් (Lilac) වර්ණය`, mechBody: `K පරමාණුවේ උත්තේජිත ඉලෙක්ට්‍රෝන පහළ ශක්ති මට්ටම් වෙත පැමිණීමේදී දම්-නිල් කලාපයට අයත් විකිරණ විමෝචනය කරන බැවින් ලයිලැක් වර්ණය පෙනේ.`, cobaltColorVar: `--flame-k`, cobaltNote: `කොබෝල්ට් වීදුරුව තුළින් K⁺ හි ලයිලැක්/දම් ආලෝකය පැහැදිලිව ගමන් කරන බැවින් දිගටම දැකගත හැකිය.` },
+      Rb: { title: `රුබීඩියම් (Rb⁺) — රතු-දම් පැහැය`, colorVar: `--flame-rb`, specPos: 95, regionText: `රතු-දම් කලාපය`, mechTitle: `රුබීඩියම් (Rb⁺) — රතු-දම් (Red-violet) වර්ණය`, mechBody: `උත්තේජිත ඉලෙක්ට්‍රෝන නැවත පහළ මට්ටම් වෙත පැමිණීමේදී රතු සහ දම් කලාපයන්හි විමෝචන රේඛා සංයෝජනය වී රතු-දම් පැහැයක් දිස්වේ.`, cobaltColorVar: `--flame-k`, cobaltNote: `කොබෝල්ට් වීදුරුව තුළින් දම් සංරචකය පමණක් ගමන් කරයි.` },
+      Cs: { title: `සීසියම් (Cs⁺) — නිල්-දම් පැහැය`, colorVar: `--flame-cs`, specPos: 8, regionText: `නිල්-දම් කලාපය`, mechTitle: `සීසියම් (Cs⁺) — නිල්-දම් (Blue-violet) වර්ණය`, mechBody: `Cs හි ඉලෙක්ට්‍රෝන සංක්‍රමණයන් දෘශ්‍ය වර්ණාවලියේ කෙටි තරංග ආයාම (නිල්-දම්) කලාපයේ විකිරණ විමෝචනය කරයි.`, cobaltColorVar: `--flame-cs`, cobaltNote: `නිල්-දම් ආලෝකය කොබෝල්ට් වීදුරුව තුළින් හොඳින් සම්ප්‍රේෂණය වේ.` },
+      Mg: { title: `Be²⁺ සහ Mg²⁺ — දෘශ්‍ය වර්ණයක් නොදේ`, colorVar: `--flame-none`, specPos: 2, regionText: `දෘශ්‍ය කලාපයට පිටින් (UV)`, mechTitle: `Be²⁺ සහ Mg²⁺ පහන් සිළු වර්ණයක් නොදෙන්නේ ඇයි?`, mechBody: `Be සහ Mg වල ඉලෙක්ට්‍රෝන න්‍යෂ්ටියට තදින් බැඳී ඇති බැවින් (ඉහළ අයනීකරණ ශක්තිය) බන්සන් දාහකයේ තාප ශක්තිය ඒවා දෘශ්‍ය කලාපයේ උත්තේජනය කිරීමට ප්‍රමාණවත් නොවේ; හෝ විමෝචනය වන විකිරණය දෘශ්‍ය කලාපයෙන් පිටත (UV කලාපයේ) පිහිටයි.`, cobaltColorVar: `--flame-none`, cobaltNote: `දෘශ්‍ය වර්ණයක් නොමැති බැවින් නිල් නිර්දීප්ත දැල්ල පමණක් පෙනේ.` },
+      Ca: { title: `කැල්සියම් (Ca²⁺) — තැඹිලි-රතු පැහැය`, colorVar: `--flame-ca`, specPos: 80, regionText: `තැඹිලි-රතු කලාපය`, mechTitle: `කැල්සියම් (Ca²⁺) — තැඹිලි-රතු (Orange-red) වර්ණය`, mechBody: `Ca පරමාණුවේ උත්තේජිත ඉලෙක්ට්‍රෝන පහළ මට්ටම් කරා පැමිණීමේදී තැඹිලි-රතු තරංග ආයාම කලාපයේ විකිරණ විමෝචනය කරයි.`, cobaltColorVar: `--flame-ba`, cobaltNote: `කොබෝල්ට් වීදුරුව තුළින් Ca²⁺ හි දැල්ල ලා කොළ පැහැයට හුරු අඳුරු පැහැයක් ගනී.` },
+      Sr: { title: `ස්ට්‍රොන්ටියම් (Sr²⁺) — තද රතු (Crimson red)`, colorVar: `--flame-sr`, specPos: 93, regionText: `තද රතු කලාපය`, mechTitle: `ස්ට්‍රොන්ටියම් (Sr²⁺) — තද රතු (Crimson red) වර්ණය`, mechBody: `Sr හි ඉලෙක්ට්‍රෝන සංක්‍රමණ මගින් දෘශ්‍ය වර්ණාවලියේ ගැඹුරු රතු කලාපයේ ශක්තිය විමෝචනය කෙරේ.`, cobaltColorVar: `--flame-rb`, cobaltNote: `කොබෝල්ට් වීදුරුව තුළින් තද රතු ආලෝකය බොහෝ දුරට අවහිර වේ.` },
+      Ba: { title: `බේරියම් (Ba²⁺) — කහ-කොළ පැහැය`, colorVar: `--flame-ba`, specPos: 48, regionText: `කහ-කොළ කලාපය`, mechTitle: `බේරියම් (Ba²⁺) — කහ-කොළ (Yellowish-green) වර්ණය`, mechBody: `Ba හි උත්තේජිත ඉලෙක්ට්‍රෝන ආපසු පැමිණීමේදී දෘශ්‍ය වර්ණාවලියේ මැද කහ-කොළ කලාපයට අයත් විකිරණ විමෝචනය කරයි.`, cobaltColorVar: `--flame-none`, cobaltNote: `කොබෝල්ට් වීදුරුව තුළින් කහ-කොළ ආලෝකය අවශෝෂණය වී නිල්-කොළ ලෙස දිස්වේ.` },
+      Mix: { title: `Na⁺ + K⁺ මිශ්‍රණය (කොබෝල්ට් වීදුරුව පරීක්ෂාව)`, colorVar: `--flame-na`, specPos: 65, regionText: `Na⁺ කහ මගින් K⁺ වැසී ඇත`, mechTitle: `මිශ්‍රණයකින් K⁺ හඳුනාගැනීමට කොබෝල්ට් වීදුරුව යොදන්නේ ඇයි?`, mechBody: `Na⁺ හි තීව්‍ර කහ වර්ණය මගින් K⁺ හි ලා දම් (ලයිලැක්) වර්ණය සම්පූර්ණයෙන්ම වැසී යයි. නමුත් නිල් කොබෝල්ට් වීදුරුවක් තුළින් බැලූ විට කහ ආලෝකය අවශෝෂණය වී K⁺ හි ලයිලැක් වර්ණය පැහැදිලිව දැකගත හැකිය! (ඉහළ ඇති "කොබෝල්ට් වීදුරුව" බොත්තම ඔබා බලන්න).`, cobaltColorVar: `--flame-k`, cobaltNote: `සාර්ථකයි! කොබෝල්ට් වීදුරුව Na⁺ හි කහ ආලෝකය පෙරා ඉවත් කළ බැවින් K⁺ හි ලයිලැක් වර්ණය පැහැදිලිව පෙනේ.` }
+    };
+
+    var QUIZ_QUESTIONS = [
+      {
+        q: `1. පහත කුමන මූලද්‍රව්‍ය යුගලය වැඩිපුර ඔක්සිජන් (O₂) සමඟ රත් කළ විට පිළිවෙළින් පෙරොක්සයිඩයක් සහ සුපර්ඔක්සයිඩයක් සාදයිද?`,
+        opts: [`Li සහ Na`, `Na සහ K`, `Mg සහ Ca`, `Be සහ Ba`],
+        ans: 1,
+        exp: `නිවැරදියි! වැඩිපුර ඔක්සිජන් හමුවේ Na පෙරොක්සයිඩය (Na₂O₂) සාදන අතර, K (සහ Rb, Cs) සුපර්ඔක්සයිඩ (KO₂) සාදයි.`
+      },
+      {
+        q: `2. 1 වන කාණ්ඩයේ සහ 2 වන කාණ්ඩයේ නයිට්‍රේට රත් කළ විට, Mg(NO₃)₂ ට සමාන වියෝජන නිෂ්පාදන (ඔක්සයිඩය + NO₂ + O₂) ලබා දෙන 1 වන කාණ්ඩයේ එකම නයිට්‍රේටය කුමක්ද?`,
+        opts: [`NaNO₃`, `KNO₃`, `LiNO₃`, `CsNO₃`],
+        ans: 2,
+        exp: `නිවැරදියි! කුඩා Li⁺ කැටායනයේ ඉහළ ධ්‍රැවීකරණ බලය නිසා 4LiNO₃ → 2Li₂O + 4NO₂ + O₂ ලෙස වියෝජනය වේ. අනෙක් Group 1 නයිට්‍රේට නයිට්‍රයිට (MNO₂) සහ O₂ පමණක් ලබා දේ.`
+      },
+      {
+        q: `3. 2 වන කාණ්ඩයේ කාබනේටවල තාප ස්ථායීතාව MgCO₃ (540 °C) සිට BaCO₃ (1360 °C) දක්වා කාණ්ඩයේ පහළට වැඩිවීමට ප්‍රධාන හේතුව කුමක්ද?`,
+        opts: [`පහළට යන විට කැටායනයේ ධ්‍රැවීකරණ බලය අඩුවීම`, `පහළට යන විට කැටායනයේ අයනීකරණ ශක්තිය වැඩිවීම`, `පහළට යන විට කාබනේට අයනය විශාල වීම`, `BaCO₃ සහසංයුජ සංයෝගයක් වීම`],
+        ans: 0,
+        exp: `නිවැරදියි! කාණ්ඩයේ පහළට කැටායනයේ අරය වැඩි වන විට ආරෝපණ ඝනත්වය සහ ධ්‍රැවීකරණ බලය අඩු වේ. එබැවින් Ba²⁺ මගින් CO₃²⁻ අයනය විකෘති කිරීම අවම වී තාප ස්ථායීතාව ඉහළ යයි.`
+      },
+      {
+        q: `4. 2 වන කාණ්ඩයේ ලවණවල ජල ද්‍රාව්‍යතාව පිළිබඳව නිවැරදි ප්‍රකාශය කුමක්ද?`,
+        opts: [`හයිඩ්‍රොක්සයිඩ සහ සල්ෆේට දෙකෙහිම ද්‍රාව්‍යතාව පහළට අඩු වේ`, `හයිඩ්‍රොක්සයිඩවල ද්‍රාව්‍යතාව පහළට වැඩි වන අතර සල්ෆේටවල ද්‍රාව්‍යතාව පහළට අඩු වේ`, `BaSO₄ ජලයේ ඉතා හොඳින් ද්‍රාව්‍ය වේ`, `Mg(OH)₂ ප්‍රබල භාෂ්මික ද්‍රාවණයක් ලෙස සම්පූර්ණයෙන් දියවේ`],
+        ans: 1,
+        exp: `නිවැරදියි! වගුව 4.5 අනුව Group 2 හයිඩ්‍රොක්සයිඩ Mg(OH)₂ (IS) සිට Ba(OH)₂ (aq) දක්වා ද්‍රාව්‍යතාව වැඩි වන අතර, සල්ෆේට MgSO₄ (aq) සිට BaSO₄ (IS) දක්වා ද්‍රාව්‍යතාව අඩු වේ.`
+      },
+      {
+        q: `5. පහන් සිළු පරීක්ෂාවේදී Na⁺ සහ K⁺ මිශ්‍රණයක් වෙන්කර හඳුනාගැනීමට නිල් කොබෝල්ට් වීදුරුවක් භාවිතා කරන්නේ ඇයි?`,
+        opts: [`එය කොළ පැහැති Ba²⁺ ආලෝකය නිපදවන නිසා`, `එය Na⁺ හි ප්‍රබල කහ ආලෝකය අවශෝෂණය කර K⁺ හි ලයිලැක් වර්ණය ගමන් කිරීමට ඉඩ දෙන නිසා`, `එය Mg²⁺ හි UV විකිරණය දෘශ්‍ය ආලෝකය බවට පත් කරන නිසා`, `එය ප්ලැටිනම් කම්බිය පිරිසිදු කරන නිසා`],
+        ans: 1,
+        exp: `නිවැරදියි! කොබෝල්ට් වීදුරුව Na⁺ විමෝචනය කරන කහ ආලෝකය අවශෝෂණය කරන බැවින් එයින් වැසී තිබූ K⁺ හි ලයිලැක් (ලා දම්) වර්ණය පැහැදිලිව නිරීක්ෂණය කළ හැකිය.`
+      }
+    ];
+
+    /* ============================================================
+       STATE VARIABLES
+       ============================================================ */
+    var currentMetric = `ie1`;
+    var currentElement = `Li`;
+    var currentRxReagent = `water`;
+    var currentRxMetal = `li`;
+    var currentFlame = `Li`;
+    var cobaltActive = false;
+    var trendChartInstance = null;
+    var naxChartInstance = null;
+    var quizScore = 0;
+    var quizAnswered = [false, false, false, false, false];
+
+    /* ============================================================
+       HELPER: READ CSS TOKENS FOR CHART.JS
+       ============================================================ */
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* ============================================================
+       SECTION 01: GROUP TRENDS CHART & ELEMENT INSPECTOR
+       ============================================================ */
+    function initTrendChart() {
+      var canvas = document.getElementById(`trendChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      var ctx = canvas.getContext(`2d`);
+      var d = TREND_METRICS[currentMetric];
+      trendChartInstance = new Chart(ctx, {
+        type: `line`,
+        data: {
+          labels: [`ආවර්ත 2 (Li / Be)`, `ආවර්ත 3 (Na / Mg)`, `ආවර්ත 4 (K / Ca)`, `ආවර්ත 5 (Rb / Sr)`, `ආවර්ත 6 (Cs / Ba)`],
+          datasets: [
+            {
+              label: `1 වන කාණ්ඩය (ක්ෂාර ලෝහ)`,
+              data: d.g1,
+              borderColor: getToken(`--data-1`),
+              backgroundColor: getToken(`--data-1`),
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.2
+            },
+            {
+              label: `2 වන කාණ්ඩය (ක්ෂාරීය පාංශු)`,
+              data: d.g2,
+              borderColor: getToken(`--data-2`),
+              backgroundColor: getToken(`--data-2`),
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `top`, labels: { font: { family: `Noto Sans Sinhala, sans-serif`, size: 12 }, color: getToken(`--on-surface`) } },
+            tooltip: { enabled: true }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getToken(`--on-surface-variant`), font: { family: `Noto Sans Sinhala, sans-serif`, size: 11 } } },
+            y: { grid: { color: getToken(`--outline-variant`) }, ticks: { color: getToken(`--on-surface-variant`), font: { family: `Geist Mono, monospace`, size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function selectTrendMetric(metricKey) {
+      currentMetric = metricKey;
+      var keys = [`ie1`, `rad`, `irad`, `mp`];
+      for (var i = 0; i < keys.length; i++) {
+        var btn = document.getElementById(`metric-` + keys[i]);
+        if (btn) {
+          var isMatch = (keys[i] === metricKey);
+          btn.classList.toggle(`active`, isMatch);
+          btn.setAttribute(`aria-pressed`, isMatch ? `true` : `false`);
+        }
+      }
+      var d = TREND_METRICS[metricKey];
+      var titleEl = document.getElementById(`trend-chart-title`);
+      var insEl = document.getElementById(`trend-chart-insight`);
+      if (titleEl && d) titleEl.textContent = d.title;
+      if (insEl && d) insEl.textContent = d.insight;
+      if (trendChartInstance && d) {
+        trendChartInstance.data.datasets[0].data = d.g1;
+        trendChartInstance.data.datasets[1].data = d.g2;
+        trendChartInstance.update();
+      }
+    }
+
+    function selectElement(sym) {
+      currentElement = sym;
+      var allEls = [`Li`, `Na`, `K`, `Rb`, `Cs`, `Be`, `Mg`, `Ca`, `Sr`, `Ba`];
+      for (var i = 0; i < allEls.length; i++) {
+        var b = document.getElementById(`el-btn-` + allEls[i]);
+        if (b) b.classList.toggle(`active`, allEls[i] === sym);
+      }
+      var el = ELEMENTS_DATA[sym];
+      if (!el) return;
+      var n = document.getElementById(`el-name-si`);
+      var c = document.getElementById(`el-config`);
+      var desc = document.getElementById(`el-desc-si`);
+      var mr = document.getElementById(`el-mrad`);
+      var ir = document.getElementById(`el-irad`);
+      var mp = document.getElementById(`el-mp`);
+      var ie1 = document.getElementById(`el-ie1`);
+      var ie2 = document.getElementById(`el-ie2`);
+      if (n) n.textContent = el.name;
+      if (c) c.textContent = el.config;
+      if (desc) desc.textContent = el.desc;
+      if (mr) mr.textContent = el.mrad + ` pm`;
+      if (ir) ir.textContent = el.irad + (el.group === 1 ? ` pm (M⁺)` : ` pm (M²⁺)`);
+      if (mp) mp.textContent = el.mp + ` °C`;
+      if (ie1) ie1.textContent = el.ie1 + ` kJ mol⁻¹`;
+      if (ie2) ie2.textContent = el.ie2 + ` kJ mol⁻¹`;
+    }
+
+    /* ============================================================
+       SECTION 02: REACTION SIMULATOR
+       ============================================================ */
+    function selectReactionReagent(reag) {
+      currentRxReagent = reag;
+      var list = [`water`, `o2`, `n2`, `acid`];
+      for (var i = 0; i < list.length; i++) {
+        var b = document.getElementById(`rx-reag-` + list[i]);
+        if (b) {
+          var on = list[i] === reag;
+          b.classList.toggle(`active`, on);
+          b.setAttribute(`aria-pressed`, on ? `true` : `false`);
+        }
+      }
+      renderReaction();
+    }
+
+    function selectReactionMetal(metal) {
+      currentRxMetal = metal;
+      var list = [`li`, `na`, `k`, `be`, `mg`, `ca`];
+      for (var i = 0; i < list.length; i++) {
+        var b = document.getElementById(`rx-el-` + list[i]);
+        if (b) {
+          var on = list[i] === metal;
+          b.classList.toggle(`active`, on);
+          b.setAttribute(`aria-pressed`, on ? `true` : `false`);
+        }
+      }
+      renderReaction();
+    }
+
+    function renderReaction() {
+      var rObj = REACTIONS_DB[currentRxReagent];
+      if (!rObj) return;
+      var data = rObj[currentRxMetal];
+      if (!data) return;
+
+      var t = document.getElementById(`rx-title`);
+      var badge = document.getElementById(`rx-badge`);
+      var eq = document.getElementById(`rx-equation`);
+      var vbar = document.getElementById(`rx-vigour-bar`);
+      var vpct = document.getElementById(`rx-vigour-pct`);
+      var exp = document.getElementById(`rx-explanation`);
+      var phase = document.getElementById(`rx-phase-label`);
+      var obs = document.getElementById(`rx-observation`);
+      var glow = document.getElementById(`rx-svg-glow`);
+      var bubbles = document.getElementById(`rx-svg-bubbles`);
+      var svgTag = document.getElementById(`rx-svg-tag`);
+      var liq = document.getElementById(`rx-svg-liquid`);
+
+      if (t) t.textContent = data.title;
+      if (badge) badge.textContent = data.badge;
+      if (eq) eq.innerHTML = data.eq.replace(/\n/g, `<br>`);
+      if (vbar) {
+        vbar.style.width = data.vigour + `%`;
+        vbar.style.backgroundColor = data.vigour >= 75 ? getToken(`--data-4`) : (data.vigour >= 45 ? getToken(`--data-2`) : getToken(`--data-1`));
+      }
+      if (vpct) vpct.textContent = data.vigour + `%`;
+      if (exp) exp.textContent = data.desc;
+      if (phase) phase.textContent = data.phase;
+      if (obs) obs.textContent = data.obs;
+      if (glow) glow.setAttribute(`opacity`, data.glow ? `0.75` : `0`);
+      if (bubbles) bubbles.setAttribute(`opacity`, data.bubbles ? `0.9` : `0`);
+      if (svgTag) svgTag.textContent = data.tag;
+      if (liq) {
+        liq.setAttribute(`opacity`, (currentRxReagent === `water` || currentRxReagent === `acid`) ? `0.55` : `0.12`);
+      }
+    }
+
+    /* ============================================================
+       SECTION 03: POLARIZING POWER & THERMAL STABILITY
+       ============================================================ */
+    function updatePolarization(idx) {
+      var item = POLARIZE_DATA[Number(idx)];
+      if (!item) return;
+      var c = document.getElementById(`pol-cation`);
+      var ct = document.getElementById(`pol-cation-txt`);
+      var an = document.getElementById(`pol-anion`);
+      var note = document.getElementById(`pol-anion-note`);
+      var comp = document.getElementById(`pol-compound`);
+      var temp = document.getElementById(`pol-temp`);
+      var desc = document.getElementById(`pol-desc`);
+
+      if (c) c.setAttribute(`r`, String(item.r));
+      if (ct) ct.textContent = item.sym;
+      if (an) {
+        an.setAttribute(`rx`, String(item.rx));
+        an.setAttribute(`ry`, String(item.ry));
+      }
+      if (note) note.textContent = item.note;
+      if (comp) comp.textContent = item.comp;
+      if (temp) temp.textContent = `වියෝජන උෂ්ණත්වය: ` + item.temp;
+      if (desc) desc.textContent = item.desc;
+    }
+
+    function selectStabilityType(typeKey) {
+      var tabs = [`no3`, `co3`, `hco3`];
+      for (var i = 0; i < tabs.length; i++) {
+        var b = document.getElementById(`stab-tab-` + tabs[i]);
+        if (b) {
+          var on = tabs[i] === typeKey;
+          b.classList.toggle(`active`, on);
+          b.setAttribute(`aria-pressed`, on ? `true` : `false`);
+        }
+      }
+      var d = STABILITY_TABS[typeKey];
+      var box = document.getElementById(`stab-content`);
+      if (!d || !box) return;
+      box.innerHTML =
+        `<strong style="color: var(--secondary);">` + d.title + `</strong>` +
+        `<div class="eq-banner" style="font-size: 0.92rem;">` +
+          `<div>1) ` + d.eq1 + `</div>` +
+          `<div style="margin-top: 0.35rem;">2) ` + d.eq2 + `</div>` +
+          `<div style="margin-top: 0.35rem;">3) ` + d.eq3 + `</div>` +
+        `</div>` +
+        `<p style="margin: 0; font-size: 0.94rem;">` + d.text + `</p>`;
+    }
+
+    /* ============================================================
+       SECTION 04: SOLUBILITY TABLE & NaX CHART
+       ============================================================ */
+    function renderSolubilityTable(filterKey) {
+      var tbody = document.getElementById(`sol-table-body`);
+      var noteEl = document.getElementById(`sol-filter-note`);
+      if (!tbody) return;
+      var html = ``;
+      for (var i = 0; i < SOLUBILITY_ROWS.length; i++) {
+        var row = SOLUBILITY_ROWS[i];
+        var show = false;
+        var hl = false;
+        if (filterKey === `all`) show = true;
+        else if (filterKey === `oh` && row.cat === `oh`) { show = true; hl = true; }
+        else if (filterKey === `so4` && row.cat === `so4`) { show = true; hl = true; }
+        else if (filterKey === `multi` && row.cat === `multi`) { show = true; hl = true; }
+        if (!show) continue;
+
+        html += `<tr class="` + (hl ? `highlighted-row` : ``) + `">`;
+        html += `<td style="font-family: var(--font-label); font-weight: 600;">` + row.anion + `</td>`;
+        for (var j = 0; j < row.vals.length; j++) {
+          var v = row.vals[j];
+          var cls = v === `aq` ? `sol-aq` : (v === `SS` ? `sol-ss` : `sol-is`);
+          html += `<td><span class="sol-badge ` + cls + `">` + v + `</span></td>`;
+        }
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+
+      if (noteEl) {
+        if (filterKey === `oh`) {
+          noteEl.textContent = `හයිඩ්‍රොක්සයිඩ: 2 වන කාණ්ඩයේ පහළට යන විට Mg(OH)₂ (IS) සිට Ba(OH)₂ (aq) දක්වා ද්‍රාව්‍යතාව වැඩි වේ.`;
+        } else if (filterKey === `so4`) {
+          noteEl.textContent = `සල්ෆේට, සල්ෆයිට සහ ක්‍රෝමේට: 2 වන කාණ්ඩයේ පහළට යන විට ද්‍රාව්‍යතාව අඩු වේ (MgSO₄ ද්‍රාව්‍ය වන අතර BaSO₄ අද්‍රාව්‍ය වේ).`;
+        } else if (filterKey === `multi`) {
+          noteEl.textContent = `කාබනේට සහ පොස්පේට: 1 වන කාණ්ඩයේ ලවණ ද්‍රාව්‍ය වුවද 2 වන කාණ්ඩයේ බහු-සෘණ ඇනායන ලවණ අද්‍රාව්‍ය (IS) වේ (BeCO₃ හැර).`;
+        } else {
+          noteEl.textContent = `ඒක-සෘණ ඇනායන (Cl⁻, Br⁻, I⁻, NO₃⁻, HCO₃⁻) සමඟ සියලුම 1 සහ 2 කාණ්ඩ ලවණ ජලයේ ද්‍රාව්‍ය (aq) වේ.`;
+        }
+      }
+    }
+
+    function filterSolubility(filterKey) {
+      var list = [`all`, `oh`, `so4`, `multi`];
+      for (var i = 0; i < list.length; i++) {
+        var b = document.getElementById(`sol-f-` + list[i]);
+        if (b) {
+          var on = list[i] === filterKey;
+          b.classList.toggle(`active`, on);
+          b.setAttribute(`aria-pressed`, on ? `true` : `false`);
+        }
+      }
+      renderSolubilityTable(filterKey);
+    }
+
+    function initNaxChart() {
+      var canvas = document.getElementById(`naxChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      var ctx = canvas.getContext(`2d`);
+      naxChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: [`NaF`, `NaCl`, `NaBr`, `NaI`],
+          datasets: [
+            {
+              label: `ද්‍රාව්‍යතාව (mol L⁻¹)`,
+              data: [0.99, 6.2, 9.2, 12.3],
+              backgroundColor: getToken(`--data-1`),
+              yAxisID: `y`
+            },
+            {
+              label: `ΔG (kJ mol⁻¹)`,
+              data: [3, -9, -19, -32],
+              backgroundColor: getToken(`--data-2`),
+              yAxisID: `y1`
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `top`, labels: { font: { family: `Noto Sans Sinhala, sans-serif`, size: 12 }, color: getToken(`--on-surface`) } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getToken(`--on-surface`), font: { family: `Geist Mono, monospace`, size: 12 } } },
+            y: { type: `linear`, position: `left`, title: { display: true, text: `mol L⁻¹`, color: getToken(`--data-1`) }, grid: { color: getToken(`--outline-variant`) }, ticks: { color: getToken(`--on-surface-variant`), font: { family: `Geist Mono, monospace`, size: 11 } } },
+            y1: { type: `linear`, position: `right`, title: { display: true, text: `ΔG (kJ mol⁻¹)`, color: getToken(`--data-2`) }, grid: { drawOnChartArea: false }, ticks: { color: getToken(`--on-surface-variant`), font: { family: `Geist Mono, monospace`, size: 11 } } }
+          }
+        }
+      });
+    }
+
+    /* ============================================================
+       SECTION 05: FLAME TEST BURNER & COBALT GLASS
+       ============================================================ */
+    function selectFlameElement(key) {
+      currentFlame = key;
+      var keys = [`Li`, `Na`, `K`, `Rb`, `Cs`, `Mg`, `Ca`, `Sr`, `Ba`, `Mix`];
+      for (var i = 0; i < keys.length; i++) {
+        var b = document.getElementById(`fl-btn-` + keys[i]);
+        if (b) {
+          var on = keys[i] === key;
+          b.classList.toggle(`active`, on);
+          b.setAttribute(`aria-pressed`, on ? `true` : `false`);
+        }
+      }
+      renderFlame();
+    }
+
+    function toggleCobaltGlass() {
+      cobaltActive = !cobaltActive;
+      var btn = document.getElementById(`cobalt-btn`);
+      var badge = document.getElementById(`cobalt-badge`);
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, cobaltActive ? `true` : `false`);
+        btn.textContent = cobaltActive ? `කොබෝල්ට් වීදුරුව: සක්‍රීයයි` : `කොබෝල්ට් වීදුරුව: අක්‍රීයයි`;
+      }
+      if (badge) {
+        badge.classList.toggle(`visible`, cobaltActive);
+      }
+      renderFlame();
+    }
+
+    function renderFlame() {
+      var d = FLAME_DATA[currentFlame];
+      if (!d) return;
+      var activeColor = cobaltActive ? getToken(d.cobaltColorVar) : getToken(d.colorVar);
+      var title = document.getElementById(`flame-title`);
+      var outer = document.getElementById(`flame-outer-path`);
+      var mid = document.getElementById(`flame-mid-path`);
+      var marker = document.getElementById(`spectrum-marker`);
+      var regText = document.getElementById(`diagram-region-text`);
+      var mTitle = document.getElementById(`flame-mech-title`);
+      var mBody = document.getElementById(`flame-mech-body`);
+      var cNote = document.getElementById(`flame-cobalt-note`);
+
+      if (title) title.textContent = d.title;
+      if (outer) outer.setAttribute(`fill`, activeColor);
+      if (mid) mid.setAttribute(`fill`, activeColor);
+      if (marker) marker.style.left = d.specPos + `%`;
+      if (regText) regText.textContent = d.regionText;
+      if (mTitle) mTitle.textContent = d.mechTitle;
+      if (mBody) mBody.textContent = d.mechBody;
+      if (cNote) {
+        cNote.textContent = cobaltActive ? d.cobaltNote : `පරීක්ෂණාගාර සටහන: සාන්ද්‍ර HCl මගින් ප්ලැටිනම්/නයික්‍රෝම් කම්බිය පිරිසිදු කර, ලවණය සාන්ද්‍ර HCl සමඟ තෙත් කර නිර්දීප්ත දැල්ලට අල්ලනු ලැබේ.`;
+      }
+    }
+
+    /* ============================================================
+       SECTION 06: SELF-CHECK QUIZ
+       ============================================================ */
+    function renderQuiz() {
+      var container = document.getElementById(`quiz-container`);
+      if (!container) return;
+      var html = ``;
+      for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        var item = QUIZ_QUESTIONS[i];
+        html += `<article class="quiz-card" id="q-card-` + i + `">`;
+        html += `<strong style="font-size: 1.02rem;">` + item.q + `</strong>`;
+        html += `<div class="quiz-options">`;
+        for (var j = 0; j < item.opts.length; j++) {
+          html += `<button type="button" class="quiz-opt-btn" id="q-opt-` + i + `-` + j + `" onclick="answerQuiz(` + i + `, ` + j + `)">` + item.opts[j] + `</button>`;
+        }
+        html += `</div>`;
+        html += `<div class="quiz-feedback" id="q-fb-` + i + `"></div>`;
+        html += `</article>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      if (quizAnswered[qIdx]) return;
+      var item = QUIZ_QUESTIONS[qIdx];
+      if (!item) return;
+      quizAnswered[qIdx] = true;
+      var isCorrect = (optIdx === item.ans);
+      if (isCorrect) quizScore += 1;
+
+      for (var j = 0; j < item.opts.length; j++) {
+        var btn = document.getElementById(`q-opt-` + qIdx + `-` + j);
+        if (btn) {
+          btn.disabled = true;
+          if (j === item.ans) btn.classList.add(`correct`);
+          else if (j === optIdx && !isCorrect) btn.classList.add(`wrong`);
+        }
+      }
+
+      var fb = document.getElementById(`q-fb-` + qIdx);
+      if (fb) {
+        fb.textContent = (isCorrect ? `` : `වැරදියි. `) + item.exp;
+        fb.classList.add(`visible`, isCorrect ? `ok` : `bad`);
+      }
+
+      var scoreEl = document.getElementById(`quiz-score-badge`);
+      if (scoreEl) scoreEl.textContent = `ලකුණු: ` + quizScore + ` / ` + QUIZ_QUESTIONS.length;
+    }
+
+    /* ============================================================
+       INITIALIZE ON LOAD
+       ============================================================ */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      initTrendChart();
+      selectElement(`Li`);
+      renderReaction();
+      updatePolarization(0);
+      selectStabilityType(`no3`);
+      renderSolubilityTable(`all`);
+      initNaxChart();
+      renderFlame();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mercury-in-Glass Thermometer Simulation — Interactive Physics Lab</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & DARK SCIENTIFIC LAB THEME
+           Completely self-contained offline CSS — zero external dependencies
+           ===================================================================== */
+        :root {
+            --bg-void: #070b12;
+            --bg-panel: rgba(15, 23, 42, 0.9);
+            --bg-card: rgba(9, 14, 26, 0.94);
+            --bg-elevated: #1e293b;
+            --border-subtle: rgba(51, 65, 85, 0.68);
+            --border-strong: rgba(100, 116, 139, 0.55);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-cyan: #38bdf8;
+            --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+            --accent-amber: #fb923c;
+            --accent-amber-soft: rgba(251, 146, 60, 0.14);
+            --accent-emerald: #34d399;
+            --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+            --accent-violet: #a78bfa;
+            --accent-rose: #fb7185;
+
+            --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --font-math: "Times New Roman", "Cambria Math", Georgia, serif;
+
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 7px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =====================================================================
+           OFFLINE MATHEMATICAL TYPESETTING (Stacked Fractions & Greek Letters)
+           ===================================================================== */
+        .math-expr {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-family: var(--font-math);
+            font-size: 1.05em;
+            line-height: 1.2;
+            vertical-align: middle;
+        }
+
+        .math {
+            font-family: var(--font-math);
+            font-style: italic;
+            letter-spacing: 0.01em;
+        }
+
+        .math-rm {
+            font-family: var(--font-math);
+            font-style: normal;
+        }
+
+        .math-paren {
+            font-family: var(--font-math);
+            font-style: normal;
+            font-size: 1.32em;
+            line-height: 0.9;
+            display: inline-block;
+            transform: scaleY(1.16);
+            margin: 0 1px;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            font-size: 0.88em;
+            line-height: 1.1;
+            margin: 0 3px;
+        }
+
+        .frac > span:first-child {
+            border-bottom: 1.2px solid currentColor;
+            padding: 0 4px 2px;
+            text-align: center;
+        }
+
+        .frac > span:last-child {
+            padding: 2px 4px 0;
+            text-align: center;
+        }
+
+        sub, sup {
+            font-size: 0.74em;
+            line-height: 0;
+        }
+
+        /* =====================================================================
+           TOP NAVIGATION BAR
+           ===================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11, 17, 30, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .topbar-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #0ea5e9, #64748b);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.24);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            background: var(--accent-cyan-soft);
+            color: var(--accent-cyan);
+        }
+
+        .dot-live {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #283548;
+            border-color: #94a3b8;
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.75);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        /* =====================================================================
+           COLLAPSIBLE DERIVATION & THEORY NOTES
+           ===================================================================== */
+        .theory-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.97);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .theory-banner.open {
+            display: block;
+        }
+
+        .theory-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .theory-inner strong {
+            color: var(--text-primary);
+        }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px 20px;
+            flex: 1;
+        }
+
+        /* =====================================================================
+           MAIN WORKSPACE GRID
+           ===================================================================== */
+        .workspace {
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 20px 28px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .panel-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           INTERACTIVE APPARATUS CANVAS
+           ===================================================================== */
+        .apparatus-frame {
+            position: relative;
+            width: 100%;
+            height: 515px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* =====================================================================
+           MINIMAL FOCUSED CONTROLS
+           ===================================================================== */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .slider-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .slider-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .slider-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-amber);
+        }
+
+        input[type="range"].temp-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: var(--radius-pill);
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 32%, #fb923c 70%, #ef4444 100%);
+            outline: none;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+
+        input[type="range"].temp-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-amber);
+            box-shadow: 0 0 12px rgba(251, 146, 60, 0.7);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"].temp-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+        }
+
+        input[type="range"].temp-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-amber);
+            cursor: pointer;
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .preset-btn {
+            padding: 8px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-cyan);
+            background: var(--bg-elevated);
+        }
+
+        .preset-btn.active {
+            border-color: var(--accent-amber);
+            background: var(--accent-amber-soft);
+            color: #fed7aa;
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 560px) {
+            .selector-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .seg-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .seg-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .seg-group-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            overflow: hidden;
+        }
+
+        .seg-btn {
+            padding: 6px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.14s ease;
+            text-align: center;
+        }
+
+        .seg-btn:not(:last-child) {
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .seg-btn:hover {
+            color: var(--text-primary);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .seg-btn.active {
+            background: var(--accent-cyan);
+            color: #06101d;
+        }
+
+        /* Toggle Switch Row for Exaggerated Glass Expansion */
+        .toggle-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .toggle-row:hover {
+            border-color: var(--border-strong);
+        }
+
+        .toggle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toggle-title {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .toggle-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-track {
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-pill);
+            background: #1e293b;
+            border: 1px solid var(--border-strong);
+            transition: all 0.2s ease;
+        }
+
+        .switch-track::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .switch input:checked + .switch-track {
+            background: var(--accent-cyan-soft);
+            border-color: var(--accent-cyan);
+        }
+
+        .switch input:checked + .switch-track::after {
+            transform: translateX(18px);
+            background: var(--accent-cyan);
+        }
+
+        /* =====================================================================
+           LIVE EQUATION DERIVATION CARD (MATCHING NOTEBOOK EQUATIONS)
+           ===================================================================== */
+        .eq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .eq-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .eq-row.highlight {
+            border-color: rgba(251, 146, 60, 0.45);
+            background: rgba(251, 146, 60, 0.06);
+        }
+
+        .eq-row.highlight-cyan {
+            border-color: rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.06);
+        }
+
+        .eq-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .eq-live-val {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* =====================================================================
+           TELEMETRY TILES
+           ===================================================================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 520px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+
+        .metric-card.span-2 {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 520px) {
+            .metric-card.span-2 {
+                grid-column: span 1;
+            }
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .metric-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .c-amber { color: var(--accent-amber); }
+        .c-cyan { color: var(--accent-cyan); }
+        .c-emerald { color: var(--accent-emerald); }
+        .c-violet { color: var(--accent-violet); }
+        .c-rose { color: var(--accent-rose); }
+    </style>
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Mercury-in-Glass Thermometer Simulation</h1>
+                    <p class="brand-sub">Apparent Volume Expansion <span class="math">ΔV</span> = <span class="math">V</span><sub>0</sub>(<span class="math">γ</span><sub>Hg</sub> − <span class="math">γ</span><sub>glass</sub>)<span class="math">Δθ</span> = <span class="math">A</span>·<span class="math">h</span> &amp; Sensitivity</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="status-pill">
+                    <span class="dot-live"></span>
+                    <span class="math-expr"><span class="math">γ</span><sub>Hg</sub> ≈ 7.3 × <span class="math">γ</span><sub>glass</sub></span>
+                </div>
+                <button id="theoryToggleBtn" class="btn btn-ghost" type="button">Derivation Notes</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collapsible Derivation Notes Banner -->
+    <section id="theoryBanner" class="theory-banner" aria-label="Thermometer Derivation Notes">
+        <div class="theory-inner">
+            <div class="theory-grid">
+                <div>
+                    <strong>1. Construction &amp; Heat Absorption:</strong> A thin-walled glass bulb of initial volume <span class="math">V</span><sub>0</sub> is joined to a uniform narrow capillary tube of cross-sectional area <span class="math">A</span>. When placed in a warm bath, heat conducts into the bulb and both the glass bulb and the mercury expand.
+                </div>
+                <div>
+                    <strong>2. Net Apparent Expansion (<span class="math">ΔV</span> = <span class="math">A</span>·<span class="math">h</span>):</strong> Because mercury expands much more than glass (<span class="math">γ</span><sub>Hg</sub> = 1.82 × 10<sup>−4</sup> °C<sup>−1</sup> vs. <span class="math">γ</span><sub>glass</sub> = 2.50 × 10<sup>−5</sup> °C<sup>−1</sup>), the excess mercury rises up the capillary by height <span class="math">h</span>:
+                    <span class="math-expr"><span class="math">ΔV</span> = <span class="math">V</span><sub>0</sub>(<span class="math">γ</span><sub>Hg</sub> − <span class="math">γ</span><sub>glass</sub>)<span class="math">Δθ</span> = <span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>apparent</sub><span class="math">Δθ</span></span>.
+                </div>
+                <div>
+                    <strong>3. Thermometer Sensitivity (<span class="math">h</span> / <span class="math">Δθ</span>):</strong> Setting <span class="math">A</span>·<span class="math">h</span> = <span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>apparent</sub><span class="math">Δθ</span> gives sensitivity <span class="math-expr"><span class="frac"><span><span class="math">h</span></span><span><span class="math">Δθ</span></span></span> = <span class="frac"><span><span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>apparent</sub></span><span><span class="math">A</span></span></span></span>. Sensitivity increases with a <strong>larger bulb volume <span class="math">V</span><sub>0</sub></strong> and a <strong>narrower capillary bore <span class="math">A</span></strong>.
+                </div>
+            </div>
+            <button id="theoryCloseBtn" class="btn btn-ghost" type="button">Close</button>
+        </div>
+    </section>
+
+    <!-- Main Two-Column Lab Workspace -->
+    <main class="workspace">
+        <!-- Left Column: Interactive Mercury-in-Glass Apparatus Canvas -->
+        <section class="col-stack">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Thermometer &amp; Thermal Bath Apparatus</div>
+                        <div class="panel-subtitle">Submerged glass bulb (<span class="math">V</span><sub>0</sub>), heat conduction arrows, capillary bore (<span class="math">A</span>), and mercury rise (<span class="math">h</span>)</div>
+                    </div>
+                    <span id="zoomStatusTag" class="mono panel-sub c-cyan">Visual Magnification: 1× (True Ratio)</span>
+                </div>
+
+                <div class="apparatus-frame">
+                    <canvas id="apparatusCanvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Minimal Controls, Live Equations & Telemetry Tiles -->
+        <section class="col-stack">
+            <!-- Minimal Controls Card -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Controls</div>
+                    <span class="mono panel-sub">Reference: θ₀ = 0.0 °C</span>
+                </div>
+
+                <div class="control-group">
+                    <!-- 1. Primary Temperature Slider -->
+                    <div>
+                        <div class="slider-top">
+                            <label for="tempSlider" class="slider-label">
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-amber); display: inline-block;"></span>
+                                Bath Temperature (<span class="math">θ</span>)
+                            </label>
+                            <span id="tempValLabel" class="mono slider-val">37.0 °C (Δθ = +37.0 °C)</span>
+                        </div>
+                        <input id="tempSlider" class="temp-slider" type="range" min="0" max="100" step="0.5" value="37" />
+                    </div>
+
+                    <!-- Quick Presets -->
+                    <div class="preset-row">
+                        <button type="button" class="preset-btn" data-temp="0">0 °C Ice Point</button>
+                        <button type="button" class="preset-btn active" data-temp="37">37 °C Body Temp</button>
+                        <button type="button" class="preset-btn" data-temp="100">100 °C Steam Point</button>
+                    </div>
+
+                    <!-- 2. Bulb Volume V_0 and Capillary Bore Area A Preset Selectors -->
+                    <div class="selector-grid">
+                        <div class="seg-card">
+                            <div class="seg-title">
+                                <span>Bulb Volume (<span class="math">V</span><sub>0</sub>)</span>
+                                <span id="v0Readout" class="mono c-cyan">500 mm³</span>
+                            </div>
+                            <div class="seg-group-3" role="group" aria-label="Bulb Volume">
+                                <button type="button" class="seg-btn" data-v0="250">Small</button>
+                                <button type="button" class="seg-btn active" data-v0="500">Standard</button>
+                                <button type="button" class="seg-btn" data-v0="850">Large</button>
+                            </div>
+                        </div>
+
+                        <div class="seg-card">
+                            <div class="seg-title">
+                                <span>Capillary Bore (<span class="math">A</span>)</span>
+                                <span id="areaReadout" class="mono c-cyan">0.25 mm²</span>
+                            </div>
+                            <div class="seg-group-3" role="group" aria-label="Capillary Bore Area">
+                                <button type="button" class="seg-btn" data-area="0.15">Narrow</button>
+                                <button type="button" class="seg-btn active" data-area="0.25">Standard</button>
+                                <button type="button" class="seg-btn" data-area="0.45">Wide</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Zoom / Exaggerate Glass Expansion Toggle -->
+                    <label class="toggle-row" for="exaggerateToggle">
+                        <div class="toggle-info">
+                            <span class="toggle-title">Zoom / Exaggerate Glass Bulb Expansion</span>
+                            <span class="toggle-desc">Magnifies microscopic bulb wall expansion (<span class="math">ΔV</span><sub>glass</sub>) against the dashed <span class="math">V</span><sub>0</sub> baseline</span>
+                        </div>
+                        <span class="switch">
+                            <input id="exaggerateToggle" type="checkbox" checked />
+                            <span class="switch-track"></span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Live Step-by-Step Governing Equations Card -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Governing Equations &amp; Sensitivity</div>
+                    <span class="mono panel-sub">γ<sub>app</sub> = 1.57 × 10⁻⁴ °C⁻¹</span>
+                </div>
+
+                <div class="eq-list">
+                    <!-- Apparent Volume Expansion -->
+                    <div class="eq-row highlight">
+                        <div>
+                            <div class="eq-tag">Apparent Mercury Expansion</div>
+                            <div class="math-expr">
+                                <span class="math">ΔV</span> = <span class="math">V</span><sub>0</sub><span class="math-paren">(</span><span class="math">γ</span><sub>Hg</sub> − <span class="math">γ</span><sub>glass</sub><span class="math-paren">)</span><span class="math">Δθ</span> = <span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>apparent</sub><span class="math">Δθ</span>
+                            </div>
+                        </div>
+                        <div id="eqDeltaV" class="mono eq-live-val c-amber">2.90 mm³</div>
+                    </div>
+
+                    <!-- Mercury Column Height Rise -->
+                    <div class="eq-row">
+                        <div>
+                            <div class="eq-tag">Column Rise in Capillary (<span class="math">ΔV</span> = <span class="math">A</span>·<span class="math">h</span>)</div>
+                            <div class="math-expr">
+                                <span class="math">h</span> = <span class="frac"><span><span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>apparent</sub><span class="math">Δθ</span></span><span><span class="math">A</span></span></span>
+                            </div>
+                        </div>
+                        <div id="eqHeight" class="mono eq-live-val c-emerald">11.6 mm</div>
+                    </div>
+
+                    <!-- Thermometer Sensitivity -->
+                    <div class="eq-row highlight-cyan">
+                        <div>
+                            <div class="eq-tag">Thermometer Sensitivity</div>
+                            <div class="math-expr">
+                                <span class="frac"><span><span class="math">h</span></span><span><span class="math">Δθ</span></span></span> = <span class="frac"><span><span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>apparent</sub></span><span><span class="math">A</span></span></span>
+                            </div>
+                        </div>
+                        <div id="eqSens" class="mono eq-live-val c-cyan">0.314 mm/°C</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact Live Telemetry Tiles -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Live Expansion Telemetry</div>
+                    <span class="mono panel-sub">γ<sub>Hg</sub> = 1.82×10⁻⁴ • γ<sub>glass</sub> = 2.50×10⁻⁵ °C⁻¹</span>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">True Mercury Expansion (<span class="math">ΔV</span><sub>Hg</sub>)</div>
+                        <div id="mDeltaHg" class="mono metric-value c-amber">+3.37 mm³</div>
+                        <div class="mono metric-sub"><span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>Hg</sub><span class="math">Δθ</span></div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Glass Bulb Expansion (<span class="math">ΔV</span><sub>glass</sub>)</div>
+                        <div id="mDeltaGlass" class="mono metric-value c-rose">+0.46 mm³</div>
+                        <div class="mono metric-sub"><span class="math">V</span><sub>0</sub><span class="math">γ</span><sub>glass</sub><span class="math">Δθ</span></div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Net Apparent Volume (<span class="math">ΔV</span> = <span class="math">A</span>·<span class="math">h</span>)</div>
+                        <div id="mDeltaApp" class="mono metric-value c-emerald">+2.90 mm³</div>
+                        <div class="mono metric-sub"><span class="math">ΔV</span><sub>Hg</sub> − <span class="math">ΔV</span><sub>glass</sub></div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Mercury Rise (<span class="math">h</span>)</div>
+                        <div id="mRiseH" class="mono metric-value c-cyan">11.6 mm</div>
+                        <div id="mRiseCm" class="mono metric-sub">1.16 cm above 0 °C mark</div>
+                    </div>
+
+                    <div class="metric-card span-2">
+                        <div class="metric-label">Sensitivity (<span class="math">h</span> / <span class="math">Δθ</span>)</div>
+                        <div id="mSensitivity" class="mono metric-value c-violet">0.314 mm/°C (0.0314 cm/°C)</div>
+                        <div id="mSensHint" class="metric-sub">Standard bulb &amp; standard capillary bore</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * =====================================================================
+         * MERCURY-IN-GLASS THERMOMETER SIMULATION
+         * Standalone Single-File Physics Engine & Canvas Visualization
+         * =====================================================================
+         *
+         * Physical Constants (Volume Thermal Expansion Coefficients):
+         *   - Liquid Mercury: gamma_Hg    = 1.82e-4  °C^-1
+         *   - Borosilicate/Soda Glass: gamma_glass = 2.50e-5 °C^-1
+         *   - Apparent Expansion Coefficient:
+         *       gamma_app = gamma_Hg - gamma_glass = 1.57e-4 °C^-1
+         *
+         * Governing Relations (relative to 0 °C ice point):
+         *   - True mercury volume increase:  DeltaV_Hg    = V_0 * gamma_Hg * DeltaTheta
+         *   - Glass bulb cavity increase:    DeltaV_glass = V_0 * gamma_glass * DeltaTheta
+         *   - Net apparent volume rise:      DeltaV_app   = DeltaV_Hg - DeltaV_glass
+         *                                                 = V_0 * (gamma_Hg - gamma_glass) * DeltaTheta
+         *                                                 = A * h
+         *   - Column height rise in bore A:  h = (V_0 * gamma_app * DeltaTheta) / A
+         *   - Thermometer sensitivity:       h / DeltaTheta = (V_0 * gamma_app) / A
+         */
+
+        const GAMMA_HG = 1.82e-4;      // °C^-1
+        const GAMMA_GLASS = 2.50e-5;   // °C^-1
+        const GAMMA_APP = GAMMA_HG - GAMMA_GLASS; // 1.57e-4 °C^-1
+
+        const state = {
+            thetaC: 37.0,           // Bath temperature in °C (0 to 100)
+            v0Mm3: 500.0,           // Initial bulb volume at 0 °C (mm^3): 250, 500, 850
+            areaMm2: 0.25,          // Capillary bore cross-sectional area (mm^2): 0.15, 0.25, 0.45
+            exaggerateGlass: true,  // Visual magnification of glass bulb & mercury expansion
+            animTime: 0
+        };
+
+        // DOM Elements
+        const canvas = document.getElementById('apparatusCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const tempSlider = document.getElementById('tempSlider');
+        const tempValLabel = document.getElementById('tempValLabel');
+        const v0Readout = document.getElementById('v0Readout');
+        const areaReadout = document.getElementById('areaReadout');
+        const exaggerateToggle = document.getElementById('exaggerateToggle');
+        const zoomStatusTag = document.getElementById('zoomStatusTag');
+
+        const eqDeltaV = document.getElementById('eqDeltaV');
+        const eqHeight = document.getElementById('eqHeight');
+        const eqSens = document.getElementById('eqSens');
+
+        const mDeltaHg = document.getElementById('mDeltaHg');
+        const mDeltaGlass = document.getElementById('mDeltaGlass');
+        const mDeltaApp = document.getElementById('mDeltaApp');
+        const mRiseH = document.getElementById('mRiseH');
+        const mRiseCm = document.getElementById('mRiseCm');
+        const mSensitivity = document.getElementById('mSensitivity');
+        const mSensHint = document.getElementById('mSensHint');
+
+        const theoryToggleBtn = document.getElementById('theoryToggleBtn');
+        const theoryCloseBtn = document.getElementById('theoryCloseBtn');
+        const theoryBanner = document.getElementById('theoryBanner');
+
+        /**
+         * Compute exact thermal expansion values for current state
+         */
+        function computeThermometer() {
+            const deltaTheta = state.thetaC; // Relative to 0.0 °C
+            const deltaVHg = state.v0Mm3 * GAMMA_HG * deltaTheta;
+            const deltaVGlass = state.v0Mm3 * GAMMA_GLASS * deltaTheta;
+            const deltaVApp = state.v0Mm3 * GAMMA_APP * deltaTheta; // = deltaVHg - deltaVGlass
+            const heightMm = deltaVApp / state.areaMm2;
+            const sensitivityMmPerC = (state.v0Mm3 * GAMMA_APP) / state.areaMm2;
+
+            return {
+                thetaC: state.thetaC,
+                deltaTheta,
+                deltaVHg,
+                deltaVGlass,
+                deltaVApp,
+                heightMm,
+                sensitivityMmPerC
+            };
+        }
+
+        /**
+         * Synchronize all UI controls, equation values, and telemetry readouts
+         */
+        function syncUI() {
+            const d = computeThermometer();
+
+            tempSlider.value = state.thetaC.toFixed(1);
+            tempValLabel.textContent = `${d.thetaC.toFixed(1)} °C (Δθ = +${d.deltaTheta.toFixed(1)} °C)`;
+
+            v0Readout.textContent = `${state.v0Mm3.toFixed(0)} mm³`;
+            areaReadout.textContent = `${state.areaMm2.toFixed(2)} mm²`;
+
+            zoomStatusTag.textContent = state.exaggerateGlass
+                ? 'Visual Zoom: Glass Expansion Exaggerated (180×)'
+                : 'Visual Zoom: Subtle Realistic Scale (25×)';
+
+            // Equation live values
+            eqDeltaV.textContent = `${d.deltaVApp.toFixed(2)} mm³`;
+            eqHeight.textContent = `${d.heightMm.toFixed(1)} mm`;
+            eqSens.textContent = `${d.sensitivityMmPerC.toFixed(3)} mm/°C`;
+
+            // Telemetry cards
+            mDeltaHg.textContent = `+${d.deltaVHg.toFixed(2)} mm³`;
+            mDeltaGlass.textContent = `+${d.deltaVGlass.toFixed(2)} mm³`;
+            mDeltaApp.textContent = `+${d.deltaVApp.toFixed(2)} mm³`;
+
+            mRiseH.textContent = `${d.heightMm.toFixed(1)} mm`;
+            mRiseCm.textContent = `${(d.heightMm / 10).toFixed(2)} cm above 0 °C mark`;
+
+            mSensitivity.textContent = `${d.sensitivityMmPerC.toFixed(3)} mm/°C (${(d.sensitivityMmPerC / 10).toFixed(4)} cm/°C)`;
+
+            const vLabel = state.v0Mm3 <= 250 ? 'Small bulb' : (state.v0Mm3 >= 850 ? 'Large bulb' : 'Standard bulb');
+            const aLabel = state.areaMm2 <= 0.15 ? 'narrow bore' : (state.areaMm2 >= 0.45 ? 'wide bore' : 'standard bore');
+            mSensHint.textContent = `${vLabel} + ${aLabel} → ${d.sensitivityMmPerC > 0.45 ? 'High sensitivity' : (d.sensitivityMmPerC < 0.18 ? 'Low sensitivity' : 'Moderate sensitivity')}`;
+
+            // Active button styling
+            document.querySelectorAll('.preset-btn').forEach((btn) => {
+                const t = parseFloat(btn.dataset.temp);
+                btn.classList.toggle('active', Math.abs(state.thetaC - t) < 0.25);
+            });
+
+            document.querySelectorAll('[data-v0]').forEach((btn) => {
+                const v = parseFloat(btn.dataset.v0);
+                btn.classList.toggle('active', Math.abs(state.v0Mm3 - v) < 1);
+            });
+
+            document.querySelectorAll('[data-area]').forEach((btn) => {
+                const a = parseFloat(btn.dataset.area);
+                btn.classList.toggle('active', Math.abs(state.areaMm2 - a) < 0.01);
+            });
+        }
+
+        /**
+         * Resize canvas cleanly for HiDPI displays
+         */
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * Thermal color helper across 0 °C (icy cyan) -> 37 °C (warm teal/amber) -> 100 °C (hot orange-red)
+         */
+        function getBathFluidColor(thetaC, alpha = 1) {
+            const t = Math.max(0, Math.min(1, thetaC / 100));
+            const r = Math.round(28 + t * 227);
+            const g = Math.round(175 - Math.abs(t - 0.35) * 95);
+            const b = Math.round(245 - t * 205);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        /**
+         * Draw the Mercury-in-Glass Thermometer Apparatus:
+         * - Thermal bath beaker with heat conduction arrows entering the submerged bulb
+         * - Dashed V_0 initial bulb outline vs. expanded glass bulb wall (DeltaV_glass)
+         * - Shiny liquid mercury inside the bulb and rising up the capillary bore (A) by height h
+         * - Graduated 0°C..100°C scale & crisp dimension callouts (V_0, A, h, Heat)
+         */
+        function drawApparatus(dt) {
+            const W = canvas.clientWidth;
+            const H = canvas.clientHeight;
+            ctx.clearRect(0, 0, W, H);
+
+            const d = computeThermometer();
+            state.animTime += dt;
+
+            // Subtle engineering grid background
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.42)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += 24) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+            }
+            for (let y = 0; y < H; y += 24) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+
+            const s = Math.min(W / 620, H / 515);
+
+            // Center-left placement leaving plenty of room for clean callouts on both sides
+            const stemX = W * 0.44;
+
+            // Bath beaker geometry (lower half)
+            const bathW = Math.min(280 * s, W * 0.56);
+            const bathH = 175 * s;
+            const bathLeftX = stemX - bathW / 2;
+            const bathTopY = H * 0.58;
+            const bathBotY = bathTopY + bathH;
+            const fluidTopY = bathTopY + 26 * s;
+
+            // 1. Bath Fluid Fill & Wavy Surface
+            const fluidGrad = ctx.createLinearGradient(0, fluidTopY, 0, bathBotY);
+            fluidGrad.addColorStop(0, getBathFluidColor(state.thetaC, 0.22));
+            fluidGrad.addColorStop(1, getBathFluidColor(state.thetaC, 0.38));
+
+            ctx.fillStyle = fluidGrad;
+            ctx.beginPath();
+            ctx.roundRect(bathLeftX + 2, fluidTopY, bathW - 4, bathBotY - fluidTopY - 2, [0, 0, 14 * s, 14 * s]);
+            ctx.fill();
+
+            ctx.strokeStyle = getBathFluidColor(state.thetaC, 0.75);
+            ctx.lineWidth = 1.6 * s;
+            ctx.beginPath();
+            for (let wx = bathLeftX + 3; wx <= bathLeftX + bathW - 3; wx += 4) {
+                const wy = fluidTopY + Math.sin(wx * 0.08 + state.animTime * 3) * (1.2 + (state.thetaC / 100) * 1.5);
+                if (wx === bathLeftX + 3) ctx.moveTo(wx, wy);
+                else ctx.lineTo(wx, wy);
+            }
+            ctx.stroke();
+
+            // Beaker Glass Walls
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+            ctx.lineWidth = 2.2 * s;
+            ctx.beginPath();
+            ctx.moveTo(bathLeftX - 5 * s, bathTopY);
+            ctx.lineTo(bathLeftX, bathTopY + 6 * s);
+            ctx.lineTo(bathLeftX, bathBotY - 14 * s);
+            ctx.quadraticCurveTo(bathLeftX, bathBotY, bathLeftX + 14 * s, bathBotY);
+            ctx.lineTo(bathLeftX + bathW - 14 * s, bathBotY);
+            ctx.quadraticCurveTo(bathLeftX + bathW, bathBotY, bathLeftX + bathW, bathBotY - 14 * s);
+            ctx.lineTo(bathLeftX + bathW, bathTopY + 6 * s);
+            ctx.lineTo(bathLeftX + bathW + 5 * s, bathTopY);
+            ctx.stroke();
+
+            // Bath Label
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = `600 ${11.5 * s}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`Thermal Bath (θ = ${state.thetaC.toFixed(1)} °C)`, stemX, bathBotY + 18 * s);
+
+            // =================================================================
+            // 2. GLASS BULB & CAPILLARY STEM GEOMETRY
+            // =================================================================
+            // Bulb radius scales with V_0^(1/3)
+            const baseBulbR = (28 + Math.cbrt(state.v0Mm3 / 500) * 14) * s;
+            const bulbCenterY = bathBotY - baseBulbR - 20 * s;
+
+            // Glass wall expansion visual magnification so students see DeltaV_glass clearly
+            const visualFactor = state.exaggerateGlass ? 180 : 25;
+            const fracGlassExp = GAMMA_GLASS * d.deltaTheta * visualFactor;
+            const currentBulbR = baseBulbR * Math.cbrt(1 + fracGlassExp);
+
+            // Capillary bore visual width scales with sqrt(A)
+            const boreInnerW = (6 + Math.sqrt(state.areaMm2 / 0.25) * 5.5) * s;
+            const stemOuterW = boreInnerW + 13 * s;
+            const stemTopY = 26 * s;
+            const neckY = bulbCenterY - baseBulbR + 4 * s;
+
+            // Reference 0 °C meniscus mark is positioned just above the bath surface
+            const zeroMarkY = bathTopY - 16 * s;
+            const maxStemDrawTopY = stemTopY + 26 * s;
+            const availableTrackPx = zeroMarkY - maxStemDrawTopY;
+
+            // Scale physical rise h (mm) to canvas pixels (max possible h is ~89 mm at 100°C, 850mm^3, 0.15mm^2)
+            const pxPerMmRise = availableTrackPx / 95.0;
+            const risePx = d.heightMm * pxPerMmRise;
+            const meniscusY = Math.max(maxStemDrawTopY, zeroMarkY - risePx);
+
+            // Outer Glass Stem Jacket
+            const glassGrad = ctx.createLinearGradient(stemX - stemOuterW / 2, 0, stemX + stemOuterW / 2, 0);
+            glassGrad.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+            glassGrad.addColorStop(0.3, 'rgba(241, 245, 249, 0.12)');
+            glassGrad.addColorStop(0.75, 'rgba(148, 163, 184, 0.16)');
+            glassGrad.addColorStop(1, 'rgba(100, 116, 139, 0.28)');
+
+            ctx.fillStyle = glassGrad;
+            ctx.beginPath();
+            ctx.roundRect(stemX - stemOuterW / 2, stemTopY, stemOuterW, neckY - stemTopY + 6 * s, [stemOuterW / 2, stemOuterW / 2, 0, 0]);
+            ctx.fill();
+
+            // Outer Glass Bulb (expanded radius currentBulbR)
+            const outerBulbR = currentBulbR + 4.5 * s;
+            ctx.fillStyle = glassGrad;
+            ctx.beginPath();
+            ctx.arc(stemX, bulbCenterY, outerBulbR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dashed Baseline Circle showing initial 0 °C bulb cavity V_0
+            if (d.deltaTheta > 0.5) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+                ctx.lineWidth = 1.4 * s;
+                ctx.setLineDash([4 * s, 3 * s]);
+                ctx.beginPath();
+                ctx.arc(stemX, bulbCenterY, baseBulbR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Glass Walls Stroke (Stem + Expanded Bulb)
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.lineWidth = 2 * s;
+            const joinAngle = Math.asin(Math.min(0.95, (stemOuterW / 2) / outerBulbR));
+            ctx.beginPath();
+            ctx.arc(stemX, bulbCenterY, outerBulbR, -Math.PI / 2 + joinAngle, Math.PI * 1.5 - joinAngle);
+            ctx.lineTo(stemX - stemOuterW / 2, stemTopY + stemOuterW / 2);
+            ctx.arc(stemX, stemTopY + stemOuterW / 2, stemOuterW / 2, Math.PI, 0);
+            ctx.lineTo(stemX + stemOuterW / 2, bulbCenterY - Math.cos(joinAngle) * outerBulbR);
+            ctx.stroke();
+
+            // Inner Capillary Bore Channel
+            ctx.fillStyle = 'rgba(7, 11, 18, 0.78)';
+            ctx.fillRect(stemX - boreInnerW / 2, stemTopY + 14 * s, boreInnerW, neckY - (stemTopY + 14 * s) + 4 * s);
+
+            // =================================================================
+            // 3. SHINY LIQUID MERCURY INSIDE EXPANDED BULB & CAPILLARY COLUMN
+            // =================================================================
+            const hgGrad = ctx.createLinearGradient(stemX - currentBulbR, 0, stemX + currentBulbR, 0);
+            hgGrad.addColorStop(0, '#64748b');
+            hgGrad.addColorStop(0.3, '#f8fafc');
+            hgGrad.addColorStop(0.55, '#cbd5e1');
+            hgGrad.addColorStop(0.85, '#94a3b8');
+            hgGrad.addColorStop(1, '#475569');
+
+            // Mercury filling the expanded bulb cavity (currentBulbR)
+            ctx.fillStyle = hgGrad;
+            ctx.beginPath();
+            ctx.arc(stemX, bulbCenterY, currentBulbR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mercury column rising inside capillary bore from bulb neck up to meniscusY
+            ctx.fillRect(stemX - boreInnerW / 2, meniscusY, boreInnerW, bulbCenterY - meniscusY);
+
+            // Convex Mercury Meniscus dome at top of column
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.ellipse(stemX, meniscusY, boreInnerW / 2, 2.6 * s, 0, Math.PI, 0);
+            ctx.fill();
+
+            // Specular highlight arc on mercury bulb
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 2.2 * s;
+            ctx.beginPath();
+            ctx.arc(stemX, bulbCenterY, currentBulbR * 0.72, Math.PI * 1.1, Math.PI * 1.42);
+            ctx.stroke();
+
+            // =================================================================
+            // 4. HEAT CONDUCTION ARROWS INTO SUBMERGED BULB (MATCHING SKETCH)
+            // =================================================================
+            if (state.thetaC > 1) {
+                const heatAlpha = 0.35 + (state.thetaC / 100) * 0.6;
+                const pulse = Math.sin(state.animTime * 4.5) * 3 * s;
+                ctx.strokeStyle = `rgba(251, 146, 60, ${heatAlpha})`;
+                ctx.fillStyle = `rgba(251, 146, 60, ${heatAlpha})`;
+                ctx.lineWidth = 1.8 * s;
+
+                const offsetsY = [-14 * s, 4 * s, 20 * s];
+                for (const dy of offsetsY) {
+                    const ay = bulbCenterY + dy;
+                    // Left wavy heat arrow pointing into bulb
+                    const lxStart = bathLeftX + 16 * s;
+                    const lxEnd = stemX - outerBulbR - 8 * s + pulse * 0.4;
+                    if (lxEnd > lxStart + 14 * s) {
+                        drawWavyArrow(ctx, lxStart, ay, lxEnd, ay, s);
+                    }
+                    // Right wavy heat arrow pointing into bulb
+                    const rxStart = bathLeftX + bathW - 16 * s;
+                    const rxEnd = stemX + outerBulbR + 8 * s - pulse * 0.4;
+                    if (rxStart > rxEnd + 14 * s) {
+                        drawWavyArrow(ctx, rxStart, ay, rxEnd, ay, s);
+                    }
+                }
+
+                ctx.fillStyle = '#fdba74';
+                ctx.font = `600 ${10 * s}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'left';
+                ctx.fillText('Heat (Q)', bathLeftX + 12 * s, fluidTopY + 15 * s);
+            }
+
+            // =================================================================
+            // 5. GRADUATED SCALE & TECHNICAL ANNOTATIONS (V_0, A, h)
+            // =================================================================
+            // Graduated scale ticks along the right edge of the glass stem
+            const scaleX = stemX + stemOuterW / 2 + 5 * s;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = `600 ${9.5 * s}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            for (let deg = 0; deg <= 100; deg += 10) {
+                const tickH = (state.v0Mm3 * GAMMA_APP * deg) / state.areaMm2;
+                const ty = zeroMarkY - tickH * pxPerMmRise;
+                if (ty >= stemTopY + 12 * s && ty <= zeroMarkY + 2 * s) {
+                    const isMajor = deg % 20 === 0 || deg === 100;
+                    ctx.lineWidth = isMajor ? 1.5 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(scaleX, ty);
+                    ctx.lineTo(scaleX + (isMajor ? 9 * s : 5 * s), ty);
+                    ctx.stroke();
+
+                    if (isMajor) {
+                        ctx.fillText(`${deg}°C`, scaleX + 12 * s, ty);
+                    }
+                }
+            }
+
+            // Reference 0 °C horizontal dashed baseline across to the left
+            const leftBracketX = stemX - stemOuterW / 2 - 22 * s;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.lineWidth = 1.2 * s;
+            ctx.setLineDash([4 * s, 3 * s]);
+            ctx.beginPath();
+            ctx.moveTo(leftBracketX - 6 * s, zeroMarkY);
+            ctx.lineTo(stemX + stemOuterW / 2, zeroMarkY);
+            ctx.stroke();
+
+            // Current meniscus horizontal dashed projection to the left
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+            ctx.beginPath();
+            ctx.moveTo(leftBracketX - 6 * s, meniscusY);
+            ctx.lineTo(stemX - boreInnerW / 2, meniscusY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Dimension bracket for height rise 'h' on the left side
+            if (zeroMarkY - meniscusY > 6 * s) {
+                ctx.strokeStyle = '#34d399';
+                ctx.fillStyle = '#34d399';
+                ctx.lineWidth = 1.6 * s;
+                ctx.beginPath();
+                ctx.moveTo(leftBracketX, meniscusY);
+                ctx.lineTo(leftBracketX, zeroMarkY);
+                ctx.stroke();
+
+                // Top & bottom arrowheads
+                ctx.beginPath();
+                ctx.moveTo(leftBracketX, meniscusY);
+                ctx.lineTo(leftBracketX - 3.5 * s, meniscusY + 6 * s);
+                ctx.lineTo(leftBracketX + 3.5 * s, meniscusY + 6 * s);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(leftBracketX, zeroMarkY);
+                ctx.lineTo(leftBracketX - 3.5 * s, zeroMarkY - 6 * s);
+                ctx.lineTo(leftBracketX + 3.5 * s, zeroMarkY - 6 * s);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.font = `700 ${11.5 * s}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'right';
+                ctx.fillText(`h = ${d.heightMm.toFixed(1)} mm`, leftBracketX - 8 * s, (meniscusY + zeroMarkY) * 0.5);
+            } else {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `600 ${10.5 * s}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'right';
+                ctx.fillText('h = 0.0 mm (0 °C)', leftBracketX - 8 * s, zeroMarkY);
+            }
+
+            // Callout for Capillary Cross-Sectional Area 'A' (upper-left)
+            const boreAnnotY = stemTopY + 34 * s;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.4 * s;
+            ctx.beginPath();
+            ctx.moveTo(stemX - boreInnerW / 2, boreAnnotY);
+            ctx.lineTo(stemX - stemOuterW / 2 - 26 * s, boreAnnotY - 12 * s);
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = `700 ${11 * s}px Inter, sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`Capillary Bore A = ${state.areaMm2.toFixed(2)} mm²`, stemX - stemOuterW / 2 - 30 * s, boreAnnotY - 14 * s);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = `600 ${10 * s}px "JetBrains Mono", monospace`;
+            ctx.fillText('ΔV = A · h', stemX - stemOuterW / 2 - 30 * s, boreAnnotY + 1 * s);
+
+            // Callout for Initial Bulb Volume V_0 & Expanded Glass Wall (bottom-right)
+            const bulbAnnotX = stemX + outerBulbR + 18 * s;
+            const bulbAnnotY = bulbCenterY + 18 * s;
+            if (bulbAnnotX + 125 * s < W) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.4 * s;
+                ctx.beginPath();
+                ctx.moveTo(stemX + outerBulbR, bulbCenterY + 6 * s);
+                ctx.lineTo(bulbAnnotX - 4 * s, bulbAnnotY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = `700 ${11 * s}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.fillText(`Bulb V₀ = ${state.v0Mm3.toFixed(0)} mm³`, bulbAnnotX, bulbAnnotY - 6 * s);
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = `600 ${9.5 * s}px "JetBrains Mono", monospace`;
+                ctx.fillText('Dashed = 0 °C glass wall', bulbAnnotX, bulbAnnotY + 8 * s);
+            }
+        }
+
+        /**
+         * Helper: Draw a wavy conduction heat arrow from (x1, y1) to (x2, y2)
+         */
+        function drawWavyArrow(ctx, x1, y1, x2, y2, s) {
+            const dir = x2 >= x1 ? 1 : -1;
+            const len = Math.abs(x2 - x1);
+            const shaftLen = Math.max(4, len - 6 * s);
+
+            ctx.beginPath();
+            for (let i = 0; i <= shaftLen; i += 2) {
+                const px = x1 + dir * i;
+                const py = y1 + Math.sin(i * 0.35) * 2.2 * s;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Arrowhead
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - dir * 6 * s, y2 - 3.5 * s);
+            ctx.lineTo(x2 - dir * 6 * s, y2 + 3.5 * s);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        /**
+         * Main animation loop
+         */
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            drawApparatus(dt);
+            requestAnimationFrame(loop);
+        }
+
+        // =====================================================================
+        // EVENT HANDLERS
+        // =====================================================================
+        tempSlider.addEventListener('input', (e) => {
+            state.thetaC = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.thetaC = parseFloat(btn.dataset.temp);
+                syncUI();
+            });
+        });
+
+        document.querySelectorAll('[data-v0]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.v0Mm3 = parseFloat(btn.dataset.v0);
+                syncUI();
+            });
+        });
+
+        document.querySelectorAll('[data-area]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.areaMm2 = parseFloat(btn.dataset.area);
+                syncUI();
+            });
+        });
+
+        exaggerateToggle.addEventListener('change', (e) => {
+            state.exaggerateGlass = e.target.checked;
+            syncUI();
+        });
+
+        theoryToggleBtn.addEventListener('click', () => {
+            theoryBanner.classList.toggle('open');
+            resizeCanvas();
+        });
+
+        theoryCloseBtn.addEventListener('click', () => {
+            theoryBanner.classList.remove('open');
+            resizeCanvas();
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            syncUI();
+            resizeCanvas();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

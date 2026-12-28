@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometric Proof: d/dx(x³) = 3x²</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp mathematical formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-blue::-webkit-slider-thumb { background-color: #2563eb; }
+    input[type="range"].slider-emerald::-webkit-slider-thumb { background-color: #059669; }
+    input[type="range"].slider-violet::-webkit-slider-thumb { background-color: #7c3aed; }
+
+    /* Compact custom scrollbar fallback for tiny viewports */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased lg:h-screen lg:overflow-hidden flex flex-col select-none">
+
+  <!-- Compact Header Bar -->
+  <header class="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs">
+        x³
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+          Geometric Proof: $\frac{d}{dx}(x^3) = 3x^2$
+        </h1>
+        <p class="text-[11px] text-slate-500 hidden sm:block">
+          Binomial cube decomposition: $(x+h)^3 = x^3 + 3x^2h + 3xh^2 + h^3$ where $h = dx$
+        </p>
+      </div>
+    </div>
+
+    <!-- Header Quick Actions -->
+    <div class="flex items-center gap-2">
+      <button id="btn-toggle-plot" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer" title="Toggle h vs h² vs h³ decay graph">
+        <span class="w-2 h-2 rounded-full bg-amber-500" id="plot-dot"></span>
+        <span>$h^n$ Plot: ON</span>
+      </button>
+      <button id="btn-explode-preset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">
+        Explode / Assemble
+      </button>
+      <button id="btn-animate-limit" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        <span id="animate-btn-text">Limit $h \to 0$</span>
+      </button>
+      <button id="btn-reset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Single-Screen Workspace (100vh on desktop) -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+
+    <!-- LEFT/CENTER STAGE (~60%): Interactive 3D Cube Canvas + 2D h^n Inset Graph -->
+    <section class="flex-1 flex flex-col p-3 lg:p-3.5 min-h-[400px] lg:min-h-0 relative">
+      <div id="canvas-container" class="flex-1 bg-slate-900 rounded-xl border border-slate-800 shadow-sm relative overflow-hidden flex flex-col">
+
+        <!-- Top Filter / Highlight Pills -->
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto bg-slate-900/85 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-slate-700/80 shadow-md">
+            <button data-filter="all" class="piece-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-900 transition cursor-pointer">
+              All (8)
+            </button>
+            <button data-filter="core" class="piece-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-blue-500"></span> $x^3$ (1)
+            </button>
+            <button data-filter="slabs" class="piece-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-emerald-500"></span> $3x^2h$ (3)
+            </button>
+            <button data-filter="bars" class="piece-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-amber-500"></span> $3xh^2$ (3)
+            </button>
+            <button data-filter="corner" class="piece-pill px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-xs bg-rose-500"></span> $h^3$ (1)
+            </button>
+          </div>
+
+          <div class="hidden xl:flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-lg text-[11px]">
+            <span>🖱️ Drag to orbit 3D cube • Scroll to zoom</span>
+          </div>
+        </div>
+
+        <!-- Main Interactive 3D Canvas -->
+        <canvas id="cube-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+
+        <!-- Bottom-Left Camera View Presets -->
+        <div class="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 bg-slate-900/85 backdrop-blur-xs p-1 rounded-lg border border-slate-700/80">
+          <button id="view-iso" class="px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-700 rounded transition cursor-pointer">Isometric</button>
+          <button id="view-corner" class="px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-700 rounded transition cursor-pointer">Corner Focus</button>
+          <button id="view-top" class="px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-700 rounded transition cursor-pointer">Top-Down</button>
+        </div>
+
+        <!-- Bottom-Right Inset: 2D Order-of-Magnitude Plot (h vs h² vs h³) -->
+        <div id="inset-plot-card" class="absolute bottom-3 right-3 z-10 w-[235px] sm:w-[265px] bg-amber-50/95 backdrop-blur-xs rounded-xl border border-amber-300/90 shadow-lg p-2.5 transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10.5px] font-bold text-amber-950 tracking-tight">Infinitesimal Decay: $h$ vs $h^2$ vs $h^3$</span>
+            <span id="inset-h-badge" class="font-mono text-[10px] font-bold px-1.5 py-0.2 bg-amber-200/80 text-amber-950 rounded">h=0.45</span>
+          </div>
+          <div class="w-full h-[115px] relative rounded-lg overflow-hidden border border-amber-300/70 bg-[#f6a868]/35">
+            <canvas id="decay-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[9.5px] font-mono font-semibold text-amber-950">
+            <span class="flex items-center gap-1"><span class="w-2 h-0.5 bg-emerald-700 inline-block"></span>$h$ (Linear)</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-0.5 bg-amber-600 inline-block"></span>$h^2$ (Bars)</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-0.5 bg-rose-600 inline-block"></span>$h^3$ (Corner)</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL (~40%): Sliders, Volume Breakdown, & Step-by-Step Algebra -->
+    <aside class="w-full lg:w-[450px] xl:w-[490px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col justify-between p-3 lg:p-3.5 gap-2.5 lg:overflow-y-auto">
+
+      <!-- 1. Interactive Sliders (x, h, Explode) -->
+      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90 space-y-2 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-2.5">
+          <!-- Side x -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-x" class="text-[11px] font-semibold text-slate-700">Side $x$</label>
+              <span id="val-x" class="font-mono text-[11px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">1.60</span>
+            </div>
+            <input id="slider-x" type="range" min="1.00" max="2.60" step="0.05" value="1.60" class="w-full slider-blue" />
+          </div>
+
+          <!-- Increment h (dx) -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-h" class="text-[11px] font-semibold text-slate-700">Step $h$ ($dx$)</label>
+              <span id="val-h" class="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">0.45</span>
+            </div>
+            <input id="slider-h" type="range" min="0.01" max="1.10" step="0.01" value="0.45" class="w-full slider-emerald" />
+          </div>
+
+          <!-- Explode Pieces -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="slider-explode" class="text-[11px] font-semibold text-slate-700">Explode</label>
+              <span id="val-explode" class="font-mono text-[11px] font-bold text-violet-700 bg-violet-50 px-1.5 py-0.2 rounded border border-violet-200">40%</span>
+            </div>
+            <input id="slider-explode" type="range" min="0" max="100" step="1" value="40" class="w-full slider-violet" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Live Volume Breakdown Cards (4 Piece Types) -->
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <!-- Core Cube x^3 -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-blue-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span>1 Core Cube
+            </span>
+            <span class="font-mono text-[10.5px] font-semibold text-blue-700">$x^3$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="vol-core" class="font-mono text-sm font-bold text-blue-900">4.0960</span>
+            <span class="text-[10px] text-blue-600 font-medium">Base Volume</span>
+          </div>
+        </div>
+
+        <!-- 3 Face Slabs 3x^2h -->
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-emerald-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block"></span>3 Face Slabs
+            </span>
+            <span class="font-mono text-[10.5px] font-semibold text-emerald-700">$3x^2h$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="vol-slabs" class="font-mono text-sm font-bold text-emerald-800">3.4560</span>
+            <span id="pct-slabs" class="font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-1 rounded">76.6% of ΔV</span>
+          </div>
+        </div>
+
+        <!-- 3 Edge Bars 3xh^2 -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block"></span>3 Edge Bars
+            </span>
+            <span class="font-mono text-[10.5px] font-semibold text-amber-700">$3xh^2$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="vol-bars" class="font-mono text-sm font-bold text-amber-800">0.9720</span>
+            <span id="pct-bars" class="font-mono text-[10px] font-semibold text-amber-700 bg-amber-100 px-1 rounded">21.5% of ΔV</span>
+          </div>
+        </div>
+
+        <!-- 1 Corner Cube h^3 -->
+        <div class="bg-rose-50/80 border border-rose-200 rounded-lg p-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-rose-950 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block"></span>1 Corner Cube
+            </span>
+            <span class="font-mono text-[10.5px] font-semibold text-rose-700">$h^3$</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="vol-corner" class="font-mono text-sm font-bold text-rose-800">0.0911</span>
+            <span id="pct-corner" class="font-mono text-[10px] font-semibold text-rose-700 bg-rose-100 px-1 rounded">2.0% of ΔV</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Step-by-Step Algebraic Derivation & Live Quotient Comparison -->
+      <div class="flex-1 bg-slate-50 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between min-h-0">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1 mb-1">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Algebraic Derivation</h2>
+          <span id="limit-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+            Finite $h = 0.45$
+          </span>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-700 overflow-y-auto pr-0.5">
+          <!-- Step 1: Total Volume Expansion -->
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span>Binomial Volume Expansion of $(x+h)^3$</span>
+            </div>
+            <div class="mt-1 text-center font-medium text-slate-800 bg-slate-50 py-1 px-1.5 rounded text-[11px]">
+              $(x+h)^3 = {\color{#2563eb}x^3} + {\color{#059669}3x^2h} + {\color{#d97706}3xh^2} + {\color{#e11d48}h^3}$
+            </div>
+          </div>
+
+          <!-- Step 2: Volume Change Delta V -->
+          <div class="p-2 rounded-lg bg-white border border-slate-200/80">
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span>Added Volume $\Delta(x^3) = (x+h)^3 - x^3$</span>
+            </div>
+            <div class="mt-1 text-center font-medium text-slate-800 bg-slate-50 py-1 px-1.5 rounded text-[11px]">
+              $\Delta(x^3) = {\color{#059669}3x^2h} + {\color{#d97706}3xh^2} + {\color{#e11d48}h^3}$
+            </div>
+          </div>
+
+          <!-- Step 3: Divide by h (dx) -->
+          <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200/90">
+            <div class="font-semibold text-amber-950 flex items-center gap-1.5 text-[11.5px]">
+              <span class="w-4 h-4 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+              <span>Divide by $h$ ($dx$) &amp; Drop Higher Powers</span>
+            </div>
+            <div class="mt-1 text-center text-amber-950 bg-white/80 py-1 px-1.5 rounded border border-amber-200/60 text-[11px]">
+              $\frac{\Delta(x^3)}{h} = {\color{#059669}3x^2} + \underbrace{{\color{#d97706}3xh} + {\color{#e11d48}h^2}}_{\to\, 0\text{ as }h\to 0}$
+            </div>
+          </div>
+
+          <!-- Step 4: Live Numerical Limit Comparison -->
+          <div class="p-2 rounded-lg bg-indigo-50/80 border border-indigo-200">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-indigo-950 text-[11.5px] flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">4</span>
+                <span>Live Difference Quotient vs. Exact $3x^2$</span>
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center font-mono bg-white p-1.5 rounded border border-indigo-100">
+              <div>
+                <div class="text-[9.5px] text-slate-500">$\frac{(x+h)^3 - x^3}{h}$</div>
+                <div id="num-quotient" class="text-xs font-bold text-indigo-700">10.0425</div>
+              </div>
+              <div>
+                <div class="text-[9.5px] text-amber-700">Error $(3xh+h^2)$</div>
+                <div id="num-error" class="text-xs font-bold text-amber-600">+2.3625</div>
+              </div>
+              <div>
+                <div class="text-[9.5px] text-emerald-700">Exact $3x^2$</div>
+                <div id="num-exact" class="text-xs font-bold text-emerald-700">7.6800</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // STATE MANAGEMENT
+      // =========================================================================
+      const state = {
+        x: 1.60,
+        h: 0.45,
+        explode: 0.40,     // 0.0 to 1.0
+        filter: 'all',     // 'all' | 'core' | 'slabs' | 'bars' | 'corner'
+        showPlot: true,
+        // Camera spherical coordinates (radians) & zoom
+        yaw: -0.68,
+        pitch: 0.48,
+        zoom: 1.0,
+        // Pointer drag state
+        isDragging: false,
+        lastPointer: { x: 0, y: 0 },
+        // Animation state
+        animating: false,
+        animId: null
+      };
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const cubeCanvas = document.getElementById('cube-canvas');
+      const cubeCtx = cubeCanvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvas-container');
+
+      const decayCanvas = document.getElementById('decay-canvas');
+      const decayCtx = decayCanvas.getContext('2d');
+      const insetPlotCard = document.getElementById('inset-plot-card');
+      const insetHBadge = document.getElementById('inset-h-badge');
+
+      const sliderX = document.getElementById('slider-x');
+      const sliderH = document.getElementById('slider-h');
+      const sliderExplode = document.getElementById('slider-explode');
+
+      const valX = document.getElementById('val-x');
+      const valH = document.getElementById('val-h');
+      const valExplode = document.getElementById('val-explode');
+
+      const volCore = document.getElementById('vol-core');
+      const volSlabs = document.getElementById('vol-slabs');
+      const volBars = document.getElementById('vol-bars');
+      const volCorner = document.getElementById('vol-corner');
+
+      const pctSlabs = document.getElementById('pct-slabs');
+      const pctBars = document.getElementById('pct-bars');
+      const pctCorner = document.getElementById('pct-corner');
+
+      const numQuotient = document.getElementById('num-quotient');
+      const numError = document.getElementById('num-error');
+      const numExact = document.getElementById('num-exact');
+      const limitStatusBadge = document.getElementById('limit-status-badge');
+
+      const btnTogglePlot = document.getElementById('btn-toggle-plot');
+      const plotDot = document.getElementById('plot-dot');
+      const btnExplodePreset = document.getElementById('btn-explode-preset');
+      const btnAnimateLimit = document.getElementById('btn-animate-limit');
+      const animateBtnText = document.getElementById('animate-btn-text');
+      const btnReset = document.getElementById('btn-reset');
+      const piecePills = document.querySelectorAll('.piece-pill');
+
+      // =========================================================================
+      // COLOR PALETTES FOR THE 4 PIECE GROUPS (Top, Left/Front, Right/Side faces)
+      // =========================================================================
+      const PALETTE = {
+        core: {
+          top: '#60a5fa',    // Blue 400
+          front: '#3b82f6',  // Blue 500
+          side: '#2563eb',   // Blue 600
+          stroke: '#93c5fd',
+          label: 'x³'
+        },
+        slabs: {
+          top: '#34d399',    // Emerald 400
+          front: '#10b981',  // Emerald 500
+          side: '#059669',   // Emerald 600
+          stroke: '#6ee7b7',
+          label: 'x²h'
+        },
+        bars: {
+          top: '#fbbf24',    // Amber 400
+          front: '#f59e0b',  // Amber 500
+          side: '#d97706',   // Amber 600
+          stroke: '#fde68a',
+          label: 'xh²'
+        },
+        corner: {
+          top: '#fb7185',    // Rose 400
+          front: '#f43f5e',  // Rose 500
+          side: '#e11d48',   // Rose 600
+          stroke: '#fda4af',
+          label: 'h³'
+        }
+      };
+
+      // =========================================================================
+      // 3D MATH & PAINTER'S ALGORITHM ENGINE
+      // =========================================================================
+      // Coordinate convention:
+      // World X: right-forward, World Y: up (vertical), World Z: left-forward
+      function project3D(vx, vy, vz, cx, cy, scale) {
+        // Rotate around Y axis (yaw)
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const rx = vx * cosY - vz * sinY;
+        const rz = vx * sinY + vz * cosY;
+
+        // Rotate around X axis (pitch)
+        const cosP = Math.cos(state.pitch);
+        const sinP = Math.sin(state.pitch);
+        const ry = vy * cosP - rz * sinP;
+        const depth = vy * sinP + rz * cosP;
+
+        // Mild perspective foreshortening for natural depth
+        const fov = 14;
+        const persp = fov / (fov + depth * 0.35);
+
+        return {
+          x: cx + rx * scale * persp,
+          y: cy - ry * scale * persp,
+          depth: depth
+        };
+      }
+
+      // Generate the 8 rectangular prisms representing (x + h)^3
+      function buildCubeBoxes() {
+        const x = state.x;
+        const h = state.h;
+        const gap = state.explode * 0.58; // Separation distance when exploded
+        const totalSize = x + h + gap;
+        const offset = -totalSize / 2; // Center the entire assembly at (0,0,0)
+
+        const boxes = [];
+
+        // Helper to push a box defined by min corner (x0,y0,z0) and dimensions (dx,dy,dz)
+        const addBox = (type, x0, y0, z0, dx, dy, dz) => {
+          boxes.push({
+            type,
+            x0: x0 + offset,
+            y0: y0 + offset,
+            z0: z0 + offset,
+            dx,
+            dy,
+            dz
+          });
+        };
+
+        // 1. Core Cube: x * x * x
+        addBox('core', 0, 0, 0, x, x, x);
+
+        // 2. Three Face Slabs: each has two dimensions of length x and one of thickness h
+        addBox('slabs', x + gap, 0, 0, h, x, x); // +X face slab
+        addBox('slabs', 0, x + gap, 0, x, h, x); // +Y top slab
+        addBox('slabs', 0, 0, x + gap, x, x, h); // +Z face slab
+
+        // 3. Three Edge Bars: each has one dimension of length x and two of thickness h
+        addBox('bars', x + gap, x + gap, 0, h, h, x); // Top-right edge bar
+        addBox('bars', x + gap, 0, x + gap, h, x, h); // Vertical front edge bar
+        addBox('bars', 0, x + gap, x + gap, x, h, h); // Top-left edge bar
+
+        // 4. One Corner Cube: h * h * h
+        addBox('corner', x + gap, x + gap, x + gap, h, h, h);
+
+        return boxes;
+      }
+
+      // Directional lighting helper for 3D faces
+      function computeFaceColor(baseHex, normal) {
+        // Light vector pointing from upper-front-right
+        const lx = 0.45, ly = 0.78, lz = 0.43;
+        const dot = normal[0] * lx + normal[1] * ly + normal[2] * lz;
+        // Map dot product [-1, 1] to brightness multiplier [0.62, 1.18]
+        const shade = 0.88 + dot * 0.28;
+
+        const r = parseInt(baseHex.slice(1, 3), 16);
+        const g = parseInt(baseHex.slice(3, 5), 16);
+        const b = parseInt(baseHex.slice(5, 7), 16);
+
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v * shade)));
+        return `rgb(${clamp(r)}, ${clamp(g)}, ${clamp(b)})`;
+      }
+
+      function render3DScene() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = cubeCanvas.width / dpr;
+        const hPx = cubeCanvas.height / dpr;
+
+        cubeCtx.clearRect(0, 0, w, hPx);
+
+        // Subtle radial studio backdrop glow
+        const grad = cubeCtx.createRadialGradient(w * 0.48, hPx * 0.48, 20, w * 0.5, hPx * 0.5, Math.max(w, hPx) * 0.7);
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(1, '#0f172a');
+        cubeCtx.fillStyle = grad;
+        cubeCtx.fillRect(0, 0, w, hPx);
+
+        const cx = w * 0.47;
+        const cy = hPx * 0.50;
+        const baseScale = Math.min(w, hPx) * 0.21 * state.zoom;
+
+        const boxes = buildCubeBoxes();
+        const facesToDraw = [];
+
+        // Extract all 6 faces of each box, perform backface culling, and sort by depth
+        boxes.forEach((box) => {
+          const { type, x0, y0, z0, dx, dy, dz } = box;
+          if (dx <= 0.0005 || dy <= 0.0005 || dz <= 0.0005) return;
+
+          const x1 = x0 + dx;
+          const y1 = y0 + dy;
+          const z1 = z0 + dz;
+
+          // 8 vertices of the rectangular prism
+          const v = [
+            project3D(x0, y0, z0, cx, cy, baseScale), // 0: min corner
+            project3D(x1, y0, z0, cx, cy, baseScale), // 1
+            project3D(x1, y1, z0, cx, cy, baseScale), // 2
+            project3D(x0, y1, z0, cx, cy, baseScale), // 3
+            project3D(x0, y0, z1, cx, cy, baseScale), // 4
+            project3D(x1, y0, z1, cx, cy, baseScale), // 5
+            project3D(x1, y1, z1, cx, cy, baseScale), // 6: max corner
+            project3D(x0, y1, z1, cx, cy, baseScale)  // 7
+          ];
+
+          // Define the 6 quad faces with outward normals
+          const quadDefs = [
+            { idx: [3, 2, 6, 7], normal: [0, 1, 0], base: PALETTE[type].top },    // +Y Top
+            { idx: [0, 4, 5, 1], normal: [0, -1, 0], base: PALETTE[type].side },  // -Y Bottom
+            { idx: [1, 5, 6, 2], normal: [1, 0, 0], base: PALETTE[type].front },  // +X Right
+            { idx: [0, 3, 7, 4], normal: [-1, 0, 0], base: PALETTE[type].side },  // -X Left
+            { idx: [4, 7, 6, 5], normal: [0, 0, 1], base: PALETTE[type].front },  // +Z Front
+            { idx: [0, 1, 2, 3], normal: [0, 0, -1], base: PALETTE[type].side }   // -Z Back
+          ];
+
+          quadDefs.forEach((q) => {
+            const pts = q.idx.map((i) => v[i]);
+            // Screen-space signed area (cross product) for backface culling
+            const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) -
+                          (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+            if (cross < 0) {
+              const avgDepth = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) / 4;
+              facesToDraw.push({
+                type,
+                pts,
+                avgDepth,
+                fill: computeFaceColor(q.base, q.normal),
+                stroke: PALETTE[type].stroke
+              });
+            }
+          });
+        });
+
+        // Painter's Algorithm: draw furthest faces first
+        facesToDraw.sort((a, b) => b.avgDepth - a.avgDepth);
+
+        facesToDraw.forEach((face) => {
+          const isDimmed = state.filter !== 'all' && state.filter !== face.type;
+          cubeCtx.save();
+          cubeCtx.globalAlpha = isDimmed ? 0.14 : 0.96;
+
+          cubeCtx.beginPath();
+          cubeCtx.moveTo(face.pts[0].x, face.pts[0].y);
+          cubeCtx.lineTo(face.pts[1].x, face.pts[1].y);
+          cubeCtx.lineTo(face.pts[2].x, face.pts[2].y);
+          cubeCtx.lineTo(face.pts[3].x, face.pts[3].y);
+          cubeCtx.closePath();
+
+          cubeCtx.fillStyle = face.fill;
+          cubeCtx.fill();
+
+          cubeCtx.lineWidth = isDimmed ? 0.5 : 1.15;
+          cubeCtx.strokeStyle = isDimmed ? 'rgba(148,163,184,0.2)' : 'rgba(15, 23, 42, 0.55)';
+          cubeCtx.stroke();
+          cubeCtx.restore();
+        });
+
+        // Draw floating 3D labels on representative pieces when visible
+        drawPieceLabels(boxes, cx, cy, baseScale);
+      }
+
+      function drawPieceLabels(boxes, cx, cy, scale) {
+        const labelTargets = [
+          { box: boxes[0], text: 'x³', type: 'core', minSize: 0.4 },
+          { box: boxes[2], text: 'x²h', type: 'slabs', minSize: 0.12 },
+          { box: boxes[4], text: 'xh²', type: 'bars', minSize: 0.14 },
+          { box: boxes[7], text: 'h³', type: 'corner', minSize: 0.15 }
+        ];
+
+        labelTargets.forEach(({ box, text, type, minSize }) => {
+          if (state.filter !== 'all' && state.filter !== type) return;
+          if (Math.min(box.dx, box.dy, box.dz) < minSize && type !== 'slabs') return;
+          if (type === 'slabs' && state.h < 0.08) return;
+
+          const mid = project3D(
+            box.x0 + box.dx / 2,
+            box.y0 + box.dy / 2,
+            box.z0 + box.dz / 2,
+            cx,
+            cy,
+            scale
+          );
+
+          cubeCtx.save();
+          cubeCtx.font = '700 11px "JetBrains Mono", monospace';
+          const textW = cubeCtx.measureText(text).width;
+          const padX = 6;
+          const boxW = textW + padX * 2;
+          const boxH = 18;
+
+          cubeCtx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          cubeCtx.beginPath();
+          cubeCtx.roundRect(mid.x - boxW / 2, mid.y - boxH / 2, boxW, boxH, 5);
+          cubeCtx.fill();
+
+          cubeCtx.strokeStyle = PALETTE[type].stroke;
+          cubeCtx.lineWidth = 1;
+          cubeCtx.stroke();
+
+          cubeCtx.fillStyle = '#ffffff';
+          cubeCtx.textAlign = 'center';
+          cubeCtx.textBaseline = 'middle';
+          cubeCtx.fillText(text, mid.x, mid.y + 0.5);
+          cubeCtx.restore();
+        });
+      }
+
+      // =========================================================================
+      // 2D INSET PLOT: h vs h² vs h³ (Inspired by the Reference Graph)
+      // =========================================================================
+      function renderDecayPlot() {
+        if (!state.showPlot) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = decayCanvas.width / dpr;
+        const h = decayCanvas.height / dpr;
+
+        decayCtx.clearRect(0, 0, w, h);
+
+        const padL = 24;
+        const padR = 10;
+        const padT = 10;
+        const padB = 18;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const maxH = 1.15;
+        const maxY = 1.25;
+
+        const toX = (val) => padL + (val / maxH) * plotW;
+        const toY = (val) => padT + plotH - (val / maxY) * plotH;
+
+        // Subtle graph-paper grid
+        decayCtx.strokeStyle = 'rgba(146, 64, 14, 0.14)';
+        decayCtx.lineWidth = 0.8;
+        for (let gx = 0; gx <= maxH; gx += 0.2) {
+          const px = toX(gx);
+          decayCtx.beginPath();
+          decayCtx.moveTo(px, padT);
+          decayCtx.lineTo(px, padT + plotH);
+          decayCtx.stroke();
+        }
+        for (let gy = 0; gy <= maxY; gy += 0.25) {
+          const py = toY(gy);
+          decayCtx.beginPath();
+          decayCtx.moveTo(padL, py);
+          decayCtx.lineTo(padL + plotW, py);
+          decayCtx.stroke();
+        }
+
+        // Axes
+        decayCtx.strokeStyle = '#78350f';
+        decayCtx.lineWidth = 1.2;
+        decayCtx.beginPath();
+        decayCtx.moveTo(padL, padT);
+        decayCtx.lineTo(padL, padT + plotH);
+        decayCtx.lineTo(padL + plotW, padT + plotH);
+        decayCtx.stroke();
+
+        // Axis tick labels
+        decayCtx.fillStyle = '#78350f';
+        decayCtx.font = '600 8.5px "JetBrains Mono", monospace';
+        decayCtx.textAlign = 'center';
+        decayCtx.fillText('0', padL, padT + plotH + 10);
+        decayCtx.fillText('0.5', toX(0.5), padT + plotH + 10);
+        decayCtx.fillText('1.0', toX(1.0), padT + plotH + 10);
+
+        decayCtx.textAlign = 'right';
+        decayCtx.textBaseline = 'middle';
+        decayCtx.fillText('1.0', padL - 3, toY(1.0));
+
+        // Plot helper for h^power
+        const drawCurve = (power, color) => {
+          decayCtx.strokeStyle = color;
+          decayCtx.lineWidth = 2;
+          decayCtx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const hv = (i / 60) * maxH;
+            const yv = Math.pow(hv, power);
+            const px = toX(hv);
+            const py = toY(yv);
+            if (i === 0) decayCtx.moveTo(px, py);
+            else decayCtx.lineTo(px, py);
+          }
+          decayCtx.stroke();
+        };
+
+        drawCurve(1, '#047857'); // h (Emerald)
+        drawCurve(2, '#d97706'); // h^2 (Amber)
+        drawCurve(3, '#e11d48'); // h^3 (Rose)
+
+        // Vertical marker line at current h
+        const curX = toX(state.h);
+        decayCtx.save();
+        decayCtx.strokeStyle = '#1e293b';
+        decayCtx.lineWidth = 1;
+        decayCtx.setLineDash([2, 2]);
+        decayCtx.beginPath();
+        decayCtx.moveTo(curX, padT);
+        decayCtx.lineTo(curX, padT + plotH);
+        decayCtx.stroke();
+        decayCtx.restore();
+
+        // Dots at (h, h), (h, h^2), (h, h^3)
+        const drawDot = (power, color) => {
+          const py = toY(Math.pow(state.h, power));
+          decayCtx.beginPath();
+          decayCtx.arc(curX, py, 3.2, 0, Math.PI * 2);
+          decayCtx.fillStyle = color;
+          decayCtx.fill();
+          decayCtx.lineWidth = 1;
+          decayCtx.strokeStyle = '#ffffff';
+          decayCtx.stroke();
+        };
+
+        drawDot(1, '#047857');
+        drawDot(2, '#d97706');
+        drawDot(3, '#e11d48');
+      }
+
+      // =========================================================================
+      // SYNCHRONIZE NUMERICAL READOUTS & UI
+      // =========================================================================
+      function updateAll() {
+        const x = state.x;
+        const h = state.h;
+
+        const coreV = x * x * x;
+        const slabsV = 3 * x * x * h;
+        const barsV = 3 * x * h * h;
+        const cornerV = h * h * h;
+        const deltaV = slabsV + barsV + cornerV;
+
+        const quotient = deltaV / h; // 3x^2 + 3xh + h^2
+        const exact = 3 * x * x;
+        const errorTerm = 3 * x * h + h * h;
+
+        // Sliders & badges
+        sliderX.value = x.toFixed(2);
+        sliderH.value = h.toFixed(2);
+        sliderExplode.value = Math.round(state.explode * 100);
+
+        valX.textContent = x.toFixed(2);
+        valH.textContent = h.toFixed(2);
+        valExplode.textContent = `${Math.round(state.explode * 100)}%`;
+        insetHBadge.textContent = `h=${h.toFixed(2)}`;
+
+        // Volume cards
+        volCore.textContent = coreV.toFixed(4);
+        volSlabs.textContent = slabsV.toFixed(4);
+        volBars.textContent = barsV.toFixed(4);
+        volCorner.textContent = cornerV.toFixed(5);
+
+        pctSlabs.textContent = `${((slabsV / deltaV) * 100).toFixed(1)}% of ΔV`;
+        pctBars.textContent = `${((barsV / deltaV) * 100).toFixed(1)}% of ΔV`;
+        pctCorner.textContent = `${((cornerV / deltaV) * 100).toFixed(1)}% of ΔV`;
+
+        // Quotient vs Exact Derivative
+        numQuotient.textContent = quotient.toFixed(4);
+        numError.textContent = `+${errorTerm.toFixed(4)}`;
+        numExact.textContent = exact.toFixed(4);
+
+        if (h <= 0.03) {
+          limitStatusBadge.textContent = 'Limit h → 0 Reached!';
+          limitStatusBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          limitStatusBadge.textContent = `Finite h = ${h.toFixed(2)}`;
+          limitStatusBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+
+        render3DScene();
+        renderDecayPlot();
+      }
+
+      // =========================================================================
+      // RESIZE HANDLING
+      // =========================================================================
+      function handleResize() {
+        const dpr = window.devicePixelRatio || 1;
+
+        const rect3d = canvasContainer.getBoundingClientRect();
+        cubeCanvas.width = rect3d.width * dpr;
+        cubeCanvas.height = rect3d.height * dpr;
+        cubeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const rect2d = decayCanvas.parentElement.getBoundingClientRect();
+        decayCanvas.width = rect2d.width * dpr;
+        decayCanvas.height = rect2d.height * dpr;
+        decayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        updateAll();
+      }
+
+      // =========================================================================
+      // USER INTERACTIONS (Orbit, Zoom, Sliders, Limit Animation)
+      // =========================================================================
+      sliderX.addEventListener('input', (e) => {
+        stopLimitAnimation();
+        state.x = parseFloat(e.target.value);
+        updateAll();
+      });
+
+      sliderH.addEventListener('input', (e) => {
+        stopLimitAnimation();
+        state.h = parseFloat(e.target.value);
+        updateAll();
+      });
+
+      sliderExplode.addEventListener('input', (e) => {
+        state.explode = parseFloat(e.target.value) / 100;
+        updateAll();
+      });
+
+      // Mouse & Touch 3D Orbit Controls
+      const getCoords = (e) => {
+        if (e.touches && e.touches.length > 0) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+      };
+
+      cubeCanvas.addEventListener('mousedown', (e) => {
+        state.isDragging = true;
+        state.lastPointer = getCoords(e);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        const pos = getCoords(e);
+        const dx = pos.x - state.lastPointer.x;
+        const dy = pos.y - state.lastPointer.y;
+        state.lastPointer = pos;
+
+        state.yaw += dx * 0.0085;
+        state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch + dy * 0.0085));
+        render3DScene();
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      cubeCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          state.isDragging = true;
+          state.lastPointer = getCoords(e);
+        }
+      }, { passive: true });
+
+      cubeCanvas.addEventListener('touchmove', (e) => {
+        if (!state.isDragging || e.touches.length !== 1) return;
+        e.preventDefault();
+        const pos = getCoords(e);
+        const dx = pos.x - state.lastPointer.x;
+        const dy = pos.y - state.lastPointer.y;
+        state.lastPointer = pos;
+
+        state.yaw += dx * 0.009;
+        state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch + dy * 0.009));
+        render3DScene();
+      }, { passive: false });
+
+      cubeCanvas.addEventListener('touchend', () => {
+        state.isDragging = false;
+      });
+
+      // Zoom via Mouse Wheel
+      cubeCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 0.93 : 1.07;
+        state.zoom = Math.max(0.55, Math.min(1.85, state.zoom * factor));
+        render3DScene();
+      }, { passive: false });
+
+      // Filter Pills
+      piecePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.filter = pill.dataset.filter;
+          piecePills.forEach((p) => {
+            if (p === pill) {
+              p.classList.add('ring-2', 'ring-white');
+            } else {
+              p.classList.remove('ring-2', 'ring-white');
+            }
+          });
+          render3DScene();
+        });
+      });
+
+      // Camera Presets
+      document.getElementById('view-iso').addEventListener('click', () => {
+        state.yaw = -0.68;
+        state.pitch = 0.48;
+        state.zoom = 1.0;
+        render3DScene();
+      });
+
+      document.getElementById('view-corner').addEventListener('click', () => {
+        state.yaw = -0.78;
+        state.pitch = 0.62;
+        state.zoom = 1.15;
+        render3DScene();
+      });
+
+      document.getElementById('view-top').addEventListener('click', () => {
+        state.yaw = -0.78;
+        state.pitch = 1.18;
+        state.zoom = 0.98;
+        render3DScene();
+      });
+
+      // Toggle Inset Plot
+      btnTogglePlot.addEventListener('click', () => {
+        state.showPlot = !state.showPlot;
+        insetPlotCard.style.display = state.showPlot ? 'block' : 'none';
+        btnTogglePlot.querySelector('span:last-child').textContent = state.showPlot ? 'hⁿ Plot: ON' : 'hⁿ Plot: OFF';
+        plotDot.className = state.showPlot ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-slate-300';
+        if (state.showPlot) handleResize();
+      });
+
+      // Explode / Assemble Toggle
+      btnExplodePreset.addEventListener('click', () => {
+        state.explode = state.explode > 0.15 ? 0.0 : 0.65;
+        updateAll();
+      });
+
+      // Smooth Limit h -> 0 Animation
+      function stopLimitAnimation() {
+        if (state.animating) {
+          state.animating = false;
+          cancelAnimationFrame(state.animId);
+          animateBtnText.textContent = 'Limit h → 0';
+        }
+      }
+
+      btnAnimateLimit.addEventListener('click', () => {
+        if (state.animating) {
+          stopLimitAnimation();
+          return;
+        }
+        if (state.h <= 0.03) {
+          state.h = 0.85;
+        }
+        state.animating = true;
+        animateBtnText.textContent = 'Pause';
+
+        const tick = () => {
+          if (!state.animating) return;
+          const target = 0.01;
+          const diff = state.h - target;
+          if (diff < 0.002) {
+            state.h = target;
+            updateAll();
+            stopLimitAnimation();
+            return;
+          }
+          state.h -= Math.max(0.0025, diff * 0.042);
+          updateAll();
+          state.animId = requestAnimationFrame(tick);
+        };
+        state.animId = requestAnimationFrame(tick);
+      });
+
+      // Reset Button
+      btnReset.addEventListener('click', () => {
+        stopLimitAnimation();
+        state.x = 1.60;
+        state.h = 0.45;
+        state.explode = 0.40;
+        state.filter = 'all';
+        state.yaw = -0.68;
+        state.pitch = 0.48;
+        state.zoom = 1.0;
+        piecePills.forEach((p) => p.classList.remove('ring-2', 'ring-white'));
+        updateAll();
+      });
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('load', handleResize);
+    })();
+  </script>
+</body>
+</html>```

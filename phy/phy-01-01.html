@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PHY-01-01: Projectile Motion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090a0d;
+      color: #e6e8ee;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .controls {
+      background: #13151b;
+      border-bottom: 1px solid #252934;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; }
+    .control-group label { color: #8b92a5; }
+    .control-group span { color: #e11d48; font-family: monospace; font-weight: bold; }
+    button {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #f43f5e; }
+    .readout {
+      margin-left: auto;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    canvas { flex: 1; width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <div class="control-group">
+      <label>Initial Speed v0: <span id="v-val">45</span> m/s</label>
+      <input type="range" id="v0" min="10" max="80" value="45" />
+    </div>
+    <div class="control-group">
+      <label>Launch Angle θ: <span id="a-val">45</span>°</label>
+      <input type="range" id="angle" min="5" max="85" value="45" />
+    </div>
+    <div class="control-group">
+      <label>Air Drag k: <span id="d-val">0.000</span></label>
+      <input type="range" id="drag" min="0" max="0.03" step="0.002" value="0" />
+    </div>
+    <button id="fire-btn">Launch Projectile</button>
+    <div class="readout" id="stats">Range: 0.0m | Max Height: 0.0m</div>
+  </div>
+  <canvas id="sim"></canvas>
+
+  <script>
+    const canvas = document.getElementById("sim");
+    const ctx = canvas.getContext("2d");
+    const v0Input = document.getElementById("v0");
+    const angleInput = document.getElementById("angle");
+    const dragInput = document.getElementById("drag");
+    const statsEl = document.getElementById("stats");
+
+    let trail = [];
+    let ball = null;
+    const g = 9.81;
+    const scale = 4.5;
+
+    function resize() {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    v0Input.oninput = () => (document.getElementById("v-val").textContent = v0Input.value);
+    angleInput.oninput = () => (document.getElementById("a-val").textContent = angleInput.value);
+    dragInput.oninput = () => (document.getElementById("d-val").textContent = Number(dragInput.value).toFixed(3));
+
+    function launch() {
+      const v0 = parseFloat(v0Input.value);
+      const rad = (parseFloat(angleInput.value) * Math.PI) / 180;
+      const k = parseFloat(dragInput.value);
+      ball = {
+        x: 0,
+        y: 0,
+        vx: v0 * Math.cos(rad),
+        vy: v0 * Math.sin(rad),
+        k,
+        maxH: 0
+      };
+      trail = [{ x: 0, y: 0 }];
+    }
+
+    document.getElementById("fire-btn").addEventListener("click", launch);
+
+    function step(dt) {
+      if (!ball) return;
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const ax = -ball.k * speed * ball.vx;
+      const ay = -g - ball.k * speed * ball.vy;
+
+      ball.vx += ax * dt;
+      ball.vy += ay * dt;
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+
+      if (ball.y > ball.maxH) ball.maxH = ball.y;
+      trail.push({ x: ball.x, y: ball.y });
+
+      if (ball.y <= 0 && ball.vy < 0) {
+        ball.y = 0;
+        statsEl.textContent = `Range: ${ball.x.toFixed(1)}m | Max Height: ${ball.maxH.toFixed(1)}m`;
+        ball = null;
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const originX = 50;
+      const groundY = canvas.height - 40;
+
+      ctx.strokeStyle = "#181b22";
+      ctx.lineWidth = 1;
+      for (let x = originX; x < canvas.width; x += 50) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, groundY); ctx.stroke();
+      }
+      for (let y = groundY; y > 0; y -= 50) {
+        ctx.beginPath(); ctx.moveTo(originX, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(canvas.width, groundY); ctx.stroke();
+
+      if (trail.length > 1) {
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        trail.forEach((pt, i) => {
+          const px = originX + pt.x * scale;
+          const py = groundY - pt.y * scale;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      if (ball) {
+        const px = originX + ball.x * scale;
+        const py = groundY - ball.y * scale;
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + ball.vx * 1.2, py - ball.vy * 1.2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      step(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    launch();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

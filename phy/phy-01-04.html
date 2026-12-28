@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platinum Resistance Thermometer — Interactive Physics Lab</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & DARK-MODE SCIENTIFIC DASHBOARD THEME
+           Zero external dependencies, standalone single-file CSS
+           ===================================================================== */
+        :root {
+            --bg-void: #070b12;
+            --bg-panel: rgba(15, 23, 42, 0.9);
+            --bg-card: rgba(9, 14, 26, 0.94);
+            --bg-elevated: #1e293b;
+            --border-subtle: rgba(51, 65, 85, 0.68);
+            --border-bright: rgba(100, 116, 139, 0.55);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-cyan: #38bdf8;
+            --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+            --accent-amber: #fb923c;
+            --accent-amber-soft: rgba(251, 146, 60, 0.14);
+            --accent-emerald: #34d399;
+            --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+            --accent-violet: #a78bfa;
+            --accent-rose: #fb7185;
+
+            --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 7px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =====================================================================
+           TOP NAVIGATION & STATUS HEADER
+           ===================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11, 17, 30, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .topbar-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--text-primary);
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--accent-cyan-soft);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid var(--border-bright);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #283548;
+            border-color: #94a3b8;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.75);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        /* =====================================================================
+           COLLAPSIBLE THEORY BANNER
+           ===================================================================== */
+        .guide-banner {
+            display: none;
+            background: rgba(15, 23, 42, 0.97);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .guide-banner.open {
+            display: block;
+        }
+
+        .guide-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .guide-inner strong {
+            color: var(--text-primary);
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px 20px;
+            flex: 1;
+        }
+
+        /* =====================================================================
+           MAIN WORKSPACE GRID
+           ===================================================================== */
+        .main-grid {
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 20px 28px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 1050px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .panel-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           CANVAS CONTAINERS
+           ===================================================================== */
+        .probe-frame {
+            position: relative;
+            width: 100%;
+            height: 365px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .micro-frame {
+            position: relative;
+            width: 100%;
+            height: 175px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .graph-frame {
+            position: relative;
+            width: 100%;
+            height: 255px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            margin: 8px 0 10px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* =====================================================================
+           CONTROLS & RANGE SLIDERS
+           ===================================================================== */
+        .controls-box {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .slider-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .dot-amber {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-amber);
+            box-shadow: 0 0 8px rgba(251, 146, 60, 0.65);
+        }
+
+        .dot-cyan {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+        }
+
+        .dot-violet {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-violet);
+            box-shadow: 0 0 8px rgba(167, 139, 250, 0.65);
+        }
+
+        .slider-value {
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 7px;
+            border-radius: var(--radius-pill);
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+
+        input[type="range"].temp-slider {
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 25%, #fb923c 65%, #ef4444 100%);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"].temp-slider::-webkit-slider-thumb {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 10px rgba(251, 146, 60, 0.65);
+        }
+
+        input[type="range"].alpha-slider::-webkit-slider-thumb {
+            border-color: var(--accent-violet);
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.65);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .preset-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .preset-btn {
+            padding: 8px 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .preset-btn.active {
+            border-color: var(--accent-cyan);
+            background: var(--accent-cyan-soft);
+            color: #bae6fd;
+        }
+
+        .preset-sub {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* =====================================================================
+           TELEMETRY METRICS GRID
+           ===================================================================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 560px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .metric-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .c-amber { color: var(--accent-amber); }
+        .c-cyan { color: var(--accent-cyan); }
+        .c-emerald { color: var(--accent-emerald); }
+        .c-violet { color: var(--accent-violet); }
+
+        /* =====================================================================
+           CALIBRATION & UNKNOWN TEMPERATURE CALCULATION BOX
+           ===================================================================== */
+        .cal-strip {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cal-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 540px) {
+            .cal-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cal-btn {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .cal-btn:hover {
+            background: #1e293b;
+            border-color: #64748b;
+        }
+
+        .cal-btn.recorded {
+            border-color: rgba(52, 211, 153, 0.5);
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--accent-emerald);
+        }
+
+        .interp-box {
+            background: rgba(9, 14, 26, 0.95);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .interp-formula {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .interp-result {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-violet);
+        }
+
+        .graph-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-swatch {
+            width: 10px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        /* =====================================================================
+           TOAST STATUS BANNER (NO alert() USED)
+           ===================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 50;
+            background: #1e293b;
+            color: var(--text-primary);
+            border: 1px solid #475569;
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.22s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 12h3l2-6 4 12 2-6h5"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Platinum Resistance Thermometer</h1>
+                    <p class="brand-subtitle">Thermometric Equation: <span class="mono">R<sub>θ</sub> = R₀(1 + α·Δθ)</span> • High Temperature Coefficient of Platinum</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="status-pill" title="Platinum is chosen as the thermometric element because of its relatively high, stable temperature coefficient of resistance.">
+                    <span class="status-dot"></span>
+                    <span class="mono">R<sub>θ</sub> = R₀(1 + α·Δθ)</span>
+                </div>
+                <button id="guideToggleBtn" class="btn btn-ghost" type="button">Theory Notes</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collapsible Theory Notes Banner -->
+    <section id="guideBanner" class="guide-banner" aria-label="Theory Notes">
+        <div class="guide-inner">
+            <div class="guide-grid">
+                <div>
+                    <strong>1. Why Platinum (Pt)?</strong> Platinum is used as the thermometric material because it has a relatively high and reproducible temperature coefficient of resistance (<span class="mono">α</span>), resists oxidation at high temperatures, and provides a well-defined resistance-temperature relation.
+                </div>
+                <div>
+                    <strong>2. Resistance Equation (<span class="mono">R<sub>θ</sub> = R₀(1 + α·Δθ)</span>):</strong> With <span class="mono">Δθ = θ − 0°C = θ</span>, resistance at temperature <span class="mono">θ</span> equals ice-point resistance <span class="mono">R₀</span> scaled by <span class="mono">(1 + αθ)</span>.
+                </div>
+                <div>
+                    <strong>3. Microscopic Origin &amp; Calibration:</strong> Higher temperature increases thermal vibration of Pt lattice ions, scattering conduction electrons more frequently and increasing <span class="mono">R<sub>θ</sub></span>. Record <span class="mono">R₀</span>, <span class="mono">R<sub>θ</sub></span>, and <span class="mono">R₁₀₀</span> to compute <span class="mono">θ = 100·(R<sub>θ</sub> − R₀)/(R₁₀₀ − R₀)</span>.
+                </div>
+            </div>
+            <button id="guideCloseBtn" class="btn btn-ghost" type="button">Close</button>
+        </div>
+    </section>
+
+    <!-- Main Two-Column Simulation Workspace -->
+    <main class="main-grid">
+        <!-- Left Column: Probe & Bath Visualization, Controls, and Microscopic Lattice Scattering -->
+        <section class="col-stack">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Probe &amp; Thermal Bath Apparatus</div>
+                        <div class="panel-subtitle">Ceramic/mica former with wound platinum coil, lead wires &amp; digital resistance meter</div>
+                    </div>
+                    <span id="headerEqBadge" class="mono panel-subtitle">Δθ = θ − 0°C</span>
+                </div>
+
+                <div class="probe-frame">
+                    <canvas id="probeCanvas"></canvas>
+                </div>
+
+                <!-- Parameter Controls & Quick Presets -->
+                <div class="controls-box">
+                    <!-- Temperature theta (°C) -->
+                    <div class="control-group">
+                        <div class="slider-top">
+                            <label for="tempSlider" class="slider-label">
+                                <span class="dot-amber"></span>
+                                Bath Temperature <span class="mono">(θ)</span>
+                            </label>
+                            <span id="tempValLabel" class="mono slider-value c-amber">25.0 °C (Δθ = +25.0 °C)</span>
+                        </div>
+                        <input id="tempSlider" class="temp-slider" type="range" min="-50" max="600" step="0.5" value="25">
+                    </div>
+
+                    <!-- Base Resistance R_0 at 0 °C (Ohms) -->
+                    <div class="control-group">
+                        <div class="slider-top">
+                            <label for="r0Slider" class="slider-label">
+                                <span class="dot-cyan"></span>
+                                Base Resistance at 0 °C <span class="mono">(R₀)</span>
+                            </label>
+                            <span id="r0ValLabel" class="mono slider-value c-cyan">100.00 Ω</span>
+                        </div>
+                        <input id="r0Slider" type="range" min="10" max="500" step="1" value="100">
+                    </div>
+
+                    <!-- Temperature Coefficient alpha (/°C) -->
+                    <div class="control-group">
+                        <div class="slider-top">
+                            <label for="alphaSlider" class="slider-label">
+                                <span class="dot-violet"></span>
+                                Temp. Coefficient of Resistance <span class="mono">(α)</span>
+                            </label>
+                            <span id="alphaValLabel" class="mono slider-value c-violet">0.00392 /°C</span>
+                        </div>
+                        <input id="alphaSlider" class="alpha-slider" type="range" min="0.0005" max="0.0080" step="0.00002" value="0.00392">
+                    </div>
+
+                    <!-- Quick Preset Buttons -->
+                    <div class="preset-row">
+                        <button id="presetIceBtn" class="preset-btn" type="button">
+                            <span>0 °C Ice Point</span>
+                            <span class="mono preset-sub">θ = 0.0 °C</span>
+                        </button>
+                        <button id="presetUnknownBtn" class="preset-btn active" type="button">
+                            <span>Unknown θ °C</span>
+                            <span id="unknownPresetSub" class="mono preset-sub">θ = 25.0 °C</span>
+                        </button>
+                        <button id="presetSteamBtn" class="preset-btn" type="button">
+                            <span>100 °C Steam Point</span>
+                            <span class="mono preset-sub">θ = 100.0 °C</span>
+                        </button>
+                        <button id="presetHighBtn" class="preset-btn" type="button">
+                            <span>High Temp</span>
+                            <span class="mono preset-sub">θ = 450.0 °C</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Microscopic Lattice Agitation & Electron Scattering View -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Microscopic View: Platinum Lattice &amp; Electron Scattering</div>
+                        <div class="panel-subtitle">Higher temperature increases Pt ion vibration amplitude and electron collision rate</div>
+                    </div>
+                    <span id="scatterRateBadge" class="mono panel-subtitle c-amber">Scattering: Moderate</span>
+                </div>
+
+                <div class="micro-frame">
+                    <canvas id="microCanvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Telemetry, Live R vs. θ Graph, and Calibration Calculation -->
+        <section class="col-stack">
+            <!-- Live Telemetry Readouts -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Live Resistance &amp; Thermometer Telemetry</div>
+                    <span class="mono panel-subtitle">R<sub>θ</sub> = R₀(1 + α·Δθ)</span>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Temperature (θ)</div>
+                        <div id="mTempC" class="mono metric-value c-amber">25.0 °C</div>
+                        <div id="mDeltaTheta" class="mono metric-sub">Δθ = +25.0 °C</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Coil Resistance (R<sub>θ</sub>)</div>
+                        <div id="mRTheta" class="mono metric-value c-emerald">109.80 Ω</div>
+                        <div id="mRDelta" class="mono metric-sub">ΔR = +9.80 Ω</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Ice-Point R₀ (0 °C)</div>
+                        <div id="mR0" class="mono metric-value c-cyan">100.00 Ω</div>
+                        <div class="mono metric-sub">Intercept at θ = 0 °C</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Steam-Point R₁₀₀ (100 °C)</div>
+                        <div id="mR100" class="mono metric-value c-violet">139.20 Ω</div>
+                        <div class="mono metric-sub">R₀(1 + 100α)</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Coefficient (α)</div>
+                        <div id="mAlpha" class="mono metric-value c-violet">0.00392 /°C</div>
+                        <div id="mSlope" class="mono metric-sub">Slope = 0.3920 Ω/°C</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Fractional Change</div>
+                        <div id="mFracChange" class="mono metric-value c-amber">+9.80%</div>
+                        <div class="mono metric-sub">(R<sub>θ</sub> − R₀) / R₀</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Resistance vs. Temperature (R vs. θ) Plot -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Resistance vs. Temperature (<span class="mono">R</span> vs. <span class="mono">θ</span>)</div>
+                        <div class="panel-subtitle">Linear characteristic with <span class="mono">R₀</span> intercept and recorded calibration points</div>
+                    </div>
+                    <button id="clearPtsBtn" class="btn btn-ghost" type="button" style="padding: 5px 10px; font-size: 11px;">
+                        Clear Points
+                    </button>
+                </div>
+
+                <div class="graph-frame">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+
+                <div class="graph-footer">
+                    <div class="legend-row">
+                        <span class="legend-item">
+                            <span class="legend-swatch" style="background: #38bdf8;"></span>
+                            <span><span class="mono">R<sub>θ</sub> = R₀(1 + α·Δθ)</span></span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-swatch" style="background: #34d399;"></span>
+                            <span>Recorded Points</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-swatch" style="background: #fb923c;"></span>
+                            <span>Current (θ, R<sub>θ</sub>)</span>
+                        </span>
+                    </div>
+                    <span id="r0InterceptTag" class="mono" style="color: var(--text-muted);">R₀ = 100.00 Ω</span>
+                </div>
+
+                <!-- Calibration Point Recording & Unknown Temperature Formula -->
+                <div class="cal-strip">
+                    <div class="cal-buttons">
+                        <button id="recR0Btn" class="cal-btn recorded" type="button">
+                            <div>Record R₀ (0 °C)</div>
+                            <div id="recR0Label" class="mono" style="font-size: 10.5px; opacity: 0.9;">100.00 Ω</div>
+                        </button>
+                        <button id="recRThetaBtn" class="cal-btn recorded" type="button">
+                            <div>Record R<sub>θ</sub> (Unknown θ)</div>
+                            <div id="recRThetaLabel" class="mono" style="font-size: 10.5px; opacity: 0.9;">109.80 Ω @ 25.0°C</div>
+                        </button>
+                        <button id="recR100Btn" class="cal-btn recorded" type="button">
+                            <div>Record R₁₀₀ (100 °C)</div>
+                            <div id="recR100Label" class="mono" style="font-size: 10.5px; opacity: 0.9;">139.20 Ω</div>
+                        </button>
+                    </div>
+
+                    <div class="interp-box">
+                        <div class="interp-formula mono">
+                            θ = 100 · (R<sub>θ</sub> − R₀) / (R₁₀₀ − R₀)
+                        </div>
+                        <div id="calcTempResult" class="interp-result mono">
+                            θ_calc = 25.00 °C
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification (Replaces alert()) -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * PLATINUM RESISTANCE THERMOMETER SIMULATION
+         * Standalone Physics Engine + Probe/Bath Canvas + Lattice Scattering
+         * + R vs. Theta Characteristic Plot & Calibration Calculator
+         * =====================================================================
+         *
+         * Governing Equation:
+         *   R_theta = R_0 * (1 + alpha * delta_theta)
+         * where:
+         *   - R_0 is the resistance at 0 °C ice point (Ohms)
+         *   - alpha is the temperature coefficient of resistance (/°C)
+         *   - delta_theta = theta - 0 °C = theta (°C)
+         *   - Unknown temperature via resistance interpolation:
+         *       theta = 100 * (R_theta - R_0) / (R_100 - R_0)
+         */
+
+        const state = {
+            thetaC: 25.0,          // Current bath temperature theta in °C (-50 to +600)
+            unknownThetaC: 25.0,   // Stored unknown/test temperature for preset & R_theta point
+            r0: 100.0,           // Base resistance at 0 °C in Ohms
+            alpha: 0.00392,      // Temperature coefficient of resistance in /°C (pure Pt ~ 0.00392 /°C)
+
+            // Calibration records for calculating unknown temperature theta
+            cal: {
+                r0: { tempC: 0.0, resistance: 100.0, recorded: true },
+                rTheta: { tempC: 25.0, resistance: 109.8, recorded: true },
+                r100: { tempC: 100.0, resistance: 139.2, recorded: true }
+            },
+
+            // Additional user-plotted markers when recording points
+            customPoints: [],
+
+            // Microscopic Pt lattice ions & conduction electrons
+            latticeIons: [],
+            electrons: [],
+            animTime: 0
+        };
+
+        // DOM References
+        const probeCanvas = document.getElementById('probeCanvas');
+        const probeCtx = probeCanvas.getContext('2d');
+        const microCanvas = document.getElementById('microCanvas');
+        const microCtx = microCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        const tempSlider = document.getElementById('tempSlider');
+        const r0Slider = document.getElementById('r0Slider');
+        const alphaSlider = document.getElementById('alphaSlider');
+
+        const tempValLabel = document.getElementById('tempValLabel');
+        const r0ValLabel = document.getElementById('r0ValLabel');
+        const alphaValLabel = document.getElementById('alphaValLabel');
+        const unknownPresetSub = document.getElementById('unknownPresetSub');
+
+        const presetIceBtn = document.getElementById('presetIceBtn');
+        const presetUnknownBtn = document.getElementById('presetUnknownBtn');
+        const presetSteamBtn = document.getElementById('presetSteamBtn');
+        const presetHighBtn = document.getElementById('presetHighBtn');
+
+        const mTempC = document.getElementById('mTempC');
+        const mDeltaTheta = document.getElementById('mDeltaTheta');
+        const mRTheta = document.getElementById('mRTheta');
+        const mRDelta = document.getElementById('mRDelta');
+        const mR0 = document.getElementById('mR0');
+        const mR100 = document.getElementById('mR100');
+        const mAlpha = document.getElementById('mAlpha');
+        const mSlope = document.getElementById('mSlope');
+        const mFracChange = document.getElementById('mFracChange');
+        const scatterRateBadge = document.getElementById('scatterRateBadge');
+        const r0InterceptTag = document.getElementById('r0InterceptTag');
+
+        const recR0Btn = document.getElementById('recR0Btn');
+        const recRThetaBtn = document.getElementById('recRThetaBtn');
+        const recR100Btn = document.getElementById('recR100Btn');
+        const recR0Label = document.getElementById('recR0Label');
+        const recRThetaLabel = document.getElementById('recRThetaLabel');
+        const recR100Label = document.getElementById('recR100Label');
+        const calcTempResult = document.getElementById('calcTempResult');
+        const clearPtsBtn = document.getElementById('clearPtsBtn');
+
+        const guideToggleBtn = document.getElementById('guideToggleBtn');
+        const guideCloseBtn = document.getElementById('guideCloseBtn');
+        const guideBanner = document.getElementById('guideBanner');
+
+        const toastEl = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        let toastTimer = null;
+
+        /**
+         * Display a temporary toast notification without using alert()
+         */
+        function showToast(msg) {
+            toastText.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2500);
+        }
+
+        /**
+         * Compute resistance and related parameters at temperature thetaC
+         */
+        function computeResistance(thetaC = state.thetaC, r0 = state.r0, alpha = state.alpha) {
+            const deltaTheta = thetaC; // Relative to 0 °C reference
+            const rTheta = r0 * (1.0 + alpha * deltaTheta);
+            const deltaR = rTheta - r0;
+            const r100 = r0 * (1.0 + alpha * 100.0);
+            const slope = r0 * alpha; // dR / dtheta (Ohms / °C)
+            const fracChange = r0 > 0 ? (deltaR / r0) * 100.0 : 0;
+            return {
+                thetaC,
+                deltaTheta,
+                rTheta,
+                deltaR,
+                r100,
+                slope,
+                fracChange
+            };
+        }
+
+        /**
+         * Initialize microscopic platinum lattice ions and conduction electrons
+         */
+        function initMicroModel() {
+            state.latticeIons = [];
+            const cols = 8;
+            const rows = 3;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    state.latticeIons.push({
+                        nx: (c + 0.5) / cols,
+                        ny: (r + 0.5) / rows,
+                        phaseX: Math.random() * Math.PI * 2,
+                        phaseY: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            state.electrons = [];
+            const eCount = 16;
+            for (let i = 0; i < eCount; i++) {
+                state.electrons.push({
+                    x: Math.random(),
+                    y: 0.15 + Math.random() * 0.7,
+                    vx: (Math.random() > 0.35 ? 1 : -1) * (0.4 + Math.random() * 0.4),
+                    vy: (Math.random() - 0.5) * 0.45,
+                    scatterFlash: 0
+                });
+            }
+        }
+
+        /**
+         * Synchronize all DOM telemetry, labels, presets, and calibration calculations
+         */
+        function syncUI() {
+            const data = computeResistance(state.thetaC, state.r0, state.alpha);
+
+            tempSlider.value = state.thetaC.toFixed(1);
+            r0Slider.value = state.r0.toFixed(0);
+            alphaSlider.value = state.alpha.toFixed(5);
+
+            const signDelta = data.deltaTheta >= 0 ? '+' : '';
+            tempValLabel.textContent = `${data.thetaC.toFixed(1)} °C (Δθ = ${signDelta}${data.deltaTheta.toFixed(1)} °C)`;
+            r0ValLabel.textContent = `${state.r0.toFixed(2)} Ω`;
+            alphaValLabel.textContent = `${state.alpha.toFixed(5)} /°C`;
+            unknownPresetSub.textContent = `θ = ${state.unknownThetaC.toFixed(1)} °C`;
+
+            mTempC.textContent = `${data.thetaC.toFixed(1)} °C`;
+            mDeltaTheta.textContent = `Δθ = ${signDelta}${data.deltaTheta.toFixed(1)} °C`;
+
+            mRTheta.textContent = `${data.rTheta.toFixed(2)} Ω`;
+            const signR = data.deltaR >= 0 ? '+' : '';
+            mRDelta.textContent = `ΔR = ${signR}${data.deltaR.toFixed(2)} Ω`;
+
+            mR0.textContent = `${state.r0.toFixed(2)} Ω`;
+            mR100.textContent = `${data.r100.toFixed(2)} Ω`;
+            mAlpha.textContent = `${state.alpha.toFixed(5)} /°C`;
+            mSlope.textContent = `${data.slope.toFixed(4)} Ω/°C`;
+
+            const signFrac = data.fracChange >= 0 ? '+' : '';
+            mFracChange.textContent = `${signFrac}${data.fracChange.toFixed(2)}%`;
+            r0InterceptTag.textContent = `R₀ = ${state.r0.toFixed(2)} Ω`;
+
+            // Scattering qualitative badge
+            const normT = Math.max(0, Math.min(1, (state.thetaC + 50) / 650));
+            if (normT < 0.2) {
+                scatterRateBadge.textContent = 'Scattering: Low (Cool Lattice)';
+                scatterRateBadge.className = 'mono panel-subtitle c-cyan';
+            } else if (normT < 0.65) {
+                scatterRateBadge.textContent = 'Scattering: Moderate';
+                scatterRateBadge.className = 'mono panel-subtitle c-amber';
+            } else {
+                scatterRateBadge.textContent = 'Scattering: High (Intense Agitation)';
+                scatterRateBadge.className = 'mono panel-subtitle';
+                scatterRateBadge.style.color = '#fb7185';
+            }
+
+            // Preset active states
+            presetIceBtn.classList.toggle('active', Math.abs(state.thetaC - 0) < 0.2);
+            presetSteamBtn.classList.toggle('active', Math.abs(state.thetaC - 100) < 0.2);
+            presetHighBtn.classList.toggle('active', Math.abs(state.thetaC - 450) < 0.2);
+            presetUnknownBtn.classList.toggle(
+                'active',
+                Math.abs(state.thetaC - state.unknownThetaC) < 0.2 &&
+                Math.abs(state.thetaC - 0) >= 0.2 &&
+                Math.abs(state.thetaC - 100) >= 0.2 &&
+                Math.abs(state.thetaC - 450) >= 0.2
+            );
+
+            // Calibration point badges
+            recR0Btn.classList.toggle('recorded', state.cal.r0.recorded);
+            recR0Label.textContent = state.cal.r0.recorded
+                ? `${state.cal.r0.resistance.toFixed(2)} Ω`
+                : 'Not recorded';
+
+            recRThetaBtn.classList.toggle('recorded', state.cal.rTheta.recorded);
+            recRThetaLabel.textContent = state.cal.rTheta.recorded
+                ? `${state.cal.rTheta.resistance.toFixed(2)} Ω @ ${state.cal.rTheta.tempC.toFixed(1)}°C`
+                : 'Not recorded';
+
+            recR100Btn.classList.toggle('recorded', state.cal.r100.recorded);
+            recR100Label.textContent = state.cal.r100.recorded
+                ? `${state.cal.r100.resistance.toFixed(2)} Ω`
+                : 'Not recorded';
+
+            // Unknown temperature calculation: theta = 100 * (R_theta - R_0) / (R_100 - R_0)
+            if (state.cal.r0.recorded && state.cal.r100.recorded && state.cal.rTheta.recorded) {
+                const denom = state.cal.r100.resistance - state.cal.r0.resistance;
+                if (Math.abs(denom) > 1e-6) {
+                    const thetaCalc = 100.0 * (state.cal.rTheta.resistance - state.cal.r0.resistance) / denom;
+                    calcTempResult.textContent = `θ_calc = ${thetaCalc.toFixed(2)} °C`;
+                } else {
+                    calcTempResult.textContent = 'θ_calc = Undefined (R₁₀₀ = R₀)';
+                }
+            } else {
+                calcTempResult.textContent = 'Record R₀, Rθ & R₁₀₀ to calculate θ';
+            }
+        }
+
+        /**
+         * Resize all three canvases to match container dimensions and HiDPI DPR
+         */
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const pRect = probeCanvas.parentElement.getBoundingClientRect();
+            probeCanvas.width = Math.max(1, Math.floor(pRect.width * dpr));
+            probeCanvas.height = Math.max(1, Math.floor(pRect.height * dpr));
+            probeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const mRect = microCanvas.parentElement.getBoundingClientRect();
+            microCanvas.width = Math.max(1, Math.floor(mRect.width * dpr));
+            microCanvas.height = Math.max(1, Math.floor(mRect.height * dpr));
+            microCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const gRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = Math.max(1, Math.floor(gRect.width * dpr));
+            graphCanvas.height = Math.max(1, Math.floor(gRect.height * dpr));
+            graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * Thermal color ramp across -50 °C (cool cyan) -> +25 °C (teal) -> +600 °C (bright amber/red)
+         */
+        function getHeatColor(thetaC, alpha = 1) {
+            const t = Math.max(0, Math.min(1, (thetaC + 50) / 650));
+            const r = Math.round(30 + t * 225);
+            const g = Math.round(185 - Math.abs(t - 0.25) * 120);
+            const b = Math.round(248 - t * 210);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        /**
+         * Draw the Platinum Resistance Thermometer Probe, Thermal Bath & Digital Readout Unit
+         */
+        function drawProbeApparatus(dt) {
+            const W = probeCanvas.clientWidth;
+            const H = probeCanvas.clientHeight;
+            probeCtx.clearRect(0, 0, W, H);
+
+            const data = computeResistance(state.thetaC, state.r0, state.alpha);
+            state.animTime += dt;
+
+            // Subtle lab grid
+            probeCtx.strokeStyle = 'rgba(30, 41, 59, 0.42)';
+            probeCtx.lineWidth = 1;
+            for (let x = 0; x < W; x += 24) {
+                probeCtx.beginPath();
+                probeCtx.moveTo(x, 0);
+                probeCtx.lineTo(x, H);
+                probeCtx.stroke();
+            }
+            for (let y = 0; y < H; y += 24) {
+                probeCtx.beginPath();
+                probeCtx.moveTo(0, y);
+                probeCtx.lineTo(W, y);
+                probeCtx.stroke();
+            }
+
+            const s = Math.min(W / 640, H / 365);
+
+            // Left Side: Controllable Thermal Bath with Submerged Pt Probe
+            const bathW = Math.min(270 * s, W * 0.47);
+            const bathH = 195 * s;
+            const bathX = Math.max(16 * s, W * 0.05);
+            const bathY = H * 0.34;
+            const bathCenterX = bathX + bathW / 2;
+
+            // Bath medium fill
+            const bathGrad = probeCtx.createLinearGradient(0, bathY + 25 * s, 0, bathY + bathH);
+            bathGrad.addColorStop(0, getHeatColor(state.thetaC, 0.20));
+            bathGrad.addColorStop(1, getHeatColor(state.thetaC, 0.36));
+
+            probeCtx.fillStyle = bathGrad;
+            probeCtx.beginPath();
+            probeCtx.roundRect(bathX + 2, bathY + 25 * s, bathW - 4, bathH - 27 * s, [0, 0, 12 * s, 12 * s]);
+            probeCtx.fill();
+
+            // Bath beaker walls
+            probeCtx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+            probeCtx.lineWidth = 2 * s;
+            probeCtx.beginPath();
+            probeCtx.moveTo(bathX, bathY);
+            probeCtx.lineTo(bathX, bathY + bathH - 12 * s);
+            probeCtx.quadraticCurveTo(bathX, bathY + bathH, bathX + 12 * s, bathY + bathH);
+            probeCtx.lineTo(bathX + bathW - 12 * s, bathY + bathH);
+            probeCtx.quadraticCurveTo(bathX + bathW, bathY + bathH, bathX + bathW, bathY + bathH - 12 * s);
+            probeCtx.lineTo(bathX + bathW, bathY);
+            probeCtx.stroke();
+
+            // Bath label & heat source indicator below bath
+            probeCtx.fillStyle = '#cbd5e1';
+            probeCtx.font = `600 ${11 * s}px Inter, sans-serif`;
+            probeCtx.textAlign = 'center';
+            probeCtx.fillText('Thermal Bath / Furnace', bathCenterX, bathY + bathH + 15 * s);
+
+            if (state.thetaC > 15) {
+                const heatStrength = Math.min(1, (state.thetaC - 15) / 585);
+                const flameH = (9 + heatStrength * 14) * s;
+                const flicker = Math.sin(state.animTime * 11) * 1.8 * s * heatStrength;
+                probeCtx.fillStyle = getHeatColor(state.thetaC, 0.88);
+                probeCtx.beginPath();
+                probeCtx.moveTo(bathCenterX - 9 * s, bathY + bathH + 34 * s);
+                probeCtx.quadraticCurveTo(bathCenterX - 10 * s, bathY + bathH + 24 * s, bathCenterX + flicker, bathY + bathH + 34 * s - flameH);
+                probeCtx.quadraticCurveTo(bathCenterX + 10 * s, bathY + bathH + 24 * s, bathCenterX + 9 * s, bathY + bathH + 34 * s);
+                probeCtx.closePath();
+                probeCtx.fill();
+            } else {
+                probeCtx.fillStyle = '#7dd3fc';
+                probeCtx.font = `600 ${10 * s}px "JetBrains Mono", monospace`;
+                probeCtx.fillText('LOW / ICE BATH', bathCenterX, bathY + bathH + 31 * s);
+            }
+
+            // Probe Head & Ceramic/Mica Former with Wound Platinum Coil
+            const probeX = bathCenterX;
+            const headTopY = 24 * s;
+            const sheathTopY = headTopY + 34 * s;
+            const coilTopY = bathY + 52 * s;
+            const coilBottomY = bathY + bathH - 26 * s;
+
+            // Protective outer sheath & ceramic/mica former inside the bath
+            probeCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            probeCtx.strokeStyle = 'rgba(203, 213, 225, 0.75)';
+            probeCtx.lineWidth = 1.8 * s;
+            probeCtx.beginPath();
+            probeCtx.roundRect(probeX - 16 * s, sheathTopY, 32 * s, coilBottomY + 14 * s - sheathTopY, 6 * s);
+            probeCtx.fill();
+            probeCtx.stroke();
+
+            // Insulating ceramic/mica core inside sensing tip
+            probeCtx.fillStyle = '#334155';
+            probeCtx.fillRect(probeX - 7 * s, coilTopY - 6 * s, 14 * s, coilBottomY - coilTopY + 12 * s);
+
+            // Wound Platinum (Pt) Coil turns around ceramic former
+            const turns = 9;
+            const turnSpacing = (coilBottomY - coilTopY) / turns;
+            probeCtx.strokeStyle = getHeatColor(state.thetaC, 1);
+            probeCtx.lineWidth = 2.4 * s;
+            for (let i = 0; i < turns; i++) {
+                const wy = coilTopY + i * turnSpacing;
+                probeCtx.beginPath();
+                probeCtx.moveTo(probeX - 11 * s, wy);
+                probeCtx.lineTo(probeX + 11 * s, wy + turnSpacing * 0.45);
+                probeCtx.stroke();
+            }
+
+            // Probe terminal head
+            probeCtx.fillStyle = '#1e293b';
+            probeCtx.strokeStyle = '#94a3b8';
+            probeCtx.lineWidth = 1.8 * s;
+            probeCtx.beginPath();
+            probeCtx.roundRect(probeX - 24 * s, headTopY, 48 * s, 34 * s, 6 * s);
+            probeCtx.fill();
+            probeCtx.stroke();
+
+            probeCtx.fillStyle = '#e2e8f0';
+            probeCtx.font = `700 ${10 * s}px "JetBrains Mono", monospace`;
+            probeCtx.textAlign = 'center';
+            probeCtx.fillText('Pt PROBE', probeX, headTopY + 20 * s);
+
+            // Lead wires connecting probe head to Digital Resistance/Temperature Readout Unit
+            const meterX = Math.max(bathX + bathW + 32 * s, W * 0.56);
+            const meterW = Math.min(235 * s, W - meterX - 16 * s);
+            const meterY = H * 0.22;
+            const meterH = 185 * s;
+
+            if (meterW > 90 * s) {
+                // Lead wire 1 (cyan) & Lead wire 2 (violet)
+                probeCtx.strokeStyle = '#38bdf8';
+                probeCtx.lineWidth = 2.2 * s;
+                probeCtx.beginPath();
+                probeCtx.moveTo(probeX + 24 * s, headTopY + 11 * s);
+                probeCtx.bezierCurveTo(
+                    (probeX + meterX) * 0.5, headTopY + 11 * s,
+                    (probeX + meterX) * 0.5, meterY + 34 * s,
+                    meterX, meterY + 34 * s
+                );
+                probeCtx.stroke();
+
+                probeCtx.strokeStyle = '#a78bfa';
+                probeCtx.beginPath();
+                probeCtx.moveTo(probeX + 24 * s, headTopY + 23 * s);
+                probeCtx.bezierCurveTo(
+                    (probeX + meterX) * 0.5, headTopY + 23 * s,
+                    (probeX + meterX) * 0.5, meterY + 52 * s,
+                    meterX, meterY + 52 * s
+                );
+                probeCtx.stroke();
+
+                // Digital Readout Unit housing
+                probeCtx.fillStyle = '#0f172a';
+                probeCtx.strokeStyle = '#64748b';
+                probeCtx.lineWidth = 2 * s;
+                probeCtx.beginPath();
+                probeCtx.roundRect(meterX, meterY, meterW, meterH, 12 * s);
+                probeCtx.fill();
+                probeCtx.stroke();
+
+                // LCD Screen
+                const scrPad = 14 * s;
+                const scrX = meterX + scrPad;
+                const scrY = meterY + scrPad;
+                const scrW = meterW - scrPad * 2;
+                const scrH = 98 * s;
+
+                probeCtx.fillStyle = '#06131f';
+                probeCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                probeCtx.lineWidth = 1.4 * s;
+                probeCtx.beginPath();
+                probeCtx.roundRect(scrX, scrY, scrW, scrH, 7 * s);
+                probeCtx.fill();
+                probeCtx.stroke();
+
+                probeCtx.fillStyle = '#94a3b8';
+                probeCtx.font = `600 ${9.5 * s}px "JetBrains Mono", monospace`;
+                probeCtx.textAlign = 'left';
+                probeCtx.fillText('DIGITAL OHMMETER / RTD', scrX + 9 * s, scrY + 16 * s);
+
+                // Primary Resistance Reading R_theta
+                probeCtx.fillStyle = '#34d399';
+                probeCtx.font = `700 ${19 * s}px "JetBrains Mono", monospace`;
+                probeCtx.fillText(`${data.rTheta.toFixed(2)} Ω`, scrX + 9 * s, scrY + 46 * s);
+
+                // Secondary Temperature Reading
+                probeCtx.fillStyle = '#fb923c';
+                probeCtx.font = `700 ${14 * s}px "JetBrains Mono", monospace`;
+                probeCtx.fillText(`θ = ${data.thetaC.toFixed(1)} °C`, scrX + 9 * s, scrY + 72 * s);
+
+                probeCtx.fillStyle = '#64748b';
+                probeCtx.font = `600 ${9.5 * s}px "JetBrains Mono", monospace`;
+                probeCtx.fillText(`R₀=${state.r0.toFixed(0)}Ω  α=${state.alpha.toFixed(4)}`, scrX + 9 * s, scrY + 90 * s);
+
+                // Equation caption inside meter lower section
+                probeCtx.fillStyle = '#cbd5e1';
+                probeCtx.font = `600 ${11 * s}px "JetBrains Mono", monospace`;
+                probeCtx.textAlign = 'center';
+                probeCtx.fillText('R_θ = R₀(1 + α·Δθ)', meterX + meterW / 2, meterY + scrH + 34 * s);
+
+                probeCtx.fillStyle = '#94a3b8';
+                probeCtx.font = `500 ${10 * s}px Inter, sans-serif`;
+                probeCtx.fillText('Platinum Coil • Lead Wires', meterX + meterW / 2, meterY + scrH + 54 * s);
+            }
+
+            // Label pointing to wound Pt coil inside bath
+            probeCtx.fillStyle = '#e2e8f0';
+            probeCtx.font = `600 ${10 * s}px "JetBrains Mono", monospace`;
+            probeCtx.textAlign = 'left';
+            const coilLabelY = (coilTopY + coilBottomY) * 0.5;
+            probeCtx.fillText('Pt Coil', probeX + 20 * s, coilLabelY);
+        }
+
+        /**
+         * Draw Microscopic Lattice Agitation & Conduction Electron Scattering
+         */
+        function drawMicroLattice(dt) {
+            const W = microCanvas.clientWidth;
+            const H = microCanvas.clientHeight;
+            microCtx.clearRect(0, 0, W, H);
+
+            // Temperature normalized [0..1] across -50 °C .. +600 °C
+            const heatNorm = Math.max(0, Math.min(1, (state.thetaC + 50) / 650));
+            const vibAmp = (1.5 + heatNorm * 9.5);       // Lattice ion oscillation amplitude (px)
+            const vibFreq = 4.0 + heatNorm * 14.0;       // Lattice vibration frequency
+            const electronSpeed = 55 + heatNorm * 135; // Electron drift/thermal speed (px/s)
+            const scatterProb = 0.015 + heatNorm * 0.14;
+
+            const padX = 18;
+            const padY = 14;
+            const boxW = Math.max(40, W - padX * 2);
+            const boxH = Math.max(40, H - padY * 2);
+
+            // Wire segment container
+            microCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            microCtx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+            microCtx.lineWidth = 1.5;
+            microCtx.beginPath();
+            microCtx.roundRect(padX, padY, boxW, boxH, 10);
+            microCtx.fill();
+            microCtx.stroke();
+
+            // Compute current positions of vibrating Platinum lattice ions
+            const ionPositions = state.latticeIons.map((ion) => {
+                ion.phaseX += vibFreq * dt;
+                ion.phaseY += vibFreq * 1.17 * dt;
+                const ix = padX + ion.nx * boxW + Math.sin(ion.phaseX) * vibAmp;
+                const iy = padY + ion.ny * boxH + Math.cos(ion.phaseY) * vibAmp;
+                return { x: ix, y: iy };
+            });
+
+            // Draw Platinum lattice ions
+            for (const pos of ionPositions) {
+                microCtx.fillStyle = getHeatColor(state.thetaC, 0.35);
+                microCtx.beginPath();
+                microCtx.arc(pos.x, pos.y, 12, 0, Math.PI * 2);
+                microCtx.fill();
+
+                microCtx.fillStyle = getHeatColor(state.thetaC, 0.92);
+                microCtx.beginPath();
+                microCtx.arc(pos.x, pos.y, 6.5, 0, Math.PI * 2);
+                microCtx.fill();
+            }
+
+            // Update and draw conduction electrons scattering off vibrating ions
+            for (const e of state.electrons) {
+                let px = padX + e.x * boxW;
+                let py = padY + e.y * boxH;
+
+                px += e.vx * electronSpeed * dt;
+                py += e.vy * electronSpeed * dt;
+
+                // Check proximity to lattice ions for scattering deflection
+                for (const ion of ionPositions) {
+                    const dx = px - ion.x;
+                    const dy = py - ion.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 13 && Math.random() < scatterProb * 5) {
+                        const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.4;
+                        const mag = Math.hypot(e.vx, e.vy) || 1;
+                        e.vx = Math.cos(angle) * mag;
+                        e.vy = Math.sin(angle) * mag;
+                        e.scatterFlash = 1.0;
+                        px = ion.x + Math.cos(angle) * 13.5;
+                        py = ion.y + Math.sin(angle) * 13.5;
+                        break;
+                    }
+                }
+
+                // Bounce inside wire segment boundaries
+                if (px < padX + 5) { px = padX + 5; e.vx = Math.abs(e.vx); }
+                if (px > padX + boxW - 5) { px = padX + boxW - 5; e.vx = -Math.abs(e.vx); }
+                if (py < padY + 5) { py = padY + 5; e.vy = Math.abs(e.vy); }
+                if (py > padY + boxH - 5) { py = padY + boxH - 5; e.vy = -Math.abs(e.vy); }
+
+                e.x = (px - padX) / boxW;
+                e.y = (py - padY) / boxH;
+                e.scatterFlash = Math.max(0, e.scatterFlash - dt * 4);
+
+                // Electron dot (flashes bright amber/white upon scattering event)
+                microCtx.fillStyle = e.scatterFlash > 0.2 ? '#fef08a' : '#38bdf8';
+                microCtx.beginPath();
+                microCtx.arc(px, py, e.scatterFlash > 0.2 ? 4.2 : 3.2, 0, Math.PI * 2);
+                microCtx.fill();
+            }
+
+            // Corner legend inside microscopic box
+            microCtx.fillStyle = '#cbd5e1';
+            microCtx.font = '600 10px "JetBrains Mono", monospace';
+            microCtx.textAlign = 'left';
+            microCtx.fillText('Pt Lattice Ions (Vibrating)', padX + 8, H - 4);
+            microCtx.fillStyle = '#38bdf8';
+            microCtx.textAlign = 'right';
+            microCtx.fillText('e⁻ Conduction Electrons', W - padX - 8, H - 4);
+        }
+
+        /**
+         * Draw Live Resistance vs. Temperature (R vs. theta) Graph
+         * Shows R_0 intercept, linear law R_theta = R_0(1 + alpha * delta_theta),
+         * recorded calibration points, and current operating point.
+         */
+        function drawGraph() {
+            const W = graphCanvas.clientWidth;
+            const H = graphCanvas.clientHeight;
+            graphCtx.clearRect(0, 0, W, H);
+
+            const data = computeResistance(state.thetaC, state.r0, state.alpha);
+
+            // Domain: theta from -100 °C to +600 °C; Resistance R from 0 Ω up to dynamic ceiling
+            const minTheta = -100;
+            const maxTheta = 600;
+            const maxPossibleR = Math.max(250, state.r0 * (1 + state.alpha * maxTheta) * 1.12);
+            const minR = 0;
+            const maxR = Math.ceil(maxPossibleR / 50) * 50;
+
+            const padL = 52;
+            const padR = 18;
+            const padT = 16;
+            const padB = 32;
+            const plotW = Math.max(10, W - padL - padR);
+            const plotH = Math.max(10, H - padT - padB);
+
+            const toX = (th) => padL + ((th - minTheta) / (maxTheta - minTheta)) * plotW;
+            const toY = (res) => padT + plotH - ((res - minR) / (maxR - minR)) * plotH;
+
+            // Grid lines
+            graphCtx.strokeStyle = 'rgba(30, 41, 59, 0.72)';
+            graphCtx.lineWidth = 1;
+            graphCtx.font = '10px "JetBrains Mono", monospace';
+            graphCtx.fillStyle = '#64748b';
+
+            const rStep = Math.max(50, Math.round((maxR / 4) / 50) * 50);
+            graphCtx.textAlign = 'right';
+            graphCtx.textBaseline = 'middle';
+            for (let r = 0; r <= maxR; r += rStep) {
+                const y = toY(r);
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, y);
+                graphCtx.lineTo(W - padR, y);
+                graphCtx.stroke();
+                graphCtx.fillText(`${r}`, padL - 6, y);
+            }
+
+            graphCtx.textAlign = 'center';
+            graphCtx.textBaseline = 'top';
+            for (let th = -100; th <= 600; th += 100) {
+                const x = toX(th);
+                graphCtx.strokeStyle = th === 0 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(30, 41, 59, 0.72)';
+                graphCtx.beginPath();
+                graphCtx.moveTo(x, padT);
+                graphCtx.lineTo(x, H - padB);
+                graphCtx.stroke();
+                graphCtx.fillText(`${th}`, x, H - padB + 6);
+            }
+
+            // Axis titles
+            graphCtx.fillStyle = '#94a3b8';
+            graphCtx.font = '600 10.5px Inter, sans-serif';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText('Temperature θ (°C)', padL + plotW / 2, H - 10);
+
+            graphCtx.save();
+            graphCtx.translate(13, padT + plotH / 2);
+            graphCtx.rotate(-Math.PI / 2);
+            graphCtx.fillText('Resistance R (Ω)', 0, 0);
+            graphCtx.restore();
+
+            // Linear law line: R(theta) = R_0 * (1 + alpha * theta)
+            const rAtMin = state.r0 * (1 + state.alpha * minTheta);
+            const rAtMax = state.r0 * (1 + state.alpha * maxTheta);
+
+            graphCtx.save();
+            graphCtx.strokeStyle = '#38bdf8';
+            graphCtx.lineWidth = 2.2;
+            graphCtx.beginPath();
+            graphCtx.moveTo(toX(minTheta), toY(Math.max(0, rAtMin)));
+            graphCtx.lineTo(toX(maxTheta), toY(rAtMax));
+            graphCtx.stroke();
+
+            // Highlight R_0 intercept at theta = 0 °C
+            const x0 = toX(0);
+            const y0 = toY(state.r0);
+            graphCtx.fillStyle = '#38bdf8';
+            graphCtx.beginPath();
+            graphCtx.arc(x0, y0, 4.5, 0, Math.PI * 2);
+            graphCtx.fill();
+
+            graphCtx.fillStyle = '#7dd3fc';
+            graphCtx.font = '600 9.5px "JetBrains Mono", monospace';
+            graphCtx.textAlign = 'left';
+            graphCtx.fillText(`R₀ (${state.r0.toFixed(0)}Ω)`, x0 + 6, y0 - 8);
+
+            // Recorded calibration points (R0, R_theta, R100) + any custom points
+            const recordedList = [
+                state.cal.r0.recorded ? { th: state.cal.r0.tempC, r: state.cal.r0.resistance, tag: 'R₀' } : null,
+                state.cal.rTheta.recorded ? { th: state.cal.rTheta.tempC, r: state.cal.rTheta.resistance, tag: 'Rθ' } : null,
+                state.cal.r100.recorded ? { th: state.cal.r100.tempC, r: state.cal.r100.resistance, tag: 'R₁₀₀' } : null,
+                ...state.customPoints
+            ].filter(Boolean);
+
+            for (const pt of recordedList) {
+                const px = toX(pt.th);
+                const py = toY(pt.r);
+                graphCtx.fillStyle = '#34d399';
+                graphCtx.strokeStyle = '#064e3b';
+                graphCtx.lineWidth = 1.5;
+                graphCtx.beginPath();
+                graphCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+                graphCtx.fill();
+                graphCtx.stroke();
+            }
+
+            // Live operating point marker (theta, R_theta)
+            const curX = toX(data.thetaC);
+            const curY = toY(data.rTheta);
+
+            graphCtx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            graphCtx.arc(curX, curY, 8, 0, Math.PI * 2);
+            graphCtx.stroke();
+
+            graphCtx.fillStyle = '#fb923c';
+            graphCtx.beginPath();
+            graphCtx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+            graphCtx.fill();
+
+            graphCtx.restore();
+        }
+
+        /**
+         * Main animation loop
+         */
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            drawProbeApparatus(dt);
+            drawMicroLattice(dt);
+            drawGraph();
+
+            requestAnimationFrame(loop);
+        }
+
+        // =====================================================================
+        // EVENT LISTENERS
+        // =====================================================================
+        tempSlider.addEventListener('input', (e) => {
+            state.thetaC = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        r0Slider.addEventListener('input', (e) => {
+            state.r0 = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        alphaSlider.addEventListener('input', (e) => {
+            state.alpha = parseFloat(e.target.value);
+            syncUI();
+        });
+
+        presetIceBtn.addEventListener('click', () => {
+            state.thetaC = 0.0;
+            syncUI();
+            showToast('Set bath to 0 °C Ice Point');
+        });
+
+        presetUnknownBtn.addEventListener('click', () => {
+            state.thetaC = state.unknownThetaC;
+            syncUI();
+            showToast(`Set bath to Unknown θ = ${state.unknownThetaC.toFixed(1)} °C`);
+        });
+
+        presetSteamBtn.addEventListener('click', () => {
+            state.thetaC = 100.0;
+            syncUI();
+            showToast('Set bath to 100 °C Steam Point');
+        });
+
+        presetHighBtn.addEventListener('click', () => {
+            state.thetaC = 450.0;
+            syncUI();
+            showToast('Set bath to High Temperature (450.0 °C)');
+        });
+
+        recR0Btn.addEventListener('click', () => {
+            const d = computeResistance(state.thetaC, state.r0, state.alpha);
+            state.cal.r0 = { tempC: d.thetaC, resistance: d.rTheta, recorded: true };
+            state.customPoints.push({ th: d.thetaC, r: d.rTheta });
+            syncUI();
+            showToast(`Recorded R₀ = ${d.rTheta.toFixed(2)} Ω at ${d.thetaC.toFixed(1)} °C`);
+        });
+
+        recRThetaBtn.addEventListener('click', () => {
+            const d = computeResistance(state.thetaC, state.r0, state.alpha);
+            state.unknownThetaC = d.thetaC;
+            state.cal.rTheta = { tempC: d.thetaC, resistance: d.rTheta, recorded: true };
+            state.customPoints.push({ th: d.thetaC, r: d.rTheta });
+            syncUI();
+            showToast(`Recorded Rθ = ${d.rTheta.toFixed(2)} Ω at θ = ${d.thetaC.toFixed(1)} °C`);
+        });
+
+        recR100Btn.addEventListener('click', () => {
+            const d = computeResistance(state.thetaC, state.r0, state.alpha);
+            state.cal.r100 = { tempC: d.thetaC, resistance: d.rTheta, recorded: true };
+            state.customPoints.push({ th: d.thetaC, r: d.rTheta });
+            syncUI();
+            showToast(`Recorded R₁₀₀ = ${d.rTheta.toFixed(2)} Ω at ${d.thetaC.toFixed(1)} °C`);
+        });
+
+        clearPtsBtn.addEventListener('click', () => {
+            state.cal.r0.recorded = false;
+            state.cal.rTheta.recorded = false;
+            state.cal.r100.recorded = false;
+            state.customPoints = [];
+            syncUI();
+            showToast('Cleared recorded calibration points');
+        });
+
+        guideToggleBtn.addEventListener('click', () => {
+            guideBanner.classList.toggle('open');
+            resizeCanvases();
+        });
+
+        guideCloseBtn.addEventListener('click', () => {
+            guideBanner.classList.remove('open');
+            resizeCanvases();
+        });
+
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('load', () => {
+            initMicroModel();
+            syncUI();
+            resizeCanvases();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>පදාර්ථයේ වායුමය අවස්ථාව — අන්තර්ක්‍රියාකාරී දෘශ්‍ය මාර්ගෝපදේශය</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Serif+Sinhala:wght@400;500;600;700&family=Schibsted+Grotesk:wght@600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Figure style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* 2. Sinhala + Figure font stack */
+      --font-headline: 'Noto Sans Sinhala', 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Noto Serif Sinhala', 'Newsreader', serif;
+      --font-label: 'Noto Sans Sinhala', 'Roboto Mono', monospace;
+      --font-mono: 'Roboto Mono', 'Noto Sans Sinhala', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-1) 16%, var(--background)) 58%);
+      --highlight-2: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-2) 16%, var(--background)) 58%);
+      --highlight-3: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-3) 16%, var(--background)) 58%);
+
+      /* 3. Shared tokens */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: #121212;
+
+      /* Narrative type scale (adjusted for Sinhala legibility) */
+      --display-size: clamp(2.15rem, 1.35rem + 3.2vw, 3.6rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.2rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.5vw, 1.35rem);
+      --body-size: clamp(1.03rem, 0.98rem + 0.22vw, 1.15rem);
+      --label-size: clamp(0.78rem, 0.75rem + 0.12vw, 0.85rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.7;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell: flush-left, asymmetric editorial column + wide figures */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: 0;
+    }
+    h1.hero-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: var(--space-sm);
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.28;
+      margin-bottom: var(--space-md);
+    }
+    .deck {
+      font-family: var(--font-body);
+      font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+      color: var(--on-surface-variant);
+      line-height: 1.65;
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 62ch;
+    }
+    p {
+      margin: 0 0 var(--space-md);
+    }
+
+    /* Figure color-keyed highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 600;
+      padding: 0 var(--space-xs);
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 600;
+      padding: 0 var(--space-xs);
+    }
+    .hl-3 {
+      background: var(--highlight-3);
+      color: var(--positive);
+      font-weight: 600;
+      padding: 0 var(--space-xs);
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+    }
+
+    /* Hero Masthead & Section Jump Index */
+    .masthead {
+      border-top: var(--ink-rule-heavy);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) 0 var(--space-xl);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-md);
+    }
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-lg);
+    }
+    .toc-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-chip:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    /* Sections */
+    .chapter {
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .chapter.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Asymmetric Narrative + Figure Grid */
+    .figure-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .figure-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Newsroom Chart & Simulation Furniture */
+    .figure-box {
+      background: var(--background);
+      border-top: var(--ink-rule-heavy);
+      padding-top: var(--space-md);
+    }
+    .chart-header {
+      margin-bottom: var(--space-sm);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--on-surface);
+    }
+    .chart-sub, .source-line {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .source-line {
+      border-top: var(--hairline);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    /* Controls panel */
+    .controls-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-value {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--tertiary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--data-1);
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="number"], select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+    }
+    select {
+      padding-right: var(--space-xl);
+      font-family: var(--font-label);
+    }
+
+    /* Buttons & Segmented Chips */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn-primary, .btn-secondary, .chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-surface-variant);
+      border-color: var(--on-surface-variant);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--on-surface);
+    }
+    .chip-btn {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .chip-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Ink-ruled stat blocks (Figure Treatment #4) */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.compare {
+      color: var(--secondary);
+    }
+    .stat-delta.positive {
+      color: var(--positive);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar.blue > span {
+      background: var(--data-2);
+    }
+    .stat-bar.green > span {
+      background: var(--data-3);
+    }
+
+    /* SVG & Canvas containers */
+    .viz-svg-wrap {
+      width: 100%;
+      min-height: 290px;
+      position: relative;
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .canvas-well {
+      width: 100%;
+      min-height: 240px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      position: relative;
+    }
+    .canvas-well canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+    }
+
+    /* SVG Chart styling tokens */
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1.25;
+    }
+    .axis-tick {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .axis-name {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-third {
+      stroke: var(--data-3);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-fourth {
+      stroke: var(--data-4);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story-end {
+      fill: var(--data-1);
+    }
+    .series-compare-end {
+      fill: var(--data-2);
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .label-context {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .leader-line {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+      fill: none;
+    }
+
+    /* Formula callouts */
+    .formula-band {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+    .formula-band.story {
+      border-left-color: var(--data-1);
+    }
+    .formula-band.compare {
+      border-left-color: var(--data-2);
+    }
+    .formula-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Tables (Figure rules: no vertical lines, no zebra fills) */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    table.figure-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    table.figure-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--ink-rule);
+    }
+    table.figure-table th.num, table.figure-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    table.figure-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+
+    /* Derivation stepper */
+    .derivation-steps {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .deriv-step {
+      border: var(--hairline);
+      border-left: 3px solid var(--outline-variant);
+      padding: var(--space-md);
+      background: var(--background);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .deriv-step:hover {
+      background: var(--surface-container-low);
+    }
+    .deriv-step.active {
+      border-left-color: var(--data-1);
+      background: var(--surface-container-low);
+    }
+    .deriv-step-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .deriv-step-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .deriv-step-math {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+    .deriv-detail-box {
+      border-top: var(--ink-rule-heavy);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      min-height: 220px;
+    }
+
+    /* Stacked pressure bar for Dalton's Law */
+    .stacked-bar {
+      height: 28px;
+      width: 100%;
+      display: flex;
+      background: var(--surface-container-high);
+      border: var(--hairline);
+      overflow: hidden;
+      margin: var(--space-sm) 0;
+    }
+    .stacked-seg-a {
+      background: var(--data-1);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stacked-seg-b {
+      background: var(--data-2);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stacked-seg-w {
+      background: var(--data-3);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Twin chamber for Avogadro's law */
+    .chamber-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .chamber-card {
+      border: var(--hairline);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+    }
+    .balloon-stage {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gas-sphere {
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-primary);
+      transition: width var(--dur-short) var(--ease-out), height var(--dur-short) var(--ease-out);
+    }
+    .gas-sphere.orange { background: var(--data-1); }
+    .gas-sphere.blue { background: var(--data-2); }
+
+    /* Quiz section */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .quiz-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1.45;
+    }
+    .quiz-opts {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      text-align: left;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .quiz-opt.correct {
+      background: color-mix(in srgb, var(--positive) 12%, var(--background));
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .quiz-opt.wrong {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--outline);
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { border-left-color: var(--positive); color: var(--on-surface); }
+    .quiz-feedback.bad { border-left-color: var(--error); }
+
+    /* Footer */
+    .doc-footer {
+      border-top: var(--ink-rule-heavy);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 820px) {
+      .figure-split, .figure-split-reverse {
+        grid-template-columns: 1fr;
+      }
+      .chamber-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span>අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව — 4 වන ඒකකය</span>
+        <span>භෞතික රසායන විද්‍යාව · අන්තර්ක්‍රියාකාරී දෘශ්‍ය මාර්ගෝපදේශය</span>
+      </div>
+      <h1 class="hero-title">පදාර්ථයේ වායුමය අවස්ථාව</h1>
+      <p class="deck">
+        වායු අංශුවල නිදහස් චලිතයේ සිට <span class="hl-1">පරිපූර්ණ වායු නියම</span>,
+        මධ්‍යන්‍ය චාලක ශක්ති ව්‍යුත්පන්නය සහ අධි පීඩන යටතේ සිදුවන
+        <span class="hl-2">තාත්ත්වික වායු අපගමන</span> දක්වා සියලු සංකල්ප සජීවී ප්‍රස්තාර හා අනුරූපක ඇසුරින් ගවේෂණය කරන්න.
+      </p>
+
+      <nav aria-label="පරිච්ඡේද දර්ශකය" class="toc-strip">
+        <a class="toc-chip" href="#sec-intro">1. වායුමය අවස්ථාව</a>
+        <a class="toc-chip" href="#sec-boyle">2. බොයිල් නියමය</a>
+        <a class="toc-chip" href="#sec-charles">3. චාල්ස් නියමය</a>
+        <a class="toc-chip" href="#sec-avogadro">4. ඇවගාඩ්‍රෝ නියමය</a>
+        <a class="toc-chip" href="#sec-combined">5. සංයුක්ත හා පරිපූර්ණ සමීකරණ</a>
+        <a class="toc-chip" href="#sec-dalton">6. ඩෝල්ටන්ගේ නියමය</a>
+        <a class="toc-chip" href="#sec-kinetic">7. චාලක ශක්ති ව්‍යුත්පන්නය</a>
+        <a class="toc-chip" href="#sec-real">8. අපගමනය හා $Z$ සාධකය</a>
+        <a class="toc-chip" href="#sec-quiz">9. අභ්‍යාස</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: INTRODUCTION & STATES OF MATTER -->
+    <section id="sec-intro" class="chapter">
+      <div>
+        <span class="section-kicker">01 · පදාර්ථයේ සංවිධානය</span>
+        <h2 class="section-title">අන්තර් අණුක බල දුර්වල වූ විට තාපජ ශක්තිය වායු අංශු නිදහස් කරයි</h2>
+      </div>
+
+      <div class="figure-split">
+        <div class="prose-col">
+          <p>
+            පදාර්ථයේ ප්‍රධාන භෞතික අවස්ථා තුන වන <strong>ඝන</strong>, <strong>ද්‍රව</strong> සහ <strong>වායු</strong> අතර
+            මූලික වෙනස තීරණය වන්නේ සාධක දෙකක සමතුලිතතාව මතය: අංශු එකට බැඳ තබන
+            <span class="hl-2">අන්තර් අණුක ආකර්ෂණ බල</span> සහ අංශු චලනය කරවන <span class="hl-1">තාපජ ශක්තිය</span> යි.
+          </p>
+          <p>
+            වායුමය අවස්ථාවේ දී අංශු අතර දුර අංශුවක විශාලත්වයට සාපේක්ෂව ඉතා විශාලය. එබැවින් අංශු අතර ආකර්ෂණ බල
+            නොසැලකිය හැකි තරම් කුඩා වන අතර, වායු පහසුවෙන් සම්පීඩනය කළ හැකිය, භාජනයේ සම්පූර්ණ පරිමාව අත්පත් කර ගනී,
+            සහ සෑම දිශාවකටම සමාන පීඩනයක් යොදයි.
+          </p>
+
+          <div class="data-table-wrap">
+            <table class="figure-table">
+              <thead>
+                <tr>
+                  <th>ලක්ෂණය</th>
+                  <th>ඝන (Solid)</th>
+                  <th>ද්‍රව (Liquid)</th>
+                  <th>වායු (Gas)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>අංශු සැකැස්ම</td>
+                  <td>ක්‍රමවත්ව ළංව ඇසිරී ඇත</td>
+                  <td>ළංව පවතී, නිදහසේ ලිස්සා යයි</td>
+                  <td>ඉතා ඈතින්, අහඹු චලිතය</td>
+                </tr>
+                <tr>
+                  <td>හැඩය හා පරිමාව</td>
+                  <td>නිශ්චිත හැඩයක් හා පරිමාවක් ඇත</td>
+                  <td>නිශ්චිත පරිමාවක් ඇත</td>
+                  <td>නිශ්චිත හැඩයක් හෝ පරිමාවක් නැත</td>
+                </tr>
+                <tr>
+                  <td>සම්පීඩ්‍යතාව</td>
+                  <td>ඉතා අඩුය</td>
+                  <td>අඩුය</td>
+                  <td>ඉතා ඉහළය</td>
+                </tr>
+                <tr>
+                  <td>ඝනත්වය</td>
+                  <td>ඉහළය</td>
+                  <td>මධ්‍යම/ඉහළය</td>
+                  <td>ඉතා අඩුය</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="figure-box">
+          <div class="chart-header">
+            <div class="chart-title">අවස්ථා තුනෙහි අංශු චලිත අනුරූපකය</div>
+            <div class="chart-sub" id="state-sub">වායුමය අවස්ථාව · අන්තර් අණුක ආකර්ෂණ බල &lt;&lt; තාපජ ශක්තිය</div>
+          </div>
+
+          <div class="controls-panel" style="margin-bottom: var(--space-sm);">
+            <div class="btn-row" role="group" aria-label="පදාර්ථයේ අවස්ථාව තෝරන්න">
+              <button type="button" class="chip-btn" id="btn-state-solid" onclick="setMatterState('solid')">ඝන (Solid)</button>
+              <button type="button" class="chip-btn" id="btn-state-liquid" onclick="setMatterState('liquid')">ද්‍රව (Liquid)</button>
+              <button type="button" class="chip-btn active" id="btn-state-gas" onclick="setMatterState('gas')">වායු (Gas)</button>
+            </div>
+          </div>
+
+          <div class="canvas-well">
+            <canvas id="canvas-states" aria-label="ඝන, ද්‍රව සහ වායු අංශු චලිත සජීවීකරණය"></canvas>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">තාපජ ශක්තියේ ප්‍රමුඛතාව</div>
+              <div class="stat-value" id="state-thermal-val">95%</div>
+              <div class="stat-bar"><span id="state-thermal-bar" style="width: 95%;"></span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">අන්තර් අණුක බැඳීම</div>
+              <div class="stat-value" id="state-imf-val">5%</div>
+              <div class="stat-bar blue"><span id="state-imf-bar" style="width: 5%;"></span></div>
+            </div>
+          </div>
+          <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (රූපය 1.3 — අන්තර් අණුක බල සහ තාපජ ශක්තිය)</div>
+        </div>
+      </div>
+
+      <div class="formula-band">
+        <strong>පරිපූර්ණ වායුවක් (Ideal Gas) යනු කුමක්ද?</strong><br>
+        වායු අණු අතර අන්තර් අණුක ආකර්ෂණ හෝ විකර්ෂණ බල නොමැති බවත්, භාජනයේ පරිමාවට සාපේක්ෂව වායු අංශුවල පරිමාව නොසැලකිය හැකි බවත් උපකල්පනය කළ විට ලැබෙන සෛද්ධාන්තික වායුව <em>පරිපූර්ණ වායුවක්</em> ලෙස හැඳින්වේ.
+      </div>
+    </section>
+
+    <!-- SECTION 2: BOYLE'S LAW -->
+    <section id="sec-boyle" class="chapter">
+      <div>
+        <span class="section-kicker">02 · බොයිල් නියමය (1627–1691)</span>
+        <h2 class="section-title">නියත උෂ්ණත්වයේ දී පරිමාව අඩු කළ විට බිත්ති මත ඝට්ටන සංඛ්‍යාතය වැඩි වී පීඩනය ඉහළ යයි</h2>
+      </div>
+
+      <div class="figure-split">
+        <div class="prose-col">
+          <p>
+            රොබට් බොයිල් විසින් ඉදිරිපත් කරන ලද <strong>බොයිල් නියමයට</strong> අනුව, නියත උෂ්ණත්වයේ ($T$) පවතින නියත වායු ප්‍රමාණයක ($n$)
+            පීඩනය ($P$), එහි පරිමාවට ($V$) ප්‍රතිලෝමව සමානුපාතික වේ.
+          </p>
+          <div class="formula-band story">
+            $$P \propto \frac{1}{V} \implies PV = k \quad \text{සහ} \quad P_1 V_1 = P_2 V_2$$
+            <div class="formula-caption">($n$ සහ $T$ නියත විට; $k = nRT$ නියතයකි)</div>
+          </div>
+          <p>
+            චාලක අණුක වාදයට අනුව, පරිමාව කුඩා කළ විට වායු අංශුවකට භාජනයේ බිත්තියක ගැටීමට පෙර ගමන් කළ යුතු සාමාන්‍ය දුර අඩු වේ.
+            එම නිසා ඒකක වර්ගඵලයක් මත ඒකක කාලයක දී සිදුවන ඝට්ටන සංඛ්‍යාව වැඩි වී <span class="hl-1">පීඩනය ඉහළ යයි</span>.
+          </p>
+          <p>
+            පෙළපොතේ උදාහරණය: ආරම්භක පීඩනය <span class="mono-num">100 kPa</span> හා පරිමාව <span class="mono-num">2.5 dm³</span> වූ බැලූනයක පීඩනය
+            <span class="mono-num">20 kPa</span> දක්වා අඩු කළහොත්, $100 \times 2.5 = 20 \times V_2 \implies V_2 = 12.5\text{ dm}^3$ වේ.
+          </p>
+
+          <div class="controls-panel">
+            <div class="field-group">
+              <label class="field-label" for="boyle-vol">
+                <span>පරිමාව වෙනස් කරන්න ($V$)</span>
+                <span class="field-value mono-num" id="boyle-vol-lbl">5.0 dm³</span>
+              </label>
+              <input type="range" id="boyle-vol" min="1.5" max="14.0" step="0.1" value="5.0" oninput="updateBoyleFromSlider(this.value)">
+            </div>
+
+            <div class="control-row">
+              <div class="field-group">
+                <span class="field-label">සමතාප වක්‍රය (Isotherm)</span>
+                <div class="btn-row">
+                  <button type="button" class="chip-btn" id="boyle-t-200" onclick="setBoyleTemp(200)">200 K</button>
+                  <button type="button" class="chip-btn active" id="boyle-t-300" onclick="setBoyleTemp(300)">300 K</button>
+                  <button type="button" class="chip-btn" id="boyle-t-450" onclick="setBoyleTemp(450)">450 K</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">වක්‍ර ප්‍රකාරය</span>
+                <div class="btn-row">
+                  <button type="button" class="chip-btn active" id="boyle-mode-pv" onclick="setBoyleMode('pv')">$P$ එදිරිව $V$</button>
+                  <button type="button" class="chip-btn" id="boyle-mode-inv" onclick="setBoyleMode('inv')">$P$ එදිරිව $1/V$</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-secondary" onclick="applyBoylePreset(2.5)">පෙළපොත් උදාහරණය 1 ($2.5\text{ dm}^3$)</button>
+              <button type="button" class="btn-secondary" onclick="applyBoylePreset(12.5)">ප්‍රතිඵලය ($12.5\text{ dm}^3$)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-box">
+          <div class="chart-header">
+            <div class="chart-title" id="boyle-chart-title">පීඩනය (<i>P</i>) සහ පරිමාව (<i>V</i>) අතර ප්‍රතිලෝම සම්බන්ධතාව</div>
+            <div class="chart-sub" id="boyle-chart-sub">n = 0.10 mol සඳහා සමතාප වක්‍ර (T = 200 K, 300 K, 450 K) · P in kPa, V in dm³</div>
+          </div>
+
+          <div class="canvas-well" style="margin-bottom: var(--space-md);">
+            <canvas id="canvas-boyle" aria-label="බොයිල් නියමය පිස්ටන් අනුරූපකය"></canvas>
+          </div>
+
+          <div class="viz-svg-wrap">
+            <svg id="svg-boyle" class="viz-svg" viewBox="0 0 560 270" role="img" aria-label="බොයිල් නියමය ප්‍රස්තාරය"></svg>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">පීඩනය ($P$)</div>
+              <div class="stat-value" id="boyle-p-val">50.0 kPa</div>
+              <div class="stat-delta" id="boyle-p-note">වත්මන් සමතාපය: 300 K</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">$P \times V$ ගුණිතය ($k$)</div>
+              <div class="stat-value" id="boyle-pv-val">250.0 kPa·dm³</div>
+              <div class="stat-delta compare">නියත $T$ යටතේ නියතව පවතී</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">සාපේක්ෂ ඝට්ටන වේගය</div>
+              <div class="stat-value" id="boyle-col-val">3.0×</div>
+              <div class="stat-bar"><span id="boyle-col-bar" style="width: 35%;"></span></div>
+            </div>
+          </div>
+          <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (1.2.2 බොයිල් නියමය)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CHARLES'S LAW -->
+    <section id="sec-charles" class="chapter">
+      <div>
+        <span class="section-kicker">03 · චාල්ස් නියමය</span>
+        <h2 class="section-title">සියලුම සමපීඩන රේඛා ශුන්‍ය පරිමාවේ දී −273.15 °C (0 K) හිදී හමුවේ</h2>
+      </div>
+
+      <div class="figure-split-reverse">
+        <div class="figure-box">
+          <div class="chart-header">
+            <div class="chart-title">නියත පීඩනයේ දී උෂ්ණත්වය සමඟ වායු පරිමාවේ විචලනය</div>
+            <div class="chart-sub">සමපීඩන රේඛා: P₁ = 0.5 atm, P₂ = 1.0 atm, P₃ = 2.0 atm · උෂ්ණත්වය −273.15 °C සිට 300 °C දක්වා</div>
+          </div>
+
+          <div class="viz-svg-wrap">
+            <svg id="svg-charles" class="viz-svg" viewBox="0 0 580 310" role="img" aria-label="චාල්ස් නියමය ප්‍රස්තාරය"></svg>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">නිරපේක්ෂ උෂ්ණත්වය ($T$)</div>
+              <div class="stat-value" id="charles-k-val">298.15 K</div>
+              <div class="stat-delta" id="charles-c-val">25.0 °C ($T = t + 273.15$)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">වායු පරිමාව ($V$)</div>
+              <div class="stat-value" id="charles-v-val">24.47 dm³</div>
+              <div class="stat-delta compare" id="charles-p-note">නියත පීඩනය: 1.0 atm (n = 1.0 mol)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">$V / T$ අනුපාතය</div>
+              <div class="stat-value" id="charles-vt-val">0.0821</div>
+              <div class="stat-delta positive">dm³ K⁻¹ (සරල රේඛීය බෑවුම)</div>
+            </div>
+          </div>
+          <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (රූපය 1.5 — විවිධ නියත පීඩන යටතේ $V$ එදිරිව $t$ ප්‍රස්තාරය)</div>
+        </div>
+
+        <div class="prose-col">
+          <p>
+            ජැක් චාල්ස් සහ ජෝසප් ගේ-ලුසැක් පෙන්වා දුන් පරිදි, නියත පීඩනයේ ($P$) පවතින නියත වායු ස්කන්ධයක උෂ්ණත්වය
+            සෙල්සියස් අංශක <span class="mono-num">1 °C</span> කින් වෙනස් කළ විට පරිමාව $0\,^\circ\text{C}$ දී පැවති පරිමාවෙන්
+            <span class="mono-num">1/273.15</span> ක සාධකයකින් වැඩි වේ හෝ අඩු වේ.
+          </p>
+          <div class="formula-band story">
+            $$V \propto T \implies \frac{V_1}{T_1} = \frac{V_2}{T_2} \quad \text{හෙවත්} \quad V = k_2 T$$
+            <div class="formula-caption">($T$ යනු කෙල්වින් පරිමාණයේ නිරපේක්ෂ උෂ්ණත්වයයි: $T/\text{K} = t/^\circ\text{C} + 273.15$)</div>
+          </div>
+          <p>
+            සෙල්සියස් උෂ්ණත්වයට එරෙහිව පරිමාව ප්‍රස්තාර ගත කළ විට විවිධ පීඩන සඳහා <span class="hl-1">විවිධ බෑවුම් සහිත සරල රේඛා</span>
+            ලැබේ (පීඩනය අඩු වන විට බෑවුම වැඩි වේ). නමුත් සෑම රේඛාවක්ම ශුන්‍ය පරිමාව දක්වා දිගු කළ විට
+            <span class="hl-2">−273.15 °C (0 K)</span> නම් වූ <strong>නිරපේක්ෂ ශූන්‍යයෙහි</strong> දී උෂ්ණත්ව අක්ෂය ඡේදනය කරයි.
+          </p>
+
+          <div class="controls-panel">
+            <div class="field-group">
+              <label class="field-label" for="charles-temp">
+                <span>උෂ්ණත්වය වෙනස් කරන්න ($t\,^\circ\text{C}$)</span>
+                <span class="field-value mono-num" id="charles-temp-lbl">25 °C</span>
+              </label>
+              <input type="range" id="charles-temp" min="-200" max="300" step="5" value="25" oninput="updateCharlesTemp(this.value)">
+            </div>
+            <div class="field-group">
+              <span class="field-label">නියත පීඩනය තෝරන්න ($P$)</span>
+              <div class="btn-row">
+                <button type="button" class="chip-btn" id="charles-p-05" onclick="setCharlesPressure(0.5)">0.5 atm</button>
+                <button type="button" class="chip-btn active" id="charles-p-10" onclick="setCharlesPressure(1.0)">1.0 atm</button>
+                <button type="button" class="chip-btn" id="charles-p-20" onclick="setCharlesPressure(2.0)">2.0 atm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: AVOGADRO'S LAW & MOLAR VOLUME -->
+    <section id="sec-avogadro" class="chapter">
+      <div>
+        <span class="section-kicker">04 · ඇවගාඩ්‍රෝ නියමය හා මවුලික පරිමාව</span>
+        <h2 class="section-title">සමාන උෂ්ණත්ව හා පීඩන යටතේ ඕනෑම වායු දෙකක සමාන පරිමාවල අණු ගණන සමාන වේ</h2>
+      </div>
+
+      <div class="figure-split">
+        <div class="prose-col">
+          <p>
+            1811 දී ඇමේඩියෝ ඇවගාඩ්‍රෝ ඉදිරිපත් කළ <strong>ඇවගාඩ්‍රෝ නියමය</strong> අනුව, සමාන උෂ්ණත්ව ($T$) හා පීඩන ($P$) තත්ත්ව යටතේ
+            ඕනෑම වායූන්ගේ සමාන පරිමාවල <span class="hl-1">සමාන මවුල සංඛ්‍යාවක්</span> (සහ සමාන අණු සංඛ්‍යාවක්) අඩංගු වේ.
+          </p>
+          <div class="formula-band">
+            $$V \propto n \quad \text{සහ} \quad \frac{V_P}{V_Q} = \frac{N_P}{N_Q} \quad \left(N_A = 6.022 \times 10^{23}\text{ mol}^{-1}\right)$$
+            <div class="formula-caption">($P$ සහ $T$ නියත විට වායු වර්ගය හෝ මවුලික ස්කන්ධය මත පරිමාව රඳා නොපවතී)</div>
+          </div>
+          <p>
+            <strong>මවුලික පරිමාව ($V_m$):</strong> යම් උෂ්ණත්වයක දී සහ පීඩනයක දී පරිපූර්ණ වායුවක මවුල එකක් ($1\text{ mol}$) අත්පත් කරගන්නා පරිමාවයි.
+            සම්මත උෂ්ණත්ව හා පීඩනයේ දී ($0\,^\circ\text{C}$, $1\text{ atm}$) $V_m = 22.414\text{ dm}^3\text{ mol}^{-1}$ වන අතර,
+            <span class="mono-num">298 K</span> හා <span class="mono-num">1 atm</span> ($101325\text{ Pa}$) යටතේ $\text{He}$ මවුල <span class="mono-num">1</span> ක් හා
+            $\text{Ne}$ මවුල <span class="mono-num">1</span> ක් යන දෙකම <span class="mono-num">24.4 dm³</span> පරිමාවක් අත්පත් කර ගනී.
+          </p>
+
+          <div class="controls-panel">
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="avo-na">
+                  <span>හීලියම් ($\text{He}$) මවුල ($n_1$)</span>
+                  <span class="field-value mono-num" id="avo-na-lbl">1.00 mol</span>
+                </label>
+                <input type="range" id="avo-na" min="0.25" max="2.00" step="0.25" value="1.00" oninput="updateAvogadro()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="avo-nb">
+                  <span>නියෝන් ($\text{Ne}$) මවුල ($n_2$)</span>
+                  <span class="field-value mono-num" id="avo-nb-lbl" style="color: var(--secondary);">1.00 mol</span>
+                </label>
+                <input type="range" id="avo-nb" min="0.25" max="2.00" step="0.25" value="1.00" oninput="updateAvogadro()">
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">තත්ත්වය තෝරන්න</span>
+              <div class="btn-row">
+                <button type="button" class="chip-btn" id="avo-cond-stp" onclick="setAvoCond('stp')">STP (273.15 K, 1 atm · 22.41 dm³)</button>
+                <button type="button" class="chip-btn active" id="avo-cond-satp" onclick="setAvoCond('satp')">298 K, 1 atm (24.4 dm³)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-box">
+          <div class="chart-header">
+            <div class="chart-title">සමාන $T, P$ යටතේ $\text{He}$ සහ $\text{Ne}$ පරිමා සංසන්දනය</div>
+            <div class="chart-sub" id="avo-sub">T = 298 K, P = 101,325 Pa (1 atm) · මවුලික පරිමාව Vm = 24.4 dm³/mol</div>
+          </div>
+
+          <div class="chamber-grid">
+            <div class="chamber-card">
+              <div class="stat-label"><span class="hl-1">හීලියම් ($\text{He}$ · $M = 4\text{ g mol}^{-1}$)</span></div>
+              <div class="balloon-stage">
+                <div class="gas-sphere orange" id="avo-sphere-a" style="width: 92px; height: 92px;">24.4 dm³</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">අණු සංඛ්‍යාව ($N_1$)</div>
+                <div class="stat-value" id="avo-mol-a">6.02 × 10²³</div>
+                <div class="stat-delta" id="avo-mass-a">ස්කන්ධය: 4.00 g</div>
+              </div>
+            </div>
+
+            <div class="chamber-card">
+              <div class="stat-label"><span class="hl-2">නියෝන් ($\text{Ne}$ · $M = 20.2\text{ g mol}^{-1}$)</span></div>
+              <div class="balloon-stage">
+                <div class="gas-sphere blue" id="avo-sphere-b" style="width: 92px; height: 92px;">24.4 dm³</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">අණු සංඛ්‍යාව ($N_2$)</div>
+                <div class="stat-value" id="avo-mol-b">6.02 × 10²³</div>
+                <div class="stat-delta compare" id="avo-mass-b">ස්කන්ධය: 20.20 g</div>
+              </div>
+            </div>
+          </div>
+          <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (1.2.4 ඇවගාඩ්‍රෝ නියමය හා උදාහරණය 1.7)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COMBINED GAS LAW & IDEAL GAS EQUATION -->
+    <section id="sec-combined" class="chapter">
+      <div>
+        <span class="section-kicker">05 · සංයුක්ත වායු නියමය සහ පරිපූර්ණ වායු සමීකරණය</span>
+        <h2 class="section-title">නියම තුන එක් කළ විට ඕනෑම වායුවක අවස්ථා සමීකරණය $PV = nRT$ ලැබේ</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          බොයිල් නියමය ($V \propto 1/P$), චාල්ස් නියමය ($V \propto T$) සහ ඇවගාඩ්‍රෝ නියමය ($V \propto n$) යන සම්බන්ධතා තුන ඒකාබද්ධ කිරීමෙන්
+          <strong>පරිපූර්ණ වායු සමීකරණය</strong> (අවස්ථා සමීකරණය) ව්‍යුත්පන්න වේ:
+        </p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">පරිපූර්ණ වායු සමීකරණය</div>
+          <div class="stat-value" style="font-size: 1.35rem;">$PV = nRT$</div>
+          <div class="stat-delta">$R = 8.314\text{ J K}^{-1}\text{ mol}^{-1}$</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">සංයුක්ත වායු නියමය ($n$ නියත විට)</div>
+          <div class="stat-value" style="font-size: 1.35rem;">$\dfrac{P_1 V_1}{T_1} = \dfrac{P_2 V_2}{T_2}$</div>
+          <div class="stat-delta compare">$P, V, T$ එකවර වෙනස් වන විට</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ඝනත්වය ($d$) හා මවුලික ස්කන්ධය ($M$)</div>
+          <div class="stat-value" style="font-size: 1.35rem;">$P = \dfrac{dRT}{M}$</div>
+          <div class="stat-delta positive">මෙහි $d = \dfrac{m}{V}$ වේ</div>
+        </div>
+      </div>
+
+      <div class="figure-box">
+        <div class="chart-header">
+          <div class="chart-title">සංයුක්ත වායු නියම අන්තර්ක්‍රියාකාරී ගණකය ($\dfrac{P_1 V_1}{T_1} = \dfrac{P_2 V_2}{T_2}$)</div>
+          <div class="chart-sub">ආරම්භක අවස්ථාව (1) සහ අවසන් පරිමාව/උෂ්ණත්වය (2) ඇතුළත් කර අවසන් පීඩනය $P_2$ ගණනය කරන්න</div>
+        </div>
+
+        <div class="controls-panel">
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="loadCombinedPreset('ex18')">පෙළපොත් උදාහරණය 1.8 පූරණය කරන්න</button>
+            <button type="button" class="btn-secondary" onclick="loadCombinedPreset('compress')">සම්පීඩනය + උණුසුම් කිරීම</button>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="c-p1">ආරම්භක පීඩනය $P_1$ (mmHg)</label>
+              <input type="number" id="c-p1" value="760" min="10" max="5000" step="10" oninput="calcCombined()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="c-v1">ආරම්භක පරිමාව $V_1$ (cm³)</label>
+              <input type="number" id="c-v1" value="600" min="10" max="10000" step="10" oninput="calcCombined()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="c-t1">ආරම්භක උෂ්ණත්වය $t_1$ (°C)</label>
+              <input type="number" id="c-t1" value="25" min="-250" max="1000" step="1" oninput="calcCombined()">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="c-v2">අවසන් පරිමාව $V_2$ (cm³)</label>
+              <input type="number" id="c-v2" value="650" min="10" max="10000" step="10" oninput="calcCombined()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="c-t2">අවසන් උෂ්ණත්වය $t_2$ (°C)</label>
+              <input type="number" id="c-t2" value="10" min="-250" max="1000" step="1" oninput="calcCombined()">
+            </div>
+            <div class="field-group">
+              <div class="stat" style="margin-top: 0;">
+                <div class="stat-label">ගණනය කළ අවසන් පීඩනය ($P_2$)</div>
+                <div class="stat-value" id="c-p2-out" style="color: var(--tertiary);">666.2 mmHg</div>
+                <div class="stat-delta" id="c-p2-kpa">88.823 kPa (0.877 atm)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula-band" id="c-steps-box" style="margin: 0;">
+            <span class="mono-num">P₂ = (760 mmHg × 600 cm³ × 283.15 K) / (298.15 K × 650 cm³) = 666.2 mmHg</span>
+          </div>
+        </div>
+        <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (1.2.6 සංයුක්ත වායු නියමය — උදාහරණය 1.8)</div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: DALTON'S LAW OF PARTIAL PRESSURES -->
+    <section id="sec-dalton" class="chapter">
+      <div>
+        <span class="section-kicker">06 · ඩෝල්ටන්ගේ ආංශික පීඩන නියමය</span>
+        <h2 class="section-title">ප්‍රතික්‍රියා නොකරන වායු මිශ්‍රණයක මුළු පීඩනය ආංශික පීඩනවල ඓක්‍යයට සමාන වේ</h2>
+      </div>
+
+      <div class="figure-split">
+        <div class="prose-col">
+          <p>
+            එකිනෙක සමඟ ප්‍රතික්‍රියා නොකරන වායු මිශ්‍රණයක යම් සංරචක වායුවක්, එම උෂ්ණත්වයේ දීම භාජනයේ මුළු පරිමාව තනිව අත්පත් කර ගත්තේ නම්
+            යොදනු ලබන පීඩනය එම වායුවේ <strong>ආංශික පීඩනය</strong> නම් වේ. ඩෝල්ටන් නියමය අනුව:
+          </p>
+          <div class="formula-band">
+            $$P_T = P_A + P_B + P_C \quad \text{සහ} \quad P_A = X_A P_T \quad \left(X_A = \frac{n_A}{n_T}\right)$$
+            <div class="formula-caption">($X_A$ යනු A වායුවේ මවුල භාගය වේ; $X_A + X_B + \dots = 1$)</div>
+          </div>
+          <p>
+            <strong>ප්‍රායෝගික යෙදීම — ජල විස්ථාපනයෙන් වායු එකතු කිරීම:</strong> රසායනාගාරයේ දී ඔක්සිජන් වැනි වායුවක් ජලය මතින් එකතු කරන විට
+            ජල වාෂ්ප ද මිශ්‍රණයට එක් වේ. එවිට වියළි වායුවේ පීඩනය සෙවීමට මුළු පීඩනයෙන් ජලයේ සංතෘප්ත වාෂ්ප පීඩනය අඩු කළ යුතුය:
+            $P_{\text{gas}} = P_{\text{total}} - P_{\text{H}_2\text{O}}$.
+          </p>
+
+          <div class="controls-panel">
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="dalton-na">
+                  <span><span class="hl-1">වායුව A ($\text{N}_2$) මවුල ($n_A$)</span></span>
+                  <span class="field-value mono-num" id="dalton-na-lbl">2.0 mol</span>
+                </label>
+                <input type="range" id="dalton-na" min="0.5" max="5.0" step="0.5" value="2.0" oninput="updateDalton()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dalton-nb">
+                  <span><span class="hl-2">වායුව B ($\text{O}_2$) මවුල ($n_B$)</span></span>
+                  <span class="field-value mono-num" id="dalton-nb-lbl" style="color: var(--secondary);">1.0 mol</span>
+                </label>
+                <input type="range" id="dalton-nb" min="0.5" max="5.0" step="0.5" value="1.0" oninput="updateDalton()">
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="field-group">
+                <span class="field-label">ජලය මතින් එකතු කිරීම</span>
+                <button type="button" class="chip-btn" id="dalton-water-btn" onclick="toggleDaltonWater()">ජල වාෂ්ප ($P_{\text{H}_2\text{O}}$) එක් කරන්න: අක්‍රියයි</button>
+              </div>
+              <div class="field-group" id="dalton-temp-wrap" style="display: none;">
+                <label class="field-label" for="dalton-water-t">
+                  <span>ජල උෂ්ණත්වය (ප්‍රායෝගික අත්පොත වගුව)</span>
+                  <span class="field-value mono-num" id="dalton-wt-lbl" style="color: var(--positive);">25 °C (23.8 torr)</span>
+                </label>
+                <select id="dalton-water-t" onchange="updateDalton()">
+                  <option value="20">20 °C — 17.5 torr (2.33 kPa)</option>
+                  <option value="25" selected>25 °C — 23.8 torr (3.17 kPa)</option>
+                  <option value="29">29 °C — 30.0 torr (4.00 kPa)</option>
+                  <option value="30">30 °C — 31.8 torr (4.24 kPa)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-box">
+          <div class="chart-header">
+            <div class="chart-title">වායු මිශ්‍රණයේ ආංශික පීඩන හා මවුල භාග බෙදීම</div>
+            <div class="chart-sub">V = 24.4 dm³, T = 298 K නියත භාජනයක් තුළ පීඩන දායකත්වය</div>
+          </div>
+
+          <div class="canvas-well" style="margin-bottom: var(--space-md);">
+            <canvas id="canvas-dalton" aria-label="ඩෝල්ටන්ගේ ආංශික පීඩන නියමය වායු මිශ්‍රණ අනුරූපකය"></canvas>
+          </div>
+
+          <div class="stat-label">මුළු පීඩනය තුළ සංරචක පංගුව ($P_T = P_A + P_B + P_{\text{H}_2\text{O}}$)</div>
+          <div class="stacked-bar" aria-label="ආංශික පීඩන තීරුව">
+            <div class="stacked-seg-a" id="dalton-seg-a" style="width: 66.7%;"></div>
+            <div class="stacked-seg-b" id="dalton-seg-b" style="width: 33.3%;"></div>
+            <div class="stacked-seg-w" id="dalton-seg-w" style="width: 0%;"></div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label"><span class="hl-1">$P_A$ ($\text{N}_2$)</span></div>
+              <div class="stat-value" id="dalton-pa-val">2.00 atm</div>
+              <div class="stat-delta" id="dalton-xa-val">මවුල භාගය <i>X</i><sub>A</sub> = 0.667</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label"><span class="hl-2">$P_B$ ($\text{O}_2$)</span></div>
+              <div class="stat-value" id="dalton-pb-val">1.00 atm</div>
+              <div class="stat-delta compare" id="dalton-xb-val">මවුල භාගය <i>X</i><sub>B</sub> = 0.333</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">මුළු පීඩනය ($P_T$)</div>
+              <div class="stat-value" id="dalton-pt-val">3.00 atm</div>
+              <div class="stat-delta positive" id="dalton-pw-val">ජල වාෂ්ප: 0.000 atm</div>
+            </div>
+          </div>
+          <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (1.3 ඩෝල්ටන් නියමය) සහ ප්‍රායෝගික අත්පොත (ජල වාෂ්ප පීඩන වගුව)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: KINETIC MOLECULAR THEORY & AVERAGE KINETIC ENERGY DERIVATION -->
+    <section id="sec-kinetic" class="chapter">
+      <div>
+        <span class="section-kicker">07 · චාලක අණුක වාදය සහ මධ්‍යන්‍ය චාලක ශක්ති ව්‍යුත්පන්නය</span>
+        <h2 class="section-title">සමාන උෂ්ණත්වයේ දී සැහැල්ලු අණු වේගයෙන් චලනය වුවද, සියලු වායූන්ගේ මධ්‍යන්‍ය චාලක ශක්තිය සමාන වේ</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          වායු නියමවලට අණුක මට්ටමේ පැහැදිලි කිරීමක් ලබා දෙන <strong>චාලක අණුක වාදයේ</strong> ප්‍රධාන උපකල්පන අනුව:
+          වායු අණු නිරන්තර අහඹු චලිතයක යෙදේ, ඝට්ටන පූර්ණ ප්‍රත්‍යස්ථ වේ, පීඩනය ඇති වන්නේ බිත්ති සමඟ ගැටීමෙනි, සහ
+          <span class="hl-1">අණුවල මධ්‍යන්‍ය චාලක ශක්තිය නිරපේක්ෂ උෂ්ණත්වයට ($T$) පමණක් අනුලෝමව සමානුපාතික වේ</span>.
+        </p>
+      </div>
+
+      <!-- Interactive Derivation Walkthrough -->
+      <div class="figure-split">
+        <div>
+          <div class="chart-header">
+            <div class="chart-title">මධ්‍යන්‍ය චාලක ශක්තිය හා $c_{\text{rms}}$ පියවරෙන් පියවර ව්‍යුත්පන්නය</div>
+            <div class="chart-sub">සෑම පියවරක්ම ක්ලික් කර සමීකරණ පරිවර්තනය පරීක්ෂා කරන්න</div>
+          </div>
+
+          <div class="derivation-steps" role="list">
+            <button type="button" class="deriv-step active" id="dstep-1" onclick="setDerivStep(1)">
+              <div class="deriv-step-num">පියවර 01 · චාලක අණුක සමීකරණය</div>
+              <div class="deriv-step-title">අණු $N$ ක ගැටුම් මගින් ඇති වන පීඩනය</div>
+              <div class="deriv-step-math">$PV = \dfrac{1}{3} m N \overline{c^2}$</div>
+            </button>
+
+            <button type="button" class="deriv-step" id="dstep-2" onclick="setDerivStep(2)">
+              <div class="deriv-step-num">පියවර 02 · මවුල හා මවුලික ස්කන්ධය ආදේශය</div>
+              <div class="deriv-step-title">$N = n N_A$ සහ $M = m N_A$ යෙදීම</div>
+              <div class="deriv-step-math">$PV = \dfrac{1}{3} n M \overline{c^2}$</div>
+            </button>
+
+            <button type="button" class="deriv-step" id="dstep-3" onclick="setDerivStep(3)">
+              <div class="deriv-step-num">පියවර 03 · පරිපූර්ණ වායු සමීකරණය සමඟ සැසඳීම</div>
+              <div class="deriv-step-title">$PV = nRT$ ආදේශ කර වර්ග මධ්‍යන්‍ය මූල වේගය ලබා ගැනීම</div>
+              <div class="deriv-step-math">$c_{\text{rms}} = \sqrt{\overline{c^2}} = \sqrt{\dfrac{3RT}{M}}$</div>
+            </button>
+
+            <button type="button" class="deriv-step" id="dstep-4" onclick="setDerivStep(4)">
+              <div class="deriv-step-num">පියවර 04 · මවුල 1 ක මධ්‍යන්‍ය චාලක ශක්තිය</div>
+              <div class="deriv-step-title">$\overline{E_k(\text{molar})} = \dfrac{1}{2} M \overline{c^2}$ ගණනය කිරීම</div>
+              <div class="deriv-step-math">$\overline{E_k(\text{molar})} = \dfrac{3}{2} RT$</div>
+            </button>
+
+            <button type="button" class="deriv-step" id="dstep-5" onclick="setDerivStep(5)">
+              <div class="deriv-step-num">පියවර 05 · එක් අණුවක මධ්‍යන්‍ය චාලක ශක්තිය</div>
+              <div class="deriv-step-title">$N_A$ න් බෙදා බෝල්ට්ස්මාන් නියතය ($k_B = R/N_A$) හඳුන්වා දීම</div>
+              <div class="deriv-step-math">$\overline{E_k(\text{molecule})} = \dfrac{3}{2} k_B T$</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="deriv-detail-box">
+          <div class="section-kicker" id="deriv-kicker">පියවර 01 විස්තරය</div>
+          <h3 class="chart-title" id="deriv-heading" style="margin-bottom: var(--space-sm);">චාලක අණුක වාදයේ මූලික සමීකරණය</h3>
+          <div id="deriv-formula-big" class="formula-band story">
+            $$PV = \frac{1}{3} m N \overline{c^2}$$
+          </div>
+          <p id="deriv-explain">
+            පරිමාව $V$ වන ඝනකාකාර භාජනයක් තුළ ස්කන්ධය $m$ වන වායු අණු $N$ සංඛ්‍යාවක් අහඹු වේගවලින් ගමන් කරමින් බිත්ති මත ප්‍රත්‍යස්ථ ගැටුම් ඇති කරයි.
+            අණුවල වේගවල වර්ගවල මධ්‍යන්‍යය $\overline{c^2}$ (මධ්‍යන්‍ය වර්ග වේගය) නම්, පීඩනය හා පරිමාවේ ගුණිතය $\frac{1}{3} m N \overline{c^2}$ ට සමාන වේ.
+          </p>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">ප්‍රධාන නිගමනය</div>
+              <div class="stat-value" id="deriv-takeaway" style="font-size: 1.05rem; font-family: var(--font-label);">$\overline{E_k} \propto T$ පමණි</div>
+              <div class="stat-delta" id="deriv-subnote">මවුලික ස්කන්ධය $M$ මත රඳා නොපවතී</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Maxwell-Boltzmann & RMS Speed Explorer -->
+      <div class="figure-box" style="margin-top: var(--space-md);">
+        <div class="chart-header">
+          <div class="chart-title">මැක්ස්වෙල්–බෝල්ට්ස්මාන් වේග ව්‍යාප්තිය සහ $c_{\text{rms}}$ සැසඳීම</div>
+          <div class="chart-sub" id="mb-sub">T = 298 K දී H₂ (M = 2 g/mol) සහ N₂ (M = 28 g/mol) සැසඳීම (පෙළපොතේ උදාහරණය 1.11)</div>
+        </div>
+
+        <div class="controls-panel" style="margin-bottom: var(--space-md);">
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="mb-temp">
+                <span>නිරපේක්ෂ උෂ්ණත්වය ($T$)</span>
+                <span class="field-value mono-num" id="mb-temp-lbl">298 K (25 °C)</span>
+              </label>
+              <input type="range" id="mb-temp" min="150" max="900" step="10" value="298" oninput="updateMB()">
+            </div>
+            <div class="field-group">
+              <span class="field-label">සැසඳුම් වායුව තෝරන්න (එදිරිව $\text{N}_2$)</span>
+              <div class="btn-row">
+                <button type="button" class="chip-btn active" id="mb-gas-h2" onclick="setMBGas('H2')">$\text{H}_2$ (2 g/mol)</button>
+                <button type="button" class="chip-btn" id="mb-gas-he" onclick="setMBGas('He')">$\text{He}$ (4 g/mol)</button>
+                <button type="button" class="chip-btn" id="mb-gas-o2" onclick="setMBGas('O2')">$\text{O}_2$ (32 g/mol)</button>
+                <button type="button" class="chip-btn" id="mb-gas-co2" onclick="setMBGas('CO2')">$\text{CO}_2$ (44 g/mol)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-svg-wrap">
+          <svg id="svg-mb" class="viz-svg" viewBox="0 0 720 290" role="img" aria-label="මැක්ස්වෙල් බෝල්ට්ස්මාන් වේග ව්‍යාප්ති ප්‍රස්තාරය"></svg>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label"><span class="hl-1" id="mb-sel-name">$\text{H}_2$ වර්ග මධ්‍යන්‍ය මූල වේගය ($c_{\text{rms}}$)</span></div>
+            <div class="stat-value" id="mb-c1-val">1927 m s⁻¹</div>
+            <div class="stat-delta" id="mb-ek1-val">මවුලික චාලක ශක්තිය: 3.72 kJ mol⁻¹</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label"><span class="hl-2">$\text{N}_2$ ($M = 28\text{ g mol}^{-1}$) $c_{\text{rms}}$</span></div>
+            <div class="stat-value" id="mb-c2-val">515 m s⁻¹</div>
+            <div class="stat-delta compare" id="mb-ek2-val">මවුලික චාලක ශක්තිය: 3.72 kJ mol⁻¹</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">සාපේක්ෂ වේග අනුපාතය</div>
+            <div class="stat-value" id="mb-ratio-val">3.74×</div>
+            <div class="stat-delta positive">එකම $T$ හි දී මධ්‍යන්‍ය $E_k$ සමානයි!</div>
+          </div>
+        </div>
+        <div class="source-line">මූලාශ්‍රය: රසායන විද්‍යාව 4 වන ඒකකය (1.4.2–1.4.4 චාලක අණුක සමීකරණය, $c_{\text{rms}}$ සහ උදාහරණය 1.11)</div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: DEVIATION FROM IDEAL BEHAVIOUR & COMPRESSIBILITY FACTOR (Z) -->
+    <section id="sec-real" class="chapter">
+      <div>
+        <span class="section-kicker">08 · පරිපූර්ණ හැසිරීමෙන් අපගමනය වීම සහ සම්පීඩ්‍යතා සාධකය ($Z$)</span>
+        <h2 class="section-title">අධි පීඩනයේ දී අණුක පරිමාවත්, අඩු උෂ්ණත්වයේ දී ආකර්ෂණ බලත් තාත්ත්වික වායු අපගමනය කරයි</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          අඩු පීඩන හා ඉහළ උෂ්ණත්ව යටතේ බොහෝ වායු පරිපූර්ණ ලෙස හැසිරුණ ද, <strong>අධි පීඩනයේ දී</strong> සහ <strong>අඩු උෂ්ණත්වයේ දී</strong>
+          පරිපූර්ණ වායු උපකල්පන දෙක බිඳ වැටේ: (1) අණු අතර <span class="hl-2">ආකර්ෂණ බල</span> සැලකිය යුතු වේ, සහ
+          (2) අණුවල <span class="hl-1">පරිමාව</span> භාජනයේ පරිමාවට සාපේක්ෂව නොසැලකිය හැකි නොවේ.
+        </p>
+        <p>
+          මෙම අපගමනය මැනීම සඳහා <strong>සම්පීඩ්‍යතා සාධකය ($Z$)</strong> අර්ථ දක්වයි:
+        </p>
+        <div class="formula-band story">
+          $$Z = \frac{PV}{nRT} = \frac{V_{\text{real}}}{V_{\text{ideal}}} \qquad \text{සහ වැන් ඩර් වෝල්ස් සමීකරණය:} \quad \left(P + \frac{an^2}{V^2}\right)(V - nb) = nRT$$
+          <div class="formula-caption">($a$: අන්තර් අණුක ආකර්ෂණ බල නියතය; $b$: අණු මගින් අත්පත් කරගන්නා පරිමා නියතය)</div>
+        </div>
+      </div>
+
+      <div class="figure-split">
+        <div class="figure-box">
+          <div class="chart-header">
+            <div class="chart-title">පීඩනය සමඟ සම්පීඩ්‍යතා සාධකය ($Z = PV/nRT$) විචලනය</div>
+            <div class="chart-sub" id="z-sub">T = 310 K දී පරිපූර්ණ වායුව (Z = 1) එදිරිව CO₂, CH₄, N₂ සහ H₂ (වැන් ඩර් වෝල්ස් ආකෘතිය)</div>
+          </div>
+
+          <div class="viz-svg-wrap">
+            <svg id="svg-z" class="viz-svg" viewBox="0 0 600 330" role="img" aria-label="සම්පීඩ්‍යතා සාධකය Z එදිරිව පීඩනය P ප්‍රස්තාරය"></svg>
+          </div>
+          <div class="source-line">වැන් ඩර් වෝල්ස් නියත භාවිතයෙන් ගණනය කරන ලදී · 4 වන ඒකකය (1.5 තාත්ත්වික වායු සඳහා සංශෝධන)</div>
+        </div>
+
+        <div>
+          <div class="controls-panel">
+            <div class="field-group">
+              <span class="field-label">ප්‍රධාන වායුව තෝරන්න (තැඹිලි රේඛාව)</span>
+              <div class="btn-row">
+                <button type="button" class="chip-btn active" id="z-gas-co2" onclick="setZGas('CO2')">$\text{CO}_2$</button>
+                <button type="button" class="chip-btn" id="z-gas-ch4" onclick="setZGas('CH4')">$\text{CH}_4$</button>
+                <button type="button" class="chip-btn" id="z-gas-n2" onclick="setZGas('N2')">$\text{N}_2$</button>
+                <button type="button" class="chip-btn" id="z-gas-h2" onclick="setZGas('H2')">$\text{H}_2$</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="z-pressure">
+                <span>පරීක්ෂණ පීඩනය ($P$)</span>
+                <span class="field-value mono-num" id="z-p-lbl">120 atm</span>
+              </label>
+              <input type="range" id="z-pressure" min="5" max="800" step="5" value="120" oninput="updateZ()">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="z-temp">
+                <span>උෂ්ණත්වය ($T$) — ඉහළ නැංවූ විට $Z \to 1$ වේ</span>
+                <span class="field-value mono-num" id="z-t-lbl">310 K</span>
+              </label>
+              <input type="range" id="z-temp" min="305" max="750" step="5" value="310" oninput="updateZ()">
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label" id="z-val-lbl">$\text{CO}_2$ සඳහා $Z$ අගය</div>
+              <div class="stat-value" id="z-val-num">0.296</div>
+              <div class="stat-delta" id="z-regime-badge">Z &lt; 1 · ආකර්ෂණ බල ප්‍රමුඛයි</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">පීඩන සංශෝධනය ($a/V_m^2$)</div>
+              <div class="stat-value" id="z-corr-p">73.8 atm</div>
+              <div class="stat-delta compare" id="z-corr-b">අණුක පරිමාව ($b$): 0.0427 dm³</div>
+            </div>
+          </div>
+
+          <div class="formula-band" id="z-explain-box" style="margin-top: var(--space-md);">
+            <strong>$Z &lt; 1$ (ඍණ අපගමනය):</strong> අණු අතර ආකර්ෂණ බල ($a$) ප්‍රමුඛ බැවින් අණු එකිනෙක ඇද ගෙන භාජනයේ බිත්ති මත යොදන පීඩනය අඩු කරයි. එනිසා පරිපූර්ණ වායුවකට වඩා පහසුවෙන් සම්පීඩනය කළ හැක ($V_{\text{real}} &lt; V_{\text{ideal}}$).
+          </div>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="figure-table">
+          <thead>
+            <tr>
+              <th>තත්ත්වය / අගය</th>
+              <th>ප්‍රමුඛ භෞතික සාධකය</th>
+              <th>පරිමා සැසඳීම</th>
+              <th>උදාහරණ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-num"><strong>Z = 1</strong></td>
+              <td>ආකර්ෂණ බල සහ අණුක පරිමාව නොසැලකිය හැකිය</td>
+              <td class="mono-num">V_real = V_ideal</td>
+              <td>පරිපූර්ණ වායුව / ඉතා අඩු $P$ හා ඉහළ $T$</td>
+            </tr>
+            <tr>
+              <td class="mono-num" style="color: var(--secondary);"><strong>Z &lt; 1</strong></td>
+              <td><span class="hl-2">අන්තර් අණුක ආකර්ෂණ බල ($a$)</span> ප්‍රමුඛ වේ</td>
+              <td class="mono-num">V_real &lt; V_ideal (පහසුවෙන් සම්පීඩනය වේ)</td>
+              <td>මධ්‍යම පීඩනයේ දී $\text{CO}_2, \text{CH}_4, \text{NH}_3$</td>
+            </tr>
+            <tr>
+              <td class="mono-num" style="color: var(--tertiary);"><strong>Z &gt; 1</strong></td>
+              <td><span class="hl-1">අණුක පරිමාව ($b$) හා විකර්ෂණ බල</span> ප්‍රමුඛ වේ</td>
+              <td class="mono-num">V_real &gt; V_ideal (සම්පීඩනය අපහසුයි)</td>
+              <td>273 K හි $\text{H}_2, \text{He}$ සහ අධි පීඩනයේ සියලු වායු</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 9: QUICK MASTERY CHECK -->
+    <section id="sec-quiz" class="chapter">
+      <div>
+        <span class="section-kicker">09 · ස්වයං අගැයීම</span>
+        <h2 class="section-title">ඔබේ අවබෝධය පරීක්ෂා කරන්න</h2>
+      </div>
+
+      <div class="quiz-grid" id="quiz-container">
+        <div class="quiz-card">
+          <div class="quiz-q">1. චාල්ස් නියමයේ $V$ එදිරිව $t\,(^\circ\text{C})$ සරල රේඛා සියල්ල ශුන්‍ය පරිමාවේ දී හමුවන ලක්ෂ්‍යය කුමක්ද?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 1, false)">0 °C (273.15 K)</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 1, true)">−273.15 °C (0 K)</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 1, false)">−100 °C (173.15 K)</button>
+          </div>
+          <div class="quiz-feedback" id="qfb-1"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-q">2. 298 K උෂ්ණත්වයේ පවතින $\text{H}_2$ සහ $\text{O}_2$ වායු සඳහා සත්‍ය වන්නේ කුමක්ද?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 2, false)">දෙකෙහිම $c_{\text{rms}}$ සමාන වේ</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 2, true)">දෙකෙහිම මධ්‍යන්‍ය චාලක ශක්තිය ($\frac{3}{2}k_BT$) සමාන වේ</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 2, false)">$\text{O}_2$ හි මධ්‍යන්‍ය චාලක ශක්තිය වැඩිය</button>
+          </div>
+          <div class="quiz-feedback" id="qfb-2"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-q">3. 273 K හා 100 atm යටතේ $\text{CO}_2$ වායුවේ $Z &lt; 1$ වීමට ප්‍රධාන හේතුව කුමක්ද?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 3, true)">අන්තර් අණුක ආකර්ෂණ බල ප්‍රමුඛ වීම</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 3, false)">අණුක පරිමාව $b$ ප්‍රමුඛ වීම</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 3, false)">වායුව පරිපූර්ණ වායුවක් වීම</button>
+          </div>
+          <div class="quiz-feedback" id="qfb-3"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-q">4. වායු මිශ්‍රණයක $\text{N}_2$ මවුල 3 ක් හා $\text{O}_2$ මවුල 1 ක් ඇති විට මුළු පීඩනය $2.0\text{ atm}$ නම් $\text{O}_2$ හි ආංශික පීඩනය කොපමණද?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 4, false)">1.50 atm</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 4, true)">0.50 atm</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(this, 4, false)">1.00 atm</button>
+          </div>
+          <div class="quiz-feedback" id="qfb-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <div>මූලාශ්‍ර සටහන: අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව 12 ශ්‍රේණිය සම්පත් පොත — 4 වන ඒකකය (පදාර්ථයේ වායුමය අවස්ථාව) සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත ඇසුරින් සකස් කරන ලදී.</div>
+    </footer>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. HELPER: READ CSS TOKENS FOR CANVAS RENDERING (NO INLINE HEX)
+       ========================================================================= */
+    function getToken(name) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name);
+      return val ? val.trim() : '';
+    }
+
+    const PALETTE = {
+      bg: '',
+      surfaceLow: '',
+      ink: '',
+      muted: '',
+      border: '',
+      orange: '',
+      blue: '',
+      green: '',
+      context: ''
+    };
+
+    function refreshPalette() {
+      PALETTE.bg = getToken('--background');
+      PALETTE.surfaceLow = getToken('--surface-container-low');
+      PALETTE.ink = getToken('--on-surface');
+      PALETTE.muted = getToken('--on-surface-variant');
+      PALETTE.border = getToken('--outline');
+      PALETTE.orange = getToken('--data-1');
+      PALETTE.blue = getToken('--data-2');
+      PALETTE.green = getToken('--data-3');
+      PALETTE.context = getToken('--data-context');
+    }
+
+    /* =========================================================================
+       2. SECTION 1: STATES OF MATTER CANVAS SIMULATION
+       ========================================================================= */
+    let currentMatterState = 'gas';
+    const stateParticles = [];
+
+    function initStateParticles() {
+      stateParticles.length = 0;
+      const cols = 6;
+      const rows = 4;
+      for (let i = 0; i < 24; i++) {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        stateParticles.push({
+          homeX: 0.25 + c * 0.1,
+          homeY: 0.25 + r * 0.16,
+          x: 0.1 + Math.random() * 0.8,
+          y: 0.1 + Math.random() * 0.8,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: (Math.random() - 0.5) * 3.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function setMatterState(state) {
+      currentMatterState = state;
+      const btnS = document.getElementById('btn-state-solid');
+      const btnL = document.getElementById('btn-state-liquid');
+      const btnG = document.getElementById('btn-state-gas');
+      if (btnS) btnS.classList.toggle('active', state === 'solid');
+      if (btnL) btnL.classList.toggle('active', state === 'liquid');
+      if (btnG) btnG.classList.toggle('active', state === 'gas');
+
+      const sub = document.getElementById('state-sub');
+      const tVal = document.getElementById('state-thermal-val');
+      const tBar = document.getElementById('state-thermal-bar');
+      const iVal = document.getElementById('state-imf-val');
+      const iBar = document.getElementById('state-imf-bar');
+
+      if (state === 'solid') {
+        if (sub) sub.textContent = `ඝන අවස්ථාව · අන්තර් අණුක බල >> තාපජ ශක්තිය (නිශ්චිත දැලිස් කම්පන)`;
+        if (tVal) tVal.textContent = `15%`;
+        if (tBar) tBar.style.width = `15%`;
+        if (iVal) iVal.textContent = `85%`;
+        if (iBar) iBar.style.width = `85%`;
+      } else if (state === 'liquid') {
+        if (sub) sub.textContent = `ද්‍රව අවස්ථාව · අන්තර් අණුක බල ≈ තාපජ ශක්තිය (අංශු ලිස්සා යයි)`;
+        if (tVal) tVal.textContent = `50%`;
+        if (tBar) tBar.style.width = `50%`;
+        if (iVal) iVal.textContent = `50%`;
+        if (iBar) iBar.style.width = `50%`;
+      } else {
+        if (sub) sub.textContent = `වායුමය අවස්ථාව · අන්තර් අණුක ආකර්ෂණ බල << තාපජ ශක්තිය`;
+        if (tVal) tVal.textContent = `95%`;
+        if (tBar) tBar.style.width = `95%`;
+        if (iVal) iVal.textContent = `5%`;
+        if (iBar) iBar.style.width = `5%`;
+      }
+    }
+
+    function drawStatesCanvas(t) {
+      const canvas = document.getElementById('canvas-states');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+
+      for (let i = 0; i < stateParticles.length; i++) {
+        const p = stateParticles[i];
+        let px, py;
+
+        if (currentMatterState === 'solid') {
+          const jitterX = Math.sin(t * 0.012 + p.phase) * 2.5;
+          const jitterY = Math.cos(t * 0.013 + p.phase) * 2.5;
+          px = p.homeX * w + jitterX;
+          py = p.homeY * h + 18 + jitterY;
+        } else if (currentMatterState === 'liquid') {
+          p.x += p.vx * 0.0022;
+          p.y += p.vy * 0.0022;
+          if (p.x < 0.08 || p.x > 0.92) p.vx *= -1;
+          if (p.y < 0.45 || p.y > 0.9) p.vy *= -1;
+          p.x = Math.max(0.08, Math.min(0.92, p.x));
+          p.y = Math.max(0.45, Math.min(0.9, p.y));
+          px = p.x * w;
+          py = p.y * h;
+        } else {
+          p.x += p.vx * 0.0065;
+          p.y += p.vy * 0.0065;
+          if (p.x < 0.06 || p.x > 0.94) p.vx *= -1;
+          if (p.y < 0.08 || p.y > 0.92) p.vy *= -1;
+          px = p.x * w;
+          py = p.y * h;
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = currentMatterState === 'solid' ? PALETTE.blue : PALETTE.orange;
+        ctx.fill();
+      }
+    }
+
+    /* =========================================================================
+       3. SECTION 2: BOYLE'S LAW INTERACTIVE PISTON & SVG CHART
+       ========================================================================= */
+    const boyleState = {
+      n: 0.1002325,
+      R: 8.314,
+      T: 300,
+      V: 5.0,
+      mode: 'pv',
+      particles: [],
+      collisions: 0
+    };
+
+    function initBoyleParticles() {
+      boyleState.particles.length = 0;
+      for (let i = 0; i < 26; i++) {
+        boyleState.particles.push({
+          x: Math.random() * 0.8 + 0.1,
+          y: Math.random() * 0.8 + 0.1,
+          vx: (Math.random() - 0.5) * 0.018,
+          vy: (Math.random() - 0.5) * 0.018
+        });
+      }
+    }
+
+    function updateBoyleFromSlider(val) {
+      boyleState.V = parseFloat(val);
+      renderBoyleAll();
+    }
+
+    function setBoyleTemp(T) {
+      boyleState.T = T;
+      const temps = [200, 300, 450];
+      for (let i = 0; i < temps.length; i++) {
+        const el = document.getElementById(`boyle-t-${temps[i]}`);
+        if (el) el.classList.toggle('active', temps[i] === T);
+      }
+      renderBoyleAll();
+    }
+
+    function setBoyleMode(mode) {
+      boyleState.mode = mode;
+      const pvBtn = document.getElementById('boyle-mode-pv');
+      const invBtn = document.getElementById('boyle-mode-inv');
+      if (pvBtn) pvBtn.classList.toggle('active', mode === 'pv');
+      if (invBtn) invBtn.classList.toggle('active', mode === 'inv');
+      renderBoyleAll();
+    }
+
+    function applyBoylePreset(targetV) {
+      const slider = document.getElementById('boyle-vol');
+      if (slider) slider.value = targetV;
+      boyleState.V = targetV;
+      setBoyleTemp(300);
+    }
+
+    function renderBoyleAll() {
+      const V = boyleState.V;
+      const P = (boyleState.n * boyleState.R * boyleState.T) / V;
+      const PV = P * V;
+      const speedScale = Math.sqrt(boyleState.T / 300);
+      const colRate = (15.0 / V) * speedScale;
+
+      const volLbl = document.getElementById('boyle-vol-lbl');
+      const pVal = document.getElementById('boyle-p-val');
+      const pNote = document.getElementById('boyle-p-note');
+      const pvVal = document.getElementById('boyle-pv-val');
+      const colVal = document.getElementById('boyle-col-val');
+      const colBar = document.getElementById('boyle-col-bar');
+      const titleEl = document.getElementById('boyle-chart-title');
+
+      if (volLbl) volLbl.textContent = `${V.toFixed(1)} dm³`;
+      if (pVal) pVal.textContent = `${P.toFixed(1)} kPa`;
+      if (pNote) pNote.textContent = `වත්මන් සමතාපය: ${boyleState.T} K`;
+      if (pvVal) pvVal.textContent = `${PV.toFixed(1)} kPa·dm³`;
+      if (colVal) colVal.textContent = `${colRate.toFixed(1)}×`;
+      if (colBar) colBar.style.width = `${Math.min(100, (colRate / 12) * 100).toFixed(0)}%`;
+
+      if (titleEl) {
+        titleEl.innerHTML = boyleState.mode === 'pv'
+          ? `පීඩනය (<i>P</i>) සහ පරිමාව (<i>V</i>) අතර ප්‍රතිලෝම සම්බන්ධතාව`
+          : `පීඩනය (<i>P</i>) සහ 1/<i>V</i> අතර සරල රේඛීය සම්බන්ධතාව`;
+      }
+
+      drawBoyleSVG(P, V);
+    }
+
+    function drawBoyleSVG(curP, curV) {
+      const svg = document.getElementById('svg-boyle');
+      if (!svg) return;
+
+      const W = 560, H = 270;
+      const pad = { l: 54, r: 78, t: 22, b: 42 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+
+      const maxP = 300;
+      const temps = [200, 300, 450];
+      let html = ``;
+
+      // Gridlines & Y ticks
+      const yTicks = [0, 75, 150, 225, 300];
+      for (let i = 0; i < yTicks.length; i++) {
+        const y = pad.t + ph - (yTicks[i] / maxP) * ph;
+        html += `<line class="${yTicks[i] === 0 ? 'baseline' : 'gridline'}" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"></line>`;
+        html += `<text class="axis-tick" x="${pad.l - 8}" y="${y + 4}" text-anchor="end">${yTicks[i]}</text>`;
+      }
+      html += `<text class="axis-name" x="${pad.l}" y="14">P / kPa</text>`;
+
+      if (boyleState.mode === 'pv') {
+        const minV = 1.0, maxV = 14.5;
+        const xTicks = [2, 5, 8, 11, 14];
+        for (let i = 0; i < xTicks.length; i++) {
+          const x = pad.l + ((xTicks[i] - minV) / (maxV - minV)) * pw;
+          html += `<text class="axis-tick" x="${x}" y="${H - pad.b + 16}" text-anchor="middle">${xTicks[i]}</text>`;
+        }
+        html += `<text class="axis-name" x="${W - pad.r}" y="${H - 8}" text-anchor="end">V / dm³</text>`;
+
+        // Draw context curves first, then story curve
+        const ordered = temps.filter(t => t !== boyleState.T).concat([boyleState.T]);
+        for (let ti = 0; ti < ordered.length; ti++) {
+          const T = ordered[ti];
+          const isStory = T === boyleState.T;
+          let pts = [];
+          for (let v = 1.1; v <= 14.0; v += 0.25) {
+            const p = (boyleState.n * boyleState.R * T) / v;
+            if (p <= maxP * 1.02) {
+              const x = pad.l + ((v - minV) / (maxV - minV)) * pw;
+              const y = pad.t + ph - (Math.min(p, maxP) / maxP) * ph;
+              pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+            }
+          }
+          if (pts.length > 1) {
+            html += `<polyline class="${isStory ? 'series-story' : 'series-context'}" points="${pts.join(' ')}"></polyline>`;
+            const last = pts[pts.length - 1].split(',');
+            html += `<text class="${isStory ? 'label-story' : 'label-context'}" x="${parseFloat(last[0]) + 6}" y="${parseFloat(last[1]) + 4}">${T} K</text>`;
+          }
+        }
+
+        // Current point marker
+        const cx = pad.l + ((curV - minV) / (maxV - minV)) * pw;
+        const clampedP = Math.min(curP, maxP);
+        const cy = pad.t + ph - (clampedP / maxP) * ph;
+        html += `<line class="gridline" x1="${cx}" y1="${cy}" x2="${cx}" y2="${pad.t + ph}"></line>`;
+        html += `<circle class="series-story-end" cx="${cx}" cy="${cy}" r="5.5"></circle>`;
+        html += `<text class="label-story" x="${Math.min(W - pad.r - 10, cx + 8)}" y="${Math.max(pad.t + 14, cy - 10)}">${curP.toFixed(0)} kPa</text>`;
+      } else {
+        // P vs 1/V
+        const maxInv = 0.72;
+        const xTicks = [0.1, 0.3, 0.5, 0.7];
+        for (let i = 0; i < xTicks.length; i++) {
+          const x = pad.l + (xTicks[i] / maxInv) * pw;
+          html += `<text class="axis-tick" x="${x}" y="${H - pad.b + 16}" text-anchor="middle">${xTicks[i]}</text>`;
+        }
+        html += `<text class="axis-name" x="${W - pad.r}" y="${H - 8}" text-anchor="end">1/V (dm⁻³)</text>`;
+
+        const ordered = temps.filter(t => t !== boyleState.T).concat([boyleState.T]);
+        for (let ti = 0; ti < ordered.length; ti++) {
+          const T = ordered[ti];
+          const isStory = T === boyleState.T;
+          const k = boyleState.n * boyleState.R * T;
+          const endInv = Math.min(maxInv, maxP / k);
+          const x1 = pad.l;
+          const y1 = pad.t + ph;
+          const x2 = pad.l + (endInv / maxInv) * pw;
+          const y2 = pad.t + ph - ((k * endInv) / maxP) * ph;
+          html += `<line class="${isStory ? 'series-story' : 'series-context'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>`;
+          html += `<text class="${isStory ? 'label-story' : 'label-context'}" x="${x2 + 6}" y="${y2 + 4}">${T} K</text>`;
+        }
+
+        const invV = 1 / curV;
+        const cx = pad.l + (Math.min(invV, maxInv) / maxInv) * pw;
+        const cy = pad.t + ph - (Math.min(curP, maxP) / maxP) * ph;
+        html += `<circle class="series-story-end" cx="${cx}" cy="${cy}" r="5.5"></circle>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function drawBoyleCanvas() {
+      const canvas = document.getElementById('canvas-boyle');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Cylinder walls
+      const cylLeft = 24;
+      const cylRightMax = w - 36;
+      const cylTop = 24;
+      const cylBot = h - 24;
+      const maxSpan = cylRightMax - cylLeft;
+      const pistonX = cylLeft + (boyleState.V / 14.5) * maxSpan;
+
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cylRightMax, cylTop);
+      ctx.lineTo(cylLeft, cylTop);
+      ctx.lineTo(cylLeft, cylBot);
+      ctx.lineTo(cylRightMax, cylBot);
+      ctx.stroke();
+
+      // Piston head & rod
+      ctx.fillStyle = PALETTE.ink;
+      ctx.fillRect(pistonX, cylTop + 2, 10, cylBot - cylTop - 4);
+      ctx.fillRect(pistonX + 10, (cylTop + cylBot) / 2 - 4, w - pistonX - 10, 8);
+
+      // Particles inside [cylLeft + 6, pistonX - 6]
+      const speed = 0.75 * Math.sqrt(boyleState.T / 300);
+      const chamberW = Math.max(24, pistonX - cylLeft - 12);
+      const chamberH = cylBot - cylTop - 12;
+
+      for (let i = 0; i < boyleState.particles.length; i++) {
+        const p = boyleState.particles[i];
+        p.x += p.vx * speed * (14.5 / Math.max(2.5, boyleState.V));
+        p.y += p.vy * speed;
+        if (p.x < 0.04 || p.x > 0.96) {
+          p.vx *= -1;
+          p.x = Math.max(0.04, Math.min(0.96, p.x));
+        }
+        if (p.y < 0.05 || p.y > 0.95) {
+          p.vy *= -1;
+          p.y = Math.max(0.05, Math.min(0.95, p.y));
+        }
+        const px = cylLeft + 6 + p.x * chamberW;
+        const py = cylTop + 6 + p.y * chamberH;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fillStyle = PALETTE.orange;
+        ctx.fill();
+      }
+    }
+
+    /* =========================================================================
+       4. SECTION 3: CHARLES'S LAW SVG CHART
+       ========================================================================= */
+    const charlesState = {
+      tempC: 25,
+      pressure: 1.0,
+      n: 1.0,
+      R: 0.08206
+    };
+
+    function updateCharlesTemp(val) {
+      charlesState.tempC = parseFloat(val);
+      renderCharles();
+    }
+
+    function setCharlesPressure(p) {
+      charlesState.pressure = p;
+      const map = { 0.5: '05', 1.0: '10', 2.0: '20' };
+      const keys = [0.5, 1.0, 2.0];
+      for (let i = 0; i < keys.length; i++) {
+        const btn = document.getElementById(`charles-p-${map[keys[i]]}`);
+        if (btn) btn.classList.toggle('active', keys[i] === p);
+      }
+      renderCharles();
+    }
+
+    function renderCharles() {
+      const tC = charlesState.tempC;
+      const T = tC + 273.15;
+      const P = charlesState.pressure;
+      const V = (charlesState.n * charlesState.R * T) / P;
+
+      const lbl = document.getElementById('charles-temp-lbl');
+      const kVal = document.getElementById('charles-k-val');
+      const cVal = document.getElementById('charles-c-val');
+      const vVal = document.getElementById('charles-v-val');
+      const pNote = document.getElementById('charles-p-note');
+      const vtVal = document.getElementById('charles-vt-val');
+
+      if (lbl) lbl.textContent = `${tC} °C`;
+      if (kVal) kVal.textContent = `${T.toFixed(2)} K`;
+      if (cVal) cVal.textContent = `${tC.toFixed(1)} °C (T = t + 273.15)`;
+      if (vVal) vVal.textContent = `${V.toFixed(2)} dm³`;
+      if (pNote) pNote.textContent = `නියත පීඩනය: ${P.toFixed(1)} atm (n = 1.0 mol)`;
+      if (vtVal) vtVal.textContent = `${(V / T).toFixed(4)}`;
+
+      drawCharlesSVG(tC, V);
+    }
+
+    function drawCharlesSVG(curC, curV) {
+      const svg = document.getElementById('svg-charles');
+      if (!svg) return;
+
+      const W = 580, H = 310;
+      const pad = { l: 54, r: 68, t: 24, b: 44 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+
+      const minC = -300, maxC = 320;
+      const maxV = 96;
+
+      function mapX(c) { return pad.l + ((c - minC) / (maxC - minC)) * pw; }
+      function mapY(v) { return pad.t + ph - (Math.min(v, maxV) / maxV) * ph; }
+
+      let html = ``;
+
+      // Gridlines Y
+      const yTicks = [0, 24, 48, 72, 96];
+      for (let i = 0; i < yTicks.length; i++) {
+        const y = mapY(yTicks[i]);
+        html += `<line class="${yTicks[i] === 0 ? 'baseline' : 'gridline'}" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"></line>`;
+        html += `<text class="axis-tick" x="${pad.l - 8}" y="${y + 4}" text-anchor="end">${yTicks[i]}</text>`;
+      }
+      html += `<text class="axis-name" x="${pad.l}" y="14">V / dm³</text>`;
+
+      // Zero Celsius vertical reference line
+      const xZeroC = mapX(0);
+      html += `<line class="gridline" x1="${xZeroC}" y1="${pad.t}" x2="${xZeroC}" y2="${pad.t + ph}"></line>`;
+
+      const xTicks = [-273.15, -150, 0, 150, 300];
+      for (let i = 0; i < xTicks.length; i++) {
+        const x = mapX(xTicks[i]);
+        html += `<text class="axis-tick" x="${x}" y="${H - pad.b + 16}" text-anchor="middle">${xTicks[i]}</text>`;
+      }
+      html += `<text class="axis-name" x="${W - pad.r}" y="${H - 8}" text-anchor="end">t / °C</text>`;
+
+      // Isobars
+      const pressures = [0.5, 1.0, 2.0];
+      const ordered = pressures.filter(p => p !== charlesState.pressure).concat([charlesState.pressure]);
+      const xAbsZero = mapX(-273.15);
+      const yZero = mapY(0);
+
+      for (let i = 0; i < ordered.length; i++) {
+        const P = ordered[i];
+        const isStory = P === charlesState.pressure;
+        const vAtZeroC = (charlesState.n * charlesState.R * 273.15) / P;
+        const vAt300C = (charlesState.n * charlesState.R * 573.15) / P;
+
+        // Extrapolated dashed region (-273.15 to -50)
+        const vAtMinus50 = (charlesState.n * charlesState.R * 223.15) / P;
+        const xM50 = mapX(-50);
+        const yM50 = mapY(vAtMinus50);
+        const x300 = mapX(300);
+        const y300 = mapY(vAt300C);
+
+        html += `<line class="${isStory ? 'series-story' : 'series-context'}" stroke-dasharray="4 4" x1="${xAbsZero}" y1="${yZero}" x2="${xM50}" y2="${yM50}"></line>`;
+        html += `<line class="${isStory ? 'series-story' : 'series-context'}" x1="${xM50}" y1="${yM50}" x2="${x300}" y2="${y300}"></line>`;
+        html += `<text class="${isStory ? 'label-story' : 'label-context'}" x="${x300 + 6}" y="${y300 + 4}">P=${P} atm</text>`;
+      }
+
+      // Highlight Absolute Zero intersection
+      html += `<circle cx="${xAbsZero}" cy="${yZero}" r="4.5" fill="var(--secondary)"></circle>`;
+      html += `<text class="label-compare" x="${xAbsZero + 6}" y="${yZero - 10}">0 K (−273.15 °C)</text>`;
+
+      // Current Temperature marker
+      const cx = mapX(curC);
+      const cy = mapY(curV);
+      html += `<line class="gridline" x1="${cx}" y1="${cy}" x2="${cx}" y2="${yZero}"></line>`;
+      html += `<circle class="series-story-end" cx="${cx}" cy="${cy}" r="5.5"></circle>`;
+      html += `<text class="label-story" x="${Math.min(W - pad.r - 12, cx + 8)}" y="${Math.max(pad.t + 14, cy - 10)}">${curV.toFixed(1)} dm³</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    /* =========================================================================
+       5. SECTION 4: AVOGADRO'S LAW
+       ========================================================================= */
+    const avoState = { T: 298, vm: 24.4 };
+
+    function setAvoCond(cond) {
+      const btnS = document.getElementById('avo-cond-stp');
+      const btnA = document.getElementById('avo-cond-satp');
+      if (btnS) btnS.classList.toggle('active', cond === 'stp');
+      if (btnA) btnA.classList.toggle('active', cond === 'satp');
+
+      if (cond === 'stp') {
+        avoState.T = 273.15;
+        avoState.vm = 22.414;
+      } else {
+        avoState.T = 298;
+        avoState.vm = 24.4;
+      }
+      updateAvogadro();
+    }
+
+    function updateAvogadro() {
+      const naEl = document.getElementById('avo-na');
+      const nbEl = document.getElementById('avo-nb');
+      if (!naEl || !nbEl) return;
+
+      const n1 = parseFloat(naEl.value);
+      const n2 = parseFloat(nbEl.value);
+      const v1 = n1 * avoState.vm;
+      const v2 = n2 * avoState.vm;
+
+      const naLbl = document.getElementById('avo-na-lbl');
+      const nbLbl = document.getElementById('avo-nb-lbl');
+      const subEl = document.getElementById('avo-sub');
+      const sphA = document.getElementById('avo-sphere-a');
+      const sphB = document.getElementById('avo-sphere-b');
+      const molA = document.getElementById('avo-mol-a');
+      const molB = document.getElementById('avo-mol-b');
+      const massA = document.getElementById('avo-mass-a');
+      const massB = document.getElementById('avo-mass-b');
+
+      if (naLbl) naLbl.textContent = `${n1.toFixed(2)} mol`;
+      if (nbLbl) nbLbl.textContent = `${n2.toFixed(2)} mol`;
+      if (subEl) subEl.textContent = `T = ${avoState.T} K, P = 101,325 Pa (1 atm) · මවුලික පරිමාව Vm = ${avoState.vm} dm³/mol`;
+
+      const sizeA = 48 + (n1 / 2.0) * 76;
+      const sizeB = 48 + (n2 / 2.0) * 76;
+      if (sphA) {
+        sphA.style.width = `${sizeA.toFixed(0)}px`;
+        sphA.style.height = `${sizeA.toFixed(0)}px`;
+        sphA.textContent = `${v1.toFixed(1)} dm³`;
+      }
+      if (sphB) {
+        sphB.style.width = `${sizeB.toFixed(0)}px`;
+        sphB.style.height = `${sizeB.toFixed(0)}px`;
+        sphB.textContent = `${v2.toFixed(1)} dm³`;
+      }
+
+      if (molA) molA.textContent = `${(n1 * 6.022).toFixed(2)} × 10²³`;
+      if (molB) molB.textContent = `${(n2 * 6.022).toFixed(2)} × 10²³`;
+      if (massA) massA.textContent = `ස්කන්ධය: ${(n1 * 4.00).toFixed(2)} g`;
+      if (massB) massB.textContent = `ස්කන්ධය: ${(n2 * 20.18).toFixed(2)} g`;
+    }
+
+    /* =========================================================================
+       6. SECTION 5: COMBINED GAS LAW CALCULATOR
+       ========================================================================= */
+    function loadCombinedPreset(kind) {
+      const p1 = document.getElementById('c-p1');
+      const v1 = document.getElementById('c-v1');
+      const t1 = document.getElementById('c-t1');
+      const v2 = document.getElementById('c-v2');
+      const t2 = document.getElementById('c-t2');
+      if (!p1 || !v1 || !t1 || !v2 || !t2) return;
+
+      if (kind === 'ex18') {
+        p1.value = 760; v1.value = 600; t1.value = 25; v2.value = 650; t2.value = 10;
+      } else {
+        p1.value = 760; v1.value = 1000; t1.value = 27; v2.value = 400; t2.value = 127;
+      }
+      calcCombined();
+    }
+
+    function calcCombined() {
+      const p1El = document.getElementById('c-p1');
+      const v1El = document.getElementById('c-v1');
+      const t1El = document.getElementById('c-t1');
+      const v2El = document.getElementById('c-v2');
+      const t2El = document.getElementById('c-t2');
+      const outEl = document.getElementById('c-p2-out');
+      const kpaEl = document.getElementById('c-p2-kpa');
+      const stepEl = document.getElementById('c-steps-box');
+
+      if (!p1El || !v1El || !t1El || !v2El || !t2El || !outEl || !kpaEl || !stepEl) return;
+
+      const p1 = Math.max(1, parseFloat(p1El.value) || 760);
+      const v1 = Math.max(1, parseFloat(v1El.value) || 600);
+      const t1C = parseFloat(t1El.value);
+      const v2 = Math.max(1, parseFloat(v2El.value) || 650);
+      const t2C = parseFloat(t2El.value);
+
+      const T1 = Math.max(1, (isNaN(t1C) ? 25 : t1C) + 273);
+      const T2 = Math.max(1, (isNaN(t2C) ? 10 : t2C) + 273);
+
+      const p2 = (p1 * v1 * T2) / (T1 * v2);
+      const p2Atm = p2 / 760;
+      const p2Kpa = p2Atm * 101.325;
+
+      outEl.textContent = `${p2.toFixed(1)} mmHg`;
+      kpaEl.textContent = `${p2Kpa.toFixed(3)} kPa (${p2Atm.toFixed(3)} atm)`;
+      stepEl.innerHTML = `<span class="mono-num">P₂ = (${p1} mmHg × ${v1} cm³ × ${T2} K) / (${T1} K × ${v2} cm³) = ${p2.toFixed(1)} mmHg</span>`;
+    }
+
+    /* =========================================================================
+       7. SECTION 6: DALTON'S LAW OF PARTIAL PRESSURES
+       ========================================================================= */
+    const daltonState = {
+      nA: 2.0,
+      nB: 1.0,
+      waterOn: false,
+      waterTorr: 23.8,
+      particles: []
+    };
+
+    const WATER_VP = { 20: 17.5, 25: 23.8, 29: 30.0, 30: 31.8 };
+
+    function initDaltonParticles() {
+      daltonState.particles.length = 0;
+      for (let i = 0; i < 48; i++) {
+        daltonState.particles.push({
+          x: Math.random() * 0.88 + 0.06,
+          y: Math.random() * 0.84 + 0.08,
+          vx: (Math.random() - 0.5) * 0.012,
+          vy: (Math.random() - 0.5) * 0.012
+        });
+      }
+    }
+
+    function toggleDaltonWater() {
+      daltonState.waterOn = !daltonState.waterOn;
+      const btn = document.getElementById('dalton-water-btn');
+      const wrap = document.getElementById('dalton-temp-wrap');
+      if (btn) {
+        btn.classList.toggle('active', daltonState.waterOn);
+        btn.textContent = daltonState.waterOn
+          ? `ජල වාෂ්ප (P_H₂O) එක් කර ඇත: සක්‍රියයි`
+          : `ජල වාෂ්ප (P_H₂O) එක් කරන්න: අක්‍රියයි`;
+      }
+      if (wrap) wrap.style.display = daltonState.waterOn ? 'flex' : 'none';
+      updateDalton();
+    }
+
+    function updateDalton() {
+      const naEl = document.getElementById('dalton-na');
+      const nbEl = document.getElementById('dalton-nb');
+      const wtEl = document.getElementById('dalton-water-t');
+      if (!naEl || !nbEl) return;
+
+      daltonState.nA = parseFloat(naEl.value);
+      daltonState.nB = parseFloat(nbEl.value);
+      const wt = wtEl ? parseInt(wtEl.value, 10) : 25;
+      daltonState.waterTorr = WATER_VP[wt] || 23.8;
+
+      const pW = daltonState.waterOn ? daltonState.waterTorr / 760 : 0;
+      // In V = 24.4 dm3 at 298 K, 1 mol = 1.00 atm
+      const pA = daltonState.nA * 1.0;
+      const pB = daltonState.nB * 1.0;
+      const pT = pA + pB + pW;
+
+      const nW = pW;
+      const nT = daltonState.nA + daltonState.nB + nW;
+      const xA = daltonState.nA / nT;
+      const xB = daltonState.nB / nT;
+
+      const naLbl = document.getElementById('dalton-na-lbl');
+      const nbLbl = document.getElementById('dalton-nb-lbl');
+      const wtLbl = document.getElementById('dalton-wt-lbl');
+      const paVal = document.getElementById('dalton-pa-val');
+      const pbVal = document.getElementById('dalton-pb-val');
+      const ptVal = document.getElementById('dalton-pt-val');
+      const xaVal = document.getElementById('dalton-xa-val');
+      const xbVal = document.getElementById('dalton-xb-val');
+      const pwVal = document.getElementById('dalton-pw-val');
+      const segA = document.getElementById('dalton-seg-a');
+      const segB = document.getElementById('dalton-seg-b');
+      const segW = document.getElementById('dalton-seg-w');
+
+      if (naLbl) naLbl.textContent = `${daltonState.nA.toFixed(1)} mol`;
+      if (nbLbl) nbLbl.textContent = `${daltonState.nB.toFixed(1)} mol`;
+      if (wtLbl) wtLbl.textContent = `${wt} °C (${daltonState.waterTorr} torr)`;
+      if (paVal) paVal.textContent = `${pA.toFixed(2)} atm`;
+      if (pbVal) pbVal.textContent = `${pB.toFixed(2)} atm`;
+      if (ptVal) ptVal.textContent = `${pT.toFixed(3)} atm`;
+      if (xaVal) xaVal.innerHTML = `මවුල භාගය <i>X</i><sub>A</sub> = ${xA.toFixed(3)}`;
+      if (xbVal) xbVal.innerHTML = `මවුල භාගය <i>X</i><sub>B</sub> = ${xB.toFixed(3)}`;
+      if (pwVal) pwVal.textContent = `ජල වාෂ්ප: ${pW.toFixed(3)} atm`;
+
+      if (segA) segA.style.width = `${((pA / pT) * 100).toFixed(2)}%`;
+      if (segB) segB.style.width = `${((pB / pT) * 100).toFixed(2)}%`;
+      if (segW) segW.style.width = `${((pW / pT) * 100).toFixed(2)}%`;
+    }
+
+    function drawDaltonCanvas() {
+      const canvas = document.getElementById('canvas-dalton');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+
+      const countA = Math.round(daltonState.nA * 4);
+      const countB = Math.round(daltonState.nB * 4);
+      const countW = daltonState.waterOn ? 3 : 0;
+      const totalShow = Math.min(daltonState.particles.length, countA + countB + countW);
+
+      for (let i = 0; i < totalShow; i++) {
+        const p = daltonState.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0.05 || p.x > 0.95) p.vx *= -1;
+        if (p.y < 0.07 || p.y > 0.93) p.vy *= -1;
+
+        let color = PALETTE.orange;
+        if (i >= countA && i < countA + countB) color = PALETTE.blue;
+        else if (i >= countA + countB) color = PALETTE.green;
+
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    }
+
+    /* =========================================================================
+       8. SECTION 7: DERIVATION STEPPER & MAXWELL-BOLTZMANN SVG
+       ========================================================================= */
+    const DERIV_DATA = {
+      1: {
+        kicker: `පියවර 01 විස්තරය`,
+        heading: `චාලක අණුක වාදයේ මූලික සමීකරණය`,
+        formula: `PV = \\frac{1}{3} m N \\overline{c^2}`,
+        explain: `පරිමාව V වන ඝනකාකාර භාජනයක් තුළ ස්කන්ධය m වන වායු අණු N සංඛ්‍යාවක් අහඹු වේගවලින් ගමන් කරමින් බිත්ති මත ප්‍රත්‍යස්ථ ගැටුම් ඇති කරයි. අණුවල වේගවල වර්ගවල මධ්‍යන්‍යය c̄² නම්, PV ගුණිතය (1/3)mNc̄² ට සමාන වේ.`,
+        takeaway: `PV = (1/3) m N c̄²`,
+        subnote: `m = එක් අණුවක ස්කන්ධය, N = මුළු අණු ගණන`
+      },
+      2: {
+        kicker: `පියවර 02 විස්තරය`,
+        heading: `මවුලික ස්කන්ධය (M) හා මවුල (n) වෙත මාරු වීම`,
+        formula: `N = n N_A \\quad \\text{හා} \\quad M = m N_A \\implies PV = \\frac{1}{3} n M \\overline{c^2}`,
+        explain: `මුළු අණු සංඛ්‍යාව N යනු මවුල සංඛ්‍යාව (n) හා ඇවගාඩ්‍රෝ නියතයේ (N_A) ගුණිතයයි. තවද එක් අණුවක ස්කන්ධය × N_A යනු වායුවේ මවුලික ස්කන්ධය (M) වේ. එබැවින් mN = nM ලෙස ආදේශ කළ හැක.`,
+        takeaway: `PV = (1/3) n M c̄²`,
+        subnote: `සාර්ව අණුක ස්කන්ධය M මෙතැන් සිට සමීකරණයට එක් වේ`
+      },
+      3: {
+        kicker: `පියවර 03 විස්තරය`,
+        heading: `වර්ග මධ්‍යන්‍ය මූල වේගය (<i>c</i><sub>rms</sub>) ලබා ගැනීම`,
+        formula: `nRT = \\frac{1}{3} n M \\overline{c^2} \\implies c_{\\text{rms}} = \\sqrt{\\overline{c^2}} = \\sqrt{\\frac{3RT}{M}}`,
+        explain: `පරිපූර්ණ වායු සමීකරණය (PV = nRT) සමඟ සැසඳූ විට n අවලංගු වී c̄² = 3RT/M ලැබේ. එහි වර්ගමූලය ගැනීමෙන් වර්ග මධ්‍යන්‍ය මූල වේගය ලැබේ. එබැවින් එකම උෂ්ණත්වයේ දී සැහැල්ලු වායු (H₂) වැඩි වේගයකින් ගමන් කරයි.`,
+        takeaway: `<i>c</i><sub>rms</sub> = √(3<i>RT</i> / <i>M</i>)`,
+        subnote: `M ඒකකය kg mol⁻¹ ලෙස SI ඒකකයෙන් ආදේශ කළ යුතුය`
+      },
+      4: {
+        kicker: `පියවර 04 විස්තරය`,
+        heading: `වායු මවුල එකක මධ්‍යන්‍ය චාලක ශක්තිය`,
+        formula: `\\overline{E_k(\\text{molar})} = \\frac{1}{2} M \\overline{c^2} = \\frac{1}{2} M \\left(\\frac{3RT}{M}\\right) = \\frac{3}{2} RT`,
+        explain: `මවුල එකක චාලක ශක්තිය (1/2)Mc̄² තුළට c̄² = 3RT/M ආදේශ කළ විට, මවුලික ස්කන්ධය M සම්පූර්ණයෙන්ම කැපී යයි! මෙය ඉතා වැදගත් ප්‍රතිඵලයකි: ඕනෑම පරිපූර්ණ වායුවක මවුල 1 ක මධ්‍යන්‍ය චාලක ශක්තිය නිරපේක්ෂ උෂ්ණත්වය (T) මත පමණක් රඳා පවතී.`,
+        takeaway: `<i>E</i><sub>k</sub>(molar) = (3/2) <i>RT</i>`,
+        subnote: `298 K දී සියලුම වායූන් සඳහා ≈ 3.72 kJ mol⁻¹`
+      },
+      5: {
+        kicker: `පියවර 05 විස්තරය`,
+        heading: `තනි අණුවක මධ්‍යන්‍ය චාලක ශක්තිය`,
+        formula: `\\overline{E_k(\\text{molecule})} = \\frac{3}{2} \\left(\\frac{R}{N_A}\\right) T = \\frac{3}{2} k_B T`,
+        explain: `මවුලික චාලක ශක්තිය ඇවගාඩ්‍රෝ නියතයෙන් (N_A) බෙදූ විට තනි අණුවක මධ්‍යන්‍ය ස්ථානාන්තර චාලක ශක්තිය ලැබේ. මෙහි R/N_A = k_B (1.38 × 10⁻²³ J K⁻¹) යනු බෝල්ට්ස්මාන් නියතයයි. එනම් එකම උෂ්ණත්වයේ පවතින H₂ හා N₂ අණු සමාන මධ්‍යන්‍ය චාලක ශක්තියක් දරයි.`,
+        takeaway: `<i>E</i><sub>k</sub> = (3/2) <i>k</i><sub>B</sub><i>T</i>`,
+        subnote: `චාලක අණුක වාදයේ 5 වන උපකල්පනය ගණිතමයව සනාථ වේ`
+      }
+    };
+
+    function setDerivStep(stepNum) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`dstep-${i}`);
+        if (el) el.classList.toggle('active', i === stepNum);
+      }
+      const d = DERIV_DATA[stepNum];
+      if (!d) return;
+
+      const kEl = document.getElementById('deriv-kicker');
+      const hEl = document.getElementById('deriv-heading');
+      const fEl = document.getElementById('deriv-formula-big');
+      const eEl = document.getElementById('deriv-explain');
+      const tEl = document.getElementById('deriv-takeaway');
+      const sEl = document.getElementById('deriv-subnote');
+
+      if (kEl) kEl.textContent = d.kicker;
+      if (hEl) hEl.innerHTML = d.heading;
+      if (eEl) eEl.textContent = d.explain;
+      if (tEl) tEl.innerHTML = d.takeaway;
+      if (sEl) sEl.textContent = d.subnote;
+      if (fEl) {
+        if (typeof katex !== 'undefined') {
+          katex.render(d.formula, fEl, { displayMode: true, throwOnError: false });
+        } else {
+          fEl.textContent = d.takeaway;
+        }
+      }
+    }
+
+    const MB_GASES = {
+      H2: { label: 'H₂', M: 0.002, gmol: 2 },
+      He: { label: 'He', M: 0.004, gmol: 4 },
+      O2: { label: 'O₂', M: 0.032, gmol: 32 },
+      CO2: { label: 'CO₂', M: 0.044, gmol: 44 }
+    };
+    const mbState = { gas: 'H2', T: 298 };
+
+    function setMBGas(key) {
+      mbState.gas = key;
+      const keys = ['H2', 'He', 'O2', 'CO2'];
+      for (let i = 0; i < keys.length; i++) {
+        const btn = document.getElementById(`mb-gas-${keys[i].toLowerCase()}`);
+        if (btn) btn.classList.toggle('active', keys[i] === key);
+      }
+      updateMB();
+    }
+
+    function updateMB() {
+      const tEl = document.getElementById('mb-temp');
+      if (!tEl) return;
+      mbState.T = parseFloat(tEl.value);
+
+      const g1 = MB_GASES[mbState.gas];
+      const g2 = { label: 'N₂', M: 0.028, gmol: 28 };
+      const R = 8.314;
+      const T = mbState.T;
+
+      const c1 = Math.sqrt((3 * R * T) / g1.M);
+      const c2 = Math.sqrt((3 * R * T) / g2.M);
+      const ekMolar = (1.5 * R * T) / 1000;
+
+      const tLbl = document.getElementById('mb-temp-lbl');
+      const subEl = document.getElementById('mb-sub');
+      const n1El = document.getElementById('mb-sel-name');
+      const c1El = document.getElementById('mb-c1-val');
+      const c2El = document.getElementById('mb-c2-val');
+      const ek1El = document.getElementById('mb-ek1-val');
+      const ek2El = document.getElementById('mb-ek2-val');
+      const ratEl = document.getElementById('mb-ratio-val');
+
+      if (tLbl) tLbl.textContent = `${T} K (${(T - 273.15).toFixed(0)} °C)`;
+      if (subEl) subEl.textContent = `T = ${T} K දී ${g1.label} (M = ${g1.gmol} g/mol) සහ N₂ (M = 28 g/mol) සැසඳීම`;
+      if (n1El) n1El.innerHTML = `${g1.label} වර්ග මධ්‍යන්‍ය මූල වේගය (<i>c</i><sub>rms</sub>)`;
+      if (c1El) c1El.textContent = `${c1.toFixed(0)} m s⁻¹`;
+      if (c2El) c2El.textContent = `${c2.toFixed(0)} m s⁻¹`;
+      if (ek1El) ek1El.textContent = `මවුලික චාලක ශක්තිය: ${ekMolar.toFixed(2)} kJ mol⁻¹`;
+      if (ek2El) ek2El.textContent = `මවුලික චාලක ශක්තිය: ${ekMolar.toFixed(2)} kJ mol⁻¹`;
+      if (ratEl) ratEl.textContent = `${(c1 / c2).toFixed(2)}×`;
+
+      drawMBSVG(g1, g2, T, c1, c2);
+    }
+
+    function mbDist(v, M, T) {
+      const R = 8.314;
+      const factor = Math.pow(M / (2 * Math.PI * R * T), 1.5);
+      return 4 * Math.PI * factor * v * v * Math.exp((-M * v * v) / (2 * R * T));
+    }
+
+    function drawMBSVG(g1, g2, T, c1, c2) {
+      const svg = document.getElementById('svg-mb');
+      if (!svg) return;
+
+      const W = 720, H = 290;
+      const pad = { l: 50, r: 40, t: 28, b: 44 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+
+      const maxV = Math.max(3600, c1 * 1.85);
+      // Compute curves and normalize to peak max
+      const steps = 110;
+      let pts1 = [], pts2 = [];
+      let peak = 0;
+
+      for (let i = 0; i <= steps; i++) {
+        const v = (i / steps) * maxV;
+        const f1 = mbDist(v, g1.M, T);
+        const f2 = mbDist(v, g2.M, T);
+        if (f1 > peak) peak = f1;
+        if (f2 > peak) peak = f2;
+        pts1.push({ v, f: f1 });
+        pts2.push({ v, f: f2 });
+      }
+      if (peak <= 0) peak = 1;
+
+      function mapX(v) { return pad.l + (v / maxV) * pw; }
+      function mapY(f) { return pad.t + ph - (f / (peak * 1.12)) * ph; }
+
+      let html = ``;
+
+      // Baseline & Y gridlines
+      const yFrac = [0, 0.33, 0.66, 1.0];
+      for (let i = 0; i < yFrac.length; i++) {
+        const y = pad.t + ph - yFrac[i] * ph;
+        html += `<line class="${yFrac[i] === 0 ? 'baseline' : 'gridline'}" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"></line>`;
+      }
+      html += `<text class="axis-name" x="${pad.l}" y="16">අණු භාගය (සාපේක්ෂ)</text>`;
+
+      // X ticks
+      const tickStep = maxV > 4500 ? 1000 : 500;
+      for (let v = 0; v <= maxV; v += tickStep) {
+        const x = mapX(v);
+        html += `<text class="axis-tick" x="${x}" y="${H - pad.b + 16}" text-anchor="middle">${v}</text>`;
+      }
+      html += `<text class="axis-name" x="${W - pad.r}" y="${H - 8}" text-anchor="end">අණුක වේගය v / m s⁻¹</text>`;
+
+      // N2 comparison curve
+      const poly2 = pts2.map(pt => `${mapX(pt.v).toFixed(1)},${mapY(pt.f).toFixed(1)}`).join(' ');
+      html += `<polyline class="series-compare" points="${poly2}"></polyline>`;
+
+      // Selected gas story curve
+      const poly1 = pts1.map(pt => `${mapX(pt.v).toFixed(1)},${mapY(pt.f).toFixed(1)}`).join(' ');
+      html += `<polyline class="series-story" points="${poly1}"></polyline>`;
+
+      // RMS vertical indicators
+      const xC1 = mapX(c1);
+      const yC1 = mapY(mbDist(c1, g1.M, T));
+      const xC2 = mapX(c2);
+      const yC2 = mapY(mbDist(c2, g2.M, T));
+
+      html += `<line class="gridline" x1="${xC2}" y1="${yC2}" x2="${xC2}" y2="${pad.t + ph}"></line>`;
+      html += `<circle class="series-compare-end" cx="${xC2}" cy="${yC2}" r="4.5"></circle>`;
+      html += `<text class="label-compare" x="${xC2 + 6}" y="${Math.max(pad.t + 14, yC2 - 10)}">N₂ c<tspan dy="3" font-size="8.5">rms</tspan><tspan dy="-3"> = ${c2.toFixed(0)} m/s</tspan></text>`;
+
+      html += `<line class="gridline" x1="${xC1}" y1="${yC1}" x2="${xC1}" y2="${pad.t + ph}"></line>`;
+      html += `<circle class="series-story-end" cx="${xC1}" cy="${yC1}" r="5"></circle>`;
+      html += `<text class="label-story" x="${Math.min(W - pad.r - 110, xC1 + 6)}" y="${Math.max(pad.t + 26, yC1 - 12)}">${g1.label} c<tspan dy="3" font-size="8.5">rms</tspan><tspan dy="-3"> = ${c1.toFixed(0)} m/s</tspan></text>`;
+
+      svg.innerHTML = html;
+    }
+
+    /* =========================================================================
+       9. SECTION 8: REAL GAS DEVIATION & COMPRESSIBILITY FACTOR (Z)
+       ========================================================================= */
+    // van der Waals constants: a (atm dm^6 mol^-2), b (dm^3 mol^-1)
+    const VDW_GASES = {
+      CO2: { name: 'CO₂', a: 3.59, b: 0.0427, cls: 'series-story' },
+      CH4: { name: 'CH₄', a: 2.25, b: 0.0428, cls: 'series-compare' },
+      N2:  { name: 'N₂',  a: 1.39, b: 0.0391, cls: 'series-third' },
+      H2:  { name: 'H₂',  a: 0.244, b: 0.0266, cls: 'series-fourth' }
+    };
+
+    const zState = { gas: 'CO2', P: 120, T: 310 };
+
+    // Exact monotonic solver for supercritical van der Waals cubic:
+    // f(V) = (P + a/V^2)(V - b) - RT = 0 for V > b
+    function solveVdwVm(P, T, a, b) {
+      const R = 0.08206;
+      const RT = R * T;
+      let lo = b + 1e-5;
+      let hi = (RT / P) + b + 5.0;
+
+      // Ensure bracket
+      function f(v) {
+        return (P + a / (v * v)) * (v - b) - RT;
+      }
+      // Bisection 60 iterations -> machine precision
+      for (let i = 0; i < 60; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (f(mid) < 0) lo = mid;
+        else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function setZGas(gas) {
+      zState.gas = gas;
+      const keys = ['CO2', 'CH4', 'N2', 'H2'];
+      for (let i = 0; i < keys.length; i++) {
+        const btn = document.getElementById(`z-gas-${keys[i].toLowerCase()}`);
+        if (btn) btn.classList.toggle('active', keys[i] === gas);
+      }
+      updateZ();
+    }
+
+    function updateZ() {
+      const pEl = document.getElementById('z-pressure');
+      const tEl = document.getElementById('z-temp');
+      if (!pEl || !tEl) return;
+
+      zState.P = parseFloat(pEl.value);
+      zState.T = parseFloat(tEl.value);
+
+      const pLbl = document.getElementById('z-p-lbl');
+      const tLbl = document.getElementById('z-t-lbl');
+      const subEl = document.getElementById('z-sub');
+      const valLbl = document.getElementById('z-val-lbl');
+      const valNum = document.getElementById('z-val-num');
+      const regEl = document.getElementById('z-regime-badge');
+      const corrP = document.getElementById('z-corr-p');
+      const corrB = document.getElementById('z-corr-b');
+      const expEl = document.getElementById('z-explain-box');
+
+      const g = VDW_GASES[zState.gas];
+      const R = 0.08206;
+      const Vm = solveVdwVm(zState.P, zState.T, g.a, g.b);
+      const Z = (zState.P * Vm) / (R * zState.T);
+      const pAttract = g.a / (Vm * Vm);
+
+      if (pLbl) pLbl.textContent = `${zState.P} atm`;
+      if (tLbl) tLbl.textContent = `${zState.T} K`;
+      if (subEl) subEl.textContent = `T = ${zState.T} K දී පරිපූර්ණ වායුව (Z = 1) එදිරිව ${g.name} (තැඹිලි) හා අනෙකුත් වායූන්`;
+      if (valLbl) valLbl.textContent = `${g.name} සඳහා Z අගය`;
+      if (valNum) valNum.textContent = `${Z.toFixed(3)}`;
+      if (corrP) corrP.textContent = `${pAttract.toFixed(1)} atm`;
+      if (corrB) corrB.textContent = `අණුක පරිමාව (b): ${g.b} dm³ mol⁻¹`;
+
+      if (regEl && expEl) {
+        if (Math.abs(Z - 1.0) < 0.03) {
+          regEl.textContent = `Z ≈ 1 · පරිපූර්ණ හැසිරීමට ආසන්නයි`;
+          regEl.className = `stat-delta positive`;
+          expEl.innerHTML = `<strong>Z ≈ 1 (පරිපූර්ණ තත්ත්වයට ආසන්නයි):</strong> මෙම උෂ්ණත්වයේ සහ පීඩනයේ දී ආකර්ෂණ බල (a) සහ අණුක පරිමා බලපෑම (b) එකිනෙක සමතුලිත වන බැවින් වායුව පරිපූර්ණ වායුවක් සේ හැසිරේ.`;
+        } else if (Z < 1.0) {
+          regEl.textContent = `Z < 1 · ආකර්ෂණ බල ප්‍රමුඛයි`;
+          regEl.className = `stat-delta compare`;
+          expEl.innerHTML = `<strong>Z &lt; 1 (ඍණ අපගමනය):</strong> අණු අතර ආකර්ෂණ බල (a = ${g.a}) ප්‍රමුඛ බැවින් අණු එකිනෙක ඇද ගෙන බිත්ති මත යොදන පීඩනය අඩු කරයි. එනිසා පරිපූර්ණ වායුවකට වඩා පහසුවෙන් සම්පීඩනය වේ (V_real &lt; V_ideal).`;
+        } else {
+          regEl.textContent = `Z > 1 · අණුක පරිමාව (b) ප්‍රමුඛයි`;
+          regEl.className = `stat-delta`;
+          expEl.innerHTML = `<strong>Z &gt; 1 (ධන අපගමනය):</strong> අධි පීඩනය නිසා හෝ කුඩා ආකර්ෂණ බල (H₂ වැනි) නිසා අණු මගින් අත්පත් කරගන්නා පරිමාව (b = ${g.b}) ප්‍රමුඛ වේ. නිදහස් චලන පරිමාව අඩු වන බැවින් සම්පීඩනය අපහසු වේ (V_real &gt; V_ideal).`;
+        }
+      }
+
+      drawZSVG(zState.T, zState.P, Z);
+    }
+
+    function drawZSVG(T, curP, curZ) {
+      const svg = document.getElementById('svg-z');
+      if (!svg) return;
+
+      const W = 600, H = 330;
+      const pad = { l: 48, r: 68, t: 24, b: 44 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+
+      const maxP = 800;
+      const maxZ = 2.1;
+
+      function mapX(p) { return pad.l + (p / maxP) * pw; }
+      function mapY(z) { return pad.t + ph - (Math.min(z, maxZ) / maxZ) * ph; }
+
+      let html = ``;
+
+      // Gridlines Y
+      const yTicks = [0, 0.5, 1.0, 1.5, 2.0];
+      for (let i = 0; i < yTicks.length; i++) {
+        const y = mapY(yTicks[i]);
+        const isIdeal = yTicks[i] === 1.0;
+        const isBase = yTicks[i] === 0;
+        if (isIdeal) {
+          html += `<line class="baseline" stroke-dasharray="5 4" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"></line>`;
+          html += `<text class="axis-name" x="${W - pad.r + 6}" y="${y + 4}">Ideal (Z=1)</text>`;
+        } else {
+          html += `<line class="${isBase ? 'baseline' : 'gridline'}" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"></line>`;
+        }
+        html += `<text class="axis-tick" x="${pad.l - 8}" y="${y + 4}" text-anchor="end">${yTicks[i].toFixed(1)}</text>`;
+      }
+      html += `<text class="axis-name" x="${pad.l}" y="14">Z = PV/nRT</text>`;
+
+      // X ticks
+      const xTicks = [0, 200, 400, 600, 800];
+      for (let i = 0; i < xTicks.length; i++) {
+        const x = mapX(xTicks[i]);
+        html += `<text class="axis-tick" x="${x}" y="${H - pad.b + 16}" text-anchor="middle">${xTicks[i]}</text>`;
+      }
+      html += `<text class="axis-name" x="${W - pad.r}" y="${H - 8}" text-anchor="end">පීඩනය P / atm</text>`;
+
+      // Draw context gases first, then selected gas as story orange
+      const keys = ['H2', 'N2', 'CH4', 'CO2'];
+      const ordered = keys.filter(k => k !== zState.gas).concat([zState.gas]);
+
+      for (let ki = 0; ki < ordered.length; ki++) {
+        const key = ordered[ki];
+        const g = VDW_GASES[key];
+        const isStory = key === zState.gas;
+        let pts = [];
+        for (let p = 5; p <= maxP; p += 15) {
+          const vm = solveVdwVm(p, T, g.a, g.b);
+          const z = (p * vm) / (0.08206 * T);
+          if (z <= maxZ) {
+            pts.push(`${mapX(p).toFixed(1)},${mapY(z).toFixed(1)}`);
+          }
+        }
+        if (pts.length > 1) {
+          html += `<polyline class="${isStory ? 'series-story' : 'series-context'}" points="${pts.join(' ')}"></polyline>`;
+          const last = pts[pts.length - 1].split(',');
+          html += `<text class="${isStory ? 'label-story' : 'label-context'}" x="${parseFloat(last[0]) + 6}" y="${parseFloat(last[1]) + 4}">${g.name}</text>`;
+        }
+      }
+
+      // Current marker
+      const cx = mapX(curP);
+      const cy = mapY(curZ);
+      html += `<line class="gridline" x1="${cx}" y1="${cy}" x2="${cx}" y2="${pad.t + ph}"></line>`;
+      html += `<circle class="series-story-end" cx="${cx}" cy="${cy}" r="5.5"></circle>`;
+      html += `<text class="label-story" x="${Math.min(W - pad.r - 65, cx + 8)}" y="${Math.max(pad.t + 14, cy - 10)}">Z = ${curZ.toFixed(2)}</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    /* =========================================================================
+       10. SECTION 9: QUICK MASTERY QUIZ
+       ========================================================================= */
+    const QUIZ_FEEDBACK = {
+      1: {
+        ok: `නිවැරදියි! චාල්ස් නියමයේ දී සියලුම සමපීඩන රේඛා −273.15 °C (නිරපේක්ෂ ශූන්‍යය = 0 K) හිදී ශුන්‍ය පරිමාවට ළඟා වේ.`,
+        bad: `නැවත සිතන්න: සෙල්සියස් පරිමාණයේ 0 °C යනු 273.15 K වේ. පරිමාව ශුන්‍ය වන්නේ 0 K හෙවත් −273.15 °C හිදීය.`
+      },
+      2: {
+        ok: `නිවැරදියි! මධ්‍යන්‍ය චාලක ශක්තිය (3/2 k_B T) රඳා පවතින්නේ උෂ්ණත්වය මත පමණි. H₂ සැහැල්ලු නිසා එහි වේගය (c_rms) වැඩිය.`,
+        bad: `වැරදියි. වේගය මවුලික ස්කන්ධය මත රඳා පවතින නමුත්, එකම උෂ්ණත්වයේ පවතින සියලු වායූන්ගේ මධ්‍යන්‍ය චාලක ශක්තිය සමාන වේ.`
+      },
+      3: {
+        ok: `නිවැරදියි! Z < 1 යනු V_real < V_ideal වීමයි; එනම් අන්තර් අණුක ආකර්ෂණ බල අණු එකට ඇද ගනිමින් සම්පීඩනය පහසු කරයි.`,
+        bad: `වැරදියි. අණුක පරිමාව (b) ප්‍රමුඛ වූ විට V_real > V_ideal වී Z > 1 ලැබේ. Z < 1 වන්නේ ආකර්ෂණ බල නිසාය.`
+      },
+      4: {
+        ok: `නිවැරදියි! X(O₂) = 1 / (3 + 1) = 0.25 වේ. එබැවින් P(O₂) = 0.25 × 2.0 atm = 0.50 atm වේ.`,
+        bad: `නැවත ගණනය කරන්න: මුළු මවුල 4 කි. O₂ මවුල භාගය 1/4 = 0.25 බැවින් ආංශික පීඩනය 0.25 × 2.0 = 0.50 atm වේ.`
+      }
+    };
+
+    function answerQuiz(btn, qId, isCorrect) {
+      const card = btn.closest('.quiz-card');
+      if (card) {
+        const opts = card.querySelectorAll('.quiz-opt');
+        for (let i = 0; i < opts.length; i++) {
+          opts[i].classList.remove('correct', 'wrong');
+        }
+      }
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+      const fb = document.getElementById(`qfb-${qId}`);
+      if (fb && QUIZ_FEEDBACK[qId]) {
+        fb.textContent = isCorrect ? QUIZ_FEEDBACK[qId].ok : QUIZ_FEEDBACK[qId].bad;
+        fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'bad'}`;
+      }
+    }
+
+    /* =========================================================================
+       11. SINGLE ANIMATION LOOP & INITIALIZATION
+       ========================================================================= */
+    let mainAnimId = null;
+
+    function resizeCanvases() {
+      const ids = ['canvas-states', 'canvas-boyle', 'canvas-dalton'];
+      for (let i = 0; i < ids.length; i++) {
+        const c = document.getElementById(ids[i]);
+        if (c) {
+          c.width = c.offsetWidth || 420;
+          c.height = c.offsetHeight || 240;
+        }
+      }
+    }
+
+    function tickAll(timestamp) {
+      drawStatesCanvas(timestamp || 0);
+      drawBoyleCanvas();
+      drawDaltonCanvas();
+      mainAnimId = requestAnimationFrame(tickAll);
+    }
+
+    function initApp() {
+      refreshPalette();
+      initStateParticles();
+      initBoyleParticles();
+      initDaltonParticles();
+      resizeCanvases();
+
+      setMatterState('gas');
+      renderBoyleAll();
+      renderCharles();
+      updateAvogadro();
+      calcCombined();
+      updateDalton();
+      setDerivStep(1);
+      updateMB();
+      updateZ();
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      if (mainAnimId) cancelAnimationFrame(mainAnimId);
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        drawStatesCanvas(0);
+        drawBoyleCanvas();
+        drawDaltonCanvas();
+      } else {
+        mainAnimId = requestAnimationFrame(tickAll);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

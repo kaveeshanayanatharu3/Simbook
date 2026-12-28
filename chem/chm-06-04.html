@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>15 වැනි කාණ්ඩයේ රසායනය — p-ගොනුව අන්තර්ක්‍රියාකාරී මාර්ගෝපදේශය</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing Style Tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Extra lab/chemical observation tokens harmonized with Briefing */
+      --chem-brown-light: #e7c6a5;
+      --chem-brown-mid: #b85b35;
+      --chem-brown-deep: #6b2814;
+      --chem-blue-deep: #184e88;
+      --chem-blue-pale: #d9eaf7;
+      --chem-green-pale: #dff0e8;
+      --chem-amber-pale: #f5e6c4;
+      --chem-red-pale: #fbe4e1;
+      --chem-white-fume: #f0f2f5;
+
+      /* Fonts: Sinhala first, paired with Briefing editorial voices */
+      --font-headline: 'Noto Sans Sinhala', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans Sinhala', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+
+      /* 3. Shared Design Foundation Tokens */
+      --positive: #2b6e52;
+      --warning: #b37400;
+      --focus: #1f4e5f;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2rem, 1.35rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.15rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Treatments */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.18;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: var(--space-md) 0 0;
+      max-width: 68ch;
+      line-height: 1.5;
+    }
+
+    .section-head {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+    .section-deck {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg);
+      max-width: 66ch;
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+
+    .prose {
+      max-width: 66ch;
+      margin: 0 0 var(--space-md);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .figure-card--compact {
+      padding: var(--space-md);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-box--warn {
+      border-top-color: var(--warning);
+      background: var(--chem-amber-pale);
+    }
+
+    /* Navigation Index Strip */
+    .toc-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    /* Key Stat Grid */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0 0;
+    }
+    .stat-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .stat-tile .stat-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .stat-tile .stat-value {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-tile .stat-note {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons & Interactive Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .btn.is-active, .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn--primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn--accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--chem-amber-pale);
+      color: var(--tertiary);
+    }
+    .tag-chip--acid { background: var(--chem-red-pale); color: var(--error); }
+    .tag-chip--base { background: var(--chem-blue-pale); color: var(--secondary); }
+    .tag-chip--neutral { background: var(--surface-container); color: var(--on-surface-variant); }
+    .tag-chip--green { background: var(--chem-green-pale); color: var(--positive); }
+
+    /* Chemical Equations */
+    .eq-box {
+      font-family: var(--font-label);
+      background: var(--surface-container);
+      border-left: 4px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0;
+    }
+    .eq-cond {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-top: var(--space-xs);
+    }
+    .chem {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.95em;
+    }
+
+    /* Two-column asymmetric grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-grid--equal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .split-grid--wide-left {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+
+    /* Element Cards in Section 1 */
+    .element-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .el-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 82px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .el-btn:hover { background: var(--surface-container); }
+    .el-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .el-btn .el-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      opacity: 0.78;
+    }
+    .el-btn .el-sym {
+      font-family: var(--font-label);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .el-btn .el-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      background: var(--surface-container);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--on-surface);
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Sliders & Range Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+    .control-readout {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--secondary);
+      cursor: pointer;
+      height: 28px;
+    }
+
+    /* Oxidation State Ladder */
+    .ox-ladder {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .ox-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+      min-height: 68px;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .ox-btn:hover { background: var(--surface-container); }
+    .ox-btn.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .ox-btn .ox-state {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .ox-btn .ox-formula {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      margin-top: var(--space-xs);
+    }
+
+    /* Ostwald Chambers */
+    .chamber-card {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .chamber-card:hover {
+      opacity: 0.92;
+    }
+    .chamber-card .ost-rect {
+      fill: var(--surface-container);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+    }
+    .chamber-card .ost-kicker { fill: var(--secondary); }
+    .chamber-card .ost-title { fill: var(--on-surface); }
+    .chamber-card .ost-meta { fill: var(--on-surface-variant); }
+    .chamber-card .ost-out { fill: var(--secondary); }
+
+    .chamber-card.is-active .ost-rect {
+      fill: var(--primary);
+      stroke-width: 2;
+    }
+    .chamber-card.is-active .ost-kicker { fill: var(--primary-container); }
+    .chamber-card.is-active .ost-title { fill: var(--on-primary); }
+    .chamber-card.is-active .ost-meta { fill: var(--on-primary); }
+    .chamber-card.is-active .ost-out { fill: var(--primary-container); }
+
+    /* Quiz Styling */
+    .quiz-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      text-align: left;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .quiz-opt.is-correct {
+      background: var(--chem-green-pale);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .quiz-opt.is-wrong {
+      background: var(--chem-red-pale);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .quiz-feedback {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      font-size: 0.92rem;
+      display: none;
+    }
+    .quiz-feedback.is-visible { display: block; }
+
+    /* SVG Container helpers */
+    .svg-stage {
+      width: 100%;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Collapsible details */
+    details.note-drawer {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+    }
+    details.note-drawer summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--secondary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .split-grid, .split-grid--equal, .split-grid--wide-left {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .element-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .figure-card { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HEADER / HERO DOSSIER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">අකාබනික රසායනය</span>
+          <span class="dossier-meta">G.C.E. (A/L) UNIT 06 &amp; UNIT 14 · p-ගොනුව</span>
+        </div>
+        <span class="dossier-meta">15 වැනි කාණ්ඩය · N, P, As, Sb, Bi</span>
+      </div>
+
+      <h1 class="title">15 වැනි කාණ්ඩයේ මූලද්‍රව්‍ය: නයිට්‍රජන්, ඇමෝනියා, නයිට්‍රික් අම්ලය සහ පොස්පරස් රසායනය</h1>
+      <p class="standfirst">
+        ඩයිනයිට්‍රජන්හි ප්‍රබල ත්‍රිත්ව බන්ධනය බිඳ හෙළන ප්‍රතික්‍රියාවල සිට හේබර්-බොෂ් සහ ඔස්ට්වල්ඩ් කර්මාන්ත ක්‍රියාවලි, ඇමෝනියා හඳුනාගැනීමේ විද්‍යාගාර පරීක්ෂණ, නයිට්‍රජන් ඔක්සයිඩ ජලය සමඟ දක්වන ප්‍රතික්‍රියා සහ පොස්පරස් රසායනය දක්වා සම්පූර්ණ අන්තර්ක්‍රියාකාරී මාර්ගෝපදේශය.
+      </p>
+
+      <div class="stat-row">
+        <div class="stat-tile">
+          <div class="stat-label">සංයුජතා ඉලෙක්ට්‍රෝන වින්‍යාසය</div>
+          <div class="stat-value">ns<sup>2</sup> np<sup>3</sup></div>
+          <div class="stat-note">p-කාක්ෂික අර්ධ වශයෙන් පිරී ඇත</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">N≡N බන්ධන විඝටන එන්තැල්පිය</div>
+          <div class="stat-value">942 kJ mol<sup>-1</sup></div>
+          <div class="stat-note">සාමාන්‍ය තත්ත්ව යටතේ N<sub>2</sub> අක්‍රිය වීමට හේතුව</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">නයිට්‍රජන් ඔක්සිකරණ අංක පරාසය</div>
+          <div class="stat-value">-3 සිට +5</div>
+          <div class="stat-note">NH<sub>3</sub> (-3) සිට HNO<sub>3</sub> / N<sub>2</sub>O<sub>5</sub> (+5) දක්වා</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">කාර්මික NH<sub>3</sub> භාවිතය</div>
+          <div class="stat-value">83% පොහොර</div>
+          <div class="stat-note">ඉන් 80% ක්ම යූරියා නිෂ්පාදනයට යොදා ගැනේ</div>
+        </div>
+      </div>
+
+      <nav class="toc-strip" aria-label="ප්‍රධාන කොටස්">
+        <a class="toc-link" href="#sec-trends"><span class="index-num">01</span> කාණ්ඩ ප්‍රවණතා හා N හි වෙනස්කම</a>
+        <a class="toc-link" href="#sec-n2-haber"><span class="index-num">02</span> N<sub>2</sub> ප්‍රතික්‍රියා හා හේබර් ක්‍රියාවලිය</a>
+        <a class="toc-link" href="#sec-nh3"><span class="index-num">03</span> NH<sub>3</sub> ගුණ, ප්‍රතික්‍රියා හා පරීක්ෂණ</a>
+        <a class="toc-link" href="#sec-oxides"><span class="index-num">04</span> නයිට්‍රජන් ඔක්සයිඩ + ජලය</a>
+        <a class="toc-link" href="#sec-hno3"><span class="index-num">05</span> HNO<sub>2</sub>, HNO<sub>3</sub> හා ඔස්ට්වල්ඩ්</a>
+        <a class="toc-link" href="#sec-phosphorus"><span class="index-num">06</span> පොස්පරස් සහ හේලයිඩ</a>
+        <a class="toc-link" href="#sec-quiz"><span class="index-num">07</span> A/L ස්වයං-පරීක්ෂණ ප්‍රශ්න</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 01: GROUP 15 TRENDS & NITROGEN ANOMALY -->
+    <section id="sec-trends" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">01</span>
+          <span class="dossier-meta">ආවර්තිතා ප්‍රවණතා සහ මූලික ගුණ</span>
+        </div>
+        <span class="tag-chip">වගුව 4.8 · සම්පත් පොත</span>
+      </div>
+
+      <h2 class="section-head">කාණ්ඩය පහළට යත්ම ලෝහමය ගුණය වැඩි වන අතර නයිට්‍රජන් සුවිශේෂී හැසිරීමක් පෙන්වයි</h2>
+      <p class="section-deck">
+        15 වැනි කාණ්ඩයට නයිට්‍රජන් (<span class="chem">N</span>), පොස්පරස් (<span class="chem">P</span>), ආසනික් (<span class="chem">As</span>), ඇන්ටිමනි (<span class="chem">Sb</span>) සහ බිස්මත් (<span class="chem">Bi</span>) අයත් වේ. පහත මූලද්‍රව්‍ය මත ක්ලික් කර එක් එක් මූලද්‍රව්‍යයේ භෞතික ගුණ සහ ඔක්සයිඩවල ස්වභාවය පරීක්ෂා කරන්න.
+      </p>
+
+      <div class="element-strip" role="group" aria-label="15 වැනි කාණ්ඩයේ මූලද්‍රව්‍ය">
+        <button type="button" class="el-btn is-active" id="el-btn-N" onclick="selectGroup15Element('N')">
+          <span class="el-num">7 · වායුව</span>
+          <span class="el-sym">N</span>
+          <span class="el-name">නයිට්‍රජන්</span>
+        </button>
+        <button type="button" class="el-btn" id="el-btn-P" onclick="selectGroup15Element('P')">
+          <span class="el-num">15 · ඝනය</span>
+          <span class="el-sym">P</span>
+          <span class="el-name">පොස්පරස්</span>
+        </button>
+        <button type="button" class="el-btn" id="el-btn-As" onclick="selectGroup15Element('As')">
+          <span class="el-num">33 · ඝනය</span>
+          <span class="el-sym">As</span>
+          <span class="el-name">ආසනික්</span>
+        </button>
+        <button type="button" class="el-btn" id="el-btn-Sb" onclick="selectGroup15Element('Sb')">
+          <span class="el-num">51 · ඝනය</span>
+          <span class="el-sym">Sb</span>
+          <span class="el-name">ඇන්ටිමනි</span>
+        </button>
+        <button type="button" class="el-btn" id="el-btn-Bi" onclick="selectGroup15Element('Bi')">
+          <span class="el-num">83 · ඝනය</span>
+          <span class="el-sym">Bi</span>
+          <span class="el-name">බිස්මත්</span>
+        </button>
+      </div>
+
+      <div class="split-grid">
+        <div class="figure-card" id="el-detail-panel">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="dossier-meta">ප්‍රවණතා ප්‍රස්තාරය</span>
+            <div class="btn-row">
+              <button type="button" class="btn is-active" id="trend-btn-radius" onclick="setTrendMetric('radius')">පරමාණුක අරය (pm)</button>
+              <button type="button" class="btn" id="trend-btn-en" onclick="setTrendMetric('en')">විද්‍යුත් ඍණතාව</button>
+            </div>
+          </div>
+          <div class="svg-stage" style="border: none; padding: var(--space-xs) 0;">
+            <svg id="trend-svg" viewBox="0 0 460 230" aria-label="15 වැනි කාණ්ඩයේ පරමාණුක අරය සහ විද්‍යුත් ඍණතා ප්‍රවණතා ප්‍රස්තාරය"></svg>
+          </div>
+          <p class="prose" style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            කාණ්ඩය පහළට යත්ම අයනීකරණ ශක්තිය හා විද්‍යුත් ඍණතාව අඩු වන අතර පරමාණුක අරය හා ලෝහමය ගුණය වැඩි වේ. ඒ අනුව <span class="chem">N</span> හා <span class="chem">P</span> ඔක්සයිඩ <strong>ආම්ලික</strong> ද, <span class="chem">As</span> හා <span class="chem">Sb</span> ඔක්සයිඩ <strong>උභයගුණී</strong> ද, <span class="chem">Bi</span> ඔක්සයිඩ <strong>භාෂ්මික</strong> ද වේ.
+          </p>
+        </div>
+      </div>
+
+      <div class="aside-box" style="margin-top: var(--space-lg);">
+        <strong>නයිට්‍රජන් (<span class="chem">N</span>) කාණ්ඩයේ අනෙක් මූලද්‍රව්‍යවලින් වෙනස් වීමට හේතු 3:</strong>
+        <ul style="margin: var(--space-xs) 0 0; padding-left: var(--space-lg);">
+          <li>ඉහළ විද්‍යුත් ඍණතාව (Pauling අගය <span class="chem">3.0</span>).</li>
+          <li>ඉතා කුඩා පරමාණුක අරය (<span class="chem">74 pm</span>) නිසා <span class="chem">p&pi;–p&pi;</span> බහු බන්ධන (<span class="chem">N≡N</span>) සෑදීමේ හැකියාව.</li>
+          <li>සංයුජතා කවචයේ <strong>d-කාක්ෂික නොමැති වීම</strong> (එබැවින් සංයුජතාව 4 කට සීමා වන අතර <span class="chem">NCl<sub>5</sub></span> වැනි සංයෝග නොසාදයි; ඔක්සිජන් හා ෆ්ලෝරීන් සමඟ +5 ඔක්සිකරණ අවස්ථාවට පත් වේ).</li>
+          <li>නයිට්‍රජන් <strong>බහුරූපී (Allotropes) නොසාදන</strong> අතර, සාමාන්‍ය තත්ත්ව යටතේ වායුවක් ලෙස පවතින එකම කාණ්ඩ 15 මූලද්‍රව්‍යයයි (අනෙක් සියල්ල ඝන ද්‍රව්‍ය වේ).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 02: REACTIONS OF N2 & HABER-BOSCH -->
+    <section id="sec-n2-haber" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">02</span>
+          <span class="dossier-meta">N<sub>2</sub> ප්‍රතික්‍රියා සහ කාර්මික ඇමෝනියා නිෂ්පාදනය</span>
+        </div>
+        <span class="tag-chip">ඒකක 6 හා 14</span>
+      </div>
+
+      <h2 class="section-head">ඩයිනයිට්‍රජන් (<span class="chem">N<sub>2</sub></span>) හි ප්‍රතික්‍රියා සහ හේබර්-බොෂ් ක්‍රියාවලිය</h2>
+      <p class="section-deck">
+        <span class="chem">N<sub>2</sub></span> අණුවේ ඇති ප්‍රබල <span class="chem">N≡N</span> ත්‍රිත්ව බන්ධනය (<span class="chem">942 kJ mol<sup>-1</sup></span>) නිසා කාමර උෂ්ණත්වයේ දී එය අක්‍රිය වේ. එහි ප්‍රතික්‍රියා සිදු වන්නේ අධික උෂ්ණත්වය, විදුලි පුළිඟු හෝ උත්ප්‍රේරක හමුවේ පමණි.
+      </p>
+
+      <div class="btn-row" role="group" aria-label="N2 ප්‍රතික්‍රියා තෝරන්න" style="margin-bottom: var(--space-md);">
+        <button type="button" class="btn is-active" id="n2-btn-mg" onclick="selectN2Reaction('mg')">මැග්නීසියම් / ලිතියම් සමඟ</button>
+        <button type="button" class="btn" id="n2-btn-o2" onclick="selectN2Reaction('o2')">ඔක්සිජන් සමඟ (විදුලි කෙටීම්)</button>
+        <button type="button" class="btn" id="n2-btn-h2" onclick="selectN2Reaction('h2')">හයිඩ්‍රජන් සමඟ (හේබර්)</button>
+      </div>
+
+      <div class="figure-card" id="n2-reaction-detail" style="margin-bottom: var(--space-xl);">
+        <!-- Populated by JS -->
+      </div>
+
+      <h3 class="sub-heading">හේබර්-බොෂ් ක්‍රියාවලිය (Haber-Bosch Process) — අන්තර්ක්‍රියාකාරී සමාකරණ සිමියුලේටරය</h3>
+      <p class="prose">
+        කාර්මිකව <span class="chem">NH<sub>3</sub></span> නිපදවීමේ දී උෂ්ණත්වය හා පීඩනය වෙනස් කිරීම ප්‍රතික්‍රියා වේගයටත්, සමතුලිත ඵලදාවටත් බලපාන ආකාරය පහත පාලක මගින් පරීක්ෂා කරන්න.
+      </p>
+
+      <div class="split-grid">
+        <div class="figure-card">
+          <div class="eq-box" style="margin-top: 0;">
+            N<sub>2</sub>(g) + 3H<sub>2</sub>(g) &#8652; 2NH<sub>3</sub>(g) + තාපය
+            <span class="eq-cond">උත්ප්‍රේරකය: Fe | ප්‍රවර්ධක: K<sub>2</sub>O සහ Al<sub>2</sub>O<sub>3</sub> | ප්‍රශස්ත: 450–500 °C, 250–300 atm</span>
+          </div>
+
+          <div class="control-group" style="margin-top: var(--space-md);">
+            <div class="control-header">
+              <label class="control-label" for="haber-temp">උෂ්ණත්වය (°C)</label>
+              <span class="control-readout" id="haber-temp-val">475 °C</span>
+            </div>
+            <input type="range" id="haber-temp" min="250" max="650" step="25" value="475" oninput="updateHaberSim()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="haber-press">පීඩනය (atm)</label>
+              <span class="control-readout" id="haber-press-val">275 atm</span>
+            </div>
+            <input type="range" id="haber-press" min="50" max="350" step="25" value="275" oninput="updateHaberSim()">
+          </div>
+
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn--accent" onclick="setHaberOptimum()">කාර්මික ප්‍රශස්ත තත්ත්වය යොදන්න</button>
+          </div>
+
+          <div id="haber-sim-output" class="aside-box" style="border-radius: var(--rounded);">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="dossier-meta">හේබර්-බොෂ් කම්හල් පද්ධති සටහන</span>
+            <span class="tag-chip tag-chip--green">ප්‍රතිචක්‍රීකරණ චක්‍රය</span>
+          </div>
+          <div class="svg-stage" style="border: none; padding: 0;">
+            <svg id="haber-svg" viewBox="0 0 500 320" aria-label="හේබර්-බොෂ් ක්‍රියාවලියේ කාර්මික ප්‍රවාහ සටහන">
+              <!-- Raw material inputs -->
+              <rect x="10" y="20" width="135" height="62" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="20" y="42" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--secondary)">N₂ (ද්‍රව වාතයෙන්)</text>
+              <text x="20" y="60" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">භාගික ආසවනයෙන්</text>
+              <text x="20" y="75" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">bp: -195.8 °C</text>
+
+              <rect x="10" y="102" width="135" height="72" rx="4" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="20" y="123" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--secondary)">H₂ (CH₄ / නැප්තා)</text>
+              <text x="20" y="140" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface-variant)">හයිඩ්‍රොකාබන බිඳීමෙන්</text>
+              <text x="20" y="156" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">bp: -252.9 °C</text>
+
+              <!-- Arrows to compressor -->
+              <line x1="145" y1="50" x2="178" y2="85" stroke="var(--outline)" stroke-width="1.8"/>
+              <line x1="145" y1="138" x2="178" y2="105" stroke="var(--outline)" stroke-width="1.8"/>
+
+              <!-- Compressor / Catalyst Chamber -->
+              <rect x="178" y="42" width="142" height="114" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.8"/>
+              <rect x="178" y="42" width="142" height="24" rx="4" fill="var(--primary)"/>
+              <text x="249" y="58" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-primary)">උත්ප්‍රේරක කුටීරය</text>
+              <text x="249" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">Fe + K₂O / Al₂O₃</text>
+              <text id="svg-haber-cond" x="249" y="105" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--secondary)">475 °C | 275 atm</text>
+              <text id="svg-haber-yield" x="249" y="128" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="600" fill="var(--positive)">ඒක-පියවර ඵලදාව ~18%</text>
+              <text x="249" y="145" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--on-surface-variant)">(N₂ + 3H₂ ⇌ 2NH₃)</text>
+
+              <!-- Arrow to Cooling Condenser -->
+              <line x1="320" y1="98" x2="352" y2="98" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="352,93 360,98 352,103" fill="var(--outline)"/>
+
+              <!-- Condenser -->
+              <rect x="360" y="42" width="130" height="114" rx="6" fill="var(--chem-blue-pale)" stroke="var(--secondary)" stroke-width="1.6"/>
+              <text x="425" y="65" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--secondary)">සිසිලන කුටීරය</text>
+              <text x="425" y="86" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">-33.34 °C</text>
+              <text x="425" y="106" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface)">NH₃ පමණක්</text>
+              <text x="425" y="122" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface)">ද්‍රව බවට පත් වේ</text>
+              <text x="425" y="142" text-anchor="middle" font-family="var(--font-body)" font-size="9.5" fill="var(--on-surface-variant)">(හදිසි පීඩන අඩු කිරීමෙන් ද)</text>
+
+              <!-- Liquid NH3 output -->
+              <line x1="425" y1="156" x2="425" y2="210" stroke="var(--positive)" stroke-width="2.2"/>
+              <polygon points="420,210 425,218 430,210" fill="var(--positive)"/>
+              <rect x="345" y="220" width="145" height="58" rx="4" fill="var(--chem-green-pale)" stroke="var(--positive)" stroke-width="1.5"/>
+              <text x="417" y="244" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--positive)">ද්‍රව NH₃ (l)</text>
+              <text x="417" y="264" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface)">පොහොර, HNO₃, නයිලෝන්</text>
+
+              <!-- Recycle Loop -->
+              <path d="M 390 156 L 390 194 L 249 194 L 249 162" fill="none" stroke="var(--data-2)" stroke-width="2" stroke-dasharray="5 3"/>
+              <polygon points="244,164 249,156 254,164" fill="var(--data-2)"/>
+              <rect x="148" y="205" width="180" height="44" rx="4" fill="var(--chem-amber-pale)" stroke="var(--data-2)"/>
+              <text x="238" y="225" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--tertiary)">ප්‍රතික්‍රියා නොවූ N₂ සහ H₂</text>
+              <text x="238" y="241" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--on-surface)">නැවත කුටීරයට පොම්ප කෙරේ</text>
+            </svg>
+          </div>
+          <details class="note-drawer">
+            <summary>හයිඩ්‍රජන් (<span class="chem">H<sub>2</sub></span>) නිපදවීම සහ <span class="chem">NH<sub>3</sub></span> ප්‍රධාන භාවිත (ඒකක 14)</summary>
+            <div style="padding-top: var(--space-sm); font-size: 0.92rem;">
+              <p><strong>හයිඩ්‍රජන් නිපදවීම (නැප්තා බිඳීම / ස්වාභාවික වායු මීතේන්):</strong></p>
+              <div class="eq-box">
+                C<sub>6</sub>H<sub>14</sub>(g) + 6H<sub>2</sub>O(g) &rarr; 6CO(g) + 13H<sub>2</sub>(g)<br>
+                CO(g) + H<sub>2</sub>O(g) &rarr; CO<sub>2</sub>(g) + H<sub>2</sub>(g)
+              </div>
+              <p><strong>ඇමෝනියා ප්‍රධාන භාවිත:</strong></p>
+              <ul style="margin: 0; padding-left: var(--space-lg);">
+                <li>පොහොර (මුළු නිෂ්පාදනයෙන් 83%, විශේෂයෙන් යූරියා 80%), නයිට්‍රික් අම්ලය හා නයිලෝන් නිෂ්පාදනය.</li>
+                <li>ඛනිජ තෙල් කර්මාන්තයේ දී බොරතෙල්වල ආම්ලික සංඝටක උදාසීන කිරීම.</li>
+                <li>ජල හා අපජල පිරිපහදුවේ දී pH පාලකයක් ලෙස භාවිතය.</li>
+                <li>ශීතකාරකයක් (Refrigerant) ලෙස සහ රබර් කර්මාන්තයේ දී රබර් කිරි (Latex) කැටි ගැසීම වැළැක්වීමේ ස්ථායීකාරකයක් ලෙස.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: AMMONIA PROPERTIES, REACTIONS & IDENTIFICATION TESTS -->
+    <section id="sec-nh3" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">03</span>
+          <span class="dossier-meta">ඇමෝනියා සහ ඇමෝනියම් ලවණ</span>
+        </div>
+        <span class="tag-chip">ඒකක 6 හා ප්‍රායෝගික අත්පොත</span>
+      </div>
+
+      <h2 class="section-head">ඇමෝනියා (<span class="chem">NH<sub>3</sub></span>) හි ගුණ, රසායනික ප්‍රතික්‍රියා සහ හඳුනාගැනීමේ පරීක්ෂණ</h2>
+      <p class="section-deck">
+        ඇමෝනියා යනු තියුණු ගඳක් ඇති, ජලයේ අධික ලෙස ද්‍රාව්‍ය වී දුබල භාෂ්මික ද්‍රාවණයක් සාදන අවර්ණ වායුවකි. එය භෂ්මයක් ලෙසත්, ඔක්සිහාරකයක් ලෙසත්, ලිගන්ඩයක් ලෙසත් ක්‍රියා කරයි.
+      </p>
+
+      <!-- Virtual Lab for NH3 Identification -->
+      <h3 class="sub-heading">විද්‍යාගාර <span class="chem">NH<sub>3</sub></span> හඳුනාගැනීමේ පරීක්ෂණ (අන්තර්ක්‍රියාකාරී පරීක්ෂණාගාරය)</h3>
+      <div class="split-grid">
+        <div class="figure-card">
+          <div class="btn-row" role="group" aria-label="NH3 පරීක්ෂණ තෝරන්න" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn is-active" id="test-btn-litmus" onclick="selectNh3Test('litmus')">1. තෙත් රතු ලිට්මස්</button>
+            <button type="button" class="btn" id="test-btn-hcl" onclick="selectNh3Test('hcl')">2. සාන්ද්‍ර HCl කූර</button>
+            <button type="button" class="btn" id="test-btn-nessler" onclick="selectNh3Test('nessler')">3. නෙස්ලර් ප්‍රතිකාරකය</button>
+            <button type="button" class="btn" id="test-btn-alkali" onclick="selectNh3Test('alkali')">4. NH<sub>4</sub><sup>+</sup> + NaOH</button>
+          </div>
+          <div id="nh3-test-info">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="dossier-meta">පරීක්ෂණ නළ නිරීක්ෂණය</span>
+            <span class="tag-chip tag-chip--base" id="nh3-test-badge">රතු &rarr; නිල්</span>
+          </div>
+          <div class="svg-stage" style="border: none; padding: 0;">
+            <svg id="nh3-lab-svg" viewBox="0 0 360 250" aria-label="ඇමෝනියා හඳුනාගැනීමේ පරීක්ෂණ නළ සටහන"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- NH3 Chemical Reactions Explorer -->
+      <h3 class="sub-heading">ඇමෝනියා (<span class="chem">NH<sub>3</sub></span>) සහ ඇමෝනියම් ලවණවල ප්‍රධාන ප්‍රතික්‍රියා</h3>
+      <div class="btn-row" role="group" aria-label="NH3 ප්‍රතික්‍රියා වර්ග" style="margin-bottom: var(--space-md);">
+        <button type="button" class="btn is-active" id="nh3rxn-btn-base" onclick="selectNh3Rxn('base')">ජලය හා අම්ල/භෂ්ම</button>
+        <button type="button" class="btn" id="nh3rxn-btn-cl2" onclick="selectNh3Rxn('cl2')">Cl<sub>2</sub> සමඟ (අනුපාත 2)</button>
+        <button type="button" class="btn" id="nh3rxn-btn-cuo" onclick="selectNh3Rxn('cuo')">CuO සමඟ ඔක්සිහරණය</button>
+        <button type="button" class="btn" id="nh3rxn-btn-complex" onclick="selectNh3Rxn('complex')">ලෝහ හා සංකීර්ණ</button>
+        <button type="button" class="btn" id="nh3rxn-btn-thermal" onclick="selectNh3Rxn('thermal')">ඇමෝනියම් ලවණ තාප විඝටනය</button>
+      </div>
+
+      <div class="figure-card" id="nh3-rxn-panel">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 04: OXIDES OF NITROGEN & REACTIONS WITH WATER -->
+    <section id="sec-oxides" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">04</span>
+          <span class="dossier-meta">නයිට්‍රජන් ඔක්සයිඩ, ඔක්සිකරණ අවස්ථා සහ ජලය සමඟ ප්‍රතික්‍රියා</span>
+        </div>
+        <span class="tag-chip">වගුව 4.9 · සමතුලිතතා</span>
+      </div>
+
+      <h2 class="section-head">නයිට්‍රජන්හි ඔක්සිකරණ අවස්ථා (-3 සිට +5) සහ ඔක්සයිඩ ජලය සමඟ ප්‍රතික්‍රියා</h2>
+      <p class="section-deck">
+        නයිට්‍රජන් <span class="chem">-3</span> සිට <span class="chem">+5</span> දක්වා සියලුම ඔක්සිකරණ අවස්ථා පෙන්වයි. ඉහළ ඔක්සිකරණ අංක ඇති ඔක්සයිඩ (<span class="chem">N<sub>2</sub>O<sub>3</sub>, NO<sub>2</sub>, N<sub>2</sub>O<sub>5</sub></span>) ආම්ලික වන අතර ජලය සමඟ ප්‍රතික්‍රියා කර නයිට්‍රස් හා නයිට්‍රික් අම්ල සාදයි.
+      </p>
+
+      <div class="ox-ladder" role="group" aria-label="නයිට්‍රජන් ඔක්සිකරණ අංක ඉණිමග">
+        <button type="button" class="ox-btn" id="ox-btn--3" onclick="selectOxState('-3')">
+          <span class="ox-state">-3</span>
+          <span class="ox-formula">NH<sub>3</sub> / NH<sub>4</sub><sup>+</sup></span>
+        </button>
+        <button type="button" class="ox-btn" id="ox-btn-0" onclick="selectOxState('0')">
+          <span class="ox-state">0</span>
+          <span class="ox-formula">N<sub>2</sub></span>
+        </button>
+        <button type="button" class="ox-btn" id="ox-btn-+1" onclick="selectOxState('+1')">
+          <span class="ox-state">+1</span>
+          <span class="ox-formula">N<sub>2</sub>O</span>
+        </button>
+        <button type="button" class="ox-btn" id="ox-btn-+2" onclick="selectOxState('+2')">
+          <span class="ox-state">+2</span>
+          <span class="ox-formula">NO</span>
+        </button>
+        <button type="button" class="ox-btn" id="ox-btn-+3" onclick="selectOxState('+3')">
+          <span class="ox-state">+3</span>
+          <span class="ox-formula">N<sub>2</sub>O<sub>3</sub> / HNO<sub>2</sub></span>
+        </button>
+        <button type="button" class="ox-btn is-active" id="ox-btn-+4" onclick="selectOxState('+4')">
+          <span class="ox-state">+4</span>
+          <span class="ox-formula">NO<sub>2</sub> / N<sub>2</sub>O<sub>4</sub></span>
+        </button>
+        <button type="button" class="ox-btn" id="ox-btn-+5" onclick="selectOxState('+5')">
+          <span class="ox-state">+5</span>
+          <span class="ox-formula">N<sub>2</sub>O<sub>5</sub> / HNO<sub>3</sub></span>
+        </button>
+      </div>
+
+      <div class="split-grid">
+        <div class="figure-card" id="ox-detail-panel">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- NO2 / N2O4 Equilibrium Interactive Widget -->
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="dossier-meta">විශේෂ සමතුලිතතාව: 2NO<sub>2</sub>(g) &#8652; N<sub>2</sub>O<sub>4</sub>(g)</span>
+            <span class="tag-chip" id="no2-temp-tag">25 °C · මිශ්‍රණය</span>
+          </div>
+          <div class="eq-box" style="margin-top: 0;">
+            2NO<sub>2</sub>(g) [දුඹුරු] &#8652; N<sub>2</sub>O<sub>4</sub>(g) [අවර්ණ] &nbsp; (&Delta;H = -58 kJ mol<sup>-1</sup>)
+          </div>
+          <div class="control-group" style="margin-top: var(--space-sm);">
+            <div class="control-header">
+              <label class="control-label" for="no2-temp">නළයේ උෂ්ණත්වය (°C)</label>
+              <span class="control-readout" id="no2-temp-val">25 °C</span>
+            </div>
+            <input type="range" id="no2-temp" min="0" max="90" step="5" value="25" oninput="updateNo2Equilibrium()">
+          </div>
+          <div class="svg-stage" style="border: none; padding: 0;">
+            <svg id="no2-svg" viewBox="0 0 380 175" aria-label="NO2 සහ N2O4 සමතුලිත වර්ණ වෙනස් වීම"></svg>
+          </div>
+          <p id="no2-eq-desc" style="font-size: 0.9rem; margin: var(--space-sm) 0 0; color: var(--on-surface-variant);"></p>
+        </div>
+      </div>
+
+      <!-- Summary Table: All Nitrogen Oxides & Water Reactions -->
+      <h3 class="sub-heading">නයිට්‍රජන් ඔක්සයිඩ ජලය හා භෂ්ම සමඟ ප්‍රතික්‍රියා සාරාංශය</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ඔක්සයිඩය</th>
+              <th>ඔක්. අංකය</th>
+              <th>ස්වභාවය හා වර්ණය</th>
+              <th>ජලය / වාතය සමඟ ප්‍රතික්‍රියාව</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num-cell">N<sub>2</sub>O</td>
+              <td class="num-cell">+1</td>
+              <td>උදාසීන, අවර්ණ වායුව</td>
+              <td>ජලය සමඟ ප්‍රතික්‍රියා කර අම්ල නොසාදයි; දහනයට උපකාරී වේ.</td>
+            </tr>
+            <tr>
+              <td class="num-cell">NO</td>
+              <td class="num-cell">+2</td>
+              <td>උදාසීන, අවර්ණ වායුව</td>
+              <td>ජලයේ අල්ප ද්‍රාව්‍යයි (අම්ල නොසාදයි). වාතයේ O<sub>2</sub> සමඟ ක්ෂණිකව රතු-දුඹුරු <span class="chem">NO<sub>2</sub></span> සාදයි: <span class="chem">2NO + O<sub>2</sub> &rarr; 2NO<sub>2</sub></span></td>
+            </tr>
+            <tr>
+              <td class="num-cell">N<sub>2</sub>O<sub>3</sub></td>
+              <td class="num-cell">+3</td>
+              <td>ආම්ලික, නිල් ද්‍රවය (-20 °C)</td>
+              <td>නයිට්‍රස් අම්ලයේ ඇන්හයිඩ්‍රයිඩයයි: <span class="chem">N<sub>2</sub>O<sub>3</sub>(l) + H<sub>2</sub>O(l) &rarr; 2HNO<sub>2</sub>(aq)</span></td>
+            </tr>
+            <tr>
+              <td class="num-cell">NO<sub>2</sub> / N<sub>2</sub>O<sub>4</sub></td>
+              <td class="num-cell">+4</td>
+              <td>ආම්ලික, රතු-දුඹුරු / අවර්ණ</td>
+              <td>
+                සිසිල් ජලයේ ද්විධාකරණය (අසමානුපාතිකරණය): <span class="chem">2NO<sub>2</sub> + H<sub>2</sub>O &rarr; HNO<sub>3</sub> + HNO<sub>2</sub></span><br>
+                උණුසුම් ජලයේ/ඔස්ට්වල්ඩ් පියවර: <span class="chem">3NO<sub>2</sub> + H<sub>2</sub>O &rarr; 2HNO<sub>3</sub> + NO</span><br>
+                අතිරික්ත O<sub>2</sub> හමුවේ (අම්ල වැසි): <span class="chem">4NO<sub>2</sub> + 2H<sub>2</sub>O + O<sub>2</sub> &rarr; 4HNO<sub>3</sub></span>
+              </td>
+            </tr>
+            <tr>
+              <td class="num-cell">N<sub>2</sub>O<sub>5</sub></td>
+              <td class="num-cell">+5</td>
+              <td>ආම්ලික, අවර්ණ ඝනය</td>
+              <td>නයිට්‍රික් අම්ලයේ ඇන්හයිඩ්‍රයිඩයයි: <span class="chem">N<sub>2</sub>O<sub>5</sub>(s) + H<sub>2</sub>O(l) &rarr; 2HNO<sub>3</sub>(aq)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 05: HNO2, HNO3 & OSTWALD PROCESS -->
+    <section id="sec-hno3" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">05</span>
+          <span class="dossier-meta">ඔක්සොඅම්ල, ඔස්ට්වල්ඩ් ක්‍රියාවලිය සහ නයිට්‍රේට් පරීක්ෂණ</span>
+        </div>
+        <span class="tag-chip">ඒකක 6 හා 14</span>
+      </div>
+
+      <h2 class="section-head">නයිට්‍රස් අම්ලය (<span class="chem">HNO<sub>2</sub></span>), නයිට්‍රික් අම්ලය (<span class="chem">HNO<sub>3</sub></span>) සහ ඔස්ට්වල්ඩ් ක්‍රියාවලිය</h2>
+      <p class="section-deck">
+        නයිට්‍රජන් ප්‍රධාන ඔක්සොඅම්ල දෙකක් සාදයි: අස්ථායී දුබල අම්ලයක් වන <span class="chem">HNO<sub>2</sub></span> සහ ප්‍රබල අම්ලයක් හා ප්‍රබල ඔක්සිකාරකයක් වන <span class="chem">HNO<sub>3</sub></span> ය.
+      </p>
+
+      <!-- Interactive Ostwald 3-Chamber Diagram -->
+      <h3 class="sub-heading">ඔස්ට්වල්ඩ් ක්‍රියාවලිය (<span class="chem">HNO<sub>3</sub></span> කාර්මික නිෂ්පාදනය) — කුටීර මත ක්ලික් කරන්න</h3>
+      <div class="split-grid--wide-left split-grid">
+        <div class="figure-card">
+          <div class="svg-stage" style="border: none; padding: 0;">
+            <svg viewBox="0 0 560 220" aria-label="ඔස්ට්වල්ඩ් ක්‍රියාවලියේ කුටීර 3">
+              <!-- Input -->
+              <text x="12" y="88" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--secondary)">NH₃ + වාතය</text>
+              <text x="12" y="105" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">(1 : 9–12 පරිමා)</text>
+              <line x1="12" y1="115" x2="96" y2="115" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="94,110 102,115 94,120" fill="var(--outline)"/>
+
+              <!-- Chamber 1 -->
+              <g id="ost-card-1" class="chamber-card is-active" onclick="selectOstwaldChamber(1)">
+                <rect class="ost-rect" x="104" y="34" width="126" height="150" rx="6"/>
+                <text class="ost-kicker" x="167" y="58" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700">කුටීරය 01</text>
+                <text class="ost-title" x="167" y="82" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700">උත්ප්‍රේරක ඔක්සිකරණය</text>
+                <text class="ost-meta" x="167" y="108" text-anchor="middle" font-family="var(--font-label)" font-size="11">Pt / Rh දැල</text>
+                <text class="ost-meta" x="167" y="128" text-anchor="middle" font-family="var(--font-label)" font-size="11">800–850 °C</text>
+                <text class="ost-out" x="167" y="156" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="700">&rarr; NO (~97%)</text>
+              </g>
+
+              <line x1="230" y1="115" x2="262" y2="115" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="260,110 268,115 260,120" fill="var(--outline)"/>
+
+              <!-- Chamber 2 -->
+              <g id="ost-card-2" class="chamber-card" onclick="selectOstwaldChamber(2)">
+                <rect class="ost-rect" x="270" y="34" width="120" height="150" rx="6"/>
+                <text class="ost-kicker" x="330" y="58" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700">කුටීරය 02</text>
+                <text class="ost-title" x="330" y="82" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700">ඔක්සිකරණ කුටීරය</text>
+                <text class="ost-meta" x="330" y="108" text-anchor="middle" font-family="var(--font-label)" font-size="11">150 °C දක්වා සිසිල</text>
+                <text class="ost-meta" x="330" y="128" text-anchor="middle" font-family="var(--font-label)" font-size="11">NO + O₂</text>
+                <text class="ost-out" x="330" y="156" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="700">&rarr; NO₂ (දුඹුරු)</text>
+              </g>
+
+              <line x1="390" y1="115" x2="422" y2="115" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="420,110 428,115 420,120" fill="var(--outline)"/>
+
+              <!-- Chamber 3 -->
+              <g id="ost-card-3" class="chamber-card" onclick="selectOstwaldChamber(3)">
+                <rect class="ost-rect" x="430" y="34" width="120" height="150" rx="6"/>
+                <text class="ost-kicker" x="490" y="58" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700">කුටීරය 03</text>
+                <text class="ost-title" x="490" y="82" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" font-weight="700">අවශෝෂණ කුටීරය</text>
+                <text class="ost-meta" x="490" y="108" text-anchor="middle" font-family="var(--font-body)" font-size="10.5">ක්වාට්ස් ඇසුරුම</text>
+                <text class="ost-meta" x="490" y="126" text-anchor="middle" font-family="var(--font-label)" font-size="10.5">H₂O | 5–10 atm</text>
+                <text class="ost-out" x="490" y="156" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="700">&rarr; HNO₃ (~96%)</text>
+              </g>
+            </svg>
+          </div>
+          <div class="btn-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn is-active" id="ost-btn-1" onclick="selectOstwaldChamber(1)">කුටීරය 01</button>
+            <button type="button" class="btn" id="ost-btn-2" onclick="selectOstwaldChamber(2)">කුටීරය 02</button>
+            <button type="button" class="btn" id="ost-btn-3" onclick="selectOstwaldChamber(3)">කුටීරය 03</button>
+          </div>
+        </div>
+
+        <div class="figure-card" id="ostwald-detail-panel">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- HNO2, Light Decomposition & Metal Oxidations -->
+      <div class="split-grid--equal split-grid" style="margin-top: var(--space-lg);">
+        <div class="figure-card">
+          <h4 style="margin: 0 0 var(--space-sm); font-family: var(--font-headline);">1. නයිට්‍රස් අම්ලයේ (<span class="chem">HNO<sub>2</sub></span>) අස්ථායී බව සහ <span class="chem">HNO<sub>3</sub></span> ප්‍රකාශ විඝටනය</h4>
+          <p style="font-size: 0.94rem;">
+            නයිට්‍රස් අම්ලය (<span class="chem">HNO<sub>2</sub></span>) ද්විධාකරණය (disproportionation) වී නයිට්‍රික් අම්ලය හා අවර්ණ <span class="chem">NO</span> වායුව සාදයි. එම <span class="chem">NO</span> වායුව වාතයේ <span class="chem">O<sub>2</sub></span> සමඟ රතු-දුඹුරු <span class="chem">NO<sub>2</sub></span> බවට පත් වේ:
+          </p>
+          <div class="eq-box">
+            3HNO<sub>2</sub>(aq) &rarr; HNO<sub>3</sub>(aq) + 2NO(g) + H<sub>2</sub>O(l)<br>
+            2NO(g) + O<sub>2</sub>(g) &rarr; 2NO<sub>2</sub>(g) [රතු-දුඹුරු]
+          </div>
+          <p style="font-size: 0.94rem; margin-top: var(--space-md);">
+            <strong>සාන්ද්‍ර <span class="chem">HNO<sub>3</sub></span> දුඹුරු වීදුරු බෝතල්වල ගබඩා කරන්නේ ඇයි?</strong> ආලෝකය හමුවේ <span class="chem">HNO<sub>3</sub></span> විඝටනය වී <span class="chem">NO<sub>2</sub></span> සහ <span class="chem">O<sub>2</sub></span> නිපදවන බැවිනි:
+          </p>
+          <div class="eq-box">
+            4HNO<sub>3</sub>(aq) &xrightarrow;<sup>ආලෝකය</sup> 4NO<sub>2</sub>(g) + O<sub>2</sub>(g) + 2H<sub>2</sub>O(l)
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <h4 style="margin: 0 0 var(--space-sm); font-family: var(--font-headline);">2. <span class="chem">HNO<sub>3</sub></span> හි ඔක්සිකාරක ප්‍රතික්‍රියා (ලෝහ සමඟ)</h4>
+          <p style="font-size: 0.92rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">
+            ලෝහය සහ අම්ලයේ සාන්ද්‍රණය තෝරා ප්‍රතිඵලය බලන්න:
+          </p>
+          <div class="btn-row" style="margin-bottom: var(--space-sm);">
+            <button type="button" class="btn is-active" id="metal-btn-mg-dil" onclick="selectHno3Metal('mg-dil')">Mg + තනුක HNO<sub>3</sub></button>
+            <button type="button" class="btn" id="metal-btn-mg-conc" onclick="selectHno3Metal('mg-conc')">Mg + සාන්ද්‍ර HNO<sub>3</sub></button>
+            <button type="button" class="btn" id="metal-btn-cu-dil" onclick="selectHno3Metal('cu-dil')">Cu + තනුක HNO<sub>3</sub></button>
+            <button type="button" class="btn" id="metal-btn-cu-conc" onclick="selectHno3Metal('cu-conc')">Cu + සාන්ද්‍ර HNO<sub>3</sub></button>
+          </div>
+          <div id="hno3-metal-panel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Nitrate Identification Tests -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <h4 style="margin: 0 0 var(--space-sm); font-family: var(--font-headline);">3. නයිට්‍රේට් (<span class="chem">NO<sub>3</sub><sup>-</sup></span>) අයන හඳුනාගැනීමේ විද්‍යාගාර පරීක්ෂණ</h4>
+        <div class="split-grid--equal split-grid">
+          <div>
+            <span class="tag-chip" style="margin-bottom: var(--space-xs);">පරීක්ෂණ A · දුඹුරු වලය පරීක්ෂාව (Brown Ring Test)</span>
+            <p style="font-size: 0.93rem;">
+              නයිට්‍රේට් ද්‍රාවණයට අලුතින් සෑදූ <span class="chem">FeSO<sub>4</sub> (Fe<sup>2+</sup>)</span> ද්‍රාවණයක් එක් කර, පරීක්ෂණ නළයේ බිත්තිය දිගේ සාන්ද්‍ර <span class="chem">H<sub>2</sub>SO<sub>4</sub></span> සෙමින් එක් කළ විට ස්තර දෙක අතර <strong>දුඹුරු පැහැති <span class="chem">[Fe(NO)]<sup>2+</sup></span> වලයක්</strong> සෑදේ:
+            </p>
+            <div class="eq-box">
+              NO<sub>3</sub><sup>-</sup>(aq) + 2H<sub>2</sub>SO<sub>4</sub>(l) + 3Fe<sup>2+</sup>(aq) &rarr; 3Fe<sup>3+</sup>(aq) + NO(g) + 2SO<sub>4</sub><sup>2-</sup>(aq) + 2H<sub>2</sub>O(l)<br>
+              Fe<sup>2+</sup>(aq) + NO(g) &rarr; [Fe(NO)]<sup>2+</sup>(aq) [දුඹුරු වලය]
+            </div>
+          </div>
+          <div>
+            <span class="tag-chip tag-chip--base" style="margin-bottom: var(--space-xs);">පරීක්ෂණ B · Al / NaOH ඔක්සිහරණ පරීක්ෂාව</span>
+            <p style="font-size: 0.93rem;">
+              නයිට්‍රේට් අයන භාෂ්මික මාධ්‍යයේ දී (<span class="chem">NaOH</span>) ඇලුමිනියම් (<span class="chem">Al</span>) සමඟ රත් කළ විට ඇමෝනියා (<span class="chem">NH<sub>3</sub></span>) වායුව නිදහස් වේ (එය තෙත් රතු ලිට්මස් නිල් කරයි):
+            </p>
+            <div class="eq-box">
+              3NO<sub>3</sub><sup>-</sup>(aq) + 8Al(s) + 5OH<sup>-</sup>(aq) + 18H<sub>2</sub>O(l) &rarr; 3NH<sub>3</sub>(g) + 8[Al(OH)<sub>4</sub>]<sup>-</sup>(aq)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: PHOSPHORUS & GROUP 15 HALIDES -->
+    <section id="sec-phosphorus" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">06</span>
+          <span class="dossier-meta">පොස්පරස් (P) බහුරූපී ආකාර සහ හේලයිඩ ජල විච්ඡේදනය</span>
+        </div>
+        <span class="tag-chip">වගුව 4.8 සහ 4.9.5 කොටස</span>
+      </div>
+
+      <h2 class="section-head">පොස්පරස් (<span class="chem">P</span>) රසායනය, ඔක්සයිඩ සහ ක්ලෝරයිඩ ජල විච්ඡේදනය</h2>
+      <p class="section-deck">
+        නයිට්‍රජන් මෙන් නොව පොස්පරස් ඝන ද්‍රව්‍යයක් ලෙස පවතින අතර බහුරූපී ආකාර (සුදු හා රතු පොස්පරස්) සාදයි. එසේම සංයුජතා කවචයේ <em>d</em>-කාක්ෂික තිබීම නිසා <span class="chem">PCl<sub>3</sub></span> මෙන්ම <span class="chem">PCl<sub>5</sub></span> ද සාදයි.
+      </p>
+
+      <div class="aside-box aside-box--warn" style="margin-bottom: var(--space-lg); border-radius: var(--rounded);">
+        <strong>A/L විෂය නිර්දේශ සටහන (සම්පත් පොත අනුව):</strong> වත්මන් G.C.E. (A/L) රසායන විද්‍යා විෂය නිර්දේශය තුළ පොස්පරස්හි සවිස්තරාත්මක තනි රසායනය වෙනම පරීක්ෂා නොකරන බව වගුව 4.8 හි දැක්වේ. කෙසේ වෙතත්, 15 වැනි කාණ්ඩයේ ප්‍රවණතා (සුදු/රතු පොස්පරස් ගුණ, ආම්ලික ඔක්සයිඩ) සහ <strong>3 වැනි ආවර්තයේ හේලයිඩවල ජල විච්ඡේදනය (<span class="chem">PCl<sub>3</sub>, PCl<sub>5</sub></span> — 4.9.5 කොටස)</strong> විභාගය සඳහා ඉතා වැදගත් වේ.
+      </div>
+
+      <div class="split-grid--equal split-grid">
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="dossier-meta">සුදු පොස්පරස් (P<sub>4</sub>) vs රතු පොස්පරස් (P<sub>n</sub>)</span>
+            <span class="tag-chip">බහුරූපී ආකාර</span>
+          </div>
+          <div class="svg-stage" style="border: none; padding: 0; margin-bottom: var(--space-md);">
+            <svg viewBox="0 0 440 165" aria-label="සුදු පොස්පරස් සහ රතු පොස්පරස් අණුක ව්‍යුහ සැසඳීම">
+              <!-- White P4 -->
+              <rect x="8" y="8" width="204" height="148" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="110" y="28" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">සුදු පොස්පරස් (P₄)</text>
+              <line x1="110" y1="45" x2="72" y2="105" stroke="var(--secondary)" stroke-width="2.2"/>
+              <line x1="110" y1="45" x2="148" y2="105" stroke="var(--secondary)" stroke-width="2.2"/>
+              <line x1="110" y1="45" x2="112" y2="85" stroke="var(--secondary)" stroke-width="2.2"/>
+              <line x1="72" y1="105" x2="148" y2="105" stroke="var(--secondary)" stroke-width="2.2"/>
+              <line x1="72" y1="105" x2="112" y2="85" stroke="var(--secondary)" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <line x1="148" y1="105" x2="112" y2="85" stroke="var(--secondary)" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <circle cx="110" cy="45" r="7" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+              <circle cx="72" cy="105" r="7" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+              <circle cx="148" cy="105" r="7" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+              <circle cx="112" cy="85" r="7" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="110" y="132" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--error)">බන්ධන කෝණය 60° (අධික ආතතිය)</text>
+              <text x="110" y="146" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">ද්‍රවාංකය: 44 °C · ඉතා ප්‍රතික්‍රියාශීලී</text>
+
+              <!-- Red Pn -->
+              <rect x="228" y="8" width="204" height="148" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="330" y="28" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--on-surface)">රතු පොස්පරස් (Pₙ)</text>
+              <!-- Polymeric chain of linked tetrahedra -->
+              <line x1="242" y1="88" x2="264" y2="88" stroke="var(--data-4)" stroke-width="2"/>
+              <polygon points="264,88 288,58 308,104" fill="none" stroke="var(--data-4)" stroke-width="2"/>
+              <line x1="288" y1="58" x2="290" y2="88" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="264" y1="88" x2="290" y2="88" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="308" y1="104" x2="290" y2="88" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="308" y1="104" x2="342" y2="88" stroke="var(--data-4)" stroke-width="2.2"/>
+              <polygon points="342,88 366,58 386,104" fill="none" stroke="var(--data-4)" stroke-width="2"/>
+              <line x1="366" y1="58" x2="368" y2="88" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="342" y1="88" x2="368" y2="88" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="386" y1="104" x2="368" y2="88" stroke="var(--data-4)" stroke-width="1.5"/>
+              <line x1="386" y1="104" x2="418" y2="88" stroke="var(--data-4)" stroke-width="2"/>
+              <circle cx="264" cy="88" r="5" fill="var(--data-4)"/>
+              <circle cx="288" cy="58" r="5" fill="var(--data-4)"/>
+              <circle cx="308" cy="104" r="5" fill="var(--data-4)"/>
+              <circle cx="342" cy="88" r="5" fill="var(--data-4)"/>
+              <circle cx="366" cy="58" r="5" fill="var(--data-4)"/>
+              <circle cx="386" cy="104" r="5" fill="var(--data-4)"/>
+              <text x="330" y="132" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--positive)">බහුඅවයවික දාම ව්‍යුහය (ස්ථායී)</text>
+              <text x="330" y="146" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">ද්‍රවාංකය: 590 °C · ජලයේ අද්‍රාව්‍යයි</text>
+            </svg>
+          </div>
+          <ul style="margin: 0; padding-left: var(--space-lg); font-size: 0.92rem;">
+            <li><strong>සුදු පොස්පරස් (<span class="chem">P<sub>4</sub></span>):</strong> ඉටි වැනි විෂ සහිත ඝනයකි. 60° බන්ධන කෝණ ආතතිය නිසා වාතයේ දී ස්වයංසිද්ධව ගිනි ගනී; එබැවින් ජලය යට ගබඩා කෙරේ.</li>
+            <li><strong>රතු පොස්පරස්:</strong> <span class="chem">P<sub>4</sub></span> චතුස්තල එකිනෙක බැඳුණු බහුඅවයවික ව්‍යුහයකි. අඩු ප්‍රතික්‍රියාශීලීතාවක් ඇත; ගිනිකූරු පෙට්ටිවල පැත්තේ භාවිත වේ.</li>
+          </ul>
+        </div>
+
+        <div class="figure-card">
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span class="dossier-meta">පොස්පරස් ප්‍රධාන රසායනික ප්‍රතික්‍රියා</span>
+          </div>
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn is-active" id="prxn-btn-halides" onclick="selectPRxn('halides')">හේලයිඩ හා ජල විච්ඡේදනය</button>
+            <button type="button" class="btn" id="prxn-btn-oxides" onclick="selectPRxn('oxides')">ඔක්සිජන් හා ඔක්සොඅම්ල</button>
+            <button type="button" class="btn" id="prxn-btn-alkali" onclick="selectPRxn('alkali')">භෂ්ම සමඟ (PH<sub>3</sub>)</button>
+          </div>
+          <div id="p-rxn-panel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: INTERACTIVE A/L MASTERY QUIZ -->
+    <section id="sec-quiz" class="reveal">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">07</span>
+          <span class="dossier-meta">ස්වයං-පරීක්ෂණ ප්‍රශ්නාවලිය</span>
+        </div>
+        <span class="dossier-meta" id="quiz-score-readout">ලකුණු: 0 / 6</span>
+      </div>
+
+      <h2 class="section-head">ඔබේ දැනුම පරීක්ෂා කරන්න (A/L විභාග මට්ටමේ ප්‍රශ්න)</h2>
+      <p class="section-deck">
+        ඉහත සියලු කොටස් ආවරණය වන පරිදි සැකසූ ප්‍රශ්න 6 සඳහා නිවැරදි පිළිතුර තෝරන්න. එක් එක් පිළිතුරට පසුව සම්පූර්ණ රසායනික පැහැදිලි කිරීම ලැබේ.
+      </p>
+
+      <div class="card-grid" id="quiz-container">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="btn-row" style="margin-top: var(--space-lg);">
+        <button type="button" class="btn btn--primary" id="quiz-reset-btn" onclick="resetQuiz(this)">ප්‍රශ්නාවලිය නැවත ආරම්භ කරන්න</button>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="aside-box" style="margin-top: var(--space-xl);">
+      <div class="dossier-bar" style="margin-bottom: var(--space-xs);">
+        <span class="dossier-pill">මූලාශ්‍ර සටහන</span>
+        <span class="dossier-meta">G.C.E. (A/L) රසායන විද්‍යා විෂය නිර්දේශය</span>
+      </div>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+        මෙම අන්තර්ක්‍රියාකාරී මාර්ගෝපදේශයේ සියලුම දත්ත, ප්‍රතික්‍රියා සහ විද්‍යාගාර පරීක්ෂණ ජාතික අධ්‍යාපන ආයතනයේ (NIE) G.C.E. (A/L) Chemistry Resource Book (Unit 6: Chemistry of s, p and d block elements &amp; Unit 14: Industrial Chemistry) සහ G.C.E. (A/L) Chemistry Practical Handbook මත පදනම්ව සිංහලෙන් සකස් කර ඇත.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. GROUP 15 ELEMENTS DATA & INTERACTION
+    // =========================================================================
+    const group15Data = {
+      N: {
+        symbol: `N`,
+        name: `නයිට්‍රජන් (Nitrogen)`,
+        config: `[He] 2s<sup>2</sup> 2p<sup>3</sup>`,
+        radius: `74 pm`,
+        en: `3.0`,
+        mp: `-210 °C`,
+        state: `අවර්ණ ද්විපරමාණුක වායුව (N<sub>2</sub>)`,
+        oxideNature: `ආම්ලික (N<sub>2</sub>O<sub>3</sub>, NO<sub>2</sub>, N<sub>2</sub>O<sub>5</sub>) සහ උදාසීන (N<sub>2</sub>O, NO)`,
+        tagClass: `tag-chip--acid`,
+        notes: `අධික විද්‍යුත් ඍණතාව, කුඩා පරමාණුක අරය හා d-කාක්ෂික නොමැති වීම නිසා ප්‍රබල N≡N ත්‍රිත්ව බන්ධන සාදයි. බහුරූපී ආකාර නොසාදයි.`
+      },
+      P: {
+        symbol: `P`,
+        name: `පොස්පරස් (Phosphorus)`,
+        config: `[Ne] 3s<sup>2</sup> 3p<sup>3</sup>`,
+        radius: `110 pm`,
+        en: `2.1`,
+        mp: `44 °C (සුදු) / 590 °C (රතු)`,
+        state: `ඝනය (සුදු P<sub>4</sub>, රතු P<sub>n</sub> බහුරූපී ආකාර)`,
+        oxideNature: `ආම්ලික (P<sub>4</sub>O<sub>6</sub>, P<sub>4</sub>O<sub>10</sub>)`,
+        tagClass: `tag-chip--acid`,
+        notes: `d-කාක්ෂික පැවතීම නිසා අෂ්ටකය ප්‍රසාරණය කර PCl<sub>5</sub> වැනි සංයෝග සාදයි. සුදු හා රතු ලෙස බහුරූපී ආකාර පෙන්වයි.`
+      },
+      As: {
+        symbol: `As`,
+        name: `ආසනික් (Arsenic)`,
+        config: `[Ar] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>3</sup>`,
+        radius: `121 pm`,
+        en: `2.0`,
+        mp: `613 °C`,
+        state: `ලෝහාලෝහ ඝනය (Metalloid)`,
+        oxideNature: `උභයගුණී (Amphoteric)`,
+        tagClass: `tag-chip`,
+        notes: `ලෝහමය හා අලෝහමය ගුණ දෙකම පෙන්වන ලෝහාලෝහයකි. As ඔක්සයිඩ අම්ල හා භෂ්ම දෙකම සමඟ ප්‍රතික්‍රියා කරයි.`
+      },
+      Sb: {
+        symbol: `Sb`,
+        name: `ඇන්ටිමනි (Antimony)`,
+        config: `[Kr] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>3</sup>`,
+        radius: `141 pm`,
+        en: `1.9`,
+        mp: `630 °C`,
+        state: `ලෝහාලෝහ ඝනය (Metalloid)`,
+        oxideNature: `උභයගුණී (Amphoteric)`,
+        tagClass: `tag-chip`,
+        notes: `කාණ්ඩය පහළට යත්ම අයනීකරණ ශක්තිය අඩු වී ලෝහමය ලක්ෂණ තවදුරටත් වැඩි වේ.`
+      },
+      Bi: {
+        symbol: `Bi`,
+        name: `බිස්මත් (Bismuth)`,
+        config: `[Xe] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>3</sup>`,
+        radius: `170 pm (ලෝහමය: 182 pm)`,
+        en: `1.9`,
+        mp: `271 °C`,
+        state: `ලෝහමය ඝනය`,
+        oxideNature: `භාෂ්මික (Basic)`,
+        tagClass: `tag-chip--base`,
+        notes: `15 වැනි කාණ්ඩයේ පැහැදිලි ලෝහමය ගුණ පෙන්වන මූලද්‍රව්‍යයයි. නිෂ්ක්‍රිය යුගල ආචරණය නිසා +3 අවස්ථාව +5 ට වඩා ස්ථායී වේ.`
+      }
+    };
+
+    const trendDataset = {
+      radius: {
+        label: `පරමාණුක අරය (pm)`,
+        unit: `pm`,
+        max: 200,
+        color: `var(--data-1)`,
+        values: [
+          { el: `N`, val: 74 },
+          { el: `P`, val: 110 },
+          { el: `As`, val: 121 },
+          { el: `Sb`, val: 141 },
+          { el: `Bi`, val: 170 }
+        ]
+      },
+      en: {
+        label: `පෝලිං විද්‍යුත් ඍණතාව`,
+        unit: ``,
+        max: 3.5,
+        color: `var(--data-2)`,
+        values: [
+          { el: `N`, val: 3.0 },
+          { el: `P`, val: 2.1 },
+          { el: `As`, val: 2.0 },
+          { el: `Sb`, val: 1.9 },
+          { el: `Bi`, val: 1.9 }
+        ]
+      }
+    };
+
+    let currentElement = `N`;
+    let currentTrend = `radius`;
+
+    function selectGroup15Element(sym) {
+      currentElement = sym;
+      const keys = [`N`, `P`, `As`, `Sb`, `Bi`];
+      keys.forEach((k) => {
+        const btn = document.getElementById(`el-btn-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === sym);
+      });
+      const d = group15Data[sym];
+      const panel = document.getElementById(`el-detail-panel`);
+      if (panel && d) {
+        panel.innerHTML = `
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span style="font-family: var(--font-headline); font-size: 1.35rem; font-weight: 700;">${d.name}</span>
+            <span class="tag-chip ${d.tagClass}">${d.oxideNature}</span>
+          </div>
+          <div class="data-table-wrap" style="margin-bottom: var(--space-md);">
+            <table class="data-table">
+              <tbody>
+                <tr><td><strong>ඉලෙක්ට්‍රෝන වින්‍යාසය</strong></td><td class="num-cell">${d.config}</td></tr>
+                <tr><td><strong>පරමාණුක අරය</strong></td><td class="num-cell">${d.radius}</td></tr>
+                <tr><td><strong>පෝලිං විද්‍යුත් ඍණතාව</strong></td><td class="num-cell">${d.en}</td></tr>
+                <tr><td><strong>ද්‍රවාංකය</strong></td><td class="num-cell">${d.mp}</td></tr>
+                <tr><td><strong>භෞතික ස්වභාවය</strong></td><td>${d.state}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 0.94rem; color: var(--on-surface-variant);">${d.notes}</p>
+        `;
+      }
+      renderTrendSvg();
+    }
+
+    function setTrendMetric(metric) {
+      currentTrend = metric;
+      const b1 = document.getElementById(`trend-btn-radius`);
+      const b2 = document.getElementById(`trend-btn-en`);
+      if (b1) b1.classList.toggle(`is-active`, metric === `radius`);
+      if (b2) b2.classList.toggle(`is-active`, metric === `en`);
+      renderTrendSvg();
+    }
+
+    function renderTrendSvg() {
+      const svg = document.getElementById(`trend-svg`);
+      if (!svg) return;
+      const d = trendDataset[currentTrend];
+      const padL = 46;
+      const padR = 24;
+      const padT = 26;
+      const padB = 34;
+      const w = 460 - padL - padR;
+      const h = 230 - padT - padB;
+      const n = d.values.length;
+
+      let out = ``;
+      // Gridlines
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (h * i) / 4;
+        const tickVal = ((d.max * (4 - i)) / 4).toFixed(currentTrend === `en` ? 1 : 0);
+        out += `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" stroke="var(--outline-variant)" stroke-dasharray="3 3" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">${tickVal}</text>`;
+      }
+      // Baseline
+      out += `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="var(--outline)" stroke-width="1.5" />`;
+
+      // Polyline path
+      const pts = d.values.map((item, idx) => {
+        const x = padL + (w * (idx + 0.5)) / n;
+        const y = padT + h - (item.val / d.max) * h;
+        return { x, y, el: item.el, val: item.val };
+      });
+      const pathD = pts.map((p, i) => `${i === 0 ? `M` : `L`} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(` `);
+      out += `<path d="${pathD}" fill="none" stroke="${d.color}" stroke-width="3" stroke-linejoin="round" />`;
+
+      // Points and labels
+      pts.forEach((p) => {
+        const isSel = p.el === currentElement;
+        const r = isSel ? 7 : 5;
+        const fill = isSel ? `var(--primary-container)` : d.color;
+        const stroke = isSel ? `var(--outline)` : `var(--surface-container-low)`;
+        out += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+        out += `<text x="${p.x}" y="${p.y - 11}" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="${isSel ? `700` : `500`}" fill="var(--on-surface)">${p.val}${d.unit ? ` ` + d.unit : ``}</text>`;
+        out += `<text x="${p.x}" y="${padT + h + 20}" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="${isSel ? `700` : `500`}" fill="${isSel ? `var(--secondary)` : `var(--on-surface-variant)`}">${p.el}</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // 2. N2 REACTIONS & HABER-BOSCH SIMULATOR
+    // =========================================================================
+    const n2Reactions = {
+      mg: {
+        title: `මැග්නීසියම් (Mg) සහ ලිතියම් (Li) සමඟ නයිට්‍රයිඩ සෑදීම`,
+        badge: `ලෝහ නයිට්‍රයිඩ`,
+        eq: `3Mg(s) + N<sub>2</sub>(g) &rarr; Mg<sub>3</sub>N<sub>2</sub>(s)<br>6Li(s) + N<sub>2</sub>(g) &rarr; 2Li<sub>3</sub>N(s)`,
+        cond: `දැල්වීම (රත් කිරීම) අවශ්‍ය වේ — 1 කාණ්ඩයෙන් Li පමණක් ස්ථායී නයිට්‍රයිඩයක් සාදයි; 2 කාණ්ඩයේ සියලු මූලද්‍රව්‍ය M<sub>3</sub>N<sub>2</sub> සාදයි.`,
+        explain: `සෑදෙන අයනික ලෝහ නයිට්‍රයිඩ ජලය සමඟ ක්ෂණිකව ජල විච්ඡේදනය වී ඇමෝනියා (NH<sub>3</sub>) වායුව නිදහස් කරයි:`,
+        followupEq: `Mg<sub>3</sub>N<sub>2</sub>(s) + 6H<sub>2</sub>O(l) &rarr; 3Mg(OH)<sub>2</sub>(aq) + 2NH<sub>3</sub>(g)`
+      },
+      o2: {
+        title: `ඔක්සිජන් (O<sub>2</sub>) සමඟ ප්‍රතික්‍රියාව (විදුලි පුළිඟු / අකුණු ගැසීම)`,
+        badge: `තාපඅවශෝෂක ප්‍රතික්‍රියාව`,
+        eq: `N<sub>2</sub>(g) + O<sub>2</sub>(g) &#8652; 2NO(g) &nbsp; (&Delta;H° = +180.50 kJ mol<sup>-1</sup>)<br>2NO(g) + O<sub>2</sub>(g) &rarr; 2NO<sub>2</sub>(g)`,
+        cond: `විදුලි පුළිඟු හෝ අධික උෂ්ණත්වය (ස්වාභාවිකව අකුණු ගැසීම්වල දී හා වාහන එන්ජින් තුළ සිදු වේ).`,
+        explain: `N<sub>2</sub> සහ O<sub>2</sub> ප්‍රතික්‍රියාව තාපඅවශෝෂක බැවින් සාමාන්‍ය උෂ්ණත්වයේ දී සිදු නොවේ. ඉහළ උෂ්ණත්වයක දී සෑදෙන අවර්ණ NO වායුව වාතයේ O<sub>2</sub> සමඟ ඔක්සිකරණය වී රතු-දුඹුරු NO<sub>2</sub> සාදයි (සමස්තය: N<sub>2</sub> + 2O<sub>2</sub> &rarr; 2NO<sub>2</sub>).`,
+        followupEq: `4NO<sub>2</sub>(g) + 2H<sub>2</sub>O(l) + O<sub>2</sub>(g) &rarr; 4HNO<sub>3</sub>(aq) &nbsp; [අම්ල වැසි / පසට නයිට්‍රේට් එක් වීම]`
+      },
+      h2: {
+        title: `හයිඩ්‍රජන් (H<sub>2</sub>) සමඟ ප්‍රතික්‍රියාව — ඇමෝනියා සංස්ලේෂණය`,
+        badge: `තාපදායක හා ප්‍රතිවර්ත්‍ය`,
+        eq: `N<sub>2</sub>(g) + 3H<sub>2</sub>(g) &#8652; 2NH<sub>3</sub>(g) + තාපය`,
+        cond: `450–500 °C, 250–300 atm, Fe උත්ප්‍රේරකය + K<sub>2</sub>O / Al<sub>2</sub>O<sub>3</sub> ප්‍රවර්ධක.`,
+        explain: `ඉදිරි ප්‍රතික්‍රියාව තාපදායක වන අතර වායු මවුල 4 ක් වායු මවුල 2 ක් බවට පත් වේ. සක්‍රියණ ශක්තිය ඉතා ඉහළ බැවින් සාමාන්‍ය උෂ්ණත්වයේ දී ප්‍රතික්‍රියාව සිදු නොවන තරම් ය.`,
+        followupEq: `NH<sub>3</sub> ද්‍රව කිරීමේ උෂ්ණත්වය: -33.34 °C (N<sub>2</sub>: -195.8 °C, H<sub>2</sub>: -252.9 °C)`
+      }
+    };
+
+    function selectN2Reaction(key) {
+      [`mg`, `o2`, `h2`].forEach((k) => {
+        const btn = document.getElementById(`n2-btn-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === key);
+      });
+      const r = n2Reactions[key];
+      const box = document.getElementById(`n2-reaction-detail`);
+      if (box && r) {
+        box.innerHTML = `
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span style="font-family: var(--font-headline); font-size: 1.15rem; font-weight: 700;">${r.title}</span>
+            <span class="tag-chip">${r.badge}</span>
+          </div>
+          <div class="eq-box">${r.eq}<span class="eq-cond">${r.cond}</span></div>
+          <p style="margin: var(--space-sm) 0; font-size: 0.94rem;">${r.explain}</p>
+          <div class="eq-box" style="border-left-color: var(--data-3);">${r.followupEq}</div>
+        `;
+      }
+    }
+
+    function setHaberOptimum() {
+      const tEl = document.getElementById(`haber-temp`);
+      const pEl = document.getElementById(`haber-press`);
+      if (tEl) tEl.value = 475;
+      if (pEl) pEl.value = 275;
+      updateHaberSim();
+    }
+
+    function updateHaberSim() {
+      const tEl = document.getElementById(`haber-temp`);
+      const pEl = document.getElementById(`haber-press`);
+      if (!tEl || !pEl) return;
+      const T = Number(tEl.value);
+      const P = Number(pEl.value);
+
+      const tRead = document.getElementById(`haber-temp-val`);
+      const pRead = document.getElementById(`haber-press-val`);
+      if (tRead) tRead.textContent = `${T} °C`;
+      if (pRead) pRead.textContent = `${P} atm`;
+
+      // Approximate illustrative yield & rate trends reflecting thermodynamics vs kinetics
+      const eqYield = Math.max(4, Math.min(72, Math.round((P / 12) * Math.exp((520 - T) / 220))));
+      const relRate = Math.max(5, Math.min(100, Math.round(((T - 200) / 4.5) * (0.45 + P / 500))));
+
+      let statusNote = ``;
+      if (T >= 450 && T <= 500 && P >= 250 && P <= 300) {
+        statusNote = `<strong>කාර්මික ප්‍රශස්ත කලාපය (450–500 °C, 250–300 atm):</strong> ඒක-පියවර ඵලදාව ~15–20% පමණ අඩු වුව ද ප්‍රතික්‍රියා වේගය හා උත්ප්‍රේරක කාර්යක්ෂමතාව ඉහළ ය. ප්‍රතික්‍රියා නොවූ N<sub>2</sub> හා H<sub>2</sub> නැවත ප්‍රතිචක්‍රීකරණය කිරීමෙන් ඉහළ සමස්ත ඵලදාවක් ලබා ගනී.`;
+      } else if (T < 450) {
+        statusNote = `<strong>අඩු උෂ්ණත්වය (${T} °C):</strong> තාපගතිකව සමතුලිත NH<sub>3</sub> ඵලදාව වැඩි වුවත් (ඉදිරි ප්‍රතික්‍රියාව තාපදායක බැවින්), <strong>ප්‍රතික්‍රියා වේගය ඉතා අඩු</strong> වන නිසා කර්මාන්තශාලාවේ නිෂ්පාදන කාර්යක්ෂමතාව පහත වැටේ.`;
+      } else if (T > 500) {
+        statusNote = `<strong>අධික උෂ්ණත්වය (${T} °C):</strong> ප්‍රතික්‍රියා වේගය වැඩි වුවත් ලෙ ෂැටලියර් මූලධර්මය අනුව තාපඅවශෝෂක පසු ප්‍රතික්‍රියාව උත්තේජනය වී <strong>NH<sub>3</sub> ඵලදාව අඩු</strong> වේ.`;
+      } else if (P < 250) {
+        statusNote = `<strong>අඩු පීඩනය (${P} atm):</strong> ඉදිරි ප්‍රතික්‍රියාවේ දී වායු මවුල ගණන අඩු වන බැවින් (4 &rarr; 2), අඩු පීඩනයේ දී සමතුලිත NH<sub>3</sub> ඵලදාව අඩු වේ.`;
+      } else {
+        statusNote = `<strong>ඉතා අධික පීඩනය (${P} atm):</strong> NH<sub>3</sub> ඵලදාව වැඩි වුවත්, එවැනි අධි පීඩනයකට ඔරොත්තු දෙන කම්හල් උපකරණ නඩත්තු වියදම ඉතා අධික බැවින් 250–300 atm සීමාව භාවිත කෙරේ.`;
+      }
+
+      const outBox = document.getElementById(`haber-sim-output`);
+      if (outBox) {
+        outBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:var(--space-md); margin-bottom:var(--space-sm); flex-wrap:wrap;">
+            <span>සමතුලිත NH<sub>3</sub> ඵලදාව: <strong class="chem">${eqYield}%</strong></span>
+            <span>ප්‍රතික්‍රියා වේග දර්ශකය: <strong class="chem">${relRate}/100</strong></span>
+          </div>
+          <p style="margin:0; font-size:0.9rem;">${statusNote}</p>
+        `;
+      }
+
+      const svgCond = document.getElementById(`svg-haber-cond`);
+      const svgYield = document.getElementById(`svg-haber-yield`);
+      if (svgCond) svgCond.textContent = `${T} °C | ${P} atm`;
+      if (svgYield) svgYield.textContent = `සමතුලිත NH₃ ~${eqYield}%`;
+    }
+
+    // =========================================================================
+    // 3. AMMONIA LAB TESTS & REACTIONS
+    // =========================================================================
+    const nh3Tests = {
+      litmus: {
+        badge: `රතු ලිට්මස් -> නිල්`,
+        title: `1. තෙත් රතු ලිට්මස් කඩදාසි පරීක්ෂාව`,
+        observation: `තෙත් කළ රතු ලිට්මස් කඩදාසිය NH<sub>3</sub> වායුව හමුවේ <strong>නිල් පැහැයට</strong> හැරේ.`,
+        why: `වියළි ලිට්මස් කඩදාසියක් මත NH<sub>3</sub> වායුව වර්ණ විපර්යාසයක් නොපෙන්වයි. ජලය සමඟ NH<sub>3</sub> දිය වී භාෂ්මික OH<sup>-</sup> අයන සෑදීමට ලිට්මස් කඩදාසිය තෙත් කිරීම අත්‍යවශ්‍ය වේ (Practical Handbook Post-lab).`,
+        eq: `NH<sub>3</sub>(g) + H<sub>2</sub>O(l) &#8652; NH<sub>4</sub><sup>+</sup>(aq) + OH<sup>-</sup>(aq)`
+      },
+      hcl: {
+        badge: `සුදු පැහැති ඝන දුමාරයක්`,
+        title: `2. සාන්ද්‍ර HCl අම්ලයේ ගිල්වූ වීදුරු කූරු පරීක්ෂාව`,
+        observation: `සාන්ද්‍ර HCl බිඳු සහිත වීදුරු කූර NH<sub>3</sub> වායුව අසලට ළං කළ විට <strong>ඝන සුදු දුමාරයක්</strong> (ඝන NH<sub>4</sub>Cl අංශු) සෑදේ.`,
+        why: `වායුමය ඇමෝනියා සහ හයිඩ්‍රජන් ක්ලෝරයිඩ් වාෂ්ප අතර අම්ල-භෂ්ම ප්‍රතික්‍රියාවෙන් සියුම් ඝන ඇමෝනියම් ක්ලෝරයිඩ් අංශු තැනීම මෙම ස්ථිර කිරීමේ පරීක්ෂණයට හේතුවයි.`,
+        eq: `NH<sub>3</sub>(g) + HCl(g) &rarr; NH<sub>4</sub>Cl(s) [සුදු දුමාරය]`
+      },
+      nessler: {
+        badge: `තද දුඹුරු වර්ණය / අවක්ෂේපය`,
+        title: `3. නෙස්ලර් ප්‍රතිකාරක (Nessler's Reagent) පරීක්ෂාව`,
+        observation: `නෙස්ලර් ප්‍රතිකාරකයේ (ක්ෂාරීය K<sub>2</sub>[HgI<sub>4</sub>]) පෙඟවූ පෙරහන් කඩදාසියක් NH<sub>3</sub> හමුවේ හෝ ද්‍රාවණයකට එක් කළ විට <strong>තද දුඹුරු වර්ණයක් හෝ අවක්ෂේපයක්</strong> ලබා දේ.`,
+        why: `NH<sub>3</sub> වායුව මෙන්ම ජලීය NH<sub>4</sub><sup>+</sup> අයන ද ඉතා කුඩා සාන්ද්‍රණවල දී පවා ස්ථිර කිරීම සඳහා නෙස්ලර් ප්‍රතිකාරකය යොදා ගනී.`,
+        eq: `2K<sub>2</sub>[HgI<sub>4</sub>](aq) + NH<sub>3</sub>(aq) + 3KOH(aq) &rarr; [Hg<sub>2</sub>O(NH<sub>2</sub>)]I(s) [දුඹුරු] + 7KI + 2H<sub>2</sub>O`
+      },
+      alkali: {
+        badge: `NH₃ වායුව මුක්ත වීම`,
+        title: `4. ඇමෝනියම් ලවණයක් + ජලීය NaOH සමඟ රත් කිරීම`,
+        observation: `ඕනෑම ඇමෝනියම් ලවණයක් NaOH හෝ KOH සමඟ රත් කළ විට තියුණු ගඳැති NH<sub>3</sub> වායුව පිට වේ (ඉහත පරීක්ෂණ 1, 2, 3 මගින් හඳුනාගත හැක).`,
+        why: `ප්‍රබල භෂ්මයක් වන OH<sup>-</sup> මගින් දුබල අම්ලයක් වන NH<sub>4</sub><sup>+</sup> වෙතින් ප්‍රෝටෝනයක් ලබාගෙන NH<sub>3</sub> නිදහස් කරයි.`,
+        eq: `NH<sub>4</sub>Cl(aq) + NaOH(aq) &rarr; NaCl(aq) + NH<sub>3</sub>(g) + H<sub>2</sub>O(l)`
+      }
+    };
+
+    function selectNh3Test(key) {
+      [`litmus`, `hcl`, `nessler`, `alkali`].forEach((k) => {
+        const btn = document.getElementById(`test-btn-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === key);
+      });
+      const t = nh3Tests[key];
+      const info = document.getElementById(`nh3-test-info`);
+      const badge = document.getElementById(`nh3-test-badge`);
+      if (badge && t) badge.textContent = t.badge;
+      if (info && t) {
+        info.innerHTML = `
+          <h4 style="margin: 0 0 var(--space-xs); font-family: var(--font-headline);">${t.title}</h4>
+          <p style="margin: var(--space-xs) 0; font-size: 0.94rem;"><strong>නිරීක්ෂණය:</strong> ${t.observation}</p>
+          <p style="margin: var(--space-xs) 0; font-size: 0.92rem; color: var(--on-surface-variant);">${t.why}</p>
+          <div class="eq-box">${t.eq}</div>
+        `;
+      }
+      renderNh3LabSvg(key);
+    }
+
+    function renderNh3LabSvg(key) {
+      const svg = document.getElementById(`nh3-lab-svg`);
+      if (!svg) return;
+      let content = `
+        <!-- Test tube outline -->
+        <path d="M 145 75 L 145 205 A 25 25 0 0 0 195 205 L 195 75" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.2"/>
+        <ellipse cx="170" cy="75" rx="25" ry="5" fill="none" stroke="var(--outline)" stroke-width="2"/>
+        <!-- Liquid at bottom -->
+        <path d="M 147 168 L 147 204 A 23 23 0 0 0 193 204 L 193 168 Z" fill="var(--chem-blue-pale)"/>
+        <text x="170" y="196" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">NH₃(aq)</text>
+      `;
+
+      if (key === `litmus`) {
+        content += `
+          <!-- Wet red litmus strip turning blue at bottom -->
+          <rect x="163" y="25" width="14" height="72" rx="2" fill="var(--data-4)" stroke="var(--outline)" stroke-width="1.2"/>
+          <rect x="163" y="62" width="14" height="35" rx="1" fill="var(--chem-blue-deep)"/>
+          <text x="208" y="52" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--on-surface)">තෙත් රතු ලිට්මස්</text>
+          <text x="208" y="70" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--chem-blue-deep)">නිල් පැහැයට හැරේ</text>
+          <path d="M 155 150 Q 170 130 170 110" fill="none" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="170" y="132" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--secondary)">NH₃(g)</text>
+        `;
+      } else if (key === `hcl`) {
+        content += `
+          <!-- White NH4Cl cloud -->
+          <circle cx="155" cy="65" r="18" fill="var(--chem-white-fume)" stroke="var(--outline-variant)"/>
+          <circle cx="178" cy="54" r="22" fill="var(--chem-white-fume)" stroke="var(--outline-variant)"/>
+          <circle cx="188" cy="74" r="16" fill="var(--chem-white-fume)" stroke="var(--outline-variant)"/>
+          <!-- Glass rod dipped in conc HCl -->
+          <line x1="215" y1="15" x2="170" y2="68" stroke="var(--secondary)" stroke-width="5" stroke-linecap="round"/>
+          <text x="222" y="34" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">සාන්ද්‍ර HCl කූර</text>
+          <text x="24" y="62" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--on-surface)">NH₄Cl(s) ඝන</text>
+          <text x="24" y="78" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--on-surface)">සුදු දුමාරය</text>
+        `;
+      } else if (key === `nessler`) {
+        content += `
+          <path d="M 147 168 L 147 204 A 23 23 0 0 0 193 204 L 193 168 Z" fill="var(--chem-brown-mid)"/>
+          <path d="M 149 194 A 21 21 0 0 0 191 194 Z" fill="var(--chem-brown-deep)"/>
+          <text x="170" y="186" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="700" fill="var(--on-primary)">දුඹුරු අවක්ෂේපය</text>
+          <rect x="163" y="25" width="14" height="65" rx="2" fill="var(--chem-brown-light)" stroke="var(--outline)" stroke-width="1.2"/>
+          <rect x="163" y="60" width="14" height="30" rx="1" fill="var(--chem-brown-deep)"/>
+          <text x="208" y="54" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">නෙස්ලර් කඩදාසිය</text>
+          <text x="208" y="72" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--chem-brown-deep)">තද දුඹුරු වේ</text>
+        `;
+      } else {
+        content += `
+          <text x="170" y="186" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--secondary)">NH₄Cl + NaOH</text>
+          <!-- Flame underneath -->
+          <path d="M 170 218 Q 182 232 170 245 Q 158 232 170 218 Z" fill="var(--data-2)"/>
+          <path d="M 170 226 Q 176 235 170 243 Q 164 235 170 226 Z" fill="var(--primary-container)"/>
+          <text x="210" y="120" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--secondary)">NH₃(g) වායුව මුක්ත වේ</text>
+          <line x1="170" y1="145" x2="170" y2="85" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="165,88 170,79 175,88" fill="var(--secondary)"/>
+        `;
+      }
+      svg.innerHTML = content;
+    }
+
+    const nh3RxnData = {
+      base: {
+        title: `ජලය තුළ දුබල භාෂ්මික ගුණය සහ NH<sub>4</sub><sup>+</sup> ජල විච්ඡේදනය`,
+        body: `ඇමෝනියා ජලයේ දිය වූ විට කොටසක් පමණක් අයනීකරණය වී <span class="chem">OH<sup>-</sup></span> සාදයි. එසේම <span class="chem">NH<sub>4</sub><sup>+</sup></span> අයනය ජලය සමඟ ප්‍රෝටෝනයක් දී දුබල ආම්ලික ද්‍රාවණයක් සාදයි:`,
+        eq: `NH<sub>3</sub>(aq) + H<sub>2</sub>O(l) &#8652; NH<sub>4</sub><sup>+</sup>(aq) + OH<sup>-</sup>(aq)<br>NH<sub>4</sub><sup>+</sup>(aq) + H<sub>2</sub>O(l) &#8652; NH<sub>3</sub>(aq) + H<sub>3</sub>O<sup>+</sup>(aq)`
+      },
+      cl2: {
+        title: `ක්ලෝරීන් (Cl<sub>2</sub>) සමඟ ඔක්සිහාරක ප්‍රතික්‍රියාව (අනුපාතය මත ඵල වෙනස් වේ)`,
+        body: `NH<sub>3</sub> ක්ලෝරීන් සමඟ ඔක්සිහාරකයක් ලෙස ක්‍රියා කරයි. <strong>අතිරික්ත NH<sub>3</sub></strong> ඇති විට N<sub>2</sub> වායුව ද, <strong>අතිරික්ත Cl<sub>2</sub></strong> ඇති විට ජල විෂබීජහරණයට යොදාගන්නා නයිට්‍රජන් ට්‍රයික්ලෝරයිඩ් (<span class="chem">NCl<sub>3</sub></span>) ද සෑදේ:`,
+        eq: `<strong>අතිරික්ත NH<sub>3</sub>:</strong> 2NH<sub>3</sub>(g) + 3Cl<sub>2</sub>(g) &rarr; N<sub>2</sub>(g) + 6HCl(g) &nbsp; (හෝ 8NH<sub>3</sub> + 3Cl<sub>2</sub> &rarr; N<sub>2</sub> + 6NH<sub>4</sub>Cl)<br><strong>අතිරික්ත Cl<sub>2</sub>:</strong> NH<sub>3</sub>(g) + 3Cl<sub>2</sub>(g) &rarr; NCl<sub>3</sub>(l) + 3HCl(g)<br><strong>NCl<sub>3</sub> ජල විච්ඡේදනය:</strong> NCl<sub>3</sub>(l) + 3H<sub>2</sub>O(l) &rarr; NH<sub>3</sub>(g) + 3HOCl(aq)`
+      },
+      cuo: {
+        title: `කොපර්(II) ඔක්සයිඩ් (CuO) සමඟ ඔක්සිහාරක ප්‍රතික්‍රියාව`,
+        body: `රත් කළ කළු පැහැති <span class="chem">CuO</span> මතින් <span class="chem">NH<sub>3</sub></span> වායුව යැවූ විට, <span class="chem">NH<sub>3</sub></span> දුබල ඔක්සිහාරකයක් ලෙස ක්‍රියා කර <span class="chem">CuO</span> රතු-දුඹුරු කොපර් ලෝහය බවට ඔක්සිහරණය කරයි:`,
+        eq: `3CuO(s) + 2NH<sub>3</sub>(g) &rarr; N<sub>2</sub>(g) + 3Cu(s) + 3H<sub>2</sub>O(g)`
+      },
+      complex: {
+        title: `වියළි තත්ත්ව යටතේ ලෝහ සමඟ හා ආන්තරික ලෝහ සංකීර්ණ සෑදීම`,
+        body: `වියළි තත්ත්ව යටතේ සක්‍රිය ලෝහ සමඟ <span class="chem">NH<sub>3</sub></span> අම්ලයක් මෙන්ම ඔක්සිකාරකයක් ලෙස ද හැසිරිය හැක (<span class="chem">2Na + 2NH<sub>3</sub> &rarr; 2NaNH<sub>2</sub> + H<sub>2</sub></span>). ජලීය ද්‍රාවණයේ දී <span class="chem">Cu<sup>2+</sup>, Ni<sup>2+</sup>, Cr<sup>3+</sup></span> වැනි d-ගොනු කැටායන සමඟ වර්ණවත් ඇමීන් සංකීර්ණ සාදයි:`,
+        eq: `[Cu(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup>(aq) + 4NH<sub>3</sub>(aq) &#8652; [Cu(NH<sub>3</sub>)<sub>4</sub>(H<sub>2</sub>O)<sub>2</sub>]<sup>2+</sup>(aq) [තද නිල්] + 4H<sub>2</sub>O(l)`
+      },
+      thermal: {
+        title: `ඇමෝනියම් ලවණ තාප විඝටනය (NH<sub>3</sub> පිටවන හා පිට නොවන අවස්ථා)`,
+        body: `ප්‍රායෝගික අත්පොතේ සඳහන් පරිදි සියලු ඇමෝනියම් ලවණ රත් කළ විට <span class="chem">NH<sub>3</sub></span> පිට නොකරයි. ඔක්සිකාරක ඇනායන (<span class="chem">NO<sub>3</sub><sup>-</sup>, NO<sub>2</sub><sup>-</sup>, Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup></span>) ඇති විට <span class="chem">NH<sub>4</sub><sup>+</sup></span> ඔක්සිකරණය වී <span class="chem">N<sub>2</sub></span> හෝ <span class="chem">N<sub>2</sub>O</span> ලබා දේ:`,
+        eq: `<strong>NH<sub>3</sub> පිට වේ:</strong> (NH<sub>4</sub>)<sub>2</sub>CO<sub>3</sub>(s) &rarr; 2NH<sub>3</sub>(g) + CO<sub>2</sub>(g) + H<sub>2</sub>O(g)<br><strong>NH<sub>3</sub> පිට නොවේ:</strong> NH<sub>4</sub>NO<sub>3</sub>(s) &rarr; N<sub>2</sub>O(g) + 2H<sub>2</sub>O(g)<br><strong>NH<sub>3</sub> පිට නොවේ:</strong> NH<sub>4</sub>NO<sub>2</sub>(s) &rarr; N<sub>2</sub>(g) + 2H<sub>2</sub>O(g)<br><strong>NH<sub>3</sub> පිට නොවේ:</strong> (NH<sub>4</sub>)<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>(s) &rarr; N<sub>2</sub>(g) + Cr<sub>2</sub>O<sub>3</sub>(s) [කොළ] + 4H<sub>2</sub>O(g)`
+      }
+    };
+
+    function selectNh3Rxn(key) {
+      [`base`, `cl2`, `cuo`, `complex`, `thermal`].forEach((k) => {
+        const btn = document.getElementById(`nh3rxn-btn-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === key);
+      });
+      const r = nh3RxnData[key];
+      const panel = document.getElementById(`nh3-rxn-panel`);
+      if (panel && r) {
+        panel.innerHTML = `
+          <h4 style="margin: 0 0 var(--space-xs); font-family: var(--font-headline);">${r.title}</h4>
+          <p style="margin: var(--space-xs) 0; font-size: 0.94rem;">${r.body}</p>
+          <div class="eq-box">${r.eq}</div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 4. OXIDATION STATES OF NITROGEN & NO2/N2O4 EQUILIBRIUM
+    // =========================================================================
+    const oxStates = {
+      '-3': {
+        title: `ඔක්සිකරණ අංකය -3 : NH<sub>3</sub> සහ NH<sub>4</sub><sup>+</sup>`,
+        tag: `භාෂ්මික / ඔක්සිහාරක`,
+        desc: `නයිට්‍රජන් හි අවම ඔක්සිකරණ අවස්ථාවයි. එබැවින් NH<sub>3</sub> හට ඉලෙක්ට්‍රෝන ලබා ගෙන තවත් ඔක්සිහරණය විය නොහැක; එය ක්‍රියා කරන්නේ ඔක්සිහාරකයක් ලෙස ය.`,
+        eq: `NH<sub>3</sub>(g) + H<sub>2</sub>O(l) &#8652; NH<sub>4</sub><sup>+</sup>(aq) + OH<sup>-</sup>(aq)`
+      },
+      '0': {
+        title: `ඔක්සිකරණ අංකය 0 : ඩයිනයිට්‍රජන් (N<sub>2</sub>)`,
+        tag: `අක්‍රිය වායුව`,
+        desc: `වායුගෝලයේ 78% ක් පවතී. ප්‍රබල N≡N ත්‍රිත්ව බන්ධනය (942 kJ mol<sup>-1</sup>) නිසා ප්‍රතික්‍රියාශීලීත්වය ඉතා අඩු ය.`,
+        eq: `N<sub>2</sub>(g) + 3H<sub>2</sub>(g) &#8652; 2NH<sub>3</sub>(g)`
+      },
+      '+1': {
+        title: `ඔක්සිකරණ අංකය +1 : ඩයිනයිට්‍රජන් මොනොක්සයිඩ් (N<sub>2</sub>O)`,
+        tag: `උදාසීන ඔක්සයිඩය`,
+        desc: `මිහිරි ගඳැති අවර්ණ වායුවකි (Laughing gas). ජලය සමඟ ප්‍රතික්‍රියා කර අම්ල නොසාදන උදාසීන ඔක්සයිඩයකි. නමුත් දැල්වෙන දැල්ලක් දහනයට උපකාරී වේ.`,
+        eq: `NH<sub>4</sub>NO<sub>3</sub>(s) &xrightarrow;<sup>&Delta;</sup> N<sub>2</sub>O(g) + 2H<sub>2</sub>O(g)`
+      },
+      '+2': {
+        title: `ඔක්සිකරණ අංකය +2 : නයිට්‍රික් ඔක්සයිඩ් (NO)`,
+        tag: `උදාසීන ඔක්සයිඩය`,
+        desc: `අවර්ණ වායුවකි. ජලය සමඟ ප්‍රතික්‍රියා කර අම්ල නොසාදයි. නමුත් ඔක්සිජන් හමුවේ ක්ෂණිකව රතු-දුඹුරු NO<sub>2</sub> බවට ඔක්සිකරණය වේ.`,
+        eq: `2NO(g) + O<sub>2</sub>(g) &rarr; 2NO<sub>2</sub>(g) &nbsp; (&Delta;H = -114 kJ mol<sup>-1</sup>)`
+      },
+      '+3': {
+        title: `ඔක්සිකරණ අංකය +3 : N<sub>2</sub>O<sub>3</sub> සහ නයිට්‍රස් අම්ලය (HNO<sub>2</sub>)`,
+        tag: `ආම්ලික (+3)`,
+        desc: `N<sub>2</sub>O<sub>3</sub> යනු HNO<sub>2</sub> හි ඇන්හයිඩ්‍රයිඩයයි. HNO<sub>2</sub> අස්ථායී බැවින් ද්විධාකරණය වී HNO<sub>3</sub> සහ NO සාදයි.`,
+        eq: `N<sub>2</sub>O<sub>3</sub>(l) + H<sub>2</sub>O(l) &rarr; 2HNO<sub>2</sub>(aq)<br>3HNO<sub>2</sub>(aq) &rarr; HNO<sub>3</sub>(aq) + 2NO(g) + H<sub>2</sub>O(l)`
+      },
+      '+4': {
+        title: `ඔක්සිකරණ අංකය +4 : NO<sub>2</sub> සහ N<sub>2</sub>O<sub>4</sub>`,
+        tag: `ආම්ලික / ද්විධාකරණය`,
+        desc: `NO<sub>2</sub> රතු-දුඹුරු පැහැති අනුයුග්ම ඉලෙක්ට්‍රෝනයක් සහිත වායුවකි; එබැවින් ද්විඅවයවිකරණය (dimerization) වී අවර්ණ N<sub>2</sub>O<sub>4</sub> සාදයි. ජලයේ දිය වී +3 හා +5 අම්ල සාදයි.`,
+        eq: `සිසිල් ජලය: 2NO<sub>2</sub>(g) + H<sub>2</sub>O(l) &rarr; HNO<sub>3</sub>(aq) + HNO<sub>2</sub>(aq)<br>උණුසුම් ජලය: 3NO<sub>2</sub>(g) + H<sub>2</sub>O(l) &rarr; 2HNO<sub>3</sub>(aq) + NO(g)<br>වාතය + ජලය: 4NO<sub>2</sub>(g) + 2H<sub>2</sub>O(l) + O<sub>2</sub>(g) &rarr; 4HNO<sub>3</sub>(aq)`
+      },
+      '+5': {
+        title: `ඔක්සිකරණ අංකය +5 : N<sub>2</sub>O<sub>5</sub> සහ නයිට්‍රික් අම්ලය (HNO<sub>3</sub>)`,
+        tag: `උපරිම ඔක්. අවස්ථාව`,
+        desc: `නයිට්‍රජන්හි උපරිම ඔක්සිකරණ අවස්ථාව (+5) පෙන්වයි. N<sub>2</sub>O<sub>5</sub> ජලයේ දිය වී ප්‍රබල නයිට්‍රික් අම්ලය (HNO<sub>3</sub>) සාදයි.`,
+        eq: `N<sub>2</sub>O<sub>5</sub>(s) + H<sub>2</sub>O(l) &rarr; 2HNO<sub>3</sub>(aq)`
+      }
+    };
+
+    function selectOxState(state) {
+      [`-3`, `0`, `+1`, `+2`, `+3`, `+4`, `+5`].forEach((s) => {
+        const btn = document.getElementById(`ox-btn-${s}`);
+        if (btn) btn.classList.toggle(`is-active`, s === state);
+      });
+      const o = oxStates[state];
+      const panel = document.getElementById(`ox-detail-panel`);
+      if (panel && o) {
+        panel.innerHTML = `
+          <div class="dossier-bar" style="margin-bottom: var(--space-sm);">
+            <span style="font-family: var(--font-headline); font-size: 1.15rem; font-weight: 700;">${o.title}</span>
+            <span class="tag-chip">${o.tag}</span>
+          </div>
+          <p style="margin: 0 0 var(--space-sm); font-size: 0.94rem;">${o.desc}</p>
+          <div class="eq-box">${o.eq}</div>
+        `;
+      }
+    }
+
+    function updateNo2Equilibrium() {
+      const slider = document.getElementById(`no2-temp`);
+      if (!slider) return;
+      const T = Number(slider.value);
+      const valEl = document.getElementById(`no2-temp-val`);
+      const tagEl = document.getElementById(`no2-temp-tag`);
+      const descEl = document.getElementById(`no2-eq-desc`);
+      const svg = document.getElementById(`no2-svg`);
+
+      if (valEl) valEl.textContent = `${T} °C`;
+
+      // Fraction of NO2 (brown) increases with temperature (endothermic reverse)
+      const no2Ratio = Math.min(0.95, Math.max(0.08, 0.12 + (T / 90) * 0.8));
+      const no2Count = Math.round(no2Ratio * 12);
+      const n2o4Count = Math.max(1, Math.round((1 - no2Ratio) * 6));
+
+      if (tagEl) {
+        if (T <= 15) tagEl.textContent = `${T} °C · N₂O₄ ප්‍රමුඛයි (ලා පැහැ)`;
+        else if (T >= 60) tagEl.textContent = `${T} °C · NO₂ ප්‍රමුඛයි (තද දුඹුරු)`;
+        else tagEl.textContent = `${T} °C · මිශ්‍රණය`;
+      }
+
+      if (descEl) {
+        if (T <= 15) {
+          descEl.textContent = `උෂ්ණත්වය අඩු කළ විට තාපදායක ඉදිරි ප්‍රතික්‍රියාව (2NO₂ → N₂O₄) ප්‍රමුඛ වන බැවින් වර්ණය අඩු වී අවර්ණ/ලා කහ පැහැයට හැරේ.`;
+        } else if (T >= 60) {
+          descEl.textContent = `උෂ්ණත්වය වැඩි කළ විට තාපඅවශෝෂක ආපසු ප්‍රතික්‍රියාව (N₂O₄ → 2NO₂) ප්‍රමුඛ වන බැවින් බල්බය තද රතු-දුඹුරු පැහැයට හැරේ.`;
+        } else {
+          descEl.textContent = `කාමර උෂ්ණත්වයේ දී දුඹුරු NO₂ සහ අවර්ණ N₂O₄ යන දෙකම සමතුලිතව පවතී.`;
+        }
+      }
+
+      if (svg) {
+        const opacity = no2Ratio.toFixed(2);
+        let dots = ``;
+        for (let i = 0; i < no2Count; i++) {
+          const cx = 56 + ((i * 29) % 108);
+          const cy = 52 + ((i * 37) % 88);
+          dots += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--chem-brown-deep)"/>`;
+        }
+        for (let j = 0; j < n2o4Count; j++) {
+          const cx = 62 + ((j * 41) % 96);
+          const cy = 62 + ((j * 43) % 72);
+          dots += `<rect x="${cx - 6}" y="${cy - 4}" width="12" height="8" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.4"/>`;
+        }
+        svg.innerHTML = `
+          <!-- Sealed Flask -->
+          <rect x="86" y="12" width="48" height="24" rx="3" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.8"/>
+          <circle cx="110" cy="98" r="66" fill="var(--chem-brown-light)" fill-opacity="0.3" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="110" cy="98" r="65" fill="var(--chem-brown-mid)" fill-opacity="${opacity}"/>
+          ${dots}
+          <!-- Legend on right -->
+          <circle cx="215" cy="58" r="6" fill="var(--chem-brown-deep)"/>
+          <text x="230" y="62" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">NO₂ අණු: ~${Math.round(no2Ratio * 100)}%</text>
+          <rect x="208" y="84" width="14" height="9" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.5"/>
+          <text x="230" y="93" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--secondary)">N₂O₄ අණු: ~${Math.round((1 - no2Ratio) * 100)}%</text>
+          <text x="210" y="125" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">N₂O₄ හි බන්ධන NO₂ වලට</text>
+          <text x="210" y="142" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">වඩා ස්ථායී බැවින් ඉදිරි</text>
+          <text x="210" y="159" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">ප්‍රතික්‍රියාව තාපදායක වේ.</text>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 5. OSTWALD CHAMBERS & HNO3 METAL REACTIONS
+    // =========================================================================
+    const ostwaldChambers = {
+      1: {
+        title: `කුටීරය 01: ඇමෝනියා උත්ප්‍රේරක ඔක්සිකරණය`,
+        eq: `4NH<sub>3</sub>(g) + 5O<sub>2</sub>(g) &rarr; 4NO(g) + 6H<sub>2</sub>O(l) &nbsp; (&Delta;H = -907 kJ mol<sup>-1</sup>)`,
+        details: `දූවිලි හා ජල වාෂ්ප ඉවත් කළ වාතය (78% N<sub>2</sub>, 21% O<sub>2</sub>) සමඟ NH<sub>3</sub> පරිමා 1 : 9–12 අනුපාතයෙන් මිශ්‍ර කර Pt/Rh උත්ප්‍රේරක දැල හරහා 800–850 °C දී යවයි. NH<sub>3</sub> සාන්ද්‍රණය වැඩි වුවහොත් පිපිරීම් සිදු විය හැක. NO ඵලදාව ~97% කි.`
+      },
+      2: {
+        title: `කුටීරය 02: NO වායුව NO<sub>2</sub> බවට ඔක්සිකරණය`,
+        eq: `2NO(g) + O<sub>2</sub>(g) &rarr; 2NO<sub>2</sub>(g) &nbsp; (&Delta;H = -114 kJ mol<sup>-1</sup>)`,
+        details: `පළමු කුටීරයෙන් පිට වන NO වායුව 150 °C දක්වා සිසිල් කර අතිරික්ත O<sub>2</sub> සමඟ ප්‍රතික්‍රියා කරවා රතු-දුඹුරු NO<sub>2</sub> වායුව බවට පත් කෙරේ.`
+      },
+      3: {
+        title: `කුටීරය 03: ප්‍රති-ප්‍රවාහ ජල අවශෝෂණය`,
+        eq: `3NO<sub>2</sub>(g) + H<sub>2</sub>O(l) &rarr; 2HNO<sub>3</sub>(aq) + NO(g)<br>සමස්තය: 4NO<sub>2</sub>(g) + 2H<sub>2</sub>O(l) + O<sub>2</sub>(g) &rarr; 4HNO<sub>3</sub>(aq)`,
+        details: `5–10 atm පීඩනය යටතේ රසායනිකව නිෂ්ක්‍රිය ක්වාට්ස් ගල් ඇසිරූ කුටීරය තුළ ප්‍රති-ප්‍රවාහ මූලධර්මය (counter-current) අනුව NO<sub>2</sub> + O<sub>2</sub> ජලය සමඟ ප්‍රතික්‍රියා කරවයි. අවසාන ඵලදාව ~96% කි.`
+      }
+    };
+
+    function selectOstwaldChamber(num) {
+      [1, 2, 3].forEach((n) => {
+        const btn = document.getElementById(`ost-btn-${n}`);
+        if (btn) btn.classList.toggle(`is-active`, n === num);
+        const card = document.getElementById(`ost-card-${n}`);
+        if (card) card.classList.toggle(`is-active`, n === num);
+      });
+      const c = ostwaldChambers[num];
+      const panel = document.getElementById(`ostwald-detail-panel`);
+      if (panel && c) {
+        panel.innerHTML = `
+          <h4 style="margin: 0 0 var(--space-xs); font-family: var(--font-headline);">${c.title}</h4>
+          <div class="eq-box">${c.eq}</div>
+          <p style="margin: var(--space-sm) 0 0; font-size: 0.92rem; color: var(--on-surface-variant);">${c.details}</p>
+        `;
+      }
+    }
+
+    const hno3MetalData = {
+      'mg-dil': {
+        eq: `Mg(s) + 2HNO<sub>3</sub>(aq, ඉතා තනුක) &rarr; Mg(NO<sub>3</sub>)<sub>2</sub>(aq) + H<sub>2</sub>(g)`,
+        note: `සම්පත් පොතේ සඳහන් පරිදි Mg වැනි සක්‍රිය ලෝහ ඉතා තනුක නයිට්‍රික් අම්ලය සමඟ ප්‍රතික්‍රියා කර ලෝහ නයිට්‍රේටය සහ <strong>H<sub>2</sub> වායුව</strong> සාදයි. මෙහි දී HNO<sub>3</sub> ක්‍රියා කරන්නේ H<sup>+</sup> සම්බන්ධයෙන් ඔක්සිකාරකයක් ලෙස ය.`
+      },
+      'mg-conc': {
+        eq: `Mg(s) + 4HNO<sub>3</sub>(aq, සාන්ද්‍ර) &rarr; Mg(NO<sub>3</sub>)<sub>2</sub>(aq) + 2NO<sub>2</sub>(g) + 2H<sub>2</sub>O(l)`,
+        note: `සාන්ද්‍ර HNO<sub>3</sub> සමඟ Mg ප්‍රතික්‍රියා කරන විට HNO<sub>3</sub> නයිට්‍රජන් (+5 &rarr; +4) සම්බන්ධයෙන් ඔක්සිකාරකයක් ලෙස ක්‍රියා කර රතු-දුඹුරු <strong>NO<sub>2</sub> වායුව</strong> පිට කරයි.`
+      },
+      'cu-dil': {
+        eq: `3Cu(s) + 8HNO<sub>3</sub>(aq, තනුක) &rarr; 3Cu(NO<sub>3</sub>)<sub>2</sub>(aq) + 2NO(g) + 4H<sub>2</sub>O(l)`,
+        note: `Cu හයිඩ්‍රජන්ට වඩා ප්‍රතික්‍රියාශීලී බවින් අඩු බැවින් H<sub>2</sub> මුක්ත නොකරයි. තනුක HNO<sub>3</sub> සමඟ අවර්ණ <strong>NO වායුව</strong> නිදහස් වේ (+5 &rarr; +2).`
+      },
+      'cu-conc': {
+        eq: `Cu(s) + 4HNO<sub>3</sub>(aq, සාන්ද්‍ර) &rarr; Cu(NO<sub>3</sub>)<sub>2</sub>(aq) + 2NO<sub>2</sub>(g) + 2H<sub>2</sub>O(l)`,
+        note: `සාන්ද්‍ර HNO<sub>3</sub> සමඟ Cu ප්‍රතික්‍රියා කළ විට තද රතු-දුඹුරු <strong>NO<sub>2</sub> වායුව</strong> සහ නිල් පැහැති Cu(NO<sub>3</sub>)<sub>2</sub> ද්‍රාවණය ලැබේ.`
+      }
+    };
+
+    function selectHno3Metal(key) {
+      [`mg-dil`, `mg-conc`, `cu-dil`, `cu-conc`].forEach((k) => {
+        const btn = document.getElementById(`metal-btn-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === key);
+      });
+      const d = hno3MetalData[key];
+      const panel = document.getElementById(`hno3-metal-panel`);
+      if (panel && d) {
+        panel.innerHTML = `
+          <div class="eq-box">${d.eq}</div>
+          <p style="margin: var(--space-xs) 0 0; font-size: 0.91rem; color: var(--on-surface-variant);">${d.note}</p>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. PHOSPHORUS REACTIONS
+    // =========================================================================
+    const pRxnData = {
+      halides: {
+        title: `PCl<sub>3</sub> සහ PCl<sub>5</sub> සෑදීම හා ජල විච්ඡේදනය (4.9.5 කොටස)`,
+        body: `පොස්පරස්හි d-කාක්ෂික ඇති බැවින් PCl<sub>3</sub> හා PCl<sub>5</sub> යන සහසංයුජ ක්ලෝරයිඩ දෙකම සාදයි. මේවා ජලය සමඟ ප්‍රබලව ජල විච්ඡේදනය වී HCl වාෂ්ප හා පොස්පරස් ඔක්සොඅම්ල සාදයි:`,
+        eq: `P<sub>4</sub>(s) + 6Cl<sub>2</sub>(g) &rarr; 4PCl<sub>3</sub>(l)<br>PCl<sub>3</sub>(l) + Cl<sub>2</sub>(g) &#8652; PCl<sub>5</sub>(s)<br><strong>ජල විච්ඡේදනය:</strong><br>PCl<sub>3</sub>(l) + 3H<sub>2</sub>O(l) &rarr; H<sub>3</sub>PO<sub>3</sub>(aq) + 3HCl(aq)<br>PCl<sub>5</sub>(s) + 4H<sub>2</sub>O(l) &rarr; H<sub>3</sub>PO<sub>4</sub>(aq) + 5HCl(aq)`
+      },
+      oxides: {
+        title: `ඔක්සිජන් සමඟ දහනය හා ඔක්සයිඩ ජලය සමඟ ප්‍රතික්‍රියා`,
+        body: `සීමිත ඔක්සිජන් හමුවේ P<sub>4</sub>O<sub>6</sub> (+3) ද, අතිරික්ත ඔක්සිජන් හමුවේ P<sub>4</sub>O<sub>10</sub> (+5) ද සෑදේ. මේවා ආම්ලික ඔක්සයිඩ වන අතර ජලය සමඟ පිළිවෙළින් පොස්පරස් අම්ලය හා පොස්පරික් අම්ලය සාදයි:`,
+        eq: `P<sub>4</sub>(s) + 3O<sub>2</sub>(g) &rarr; P<sub>4</sub>O<sub>6</sub>(s) &nbsp;|&nbsp; P<sub>4</sub>O<sub>6</sub> + 6H<sub>2</sub>O &rarr; 4H<sub>3</sub>PO<sub>3</sub>(aq)<br>P<sub>4</sub>(s) + 5O<sub>2</sub>(g) &rarr; P<sub>4</sub>O<sub>10</sub>(s) &nbsp;|&nbsp; P<sub>4</sub>O<sub>10</sub> + 6H<sub>2</sub>O &rarr; 4H<sub>3</sub>PO<sub>4</sub>(aq)`
+      },
+      alkali: {
+        title: `උණුසුම් භෂ්ම (NaOH) සමඟ ද්විධාකරණය — පොස්පීන් (PH<sub>3</sub>) සෑදීම`,
+        body: `සුදු පොස්පරස් නිෂ්ක්‍රිය වායුගෝලයක් තුළ උණුසුම් NaOH ද්‍රාවණයක් සමඟ රත් කළ විට අසමානුපාතිකරණය (disproportionation) වී පොස්පීන් (PH<sub>3</sub>, -3) සහ සෝඩියම් හයිපොපොස්ෆයිට් (+1) සාදයි:`,
+        eq: `P<sub>4</sub>(s) + 3NaOH(aq) + 3H<sub>2</sub>O(l) &rarr; PH<sub>3</sub>(g) + 3NaH<sub>2</sub>PO<sub>2</sub>(aq)`
+      }
+    };
+
+    function selectPRxn(key) {
+      [`halides`, `oxides`, `alkali`].forEach((k) => {
+        const btn = document.getElementById(`prxn-btn-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === key);
+      });
+      const r = pRxnData[key];
+      const panel = document.getElementById(`p-rxn-panel`);
+      if (panel && r) {
+        panel.innerHTML = `
+          <h4 style="margin: 0 0 var(--space-xs); font-family: var(--font-headline);">${r.title}</h4>
+          <p style="margin: var(--space-xs) 0; font-size: 0.93rem;">${r.body}</p>
+          <div class="eq-box">${r.eq}</div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE A/L QUIZ
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: `1. පහත සඳහන් ඇමෝනියම් ලවණ අතරින් තනිව රත් කළ විට ඇමෝනියා (NH₃) වායුව මුක්ත කරන්නේ කුමක් ද?`,
+        options: [
+          `NH₄NO₃`,
+          `NH₄NO₂`,
+          `(NH₄)₂CO₃`,
+          `(NH₄)₂Cr₂O₇`
+        ],
+        correct: 2,
+        explain: `(NH₄)₂CO₃ රත් කළ විට 2NH₃ + CO₂ + H₂O ලබා දේ. NH₄NO₃ (→ N₂O), NH₄NO₂ (→ N₂) සහ (NH₄)₂Cr₂O₇ (→ N₂ + Cr₂O₃) යන ලවණ NH₃ මුක්ත නොකරයි.`
+      },
+      {
+        q: `2. සාන්ද්‍ර නයිට්‍රික් අම්ලය (HNO₃) විද්‍යාගාරයේ දී දුඹුරු පැහැති වීදුරු බෝතල්වල ගබඩා කරන්නේ ඇයි?`,
+        options: [
+          `වීදුරු සමඟ ප්‍රතික්‍රියා කිරීම වැළැක්වීමට`,
+          `ආලෝකය හමුවේ HNO₃ විඝටනය වී NO₂ සහ O₂ සෑදීම වැළැක්වීමට`,
+          `HNO₃ වාෂ්පශීලී බව අඩු කිරීමට`,
+          `ජලය අවශෝෂණය කිරීම වැළැක්වීමට`
+        ],
+        correct: 1,
+        explain: `ආලෝකය හමුවේ 4HNO₃(aq) → 4NO₂(g) + O₂(g) + 2H₂O(l) ලෙස ප්‍රකාශ විඝටනය සිදු වන බැවින් ආලෝකය පෙරීමට දුඹුරු බෝතල් භාවිත කෙරේ.`
+      },
+      {
+        q: `3. 2NO₂(g) ⇌ N₂O₄(g) (ΔH = -58 kJ mol⁻¹) සමතුලිත පද්ධතිය අයිස් ජලයේ ගිල්වූ විට කුමක් සිදු වේ ද?`,
+        options: [
+          `තද දුඹුරු පැහැය වැඩි වේ (NO₂ සාන්ද්‍රණය වැඩි වේ)`,
+          `පැහැය අඩු වී අවර්ණ/ලා පැහැයට හැරේ (N₂O₄ සෑදේ)`,
+          `වර්ණයේ කිසිදු වෙනසක් සිදු නොවේ`,
+          `NO වායුව සෑදේ`
+        ],
+        correct: 1,
+        explain: `ඉදිරි ප්‍රතික්‍රියාව තාපදායක බැවින් උෂ්ණත්වය අඩු කළ විට (අයිස් ජලය) සමතුලිතය අවර්ණ N₂O₄ දෙසට මාරු වේ.`
+      },
+      {
+        q: `4. හේබර්-බොෂ් ක්‍රියාවලියේ දී ප්‍රතික්‍රියා කුටීරයෙන් පිට වන වායු මිශ්‍රණයෙන් NH₃ වෙන් කර ගන්නේ කෙසේ ද?`,
+        options: [
+          `ජලයේ දිය කර පෙරා ගැනීමෙන්`,
+          `-33.34 °C දක්වා සිසිල් කර NH₃ පමණක් ද්‍රව කිරීමෙන්`,
+          `සාන්ද්‍ර H₂SO₄ හරහා යැවීමෙන්`,
+          `වැඩි උෂ්ණත්වයකට රත් කිරීමෙන්`
+        ],
+        correct: 1,
+        explain: `NH₃ හි තාපාංකය -33.34 °C වන අතර N₂ (-195.8 °C) හා H₂ (-252.9 °C) වායු ලෙසම පවතින බැවින් සිසිල් කිරීමෙන් NH₃ පහසුවෙන් ද්‍රව ලෙස වෙන් කළ හැක.`
+      },
+      {
+        q: `5. නයිට්‍රේට් අයන (NO₃⁻) සඳහා සිදු කරන දුඹුරු වලය පරීක්ෂාවේ දී සෑදෙන දුඹුරු පැහැති සංකීර්ණ අයනය කුමක් ද?`,
+        options: [
+          `[Fe(CN)₆]³⁻`,
+          `[Fe(NO)]²⁺`,
+          `[Fe(SCN)]²⁺`,
+          `[Hg₂O(NH₂)]I`
+        ],
+        correct: 1,
+        explain: `සාන්ද්‍ර H₂SO₄ හමුවේ Fe²⁺ මගින් NO₃⁻ ඔක්සිහරණය වී සෑදෙන NO වායුව Fe²⁺ සමඟ සම්බන්ධ වී දුඹුරු පැහැති [Fe(NO)]²⁺ සංකීර්ණය සාදයි.`
+      },
+      {
+        q: `6. ක්ලෝරීන් (Cl₂) සමඟ අතිරික්ත NH₃ ප්‍රතික්‍රියා කළ විට ලැබෙන නයිට්‍රජන් අඩංගු ප්‍රධාන ඵලය කුමක් ද? (අතිරික්ත Cl₂ ඇති විට ලැබෙන්නේ කුමක් ද?)`,
+        options: [
+          `පිළිවෙළින් N₂ සහ NCl₃`,
+          `පිළිවෙළින් NCl₃ සහ N₂`,
+          `දෙකේදීම NO₂`,
+          `දෙකේදීම NH₄OH`
+        ],
+        correct: 0,
+        explain: `අතිරික්ත NH₃ ඇති විට N₂ වායුව (හා NH₄Cl) ද, අතිරික්ත Cl₂ ඇති විට ජල විෂබීජහරණයට ගන්නා NCl₃ ද සෑදේ.`
+      }
+    ];
+
+    let quizAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        const answered = chosen !== null;
+        const optsHtml = item.options.map((opt, oIdx) => {
+          let cls = `quiz-opt`;
+          if (answered) {
+            if (oIdx === item.correct) cls += ` is-correct`;
+            else if (oIdx === chosen) cls += ` is-wrong`;
+          }
+          return `<button type="button" class="${cls}" ${answered ? `disabled` : ``} onclick="answerQuiz(${qIdx}, ${oIdx})">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+        }).join(``);
+
+        const fbCls = answered ? `quiz-feedback is-visible` : `quiz-feedback`;
+        const fbPrefix = answered ? (chosen === item.correct ? `<strong style="color:var(--positive);">නිවැරදියි!</strong> ` : `<strong style="color:var(--error);">වැරදියි.</strong> `) : ``;
+        return `
+          <div class="quiz-item">
+            <div style="font-weight:700; font-size:0.98rem;">${item.q}</div>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="${fbCls}">${fbPrefix}${item.explain}</div>
+          </div>
+        `;
+      }).join(``);
+      updateQuizScore();
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== null) return;
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function updateQuizScore() {
+      const score = quizAnswers.reduce((acc, ans, idx) => (ans === quizQuestions[idx].correct ? acc + 1 : acc), 0);
+      const el = document.getElementById(`quiz-score-readout`);
+      if (el) el.textContent = `ලකුණු: ${score} / ${quizQuestions.length}`;
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `නැවත තහවුරු කිරීමට ක්ලික් කරන්න`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `ප්‍රශ්නාවලිය නැවත ආරම්භ කරන්න`;
+      }
+      quizAnswers = new Array(quizQuestions.length).fill(null);
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // INIT & SCROLL REVEAL
+    // =========================================================================
+    document.addEventListener(`DOMContentLoaded`, () => {
+      selectGroup15Element(`N`);
+      selectN2Reaction(`mg`);
+      updateHaberSim();
+      selectNh3Test(`litmus`);
+      selectNh3Rxn(`base`);
+      selectOxState(`+4`);
+      updateNo2Equilibrium();
+      selectOstwaldChamber(1);
+      selectHno3Metal(`mg-dil`);
+      selectPRxn(`halides`);
+      renderQuiz();
+
+      const reveals = document.querySelectorAll(`.reveal`);
+      if (`IntersectionObserver` in window) {
+        const io = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(`is-visible`);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add(`is-visible`));
+      }
+    });
+  </script>
+</body>
+</html>

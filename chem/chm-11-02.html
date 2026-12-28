@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>රසායනික චාලක විද්‍යාව — දෘශ්‍ය සහ අන්තර්ක්‍රියාකාරී මාර්ගෝපදේශය</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Serif+Sinhala:wght@400;500;600;700&family=Schibsted+Grotesk:wght@600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts -- Sinhala listed first per non-Latin rules */
+      --font-headline: 'Noto Sans Sinhala', 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Noto Serif Sinhala', 'Newsreader', serif;
+      --font-label: 'Roboto Mono', 'Noto Sans Sinhala', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-1) 16%, var(--background)) 58%);
+      --highlight-2: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-2) 16%, var(--background)) 58%);
+
+      /* Semantic */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: #1f5fa8;
+
+      /* Type scale -- Narrative */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Reading column alignment */
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      letter-spacing: 0;
+      text-transform: none;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .kicker-latin {
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+      max-width: 62ch;
+      margin: 0 0 var(--space-xl) 0;
+    }
+
+    /* Color-keyed prose highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 600;
+      padding: 0 0.15em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 600;
+      padding: 0 0.15em;
+    }
+
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .chem-eq {
+      font-family: var(--font-label);
+      font-size: 0.94em;
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      color: var(--on-surface);
+    }
+
+    /* Masthead & Navigation index */
+    .masthead {
+      border-top: 3px solid var(--on-surface);
+      padding-top: var(--space-lg);
+    }
+
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0;
+      margin-top: var(--space-lg);
+    }
+
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      text-decoration: none;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Ink-ruled stat blocks */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .stat-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.compare {
+      color: var(--secondary);
+    }
+    .stat-delta.neutral {
+      color: var(--on-surface-variant);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar > span.compare-fill {
+      background: var(--data-2);
+    }
+
+    /* Section framing */
+    .story-section {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .section-header {
+      max-width: 66ch;
+    }
+
+    /* Figure containers */
+    .figure-block {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .figure-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .source {
+      margin-top: var(--space-xs);
+      border-top: var(--hairline);
+      padding-top: var(--space-xs);
+    }
+
+    /* Split layout for interactive chart + sidebar controls */
+    .figure-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .figure-dual-charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .control-panel {
+      background: var(--surface-container-low);
+      border-top: 2px solid var(--on-surface);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    label.ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .ctrl-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    select.ctrl-select, input[type="number"].ctrl-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+    }
+    select.ctrl-select {
+      padding-right: var(--space-xl);
+    }
+    select.ctrl-select:focus-visible, input[type="number"].ctrl-input:focus-visible {
+      border-color: var(--on-surface);
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .btn:active:not(:disabled) {
+      background: var(--primary-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn.is-active, .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.is-active:hover:not(:disabled), .btn-primary:hover:not(:disabled) {
+      background: var(--on-surface-variant);
+      border-color: var(--on-surface-variant);
+    }
+
+    /* SVG charts */
+    .chart-wrap {
+      width: 100%;
+      min-height: 320px;
+      position: relative;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1.2;
+    }
+    .axis-tick {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .axis-title {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-headline);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .series-third {
+      stroke: var(--data-3);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story-end {
+      fill: var(--data-1);
+    }
+    .series-compare-end {
+      fill: var(--data-2);
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-headline);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-headline);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .label-context {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-headline);
+      font-size: 11px;
+    }
+    .annot-line {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+
+    /* Canvas chamber */
+    .chamber-wrap {
+      width: 100%;
+      min-height: 330px;
+      border-top: var(--ink-rule);
+      border-bottom: var(--ink-rule);
+      background: var(--background);
+      position: relative;
+    }
+    #collision-canvas {
+      width: 100%;
+      height: 330px;
+      display: block;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table.fig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    table.fig-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1.5px solid var(--on-surface);
+    }
+    table.fig-table th.num, table.fig-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      padding-right: var(--space-sm);
+    }
+    table.fig-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.fig-table tr.is-selected {
+      background: color-mix(in srgb, var(--data-1) 10%, var(--background));
+    }
+    table.fig-table tr.clickable-row {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.fig-table tr.clickable-row:hover {
+      background: var(--surface-container-low);
+    }
+
+    /* Feedback banner */
+    .feedback-box {
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container-low);
+      font-size: 0.9375rem;
+    }
+    .feedback-box.is-success {
+      border-left-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .feedback-box.is-error {
+      border-left-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Progressive disclosure */
+    details.note-drawer {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      max-width: 66ch;
+    }
+    details.note-drawer summary {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      color: var(--secondary);
+    }
+    details.note-drawer .drawer-body {
+      padding-top: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    /* Card-wrapper container queries */
+    .card-wrapper { container-type: inline-size; }
+    .adaptive-pair {
+      display: grid;
+      gap: var(--space-md);
+    }
+    @container (min-width: 560px) {
+      .adaptive-pair {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @container (max-width: 559px) {
+      .adaptive-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Scroll reveal */
+    .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-item.will-reveal {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .figure-split, .figure-dual-charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .chart-wrap {
+        min-height: 250px;
+      }
+      #collision-canvas {
+        height: 270px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- MASTHEAD & ORIENTATION -->
+    <header class="masthead">
+      <p class="kicker">අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව · ඒකකය 11 · රසායනික චාලක විද්‍යාව</p>
+      <h1>රසායනික ප්‍රතික්‍රියාවක වේගය තීරණය වන්නේ කෙසේද?</h1>
+      <p class="deck">
+        සාන්ද්‍රණ වෙනස්වීම් සහ අණුක ගැටුම්වල සිට සක්‍රියන ශක්ති බාධක, සීඝ්‍රතා නියම සහ බහු-පියවර යාන්ත්‍රණ දක්වා රසායනික චාලක විද්‍යාවේ ප්‍රධාන සංකල්ප පරීක්ෂා කළ හැකි දෘශ්‍ය මාර්ගෝපදේශය.
+      </p>
+
+      <div class="stat-row" aria-label="ප්‍රධාන සංකල්ප සාරාංශය">
+        <div class="stat">
+          <div class="stat-label">ප්‍රතික්‍රියා සීඝ්‍රතාව (Rate)</div>
+          <div class="stat-value">mol dm⁻³ s⁻¹</div>
+          <div class="stat-delta">ඒකක කාලයකදී සාන්ද්‍රණ වෙනස (-Δ[A]/Δt)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ඵලදායී ගැටුම් අවශ්‍යතා</div>
+          <div class="stat-value">E ≥ Ea + දිශානතිය</div>
+          <div class="stat-delta compare">සෑම 10 °C වැඩිවීමකදීම සීඝ්‍රතාව ~2× වේ</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">සීඝ්‍රතා නියමය (Rate Law)</div>
+          <div class="stat-value">Rate = k[A]ˣ[B]ʸ</div>
+          <div class="stat-delta neutral">x, y පෙළ නිර්ණය වන්නේ පරීක්ෂණ මගින් පමණි</div>
+        </div>
+      </div>
+
+      <nav class="toc-strip" aria-label="මාතෘකා අංශ">
+        <a class="toc-link" href="#sec-rate"><span class="toc-num">01</span> සීඝ්‍රතාව මැනීම</a>
+        <a class="toc-link" href="#sec-collision"><span class="toc-num">02</span> ගැටුම් වාදය</a>
+        <a class="toc-link" href="#sec-energy"><span class="toc-num">03</span> ශක්ති පැතිකඩ සහ උත්ප්‍රේරක</a>
+        <a class="toc-link" href="#sec-ratelaw"><span class="toc-num">04</span> සීඝ්‍රතා නියමය සහ පෙළ</a>
+        <a class="toc-link" href="#sec-initial"><span class="toc-num">05</span> ආරම්භක සීඝ්‍රතා ක්‍රමය</a>
+        <a class="toc-link" href="#sec-mechanism"><span class="toc-num">06</span> ප්‍රතික්‍රියා යාන්ත්‍රණ</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: RATE OF REACTION -->
+    <section id="sec-rate" class="story-section reveal-item">
+      <div class="section-header">
+        <p class="kicker">01 · ප්‍රතික්‍රියා සීඝ්‍රතාව හැඳින්වීම</p>
+        <h2>තාපගතික විද්‍යාව ප්‍රතික්‍රියාවක් සිදුවේදැයි කියයි; චාලක විද්‍යාව එය කෙතරම් වේගවත්දැයි කියයි</h2>
+        <p>
+          රසායනික ප්‍රතික්‍රියාවක් සිදුවීමට නම් එය තාපගතිකව මෙන්ම චාලකවද හිතකර විය යුතුය. යකඩ මලකඩ බැඳීම හෝ මිනිරන් දියමන්ති බවට පත්වීම ඉතා මන්දගාමී වන අතර, <span class="mono">NaCl(aq)</span> හා <span class="mono">AgNO₃(aq)</span> අතර අවක්ෂේප සෑදීම වැනි අයනික ප්‍රතික්‍රියා තත්පරයකින් ඉතා කුඩා භාගයකදී සිදුවේ. නියත උෂ්ණත්වයේදී සහ නියත පරිමාවකදී ප්‍රතික්‍රියකයක් වැයවන වේගය හෝ ඵලයක් සෑදෙන වේගය <strong>ප්‍රතික්‍රියා සීඝ්‍රතාව</strong> ලෙස අර්ථ දැක්වේ.
+        </p>
+        <div class="chem-eq">A(g) + B(g) → C(g) &nbsp;&nbsp;|&nbsp;&nbsp; Rate = −Δ[A]/Δt = −Δ[B]/Δt = +Δ[C]/Δt &nbsp;&nbsp;(ඒකක: mol dm⁻³ s⁻¹)</div>
+        <p>
+          ප්‍රතික්‍රියාව ඉදිරියට යන විට ප්‍රතික්‍රියක සාන්ද්‍රණය අඩුවන නිසා සීඝ්‍රතාව ක්‍රමයෙන් අඩු වේ. එබැවින් <span class="hl-2">සාමාන්‍ය සීඝ්‍රතාව</span> (නිශ්චිත කාල පරාසයක් තුළ ජ්‍යායේ අනුක්‍රමණය) සහ <span class="hl-1">ක්ෂණික සීඝ්‍රතාව</span> (දී ඇති මොහොතක වක්‍රයට අඳින ස්පර්ශකයේ අනුක්‍රමණය) එකිනෙකට වෙනස් වේ. උදාහරණයක් ලෙස පළමු <span class="mono">100 s</span> තුළ <span class="mono">[A]</span> සාන්ද්‍රණය <span class="mono">3.50 × 10⁻⁵</span> සිට <span class="mono">0.50 × 10⁻⁵ mol dm⁻³</span> දක්වා අඩු වේ නම්, සාමාන්‍ය සීඝ්‍රතාව <span class="mono">3.0 × 10⁻⁷ mol dm⁻³ s⁻¹</span> වේ.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div>
+            <h3 class="chart-title">සාන්ද්‍රණ–කාල වක්‍රය මත ක්ෂණික, සාමාන්‍ය සහ ආරම්භක සීඝ්‍රතා</h3>
+            <p class="chart-sub">සාන්ද්‍රණය (×10⁻⁵ mol dm⁻³) එදිරිව කාලය t (0–120 s) · ස්පර්ශකය සහ ජ්‍යාය පරීක්ෂා කිරීමට ස්ලයිඩර සකසන්න</p>
+          </div>
+          <div class="btn-group" role="group" aria-label="ප්‍රතික්‍රියා උදාහරණය තෝරන්න">
+            <button type="button" class="btn is-active" id="btn-rate-a" onclick="setRatePreset('simple')">A → C (සාමාන්‍ය)</button>
+            <button type="button" class="btn" id="btn-rate-h2o2" onclick="setRatePreset('h2o2')">2H₂O₂ → 2H₂O + O₂</button>
+          </div>
+        </div>
+
+        <div class="figure-split">
+          <div>
+            <div class="chart-wrap">
+              <svg id="rate-svg" class="chart-svg" viewBox="0 0 680 340" role="img" aria-label="සාන්ද්‍රණ කාල ප්‍රස්තාරය"></svg>
+            </div>
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label">ක්ෂණික සීඝ්‍රතාව (t = <span id="read-t">30</span> s)</div>
+                <div class="stat-value" id="read-inst-rate">—</div>
+                <div class="stat-delta">ස්පර්ශක අනුක්‍රමණය (-d[A]/dt)</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">සාමාන්‍ය සීඝ්‍රතාව (<span id="read-span">0–100</span> s)</div>
+                <div class="stat-value" id="read-avg-rate">—</div>
+                <div class="stat-delta compare">ජ්‍යායේ අනුක්‍රමණය (-Δ[A]/Δt)</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">ආරම්භක සීඝ්‍රතාව (t = 0 s)</div>
+                <div class="stat-value" id="read-init-rate">—</div>
+                <div class="stat-delta neutral">ආපසු ප්‍රතික්‍රියාව ඇතිවීමට පෙර උපරිම වේගය</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="control-panel" aria-label="සීඝ්‍රතා වක්‍ර පාලක">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-inst-t">
+                <span>ක්ෂණික කාලය (t)</span>
+                <span class="ctrl-val" id="val-inst-t">30 s</span>
+              </label>
+              <input type="range" id="slider-inst-t" min="0" max="110" step="5" value="30" oninput="updateRateChart()">
+            </div>
+
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-avg-end">
+                <span>සාමාන්‍ය කාල පරාසය (0 සිට t₂ දක්වා)</span>
+                <span class="ctrl-val" id="val-avg-end">100 s</span>
+              </label>
+              <input type="range" id="slider-avg-end" min="20" max="120" step="10" value="100" oninput="updateRateChart()">
+            </div>
+
+            <div class="feedback-box" id="rate-note-box">
+              <strong>ස්ටොයිකියෝමිතික සටහන:</strong> <span id="rate-stoich-text">A සහ C අනුපාතය 1:1 බැවින් A අඩුවන සීඝ්‍රතාව C සෑදෙන සීඝ්‍රතාවට සමාන වේ.</span>
+            </div>
+          </aside>
+        </div>
+
+        <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ.පෙළ) රසායන විද්‍යාව 11 වන ඒකකය (භෞතික රසායනය - II කොටස), 1.2 සහ 1.7.1 කොටස්.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: COLLISION THEORY -->
+    <section id="sec-collision" class="story-section reveal-item">
+      <div class="section-header">
+        <p class="kicker">02 · අණුක චාලක වාදය (ගැටුම් වාදය)</p>
+        <h2>වායු අණු තත්පරයට 10²⁷ වාරයක් ගැටුණද, ඵල සාදන්නේ ඉතා සුළු කොටසක් පමණි</h2>
+        <p>
+          1 atm සහ 20 °C හිදී වාතයේ 1 cm³ ක <span class="mono">N₂(g)</span> සහ <span class="mono">O₂(g)</span> අණු තත්පරයකට <span class="mono">10²⁷</span> වාරයක් පමණ ගැටුණද වායුගෝලයේ ඇත්තේ <span class="mono">NO</span> අංශු මාත්‍රයක් පමණි. ප්‍රතික්‍රියාවක් සිදුවීමට නම් ගැටුම <span class="hl-1">ඵලදායී ගැටුමක්</span> විය යුතුය. ඒ සඳහා (1) අණු එකිනෙක ගැටීම, (2) <span class="mono">Ea</span> (සක්‍රියන ශක්තිය) ඉක්මවන චාලක ශක්තියක් තිබීම, සහ (3) බන්ධන බිඳීමට හා සෑදීමට <strong>හිතකර දිශානතියක්</strong> තිබීම අත්‍යවශ්‍ය වේ.
+        </p>
+        <p>
+          <span class="hl-2">A සහ B අණු</span> අතර ඇතිවිය හැකි ගැටුම් සංඛ්‍යාව අණු සංඛ්‍යාවල <em>ගුණිතය</em> මත රඳා පවතී (2A + 2B → ගැටුම් 4; 3A + 2B → ගැටුම් 6; 3A + 3B → ගැටුම් 9). පහත අණුක ගැටුම් කුටීරයේ සාන්ද්‍රණය, උෂ්ණත්වය සහ උත්ප්‍රේරකය වෙනස් කරමින් මෙම සම්භාවිතාව සජීවීව නිරීක්ෂණය කරන්න.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div>
+            <h3 class="chart-title">අන්තර්ක්‍රියාකාරී අණුක ගැටුම් කුටීරය (A + B → ඵල)</h3>
+            <p class="chart-sub">තැඹිලි පැහැති A අණු සහ නිල් පැහැති B අණු · සක්‍රියන ශක්තිය (Ea) ඉක්මවන හිතකර ගැටුම් දීප්තිමත් වළල්ලකින් දැක්වේ</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btn-sim-toggle" onclick="toggleCollisionSim()">විරාමය</button>
+            <button type="button" class="btn" onclick="resetCollisionCounters()">ගණන් නැවත අරඹන්න</button>
+          </div>
+        </div>
+
+        <div class="figure-split">
+          <div>
+            <div class="chamber-wrap">
+              <canvas id="collision-canvas" aria-label="අණුක ගැටුම් සමාකාරකය"></canvas>
+            </div>
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label">මුළු A–B ගැටුම්</div>
+                <div class="stat-value" id="sim-total">0</div>
+                <div class="stat-delta neutral">සම්භාවිතා ගුණිතය: <span id="sim-product">16</span></div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">ඵලදායී ගැටුම්</div>
+                <div class="stat-value" id="sim-effective">0</div>
+                <div class="stat-delta">සාර්ථකත්වය: <span id="sim-ratio">0.0%</span></div>
+                <div class="stat-bar"><span id="sim-ratio-bar" style="width: 0%;"></span></div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">සාපේක්ෂ ප්‍රතික්‍රියා සීඝ්‍රතාව</div>
+                <div class="stat-value" id="sim-rel-rate">1.0×</div>
+                <div class="stat-delta compare">සාන්ද්‍රණය × ශක්ති භාගය</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="control-panel" aria-label="ගැටුම් කුටීර පාලක">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-n-a">
+                <span>A අණු සංඛ්‍යාව ([A])</span>
+                <span class="ctrl-val" id="val-n-a">4</span>
+              </label>
+              <input type="range" id="slider-n-a" min="2" max="12" step="1" value="4" oninput="updateCollisionParams()">
+            </div>
+
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-n-b">
+                <span>B අණු සංඛ්‍යාව ([B])</span>
+                <span class="ctrl-val" id="val-n-b">4</span>
+              </label>
+              <input type="range" id="slider-n-b" min="2" max="12" step="1" value="4" oninput="updateCollisionParams()">
+            </div>
+
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-sim-temp">
+                <span>උෂ්ණත්වය (T)</span>
+                <span class="ctrl-val" id="val-sim-temp">300 K</span>
+              </label>
+              <input type="range" id="slider-sim-temp" min="250" max="600" step="25" value="300" oninput="updateCollisionParams()">
+            </div>
+
+            <div class="control-row">
+              <label class="ctrl-label" for="btn-sim-cat">උත්ප්‍රේරක මාර්ගය (අඩු Ea)</label>
+              <button type="button" class="btn" id="btn-sim-cat" onclick="toggleSimCatalyst()">උත්ප්‍රේරකය: අක්‍රියයි</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="table-scroll">
+          <table class="fig-table" aria-label="ප්‍රතික්‍රියා සීඝ්‍රතාවට බලපාන සාධක">
+            <thead>
+              <tr>
+                <th>බලපාන සාධකය</th>
+                <th>ගැටුම් වාදය ඇසුරෙන් පැහැදිලි කිරීම</th>
+                <th>මූලාශ්‍ර උදාහරණය</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>සාන්ද්‍රණය / වායු පීඩනය</strong></td>
+                <td>ඒකක පරිමාවක අණු සංඛ්‍යාව වැඩි වී ගැටුම් සංඛ්‍යාතය (Z) ඉහළ යයි. (ඝන/ද්‍රව සඳහා පීඩනය බල නොපායි).</td>
+                <td class="mono">හේබර් ක්‍රමය (NH₃ නිපදවීම)</td>
+              </tr>
+              <tr>
+                <td><strong>උෂ්ණත්වය</strong></td>
+                <td>චාලක ශක්තිය වැඩි වී Ea ඉක්මවන අණු භාගය විශාල ලෙස ඉහළ යයි; සීඝ්‍රතාව ~2× වේ (සෑම 10 °C ටම).</td>
+                <td>ශීතකරණ තුළ ආහාර නරක්වීම අඩු වීම</td>
+              </tr>
+              <tr>
+                <td><strong>භෞතික ස්වභාවය හා පෘෂ්ඨ වර්ගඵලය</strong></td>
+                <td>සීඝ්‍රතා අනුපිළිවෙළ: වායු &gt; ද්‍රව &gt; ඝන. ඝනයක් කුඩු කළ විට පෘෂ්ඨ ගැටුම් වැඩි වේ.</td>
+                <td class="mono">යකඩ කුඩු vs යකඩ කැබැල්ල</td>
+              </tr>
+              <tr>
+                <td><strong>ප්‍රතික්‍රියකවල බන්ධන ස්වභාවය</strong></td>
+                <td>බිඳිය යුතු බන්ධන ගණන අඩු සහ දුර්වල බන්ධන ඇති ප්‍රතික්‍රියා වේගවත් වේ.</td>
+                <td class="mono">2NO + O₂ &gt; 2CO + O₂ &gt; CH₄ + 2O₂</td>
+              </tr>
+              <tr>
+                <td><strong>ද්‍රාවකයේ දුස්ස්‍රාවීතාව</strong></td>
+                <td>දුස්ස්‍රාවීතාව වැඩි ද්‍රාවකවලදී ද්‍රාව්‍ය අංශු විසරණය මන්දගාමී වී ගැටුම් අඩු වේ.</td>
+                <td>ධ්‍රැවීයතාව සහ දුස්ස්‍රාවීතා වෙනස්කම්</td>
+              </tr>
+              <tr>
+                <td><strong>උත්ප්‍රේරක (Catalysts)</strong></td>
+                <td>ශුද්ධ රසායනික වෙනසකට ලක් නොවී අඩු Ea සහිත විකල්ප මාර්ගයක් සපයයි.</td>
+                <td class="mono">CO + 2H₂ → CH₃OH; H₂O₂ වියෝජනය</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ.පෙළ) රසායන විද්‍යාව 11 වන ඒකකය, 1.5 සහ 1.6.1 කොටස්.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ENERGY PROFILE & MAXWELL-BOLTZMANN -->
+    <section id="sec-energy" class="story-section reveal-item">
+      <div class="section-header">
+        <p class="kicker">03 · ශක්ති පැතිකඩ සහ මැක්ස්වෙල්–බෝල්ට්ස්මාන් ව්‍යාප්තිය</p>
+        <h2>උත්ප්‍රේරක ශක්ති බාධකය පහත් කරන අතර, උෂ්ණත්වය එය ඉක්මවන අණු භාගය වැඩි කරයි</h2>
+        <p>
+          ප්‍රතික්‍රියක අණු ළඟා වන විට ඉලෙක්ට්‍රෝන වලා අතර විකර්ෂණය නිසා චාලක ශක්තිය විභව ශක්තිය බවට හැරේ. උපරිම විභව ශක්ති මට්ටමේදී පැරණි බන්ධන දුර්වල වෙමින් නව බන්ධන සෑදෙන අස්ථායී <strong>සංක්‍රමණ අවස්ථාව (Transition state / Activated complex)</strong> සෑදේ. සක්‍රියන ශක්තිය (<span class="mono">Ea</span>) රඳා පවතින්නේ බිඳෙන බන්ධනවල ස්වභාවය මත මිස ප්‍රතික්‍රියා එන්තැල්පිය (<span class="mono">ΔH</span>) මත නොවේ.
+        </p>
+        <p>
+          උත්ප්‍රේරකයක් එක් කළ විට <span class="mono">ΔH</span> නොවෙනස්ව පවතින අතර <span class="hl-1">උත්ප්‍රේරක මාර්ගය</span> මගින් අඩු <span class="mono">Ea</span> බාධකයක් (බොහෝ විට සංක්‍රමණ අවස්ථා දෙකක් හරහා) ලබා දෙයි. එමෙන්ම උෂ්ණත්වය <span class="mono">T₁</span> සිට <span class="hl-2">වැඩි උෂ්ණත්වයක් (T₂)</span> දක්වා ඉහළ නැංවූ විට මැක්ස්වෙල්–බෝල්ට්ස්මාන් වක්‍රය දකුණට පැතලි වී <span class="mono">Ea</span> ඉක්මවන අණු සංඛ්‍යාව තියුණු ලෙස ඉහළ යයි.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div>
+            <h3 class="chart-title">සමමුහුර්ත ශක්ති පැතිකඩ සහ මැක්ස්වෙල්–බෝල්ට්ස්මාන් ව්‍යාප්ති දසුන</h3>
+            <p class="chart-sub">උෂ්ණත්වය, තාප ස්වභාවය සහ උත්ප්‍රේරක තත්ත්වය වෙනස් කර බලන්න</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn is-active" id="btn-exo" onclick="setEnthalpyType('exo')">තාපදායක (NO + O₃)</button>
+            <button type="button" class="btn" id="btn-endo" onclick="setEnthalpyType('endo')">තාපඅවශෝෂක (2NOCl)</button>
+            <button type="button" class="btn" id="btn-cat-profile" onclick="toggleEnergyCatalyst()">උත්ප්‍රේරකය: නැත</button>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="control-row">
+            <label class="ctrl-label" for="slider-mb-temp">
+              <span>පද්ධති උෂ්ණත්වය (T₂) — 300 K මූලික රේඛාව හා සසඳන්න</span>
+              <span class="ctrl-val" id="val-mb-temp">400 K</span>
+            </label>
+            <input type="range" id="slider-mb-temp" min="300" max="550" step="25" value="400" oninput="updateEnergyCharts()">
+          </div>
+        </div>
+
+        <div class="figure-dual-charts">
+          <div>
+            <h4 class="chart-title">විභව ශක්ති පැතිකඩ (විභව ශක්තිය vs ප්‍රතික්‍රියා ඛණ්ඩාංකය)</h4>
+            <div class="chart-wrap">
+              <svg id="energy-profile-svg" class="chart-svg" viewBox="0 0 520 310" role="img" aria-label="ශක්ති පැතිකඩ ප්‍රස්තාරය"></svg>
+            </div>
+          </div>
+          <div>
+            <h4 class="chart-title">මැක්ස්වෙල්–බෝල්ට්ස්මාන් ශක්ති ව්‍යාප්තිය</h4>
+            <div class="chart-wrap">
+              <svg id="mb-svg" class="chart-svg" viewBox="0 0 520 310" role="img" aria-label="මැක්ස්වෙල් බෝල්ට්ස්මාන් වක්‍රය"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">සක්‍රියන ශක්තිය (Ea)</div>
+            <div class="stat-value" id="stat-ea-val">75 kJ mol⁻¹</div>
+            <div class="stat-delta" id="stat-ea-note">උත්ප්‍රේරක රහිත තනි සංක්‍රමණ අවස්ථාව</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">ප්‍රතික්‍රියා එන්තැල්පිය (ΔH)</div>
+            <div class="stat-value" id="stat-dh-val">-40 kJ mol⁻¹</div>
+            <div class="stat-delta neutral">උත්ප්‍රේරකය මගින් ΔH වෙනස් නොවේ</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Ea ඉක්මවන අණු භාගය (T₂ හිදී)</div>
+            <div class="stat-value" id="stat-frac-val">14.2%</div>
+            <div class="stat-delta compare" id="stat-frac-compare">300 K හිදී: 3.1%</div>
+            <div class="stat-bar"><span class="compare-fill" id="stat-frac-bar" style="width: 14.2%;"></span></div>
+          </div>
+        </div>
+        <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ.පෙළ) රසායන විද්‍යාව 11 වන ඒකකය, රූප සටහන් 1.9, 1.23, 1.27 (1.6.1 සහ 1.11 කොටස්).</p>
+      </div>
+    </section>
+
+    <!-- SECTION 4: RATE LAW, ORDER & UNITS OF K -->
+    <section id="sec-ratelaw" class="story-section reveal-item">
+      <div class="section-header">
+        <p class="kicker">04 · සීඝ්‍රතා නියමය සහ ප්‍රතික්‍රියා පෙළ</p>
+        <h2>සමතුලිත සමීකරණයේ සංගුණකවලින් ප්‍රතික්‍රියා පෙළ අනුමාන කළ නොහැක</h2>
+        <p>
+          සාමාන්‍ය ප්‍රතික්‍රියාවක් වන <span class="mono">aA + bB → ඵල</span> සඳහා සීඝ්‍රතා නියමය <span class="mono">Rate = k[A]ˣ[B]ʸ</span> ලෙස ලියනු ලැබේ. මෙහි <span class="mono">x</span> සහ <span class="mono">y</span> යනු A සහ B ට සාපේක්ෂ <strong>ප්‍රතික්‍රියා පෙළ (Order)</strong> වන අතර <strong>සමස්ත පෙළ</strong> <span class="mono">x + y</span> වේ. ප්‍රාථමික නොවන බහු-පියවර ප්‍රතික්‍රියාවලදී මෙම දර්ශක පරීක්ෂණාත්මකව පමණක් සොයා ගත යුතුය.
+        </p>
+        <p>
+          උදාහරණයක් ලෙස <span class="mono">2NO(g) + 2H₂(g) → N₂(g) + 2H₂O(g)</span> ප්‍රතික්‍රියාවේ <span class="mono">H₂</span> හි ස්ටොයිකියෝමිතික සංගුණකය 2 වුවද, පරීක්ෂණාත්මක සීඝ්‍රතා නියමය <span class="mono">Rate = k[NO(g)]²[H₂(g)]¹</span> වේ. එසේම <span class="mono">Rate = k[(CH₃)₃CBr(l)][H₂O(l)]⁰</span> හි ජලයට සාපේක්ෂ පෙළ 0 වන අතර, <span class="mono">Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g)</span> ප්‍රතික්‍රියාවේ ඝන <span class="mono">[Mg(s)]</span> නියත බැවින් <span class="mono">Rate ∝ [HCl(aq)]ᵐ</span> වේ.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div>
+            <h3 class="chart-title">ශුන්‍ය, පළමු සහ දෙවන පෙළ ප්‍රතික්‍රියා වක්‍ර සංසන්දනය</h3>
+            <p class="chart-sub">තෝරාගත් පෙළ තැඹිලි පැහැයෙන් ද, අනෙක් පෙළවල් අළු පසුබිම් වක්‍ර ලෙසද දැක්වේ</p>
+          </div>
+          <div class="btn-group" role="group" aria-label="ප්‍රතික්‍රියා පෙළ තෝරන්න">
+            <button type="button" class="btn" id="btn-order-0" onclick="setOrderFocus(0)">ශුන්‍ය පෙළ (0)</button>
+            <button type="button" class="btn is-active" id="btn-order-1" onclick="setOrderFocus(1)">පළමු පෙළ (1)</button>
+            <button type="button" class="btn" id="btn-order-2" onclick="setOrderFocus(2)">දෙවන පෙළ (2)</button>
+          </div>
+        </div>
+
+        <div class="figure-dual-charts">
+          <div>
+            <h4 class="chart-title">සීඝ්‍රතාව vs සාන්ද්‍රණය ([A])</h4>
+            <div class="chart-wrap">
+              <svg id="order-rate-svg" class="chart-svg" viewBox="0 0 520 290" role="img" aria-label="සීඝ්‍රතාව සහ සාන්ද්‍රණය ප්‍රස්තාරය"></svg>
+            </div>
+          </div>
+          <div>
+            <h4 class="chart-title">සාන්ද්‍රණය ([A]) vs කාලය (t) සහ අර්ධ ආයු කාලය (t₁/₂)</h4>
+            <div class="chart-wrap">
+              <svg id="order-conc-svg" class="chart-svg" viewBox="0 0 520 290" role="img" aria-label="සාන්ද්‍රණය සහ කාලය ප්‍රස්තාරය"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rate Law Sandbox Calculator -->
+        <div class="control-panel">
+          <h3>සීඝ්‍රතා නියමය සහ k ඒකක ගණකය (Rate = k[A]ˣ[B]ʸ)</h3>
+          <div class="card-wrapper">
+            <div class="adaptive-pair">
+              <div class="control-row-inline">
+                <div style="flex: 1 1 120px;">
+                  <label class="ctrl-label" for="sel-order-x"><span>A පෙළ (x)</span></label>
+                  <select class="ctrl-select" id="sel-order-x" onchange="updateRateCalculator()">
+                    <option value="0">0 (ශුන්‍ය)</option>
+                    <option value="1" selected>1 (පළමු)</option>
+                    <option value="2">2 (දෙවන)</option>
+                  </select>
+                </div>
+                <div style="flex: 1 1 120px;">
+                  <label class="ctrl-label" for="sel-order-y"><span>B පෙළ (y)</span></label>
+                  <select class="ctrl-select" id="sel-order-y" onchange="updateRateCalculator()">
+                    <option value="0">0 (ශුන්‍ය)</option>
+                    <option value="1" selected>1 (පළමු)</option>
+                    <option value="2">2 (දෙවන)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="control-row-inline">
+                <div style="flex: 1 1 100px;">
+                  <label class="ctrl-label" for="inp-conc-a"><span>[A] (mol dm⁻³)</span></label>
+                  <input type="number" class="ctrl-input" id="inp-conc-a" value="0.20" min="0.05" max="2.0" step="0.05" oninput="updateRateCalculator()">
+                </div>
+                <div style="flex: 1 1 100px;">
+                  <label class="ctrl-label" for="inp-conc-b"><span>[B] (mol dm⁻³)</span></label>
+                  <input type="number" class="ctrl-input" id="inp-conc-b" value="0.30" min="0.05" max="2.0" step="0.05" oninput="updateRateCalculator()">
+                </div>
+                <div style="flex: 1 1 100px;">
+                  <label class="ctrl-label" for="inp-k-val"><span>k අගය</span></label>
+                  <input type="number" class="ctrl-input" id="inp-k-val" value="0.50" min="0.01" max="10" step="0.05" oninput="updateRateCalculator()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat">
+              <div class="stat-label">සීඝ්‍රතා ප්‍රකාශනය සහ සමස්ත පෙළ</div>
+              <div class="stat-value" id="calc-expr">Rate = k[A]¹[B]¹</div>
+              <div class="stat-delta" id="calc-overall">සමස්ත පෙළ (x + y) = 2</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">සීඝ්‍රතා නියතයේ (k) ඒකක</div>
+              <div class="stat-value" id="calc-k-units">mol⁻¹ dm³ s⁻¹</div>
+              <div class="stat-delta neutral">සූත්‍රය: mol^(1-n) dm^(3n-3) s⁻¹</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">ගණනය කළ සීඝ්‍රතාව</div>
+              <div class="stat-value" id="calc-rate-val">0.0300 mol dm⁻³ s⁻¹</div>
+              <div class="stat-delta compare" id="calc-double-a">[A] දෙගුණ කළහොත් සීඝ්‍රතාව 2× වේ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="fig-table" aria-label="ප්‍රතික්‍රියා සීඝ්‍රතාව සහ සීඝ්‍රතා නියතය සංසන්දනය">
+            <thead>
+              <tr>
+                <th>වෙනස්කම</th>
+                <th>ප්‍රතික්‍රියා සීඝ්‍රතාව (Rate)</th>
+                <th>සීඝ්‍රතා නියතය (k)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>අර්ථ දැක්වීම</strong></td>
+                <td>ප්‍රතික්‍රියක ඵල බවට පත්වන වේගයයි.</td>
+                <td>සීඝ්‍රතා නියමයේ සමානුපාතික නියතයයි (ඒකක සාන්ද්‍රණයේදී සීඝ්‍රතාවට සමාන වේ).</td>
+              </tr>
+              <tr>
+                <td><strong>සාන්ද්‍රණ බලපෑම</strong></td>
+                <td>ප්‍රතික්‍රියකවල ආරම්භක සාන්ද්‍රණය මත රඳා පවතී (ශුන්‍ය පෙළ හැර).</td>
+                <td>ආරම්භක සාන්ද්‍රණයෙන් ස්වායත්ත වේ; නියත උෂ්ණත්වයේදී නියතයකි.</td>
+              </tr>
+              <tr>
+                <td><strong>ඒකක</strong></td>
+                <td class="mono">mol dm⁻³ s⁻¹ (සෑම විටම)</td>
+                <td class="mono">0 පෙළ: mol dm⁻³ s⁻¹ · 1 පෙළ: s⁻¹ · 2 පෙළ: mol⁻¹ dm³ s⁻¹</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source">මූලාශ්‍රය: Chemical Rate Laws සටහන් සහ 11 වන ඒකකය (1.7.2 සහ 1.7.3 කොටස්).</p>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DETERMINING RATE LAWS -->
+    <section id="sec-initial" class="story-section reveal-item">
+      <div class="section-header">
+        <p class="kicker">05 · පරීක්ෂණාත්මකව සීඝ්‍රතා නියමය නිර්ණය කිරීම</p>
+        <h2>ආරම්භක සීඝ්‍රතා ක්‍රමය, ලඝුගණක ප්‍රස්තාර සහ ව්‍යාජ-පෙළ තත්ත්ව</h2>
+        <p>
+          පරීක්ෂණාගාරයේදී සීඝ්‍රතා නියමය සොයා ගැනීමට ප්‍රධාන ක්‍රම 3 ක් භාවිතා වේ: (1) <strong>ආරම්භක සීඝ්‍රතා ක්‍රමය</strong> — අනෙක් ප්‍රතික්‍රියක සාන්ද්‍රණ සහ මුළු පරිමාව නියතව තබා එක් වරකට එක් ප්‍රතික්‍රියකයක සාන්ද්‍රණය පමණක් වෙනස් කර ආරම්භක සීඝ්‍රතාව (හෝ <span class="mono">Mg + HCl</span> පරීක්ෂණයේදී මෙන් නියත වායු පරිමාවක් <span class="mono">V</span> ලබා ගැනීමට ගතවන කාලය <span class="mono">t</span> ඇසුරෙන් <span class="mono">V/t</span>) සංසන්දනය කිරීම; (2) <strong>ලඝුගණක ප්‍රස්තාර</strong> — <span class="mono">log(Rate) = n·log[A] + log k</span> ප්‍රස්තාරයේ අනුක්‍රමණයෙන් <span class="mono">n</span> ලබා ගැනීම; සහ (3) <strong>අතිරික්ත ක්‍රමය (Flooding)</strong> — එක් ප්‍රතික්‍රියකයක් හැර අනෙක්වා විශාල අතිරික්තයකින් ගෙන ව්‍යාජ-පෙළ තත්ත්ව යටතේ අධ්‍යයනය කිරීම.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div>
+            <h3 class="chart-title">ආරම්භක සීඝ්‍රතා දත්ත පරීක්ෂණාගාරය සහ ලඝුගණක ප්‍රස්තාරය</h3>
+            <p class="chart-sub">සසඳා බැලීමට පරීක්ෂණ පේළි දෙකක් මත ක්ලික් කරන්න, නැතහොත් සොයාගත් පෙළ පරීක්ෂා කරන්න</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn is-active" id="btn-exp-no" onclick="setExpDataset('no_h2')">2NO(g) + 2H₂(g) → N₂ + 2H₂O</button>
+            <button type="button" class="btn" id="btn-exp-mg" onclick="setExpDataset('mg_hcl')">Mg(s) + 2HCl(aq) [වායු V/t ක්‍රමය]</button>
+          </div>
+        </div>
+
+        <div class="figure-split">
+          <div>
+            <div class="table-scroll">
+              <table class="fig-table" id="exp-data-table" aria-label="ආරම්භක සීඝ්‍රතා පරීක්ෂණ දත්ත">
+                <thead id="exp-table-head"></thead>
+                <tbody id="exp-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="feedback-box" id="exp-compare-output" style="margin-top: var(--space-md);">
+              පරීක්ෂණ දෙකක් සංසන්දනය කිරීමට ඉහත වගුවෙන් පේළි දෙකක් තෝරන්න.
+            </div>
+
+            <div class="control-panel" style="margin-top: var(--space-md);">
+              <div class="control-row-inline">
+                <div style="flex: 1 1 140px;">
+                  <label class="ctrl-label" for="guess-x"><span id="guess-x-label">NO පෙළ (x)</span></label>
+                  <select class="ctrl-select" id="guess-x">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                </div>
+                <div style="flex: 1 1 140px;" id="guess-y-wrap">
+                  <label class="ctrl-label" for="guess-y"><span id="guess-y-label">H₂ පෙළ (y)</span></label>
+                  <select class="ctrl-select" id="guess-y">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="verifyExpOrders()">පිළිතුර පරීක්ෂා කරන්න</button>
+              </div>
+              <div class="feedback-box" id="exp-verify-msg">දත්ත විශ්ලේෂණය කර පෙළ අගයන් තෝරන්න.</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="chart-title">ලඝුගණක ප්‍රස්තාරය: log(Rate) vs log[ප්‍රතික්‍රියකය]</h4>
+            <p class="chart-sub" id="log-plot-sub">අනුක්‍රමණය (Slope) = පෙළ n · අන්තඃඛණ්ඩය = log k</p>
+            <div class="chart-wrap">
+              <svg id="log-plot-svg" class="chart-svg" viewBox="0 0 420 300" role="img" aria-label="ලඝුගණක සීඝ්‍රතා ප්‍රස්තාරය"></svg>
+            </div>
+          </div>
+        </div>
+        <p class="source">මූලාශ්‍රය: Chemical Rate Laws සහ අ.පො.ස. (උ.පෙළ) රසායන විද්‍යා ප්‍රායෝගික අත්පොත (11 වන ඒකකය: Mg + HCl).</p>
+      </div>
+    </section>
+
+    <!-- SECTION 6: ELEMENTARY STEPS & MECHANISMS -->
+    <section id="sec-mechanism" class="story-section reveal-item">
+      <div class="section-header">
+        <p class="kicker">06 · ප්‍රාථමික පියවර සහ බහු-පියවර යාන්ත්‍රණ</p>
+        <h2>බහු-පියවර ප්‍රතික්‍රියාවක සමස්ත වේගය තීරණය කරන්නේ මන්දගාමීම පියවරයි</h2>
+        <p>
+          තනි ගැටුමකින් සිදුවන පියවරක් <strong>ප්‍රාථමික පියවරක් (Elementary step)</strong> ලෙස හැඳින්වේ. මෙහි සීඝ්‍රතා නියමයේ පෙළ, එම පියවරට සහභාගී වන අණු සංඛ්‍යාව වන <strong>අණුකතාවට (Molecularity)</strong> සමාන වේ (ඒකාණුක <span class="mono">A → P</span> සඳහා <span class="mono">Rate = k[A]</span>; ද්විඅණුක <span class="mono">A + B → P</span> සඳහා <span class="mono">Rate = k[A][B]</span>).
+        </p>
+        <p>
+          බොහෝ ප්‍රතික්‍රියා පියවර කිහිපයකින් සිදුවේ. <span class="mono">A —(k₁)→ B —(k₂)→ P</span> යාන්ත්‍රණයේදී <span class="mono">k₂ ≫ k₁</span> නම්, B සෑදුණු විගස P බවට හැරෙන බැවින් සමස්ත වේගය රඳා පවතින්නේ පළමු මන්දගාමී පියවර (<strong>සීඝ්‍රතා නිර්ණායක පියවර - Rate-Determining Step</strong>) මත පමණි. අතරමැදි ප්‍රභේද (<span class="mono">B</span>) හෝ උත්ප්‍රේරක අවසන් සීඝ්‍රතා නියමයේ නොපවතින අතර, පූර්ව-සමතුලිතතා අවස්ථාවලදී <span class="mono">Kc</span> ඇසුරෙන් අතරමැදි සාන්ද්‍රණ ආදේශ කරනු ලැබේ.
+        </p>
+      </div>
+
+      <div class="figure-block">
+        <div class="figure-head">
+          <div>
+            <h3 class="chart-title">බහු-පියවර යාන්ත්‍රණ සහ සීඝ්‍රතා නිර්ණායක පියවර ගවේෂකය</h3>
+            <p class="chart-sub">මන්දගාමී පියවර වෙනස් වන විට ශක්ති බාධකය සහ සීඝ්‍රතා නියමය වෙනස් වන ආකාරය</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn is-active" id="btn-mech-1" onclick="setMechanismCase(1)">අවස්ථාව 1: පියවර 1 මන්දගාමී (k₂ ≫ k₁)</button>
+            <button type="button" class="btn" id="btn-mech-2" onclick="setMechanismCase(2)">අවස්ථාව 2: පූර්ව-සමතුලිතතාව + පියවර 2 මන්දගාමී</button>
+          </div>
+        </div>
+
+        <div class="figure-split">
+          <div>
+            <div class="chart-wrap">
+              <svg id="mech-svg" class="chart-svg" viewBox="0 0 640 310" role="img" aria-label="බහු-පියවර යාන්ත්‍රණ ශක්ති පැතිකඩ"></svg>
+            </div>
+          </div>
+
+          <aside class="control-panel" aria-label="යාන්ත්‍රණ විශ්ලේෂණය">
+            <div id="mech-steps-box">
+              <!-- Populated by JS -->
+            </div>
+            <div class="stat">
+              <div class="stat-label">අවසාන සීඝ්‍රතා නියමය</div>
+              <div class="stat-value" id="mech-ratelaw" style="font-size: 1.25rem;">Rate = k₁[A]</div>
+              <div class="stat-delta" id="mech-rds-note">සීඝ්‍රතා නිර්ණායක පියවර: 1 වන පියවර</div>
+            </div>
+          </aside>
+        </div>
+
+        <details class="note-drawer">
+          <summary>අතරමැදි ප්‍රභේද සහ වේගවත් පියවර පිළිබඳ විශේෂ රීති</summary>
+          <div class="drawer-body">
+            <ul>
+              <li>වේගවත් පියවරකට පමණක් සහභාගී වන ප්‍රතික්‍රියකයක සාන්ද්‍රණය වැඩි කිරීම සමස්ත ප්‍රතික්‍රියා සීඝ්‍රතාව කෙරෙහි බල නොපායි (නියුක්ලියෝෆිලික ආදේශ ප්‍රතික්‍රියා මෙයට උදාහරණයකි).</li>
+              <li>අතරමැදි ප්‍රභේද (Intermediates) පළමු පියවරේදී සෑදී ඊළඟ පියවරේදී වැය වේ. අවසාන සීඝ්‍රතා නියමයේ තිබිය හැක්කේ සමස්ත ප්‍රතික්‍රියක පමණි.</li>
+              <li>උත්ප්‍රේරක පළමු පියවරේදී වැය වී අවසන් පියවරකදී නැවත නිපදවේ.</li>
+            </ul>
+          </div>
+        </details>
+        <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ.පෙළ) රසායන විද්‍යාව 11 වන ඒකකය (1.10 සහ 1.11 කොටස්) සහ Chemical Rate Laws.</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      මෙම දෘශ්‍ය මාර්ගෝපදේශය අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව 11 වන ඒකකයේ (රසායනික චාලක විද්‍යාව — භෞතික රසායනය II කොටස), රසායන විද්‍යා ප්‍රායෝගික අත්පොතේ (11 වන ඒකකය) සහ රසායනික සීඝ්‍රතා නියම සටහන්වල සඳහන් කරුණු හා සංඛ්‍යාත්මක උදාහරණ ඇසුරෙන් සකස් කර ඇත.
+    </footer>
+  </main>
+
+  <script>
+    // Helper: read CSS custom property safely for Canvas rendering
+    function getCssToken(name) {
+      var val = getComputedStyle(document.documentElement).getPropertyValue(name);
+      return val ? val.trim() : '#121212';
+    }
+
+    // SVG element builder helper
+    function svgEl(tag, attrs, textContent) {
+      var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      if (attrs) {
+        var keys = Object.keys(attrs);
+        for (var i = 0; i < keys.length; i++) {
+          el.setAttribute(keys[i], attrs[keys[i]]);
+        }
+      }
+      if (textContent !== undefined && textContent !== null) {
+        el.textContent = textContent;
+      }
+      return el;
+    }
+
+    // =========================================================
+    // SECTION 1: RATE EXPLORER (Concentration vs Time)
+    // =========================================================
+    var ratePreset = 'simple';
+
+    function setRatePreset(preset) {
+      ratePreset = preset;
+      var btnA = document.getElementById('btn-rate-a');
+      var btnH = document.getElementById('btn-rate-h2o2');
+      var stoichText = document.getElementById('rate-stoich-text');
+      if (btnA) btnA.classList.toggle('is-active', preset === 'simple');
+      if (btnH) btnH.classList.toggle('is-active', preset === 'h2o2');
+      if (stoichText) {
+        stoichText.textContent = preset === 'simple'
+          ? `A සහ C අනුපාතය 1:1 බැවින් A අඩුවන සීඝ්‍රතාව C සෑදෙන සීඝ්‍රතාවට සමාන වේ.`
+          : `2H₂O₂ → 2H₂O + O₂ ප්‍රතික්‍රියාවේ O₂ සෑදෙන සීඝ්‍රතාව H₂O₂ වැයවන සීඝ්‍රතාවෙන් අඩකි (+Δ[O₂]/Δt = −½ Δ[H₂O₂]/Δt).`;
+      }
+      updateRateChart();
+    }
+
+    function concAtT(t) {
+      // Matches source example: C0 = 3.50e-5, at t=100s C = 0.50e-5 (first-order decay k = ln(7)/100 = 0.019459)
+      var c0 = 3.50;
+      var k = 0.0194591;
+      return c0 * Math.exp(-k * t);
+    }
+
+    function updateRateChart() {
+      var svg = document.getElementById('rate-svg');
+      var sInst = document.getElementById('slider-inst-t');
+      var sAvg = document.getElementById('slider-avg-end');
+      if (!svg || !sInst || !sAvg) return;
+
+      var tInst = parseFloat(sInst.value);
+      var tEnd = parseFloat(sAvg.value);
+
+      var valInstEl = document.getElementById('val-inst-t');
+      var valAvgEl = document.getElementById('val-avg-end');
+      var readTEl = document.getElementById('read-t');
+      var readSpanEl = document.getElementById('read-span');
+      if (valInstEl) valInstEl.textContent = tInst + ` s`;
+      if (valAvgEl) valAvgEl.textContent = tEnd + ` s`;
+      if (readTEl) readTEl.textContent = tInst;
+      if (readSpanEl) readSpanEl.textContent = `0–` + tEnd;
+
+      var k = 0.0194591;
+      var c0 = 3.50;
+      var instRate = k * concAtT(tInst); // in 10^-5 mol dm-3 s-1
+      var cEnd = concAtT(tEnd);
+      var avgRate = (c0 - cEnd) / tEnd;
+      var initRate = k * c0;
+
+      var rInstEl = document.getElementById('read-inst-rate');
+      var rAvgEl = document.getElementById('read-avg-rate');
+      var rInitEl = document.getElementById('read-init-rate');
+      if (rInstEl) rInstEl.textContent = (instRate * 10).toFixed(2) + ` × 10⁻⁶`;
+      if (rAvgEl) rAvgEl.textContent = (avgRate * 10).toFixed(2) + ` × 10⁻⁶`;
+      if (rInitEl) rInitEl.textContent = (initRate * 10).toFixed(2) + ` × 10⁻⁶`;
+
+      svg.innerHTML = '';
+      var padL = 56, padR = 115, padT = 20, padB = 42;
+      var w = 680 - padL - padR;
+      var h = 340 - padT - padB;
+
+      function xMap(t) { return padL + (t / 120) * w; }
+      function yMap(c) { return padT + h - (c / 4.0) * h; }
+
+      // Gridlines & Y ticks
+      for (var yVal = 0; yVal <= 4; yVal += 1) {
+        var yy = yMap(yVal);
+        svg.appendChild(svgEl('line', {
+          x1: padL, y1: yy, x2: padL + w, y2: yy,
+          'class': yVal === 0 ? 'baseline' : 'gridline'
+        }));
+        svg.appendChild(svgEl('text', {
+          x: padL - 10, y: yy + 4, 'text-anchor': 'end', 'class': 'axis-tick'
+        }, yVal.toFixed(1)));
+      }
+      // X ticks
+      for (var xVal = 0; xVal <= 120; xVal += 20) {
+        var xx = xMap(xVal);
+        svg.appendChild(svgEl('text', {
+          x: xx, y: padT + h + 20, 'text-anchor': 'middle', 'class': 'axis-tick'
+        }, xVal + `s`));
+      }
+      svg.appendChild(svgEl('text', {
+        x: padL + w / 2, y: 334, 'text-anchor': 'middle', 'class': 'axis-title'
+      }, `කාලය t (s)`));
+      svg.appendChild(svgEl('text', {
+        x: 16, y: padT + h / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 16 ` + (padT + h / 2) + `)`,
+        'class': 'axis-title'
+      }, `සාන්ද්‍රණය (×10⁻⁵ mol dm⁻³)`));
+
+      // Build curves
+      var pathReact = '';
+      var pathProd = '';
+      var prodScale = ratePreset === 'simple' ? 1.0 : 0.5;
+      for (var t = 0; t <= 120; t += 2) {
+        var ca = concAtT(t);
+        var cp = (c0 - ca) * prodScale;
+        var px = xMap(t).toFixed(1);
+        var pyA = yMap(ca).toFixed(1);
+        var pyP = yMap(cp).toFixed(1);
+        pathReact += (t === 0 ? 'M' : 'L') + px + ',' + pyA + ' ';
+        pathProd += (t === 0 ? 'M' : 'L') + px + ',' + pyP + ' ';
+      }
+
+      // Product curve (context gray dashed)
+      svg.appendChild(svgEl('path', {
+        d: pathProd, 'class': 'series-context', 'stroke-dasharray': '4 3'
+      }));
+      var endProdY = yMap((c0 - concAtT(120)) * prodScale);
+      svg.appendChild(svgEl('text', {
+        x: xMap(120) + 8, y: endProdY + 4, 'class': 'label-context'
+      }, ratePreset === 'simple' ? `ඵලය [C]` : `O₂ (½ අනුපාතය)`));
+
+      // Reactant curve (ink line)
+      svg.appendChild(svgEl('path', {
+        d: pathReact, stroke: 'var(--on-surface)', 'stroke-width': '2.5', fill: 'none'
+      }));
+      svg.appendChild(svgEl('text', {
+        x: xMap(120) + 8, y: yMap(concAtT(120)) + 4, 'class': 'axis-title'
+      }, ratePreset === 'simple' ? `ප්‍රතික්‍රියකය [A]` : `[H₂O₂]`));
+
+      // Initial tangent reference (t=0) in light gray
+      var t0End = 42;
+      var y0End = Math.max(0, c0 - initRate * t0End);
+      svg.appendChild(svgEl('line', {
+        x1: xMap(0), y1: yMap(c0), x2: xMap(t0End), y2: yMap(y0End),
+        stroke: 'var(--outline)', 'stroke-width': '1.2', 'stroke-dasharray': '3 3'
+      }));
+
+      // Average secant line (comparison blue)
+      svg.appendChild(svgEl('line', {
+        x1: xMap(0), y1: yMap(c0), x2: xMap(tEnd), y2: yMap(cEnd),
+        'class': 'series-compare'
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: xMap(tEnd), cy: yMap(cEnd), r: '4.5', 'class': 'series-compare-end'
+      }));
+      svg.appendChild(svgEl('text', {
+        x: xMap(tEnd) + 6, y: yMap(cEnd) - 8, 'class': 'label-compare'
+      }, `සාමාන්‍ය ජ්‍යාය`));
+
+      // Instantaneous tangent line at tInst (story orange)
+      var cInst = concAtT(tInst);
+      var slope = -instRate; // dc/dt
+      var dtLeft = Math.min(tInst, 24);
+      var dtRight = Math.min(120 - tInst, 24);
+      var tL = tInst - dtLeft;
+      var tR = tInst + dtRight;
+      var cL = Math.min(3.95, cInst + slope * (-dtLeft));
+      var cR = Math.max(0, cInst + slope * dtRight);
+
+      svg.appendChild(svgEl('line', {
+        x1: xMap(tL), y1: yMap(cL), x2: xMap(tR), y2: yMap(cR),
+        'class': 'series-story'
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: xMap(tInst), cy: yMap(cInst), r: '5.5', 'class': 'series-story-end'
+      }));
+      svg.appendChild(svgEl('text', {
+        x: xMap(tInst) + 8, y: yMap(cInst) - 10, 'class': 'label-story'
+      }, `ක්ෂණික (t=` + tInst + `s)`));
+    }
+
+    // =========================================================
+    // SECTION 2: LIVE COLLISION CHAMBER (Canvas)
+    // =========================================================
+    var simRunning = true;
+    var simCat = false;
+    var simParticles = [];
+    var simSparks = [];
+    var simTotalCollisions = 0;
+    var simEffectiveCollisions = 0;
+    var simAnimId = null;
+
+    function initCollisionParticles() {
+      var canvas = document.getElementById('collision-canvas');
+      if (!canvas) return;
+      var nAEl = document.getElementById('slider-n-a');
+      var nBEl = document.getElementById('slider-n-b');
+      var tEl = document.getElementById('slider-sim-temp');
+      var nA = nAEl ? parseInt(nAEl.value, 10) : 4;
+      var nB = nBEl ? parseInt(nBEl.value, 10) : 4;
+      var temp = tEl ? parseInt(tEl.value, 10) : 300;
+
+      var speedScale = Math.sqrt(temp / 300) * 1.9;
+      var cw = canvas.width || 600;
+      var ch = canvas.height || 330;
+
+      simParticles = [];
+      for (var i = 0; i < nA + nB; i++) {
+        var type = i < nA ? 'A' : 'B';
+        var angle = Math.random() * Math.PI * 2;
+        var spd = (0.7 + Math.random() * 0.8) * speedScale;
+        simParticles.push({
+          type: type,
+          r: type === 'A' ? 9 : 11,
+          x: 20 + Math.random() * (cw - 40),
+          y: 20 + Math.random() * (ch - 40),
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          cooldown: 0
+        });
+      }
+    }
+
+    function updateCollisionParams() {
+      var nAEl = document.getElementById('slider-n-a');
+      var nBEl = document.getElementById('slider-n-b');
+      var tEl = document.getElementById('slider-sim-temp');
+      var valA = document.getElementById('val-n-a');
+      var valB = document.getElementById('val-n-b');
+      var valT = document.getElementById('val-sim-temp');
+      var prodEl = document.getElementById('sim-product');
+      var relEl = document.getElementById('sim-rel-rate');
+
+      var nA = nAEl ? parseInt(nAEl.value, 10) : 4;
+      var nB = nBEl ? parseInt(nBEl.value, 10) : 4;
+      var temp = tEl ? parseInt(tEl.value, 10) : 300;
+
+      if (valA) valA.textContent = nA;
+      if (valB) valB.textContent = nB;
+      if (valT) valT.textContent = temp + ` K`;
+      if (prodEl) prodEl.textContent = nA * nB;
+
+      // Relative theoretical rate vs baseline (4x4, 300K, no cat)
+      var eaNorm = simCat ? 0.48 : 0.95;
+      var baseFrac = Math.exp(-0.95 / (300 / 300));
+      var curFrac = Math.exp(-eaNorm / (temp / 300));
+      var relRate = ((nA * nB) / 16) * (curFrac / baseFrac) * Math.sqrt(temp / 300);
+      if (relEl) relEl.textContent = relRate.toFixed(1) + `×`;
+
+      initCollisionParticles();
+    }
+
+    function toggleCollisionSim() {
+      simRunning = !simRunning;
+      var btn = document.getElementById('btn-sim-toggle');
+      if (btn) btn.textContent = simRunning ? `විරාමය` : `නැවත අරඹන්න`;
+    }
+
+    function toggleSimCatalyst() {
+      simCat = !simCat;
+      var btn = document.getElementById('btn-sim-cat');
+      if (btn) {
+        btn.textContent = simCat ? `උත්ප්‍රේරකය: සක්‍රියයි (අඩු Ea)` : `උත්ප්‍රේරකය: අක්‍රියයි`;
+        btn.classList.toggle('is-active', simCat);
+      }
+      updateCollisionParams();
+    }
+
+    function resetCollisionCounters() {
+      simTotalCollisions = 0;
+      simEffectiveCollisions = 0;
+      updateCollisionStatsDom();
+    }
+
+    function updateCollisionStatsDom() {
+      var totEl = document.getElementById('sim-total');
+      var effEl = document.getElementById('sim-effective');
+      var ratEl = document.getElementById('sim-ratio');
+      var barEl = document.getElementById('sim-ratio-bar');
+      var pct = simTotalCollisions > 0 ? (simEffectiveCollisions / simTotalCollisions) * 100 : 0;
+      if (totEl) totEl.textContent = simTotalCollisions;
+      if (effEl) effEl.textContent = simEffectiveCollisions;
+      if (ratEl) ratEl.textContent = pct.toFixed(1) + `%`;
+      if (barEl) barEl.style.width = Math.min(100, pct).toFixed(1) + `%`;
+    }
+
+    function startCollisionLoop() {
+      var canvas = document.getElementById('collision-canvas');
+      if (!canvas) return;
+      canvas.width = canvas.offsetWidth || 600;
+      canvas.height = canvas.offsetHeight || 330;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      initCollisionParticles();
+
+      var colA = getCssToken('--data-1');
+      var colB = getCssToken('--data-2');
+      var colGrid = getCssToken('--outline-variant');
+      var colPos = getCssToken('--positive');
+
+      function step() {
+        var cw = canvas.width;
+        var ch = canvas.height;
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Subtle grid lines
+        ctx.strokeStyle = colGrid;
+        ctx.lineWidth = 0.7;
+        ctx.setLineDash([2, 4]);
+        for (var gx = 80; gx < cw; gx += 80) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ch); ctx.stroke();
+        }
+        for (var gy = 80; gy < ch; gy += 80) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cw, gy); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        if (simRunning) {
+          var tEl = document.getElementById('slider-sim-temp');
+          var temp = tEl ? parseInt(tEl.value, 10) : 300;
+          // Probability an A-B collision is effective (combines E >= Ea and orientation)
+          var eaFactor = simCat ? 0.62 : 1.35;
+          var effProb = Math.min(0.88, Math.exp(-eaFactor / (temp / 300)) * 0.95);
+
+          for (var i = 0; i < simParticles.length; i++) {
+            var p = simParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.cooldown > 0) p.cooldown--;
+
+            if (p.x - p.r < 0) { p.x = p.r; p.vx *= -1; }
+            if (p.x + p.r > cw) { p.x = cw - p.r; p.vx *= -1; }
+            if (p.y - p.r < 0) { p.y = p.r; p.vy *= -1; }
+            if (p.y + p.r > ch) { p.y = ch - p.r; p.vy *= -1; }
+          }
+
+          // Pairwise A-B collisions
+          for (var i = 0; i < simParticles.length; i++) {
+            for (var j = i + 1; j < simParticles.length; j++) {
+              var p1 = simParticles[i];
+              var p2 = simParticles[j];
+              var dx = p2.x - p1.x;
+              var dy = p2.y - p1.y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              var minDist = p1.r + p2.r;
+              if (dist < minDist && dist > 0.01) {
+                var nx = dx / dist;
+                var ny = dy / dist;
+                var overlap = minDist - dist;
+                p1.x -= nx * overlap * 0.5;
+                p1.y -= ny * overlap * 0.5;
+                p2.x += nx * overlap * 0.5;
+                p2.y += ny * overlap * 0.5;
+
+                // Elastic velocity swap along normal
+                var dvx = p1.vx - p2.vx;
+                var dvy = p1.vy - p2.vy;
+                var dot = dvx * nx + dvy * ny;
+                if (dot > 0) {
+                  p1.vx -= dot * nx;
+                  p1.vy -= dot * ny;
+                  p2.vx += dot * nx;
+                  p2.vy += dot * ny;
+                }
+
+                if (p1.type !== p2.type && p1.cooldown === 0 && p2.cooldown === 0) {
+                  p1.cooldown = 16;
+                  p2.cooldown = 16;
+                  simTotalCollisions++;
+                  var isEffective = Math.random() < effProb;
+                  if (isEffective) simEffectiveCollisions++;
+                  simSparks.push({
+                    x: (p1.x + p2.x) * 0.5,
+                    y: (p1.y + p2.y) * 0.5,
+                    life: 1.0,
+                    effective: isEffective
+                  });
+                  updateCollisionStatsDom();
+                }
+              }
+            }
+          }
+        }
+
+        // Draw sparks
+        for (var s = simSparks.length - 1; s >= 0; s--) {
+          var sp = simSparks[s];
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, (1 - sp.life) * 26 + 8, 0, Math.PI * 2);
+          ctx.strokeStyle = sp.effective ? colPos : colGrid;
+          ctx.lineWidth = sp.effective ? 2.5 : 1;
+          ctx.globalAlpha = sp.life;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          if (simRunning) {
+            sp.life -= 0.045;
+            if (sp.life <= 0) simSparks.splice(s, 1);
+          }
+        }
+
+        // Draw particles
+        for (var k = 0; k < simParticles.length; k++) {
+          var pt = simParticles[k];
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fillStyle = pt.type === 'A' ? colA : colB;
+          ctx.fill();
+        }
+
+        simAnimId = requestAnimationFrame(step);
+      }
+
+      if (simAnimId) cancelAnimationFrame(simAnimId);
+      simAnimId = requestAnimationFrame(step);
+    }
+
+    // =========================================================
+    // SECTION 3: ENERGY PROFILE & MAXWELL-BOLTZMANN
+    // =========================================================
+    var enthalpyType = 'exo';
+    var energyCatalyst = false;
+
+    function setEnthalpyType(type) {
+      enthalpyType = type;
+      var btnExo = document.getElementById('btn-exo');
+      var btnEndo = document.getElementById('btn-endo');
+      if (btnExo) btnExo.classList.toggle('is-active', type === 'exo');
+      if (btnEndo) btnEndo.classList.toggle('is-active', type === 'endo');
+      updateEnergyCharts();
+    }
+
+    function toggleEnergyCatalyst() {
+      energyCatalyst = !energyCatalyst;
+      var btn = document.getElementById('btn-cat-profile');
+      if (btn) {
+        btn.textContent = energyCatalyst ? `උත්ප්‍රේරකය: ඇත` : `උත්ප්‍රේරකය: නැත`;
+        btn.classList.toggle('is-active', energyCatalyst);
+      }
+      updateEnergyCharts();
+    }
+
+    function buildSmoothBezier(pts) {
+      var d = `M ` + pts[0][0] + `,` + pts[0][1];
+      for (var i = 0; i < pts.length - 1; i++) {
+        var xMid = (pts[i][0] + pts[i + 1][0]) / 2;
+        d += ` C ` + xMid + `,` + pts[i][1] + ` ` + xMid + `,` + pts[i + 1][1] + ` ` + pts[i + 1][0] + `,` + pts[i + 1][1];
+      }
+      return d;
+    }
+
+    function updateEnergyCharts() {
+      var svgE = document.getElementById('energy-profile-svg');
+      var svgM = document.getElementById('mb-svg');
+      var sTemp = document.getElementById('slider-mb-temp');
+      if (!svgE || !svgM || !sTemp) return;
+
+      var temp = parseInt(sTemp.value, 10);
+      var valMbTemp = document.getElementById('val-mb-temp');
+      if (valMbTemp) valMbTemp.textContent = temp + ` K`;
+
+      var isExo = enthalpyType === 'exo';
+      var reactY = isExo ? 170 : 225;
+      var prodY = isExo ? 235 : 145;
+      var peakUncatY = isExo ? 65 : 55;
+      var peakCatY = isExo ? 115 : 105;
+
+      // Update stats
+      var eaUncat = isExo ? 75 : 115;
+      var eaCat = isExo ? 45 : 75;
+      var activeEa = energyCatalyst ? eaCat : eaUncat;
+      var dhVal = isExo ? -40 : 50;
+
+      var eaEl = document.getElementById('stat-ea-val');
+      var eaNoteEl = document.getElementById('stat-ea-note');
+      var dhEl = document.getElementById('stat-dh-val');
+      if (eaEl) eaEl.textContent = activeEa + ` kJ mol⁻¹`;
+      if (eaNoteEl) eaNoteEl.textContent = energyCatalyst ? `උත්ප්‍රේරක විකල්ප මාර්ගය (සංක්‍රමණ අවස්ථා 2)` : `උත්ප්‍රේරක රහිත තනි සංක්‍රමණ අවස්ථාව`;
+      if (dhEl) dhEl.textContent = (dhVal > 0 ? `+` : ``) + dhVal + ` kJ mol⁻¹`;
+
+      // --- Left SVG: Energy Profile ---
+      svgE.innerHTML = '';
+      var padL = 48, padR = 24, padT = 20, padB = 36;
+      var w = 520 - padL - padR;
+      var h = 310 - padT - padB;
+
+      svgE.appendChild(svgEl('line', { x1: padL, y1: padT + h, x2: padL + w, y2: padT + h, 'class': 'baseline' }));
+      svgE.appendChild(svgEl('line', { x1: padL, y1: padT, x2: padL, y2: padT + h, stroke: 'var(--outline-variant)', 'stroke-width': '1' }));
+
+      // Dashed reference levels for reactants and products
+      svgE.appendChild(svgEl('line', { x1: padL + 20, y1: reactY, x2: padL + 290, y2: reactY, 'class': 'gridline' }));
+      svgE.appendChild(svgEl('line', { x1: padL + 260, y1: prodY, x2: padL + w - 15, y2: prodY, 'class': 'gridline' }));
+
+      // Uncatalyzed curve
+      var uncatPts = [
+        [padL + 20, reactY],
+        [padL + 95, reactY],
+        [padL + 230, peakUncatY],
+        [padL + 365, prodY],
+        [padL + w - 15, prodY]
+      ];
+      svgE.appendChild(svgEl('path', {
+        d: buildSmoothBezier(uncatPts),
+        'class': energyCatalyst ? 'series-context' : 'series-story'
+      }));
+
+      if (energyCatalyst) {
+        // Two-hump catalyzed pathway
+        var catPts = [
+          [padL + 20, reactY],
+          [padL + 95, reactY],
+          [padL + 175, peakCatY],
+          [padL + 230, peakCatY + 42],
+          [padL + 285, peakCatY + 8],
+          [padL + 365, prodY],
+          [padL + w - 15, prodY]
+        ];
+        svgE.appendChild(svgEl('path', { d: buildSmoothBezier(catPts), 'class': 'series-story' }));
+        svgE.appendChild(svgEl('text', { x: padL + 230, y: peakUncatY - 8, 'text-anchor': 'middle', 'class': 'label-context' }, `උත්ප්‍රේරක රහිත Ea`));
+        svgE.appendChild(svgEl('text', { x: padL + 230, y: peakCatY - 8, 'text-anchor': 'middle', 'class': 'label-story' }, `උත්ප්‍රේරක මාර්ගය (Ea අඩුයි)`));
+      } else {
+        svgE.appendChild(svgEl('text', { x: padL + 230, y: peakUncatY - 10, 'text-anchor': 'middle', 'class': 'label-story' }, `සංක්‍රමණ අවස්ථාව (TS)`));
+      }
+
+      // Ea arrow
+      var eaTopY = energyCatalyst ? peakCatY : peakUncatY;
+      svgE.appendChild(svgEl('line', {
+        x1: padL + 145, y1: reactY, x2: padL + 145, y2: eaTopY,
+        stroke: 'var(--tertiary)', 'stroke-width': '1.5', 'stroke-dasharray': '3 2'
+      }));
+      svgE.appendChild(svgEl('text', {
+        x: padL + 139, y: (reactY + eaTopY) / 2 + 4, 'text-anchor': 'end', 'class': 'label-story'
+      }, `Ea`));
+
+      // ΔH bracket
+      svgE.appendChild(svgEl('line', {
+        x1: padL + 305, y1: reactY, x2: padL + 305, y2: prodY,
+        stroke: 'var(--secondary)', 'stroke-width': '2'
+      }));
+      svgE.appendChild(svgEl('text', {
+        x: padL + 313, y: (reactY + prodY) / 2 + 4, 'class': 'label-compare'
+      }, isExo ? `ΔH < 0` : `ΔH > 0`));
+
+      svgE.appendChild(svgEl('text', { x: padL + 40, y: reactY - 10, 'class': 'axis-title' }, `ප්‍රතික්‍රියක`));
+      svgE.appendChild(svgEl('text', { x: padL + w - 65, y: prodY - 10, 'class': 'axis-title' }, `ඵල`));
+      svgE.appendChild(svgEl('text', { x: padL + w / 2, y: 300, 'text-anchor': 'middle', 'class': 'axis-title' }, `ප්‍රතික්‍රියාවේ ප්‍රගතිය`));
+
+      // --- Right SVG: Maxwell-Boltzmann Distribution ---
+      svgM.innerHTML = '';
+      svgM.appendChild(svgEl('line', { x1: padL, y1: padT + h, x2: padL + w, y2: padT + h, 'class': 'baseline' }));
+      svgM.appendChild(svgEl('text', { x: padL + w / 2, y: 300, 'text-anchor': 'middle', 'class': 'axis-title' }, `චාලක ශක්තිය (E)`));
+      svgM.appendChild(svgEl('text', {
+        x: 16, y: padT + h / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 16 ` + (padT + h / 2) + `)`,
+        'class': 'axis-title'
+      }, `අණු භාගය`));
+
+      function mbVal(e, tK) {
+        var scaleT = tK / 300;
+        var normE = e / scaleT;
+        return (Math.pow(normE, 1.35) * Math.exp(-normE * 0.95)) / Math.pow(scaleT, 0.72);
+      }
+
+      var eMax = 8.0;
+      var eaLineE = energyCatalyst ? 2.85 : 3.9;
+      var xEa = padL + (eaLineE / eMax) * w;
+
+      // Build curves and calculate area past Ea
+      var dBase = '';
+      var dCurr = '';
+      var dAreaCurr = '';
+      var areaAll = 0;
+      var areaPass = 0;
+      var areaBaseAll = 0;
+      var areaBasePass = 0;
+
+      for (var i = 0; i <= 100; i++) {
+        var e = (i / 100) * eMax;
+        var px = padL + (e / eMax) * w;
+        var yBase = mbVal(e, 300);
+        var yCurr = mbVal(e, temp);
+        var pyBase = padT + h - yBase * 270;
+        var pyCurr = padT + h - yCurr * 270;
+
+        dBase += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + pyBase.toFixed(1) + ' ';
+        dCurr += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + pyCurr.toFixed(1) + ' ';
+
+        areaAll += yCurr;
+        areaBaseAll += yBase;
+        if (e >= eaLineE) {
+          areaPass += yCurr;
+          areaBasePass += yBase;
+          if (dAreaCurr === '') {
+            dAreaCurr = `M ` + px.toFixed(1) + `,` + (padT + h) + ` L ` + px.toFixed(1) + `,` + pyCurr.toFixed(1);
+          } else {
+            dAreaCurr += ` L ` + px.toFixed(1) + `,` + pyCurr.toFixed(1);
+          }
+        }
+      }
+      dAreaCurr += ` L ` + (padL + w) + `,` + (padT + h) + ` Z`;
+
+      // Shaded effective area
+      svgM.appendChild(svgEl('path', {
+        d: dAreaCurr,
+        fill: energyCatalyst ? 'var(--data-1)' : 'var(--data-2)',
+        'fill-opacity': '0.2'
+      }));
+
+      // 300 K context curve
+      svgM.appendChild(svgEl('path', { d: dBase, 'class': 'series-context' }));
+      svgM.appendChild(svgEl('text', { x: padL + 110, y: padT + 26, 'class': 'label-context' }, `T₁ = 300 K`));
+
+      // Current T2 curve
+      svgM.appendChild(svgEl('path', { d: dCurr, 'class': 'series-compare' }));
+      svgM.appendChild(svgEl('text', {
+        x: padL + 215, y: padT + 66, 'class': 'label-compare'
+      }, `T₂ = ` + temp + ` K`));
+
+      // Ea vertical line
+      svgM.appendChild(svgEl('line', {
+        x1: xEa, y1: padT + 10, x2: xEa, y2: padT + h,
+        stroke: energyCatalyst ? 'var(--tertiary)' : 'var(--on-surface)',
+        'stroke-width': '2',
+        'stroke-dasharray': energyCatalyst ? '4 3' : 'none'
+      }));
+      svgM.appendChild(svgEl('text', {
+        x: xEa + 6, y: padT + 24,
+        'class': energyCatalyst ? 'label-story' : 'axis-title'
+      }, energyCatalyst ? `Ea (උත්ප්‍රේරක)` : `Ea`));
+
+      var pctPass = (areaPass / areaAll) * 100;
+      var pctBase = (areaBasePass / areaBaseAll) * 100;
+      var fracEl = document.getElementById('stat-frac-val');
+      var fracCompEl = document.getElementById('stat-frac-compare');
+      var fracBarEl = document.getElementById('stat-frac-bar');
+      if (fracEl) fracEl.textContent = pctPass.toFixed(1) + `%`;
+      if (fracCompEl) fracCompEl.textContent = `300 K හිදී: ` + pctBase.toFixed(1) + `%`;
+      if (fracBarEl) fracBarEl.style.width = Math.min(100, pctPass).toFixed(1) + `%`;
+    }
+
+    // =========================================================
+    // SECTION 4: REACTION ORDERS & RATE CALCULATOR
+    // =========================================================
+    var focusedOrder = 1;
+
+    function setOrderFocus(ord) {
+      focusedOrder = ord;
+      for (var i = 0; i <= 2; i++) {
+        var b = document.getElementById('btn-order-' + i);
+        if (b) b.classList.toggle('is-active', i === ord);
+      }
+      renderOrderCharts();
+    }
+
+    function renderOrderCharts() {
+      var svgR = document.getElementById('order-rate-svg');
+      var svgC = document.getElementById('order-conc-svg');
+      if (!svgR || !svgC) return;
+
+      var padL = 50, padR = 86, padT = 20, padB = 38;
+      var w = 520 - padL - padR;
+      var h = 290 - padT - padB;
+
+      // Chart 1: Rate vs [A]
+      svgR.innerHTML = '';
+      svgR.appendChild(svgEl('line', { x1: padL, y1: padT + h, x2: padL + w, y2: padT + h, 'class': 'baseline' }));
+      svgR.appendChild(svgEl('line', { x1: padL, y1: padT + h * 0.5, x2: padL + w, y2: padT + h * 0.5, 'class': 'gridline' }));
+      svgR.appendChild(svgEl('text', { x: padL + w / 2, y: 280, 'text-anchor': 'middle', 'class': 'axis-title' }, `සාන්ද්‍රණය [A]`));
+      svgR.appendChild(svgEl('text', {
+        x: 16, y: padT + h / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 16 ` + (padT + h / 2) + `)`, 'class': 'axis-title'
+      }, `සීඝ්‍රතාව (Rate)`));
+
+      var orderLabels = [`0 පෙළ (නියත)`, `1 පෙළ (රේඛීය)`, `2 පෙළ (පරාවලය)`];
+      for (var ord = 0; ord <= 2; ord++) {
+        var d = '';
+        var lastY = 0;
+        for (var i = 0; i <= 40; i++) {
+          var c = i / 40; // 0 to 1
+          var r = ord === 0 ? 0.35 : (ord === 1 ? c * 0.85 : c * c * 0.95);
+          var px = padL + c * w;
+          var py = padT + h - r * h;
+          d += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + py.toFixed(1) + ' ';
+          lastY = py;
+        }
+        var isStory = ord === focusedOrder;
+        svgR.appendChild(svgEl('path', { d: d, 'class': isStory ? 'series-story' : 'series-context' }));
+        if (isStory) {
+          svgR.appendChild(svgEl('circle', { cx: padL + w, cy: lastY, r: '4.5', 'class': 'series-story-end' }));
+        }
+        svgR.appendChild(svgEl('text', {
+          x: padL + w + 6, y: lastY + 4, 'class': isStory ? 'label-story' : 'label-context'
+        }, orderLabels[ord]));
+      }
+
+      // Chart 2: [A] vs t
+      svgC.innerHTML = '';
+      svgC.appendChild(svgEl('line', { x1: padL, y1: padT + h, x2: padL + w, y2: padT + h, 'class': 'baseline' }));
+      svgC.appendChild(svgEl('line', { x1: padL, y1: padT + h * 0.5, x2: padL + w, y2: padT + h * 0.5, 'class': 'gridline' }));
+      svgC.appendChild(svgEl('text', { x: padL - 8, y: padT + h * 0.5 + 4, 'text-anchor': 'end', 'class': 'axis-tick' }, `½[A]₀`));
+      svgC.appendChild(svgEl('text', { x: padL + w / 2, y: 280, 'text-anchor': 'middle', 'class': 'axis-title' }, `කාලය (t)`));
+      svgC.appendChild(svgEl('text', {
+        x: 16, y: padT + h / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 16 ` + (padT + h / 2) + `)`, 'class': 'axis-title'
+      }, `[A]`));
+
+      for (var ord2 = 0; ord2 <= 2; ord2++) {
+        var d2 = '';
+        var endY2 = 0;
+        for (var j = 0; j <= 50; j++) {
+          var tNorm = j / 50; // 0 to 1
+          var val = 1;
+          if (ord2 === 0) val = Math.max(0, 1 - tNorm * 1.15);
+          else if (ord2 === 1) val = Math.exp(-2.2 * tNorm);
+          else val = 1 / (1 + 4.5 * tNorm);
+          var px2 = padL + tNorm * w;
+          var py2 = padT + h - val * (h * 0.9);
+          d2 += (j === 0 ? 'M' : 'L') + px2.toFixed(1) + ',' + py2.toFixed(1) + ' ';
+          endY2 = py2;
+        }
+        var isStory2 = ord2 === focusedOrder;
+        svgC.appendChild(svgEl('path', { d: d2, 'class': isStory2 ? 'series-story' : 'series-context' }));
+        svgC.appendChild(svgEl('text', {
+          x: padL + w + 6, y: endY2 + (ord2 === 0 ? 4 : (ord2 === 1 ? -4 : -14)),
+          'class': isStory2 ? 'label-story' : 'label-context'
+        }, ord2 + ` පෙළ`));
+      }
+
+      // Half-life note for 1st order
+      if (focusedOrder === 1) {
+        var tHalf1 = (Math.log(2) / 2.2) * w;
+        var tHalf2 = tHalf1 * 2;
+        svgC.appendChild(svgEl('line', {
+          x1: padL + tHalf1, y1: padT + h * 0.55, x2: padL + tHalf1, y2: padT + h,
+          stroke: 'var(--tertiary)', 'stroke-width': '1.2', 'stroke-dasharray': '3 2'
+        }));
+        svgC.appendChild(svgEl('line', {
+          x1: padL + tHalf2, y1: padT + h * 0.775, x2: padL + tHalf2, y2: padT + h,
+          stroke: 'var(--tertiary)', 'stroke-width': '1.2', 'stroke-dasharray': '3 2'
+        }));
+        svgC.appendChild(svgEl('text', {
+          x: padL + tHalf1 + 4, y: padT + 22, 'class': 'label-story'
+        }, `t₁/₂ නියතයි (ln 2 / k)`));
+      }
+    }
+
+    function getKUnitsText(n) {
+      if (n === 0) return `mol dm⁻³ s⁻¹`;
+      if (n === 1) return `s⁻¹`;
+      if (n === 2) return `mol⁻¹ dm³ s⁻¹`;
+      if (n === 3) return `mol⁻² dm⁶ s⁻¹`;
+      if (n === 4) return `mol⁻³ dm⁹ s⁻¹`;
+      return `mol^(1-n) dm^(3n-3) s⁻¹`;
+    }
+
+    function updateRateCalculator() {
+      var xEl = document.getElementById('sel-order-x');
+      var yEl = document.getElementById('sel-order-y');
+      var aEl = document.getElementById('inp-conc-a');
+      var bEl = document.getElementById('inp-conc-b');
+      var kEl = document.getElementById('inp-k-val');
+      if (!xEl || !yEl || !aEl || !bEl || !kEl) return;
+
+      var x = parseInt(xEl.value, 10);
+      var y = parseInt(yEl.value, 10);
+      var a = Math.max(0.01, parseFloat(aEl.value) || 0.2);
+      var b = Math.max(0.01, parseFloat(bEl.value) || 0.3);
+      var k = Math.max(0.001, parseFloat(kEl.value) || 0.5);
+
+      var overall = x + y;
+      var rate = k * Math.pow(a, x) * Math.pow(b, y);
+      var sup = [`⁰`, `¹`, `²`];
+
+      var exprEl = document.getElementById('calc-expr');
+      var overEl = document.getElementById('calc-overall');
+      var unitEl = document.getElementById('calc-k-units');
+      var rateEl = document.getElementById('calc-rate-val');
+      var dblEl = document.getElementById('calc-double-a');
+
+      if (exprEl) exprEl.textContent = `Rate = k[A]` + sup[x] + `[B]` + sup[y];
+      if (overEl) overEl.textContent = `සමස්ත පෙළ (x + y) = ` + overall;
+      if (unitEl) unitEl.textContent = getKUnitsText(overall);
+      if (rateEl) rateEl.textContent = rate.toFixed(4) + ` mol dm⁻³ s⁻¹`;
+      if (dblEl) {
+        var factor = Math.pow(2, x);
+        dblEl.textContent = factor === 1
+          ? `[A] දෙගුණ කළද සීඝ්‍රතාව වෙනස් නොවේ (1×)`
+          : `[A] දෙගුණ කළහොත් සීඝ්‍රතාව ` + factor + `× වේ`;
+      }
+    }
+
+    // =========================================================
+    // SECTION 5: INITIAL RATES LAB & LOG PLOT
+    // =========================================================
+    var expDatasetKey = 'no_h2';
+    var selectedTrials = [0, 1];
+
+    var expDatasets = {
+      no_h2: {
+        title: `2NO(g) + 2H₂(g) → N₂(g) + 2H₂O(g)`,
+        cols: [`පරීක්ෂණය`, `[NO] (mol dm⁻³)`, `[H₂] (mol dm⁻³)`, `ආරම්භක සීඝ්‍රතාව (mol dm⁻³ s⁻¹)`],
+        rows: [
+          { id: 1, c1: 0.10, c2: 0.10, rate: 0.0012 },
+          { id: 2, c1: 0.20, c2: 0.10, rate: 0.0048 },
+          { id: 3, c1: 0.10, c2: 0.20, rate: 0.0024 },
+          { id: 4, c1: 0.30, c2: 0.10, rate: 0.0108 }
+        ],
+        trueX: 2,
+        trueY: 1,
+        hasSecondReactant: true,
+        label1: `NO`,
+        label2: `H₂`,
+        kTrue: 1.2,
+        kUnit: `mol⁻² dm⁶ s⁻¹`
+      },
+      mg_hcl: {
+        title: `Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g) (නියත H₂ පරිමාව V = 30 cm³)`,
+        cols: [`පරීක්ෂණය`, `[HCl] (mol dm⁻³)`, `ගතවූ කාලය t (s)`, `ආරම්භක සීඝ්‍රතාව V/t (cm³ s⁻¹)`],
+        rows: [
+          { id: 1, c1: 0.25, c2: 48.0, rate: 0.625 },
+          { id: 2, c1: 0.50, c2: 24.0, rate: 1.250 },
+          { id: 3, c1: 1.00, c2: 12.0, rate: 2.500 },
+          { id: 4, c1: 2.00, c2: 6.0, rate: 5.000 }
+        ],
+        trueX: 1,
+        trueY: 0,
+        hasSecondReactant: false,
+        label1: `HCl`,
+        label2: ``,
+        kTrue: 2.5,
+        kUnit: `s⁻¹ (සාපේක්ෂ)`
+      }
+    };
+
+    function setExpDataset(key) {
+      expDatasetKey = key;
+      selectedTrials = [0, 1];
+      var b1 = document.getElementById('btn-exp-no');
+      var b2 = document.getElementById('btn-exp-mg');
+      if (b1) b1.classList.toggle('is-active', key === 'no_h2');
+      if (b2) b2.classList.toggle('is-active', key === 'mg_hcl');
+      renderExpLab();
+    }
+
+    function selectExpTrial(idx) {
+      if (selectedTrials.length === 2) {
+        selectedTrials = [idx];
+      } else if (selectedTrials[0] !== idx) {
+        selectedTrials.push(idx);
+        selectedTrials.sort(function(a, b) { return a - b; });
+      }
+      renderExpTable();
+      updateExpComparison();
+    }
+
+    function renderExpLab() {
+      var ds = expDatasets[expDatasetKey];
+      var gxLbl = document.getElementById('guess-x-label');
+      var gyWrap = document.getElementById('guess-y-wrap');
+      var vMsg = document.getElementById('exp-verify-msg');
+      if (gxLbl) gxLbl.textContent = ds.label1 + ` පෙළ (x)`;
+      if (gyWrap) gyWrap.style.display = ds.hasSecondReactant ? 'block' : 'none';
+      if (vMsg) {
+        vMsg.className = 'feedback-box';
+        vMsg.textContent = `දත්ත විශ්ලේෂණය කර පෙළ අගයන් තෝරන්න.`;
+      }
+      renderExpTable();
+      updateExpComparison();
+      renderLogPlot();
+    }
+
+    function renderExpTable() {
+      var ds = expDatasets[expDatasetKey];
+      var thead = document.getElementById('exp-table-head');
+      var tbody = document.getElementById('exp-table-body');
+      if (!thead || !tbody) return;
+
+      thead.innerHTML = `<tr><th>` + ds.cols[0] + `</th><th class="num">` + ds.cols[1] + `</th><th class="num">` + ds.cols[2] + `</th><th class="num">` + ds.cols[3] + `</th></tr>`;
+
+      var html = '';
+      for (var i = 0; i < ds.rows.length; i++) {
+        var r = ds.rows[i];
+        var sel = selectedTrials.indexOf(i) !== -1;
+        html += `<tr class="clickable-row` + (sel ? ` is-selected` : ``) + `" onclick="selectExpTrial(` + i + `)">` +
+          `<td class="mono">#` + r.id + `</td>` +
+          `<td class="num">` + r.c1.toFixed(2) + `</td>` +
+          `<td class="num">` + (ds.hasSecondReactant ? r.c2.toFixed(2) : r.c2.toFixed(1)) + `</td>` +
+          `<td class="num">` + (ds.hasSecondReactant ? r.rate.toFixed(4) : r.rate.toFixed(3)) + `</td>` +
+          `</tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function updateExpComparison() {
+      var out = document.getElementById('exp-compare-output');
+      if (!out) return;
+      if (selectedTrials.length < 2) {
+        out.textContent = `පරීක්ෂණ #` + (selectedTrials[0] + 1) + ` තෝරා ඇත — සංසන්දනය කිරීමට තවත් පේළියක් ක්ලික් කරන්න.`;
+        return;
+      }
+      var ds = expDatasets[expDatasetKey];
+      var r1 = ds.rows[selectedTrials[0]];
+      var r2 = ds.rows[selectedTrials[1]];
+      var ratioRate = (r2.rate / r1.rate).toFixed(2);
+      var ratioC1 = (r2.c1 / r1.c1).toFixed(2);
+      if (ds.hasSecondReactant) {
+        var ratioC2 = (r2.c2 / r1.c2).toFixed(2);
+        out.innerHTML = `<strong>පරීක්ෂණ #` + r1.id + ` සහ #` + r2.id + ` සංසන්දනය:</strong> [` + ds.label1 + `] අනුපාතය = <span class="mono">` + ratioC1 + `×</span>, [` + ds.label2 + `] අනුපාතය = <span class="mono">` + ratioC2 + `×</span> → සීඝ්‍රතා අනුපාතය = <span class="mono">` + ratioRate + `×</span>.`;
+      } else {
+        out.innerHTML = `<strong>පරීක්ෂණ #` + r1.id + ` සහ #` + r2.id + ` සංසන්දනය:</strong> [` + ds.label1 + `] අනුපාතය = <span class="mono">` + ratioC1 + `×</span> → සීඝ්‍රතා අනුපාතය (V/t) = <span class="mono">` + ratioRate + `×</span>.`;
+      }
+    }
+
+    function verifyExpOrders() {
+      var ds = expDatasets[expDatasetKey];
+      var gxEl = document.getElementById('guess-x');
+      var gyEl = document.getElementById('guess-y');
+      var msg = document.getElementById('exp-verify-msg');
+      if (!gxEl || !msg) return;
+
+      var gx = parseInt(gxEl.value, 10);
+      var gy = ds.hasSecondReactant && gyEl ? parseInt(gyEl.value, 10) : 0;
+
+      if (gx === ds.trueX && (!ds.hasSecondReactant || gy === ds.trueY)) {
+        msg.className = 'feedback-box is-success';
+        msg.innerHTML = ds.hasSecondReactant
+          ? `නිවැරදියි! සීඝ්‍රතා නියමය: <span class="mono">Rate = k[NO]²[H₂]¹</span> (k = ` + ds.kTrue + ` ` + ds.kUnit + `). H₂ සංගුණකය 2 වුවද පෙළ 1 බව සලකන්න.`
+          : `නිවැරදියි! සීඝ්‍රතා නියමය: <span class="mono">Rate ∝ [HCl]¹</span> (Mg(s) ඝනයක් නිසා සාන්ද්‍රණය නියත වේ).`;
+      } else {
+        msg.className = 'feedback-box is-error';
+        msg.textContent = `නැවත පරීක්ෂා කරන්න: අනෙක් සාන්ද්‍රණය නියතව පවතින පරීක්ෂණ යුගලයක් (උදා: #1 සහ #2) වගුවෙන් තෝරා සාන්ද්‍රණ අනුපාතය සීඝ්‍රතා අනුපාතය හා සසඳන්න.`;
+      }
+    }
+
+    function renderLogPlot() {
+      var svg = document.getElementById('log-plot-svg');
+      var sub = document.getElementById('log-plot-sub');
+      if (!svg) return;
+      var ds = expDatasets[expDatasetKey];
+
+      // Take points where c2 is held constant (trials 0, 1, 3 for no_h2; all 4 for mg_hcl)
+      var pts = ds.hasSecondReactant
+        ? [ds.rows[0], ds.rows[1], ds.rows[3]]
+        : ds.rows;
+
+      if (sub) sub.textContent = ds.label1 + ` සඳහා අනුක්‍රමණය = ` + ds.trueX + ` (log Rate vs log[` + ds.label1 + `])`;
+
+      svg.innerHTML = '';
+      var padL = 56, padR = 26, padT = 20, padB = 40;
+      var w = 420 - padL - padR;
+      var h = 300 - padT - padB;
+
+      var xMin = ds.hasSecondReactant ? -1.1 : -0.7;
+      var xMax = ds.hasSecondReactant ? -0.4 : 0.4;
+      var yMin = ds.hasSecondReactant ? -3.1 : -0.4;
+      var yMax = ds.hasSecondReactant ? -1.8 : 0.9;
+
+      function xMap(lx) { return padL + ((lx - xMin) / (xMax - xMin)) * w; }
+      function yMap(ly) { return padT + h - ((ly - yMin) / (yMax - yMin)) * h; }
+
+      svg.appendChild(svgEl('line', { x1: padL, y1: padT + h, x2: padL + w, y2: padT + h, 'class': 'baseline' }));
+      svg.appendChild(svgEl('line', { x1: padL, y1: padT, x2: padL, y2: padT + h, stroke: 'var(--outline-variant)', 'stroke-width': '1' }));
+
+      svg.appendChild(svgEl('text', { x: padL + w / 2, y: 290, 'text-anchor': 'middle', 'class': 'axis-title' }, `log[` + ds.label1 + `]`));
+      svg.appendChild(svgEl('text', {
+        x: 16, y: padT + h / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 16 ` + (padT + h / 2) + `)`, 'class': 'axis-title'
+      }, `log(Rate)`));
+
+      var firstPt = pts[0];
+      var lastPt = pts[pts.length - 1];
+      var x1 = xMap(Math.log10(firstPt.c1));
+      var y1 = yMap(Math.log10(firstPt.rate));
+      var x2 = xMap(Math.log10(lastPt.c1));
+      var y2 = yMap(Math.log10(lastPt.rate));
+
+      svg.appendChild(svgEl('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 'series-story' }));
+
+      for (var i = 0; i < pts.length; i++) {
+        var lx = Math.log10(pts[i].c1);
+        var ly = Math.log10(pts[i].rate);
+        var cx = xMap(lx);
+        var cy = yMap(ly);
+        svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: '5', 'class': 'series-story-end' }));
+        svg.appendChild(svgEl('text', { x: cx + 7, y: cy + 4, 'class': 'axis-tick' }, `(` + lx.toFixed(2) + `, ` + ly.toFixed(2) + `)`));
+      }
+
+      svg.appendChild(svgEl('text', {
+        x: (x1 + x2) / 2 - 12, y: (y1 + y2) / 2 - 14, 'class': 'label-story'
+      }, `අනුක්‍රමණය = ` + ds.trueX));
+    }
+
+    // =========================================================
+    // SECTION 6: MULTI-STEP MECHANISM EXPLORER
+    // =========================================================
+    var mechCase = 1;
+
+    function setMechanismCase(c) {
+      mechCase = c;
+      var b1 = document.getElementById('btn-mech-1');
+      var b2 = document.getElementById('btn-mech-2');
+      if (b1) b1.classList.toggle('is-active', c === 1);
+      if (b2) b2.classList.toggle('is-active', c === 2);
+      renderMechanism();
+    }
+
+    function renderMechanism() {
+      var svg = document.getElementById('mech-svg');
+      var stepsBox = document.getElementById('mech-steps-box');
+      var rlEl = document.getElementById('mech-ratelaw');
+      var rdsEl = document.getElementById('mech-rds-note');
+      if (!svg || !stepsBox) return;
+
+      if (mechCase === 1) {
+        stepsBox.innerHTML =
+          `<p><strong>පියවර 1 (සෙමින් · RDS):</strong> <span class="mono">A → B</span> (නියතය <span class="mono">k₁</span>)</p>` +
+          `<p><strong>පියවර 2 (වේගයෙන්):</strong> <span class="mono">B → P</span> (නියතය <span class="mono">k₂ ≫ k₁</span>)</p>` +
+          `<p class="chart-sub">B සෑදුණු විගස P බවට පත්වන බැවින් සමස්ත වේගය 1 වන පියවරෙන් පාලනය වේ.</p>`;
+        if (rlEl) rlEl.textContent = `Rate = k₁[A]`;
+        if (rdsEl) rdsEl.textContent = `සීඝ්‍රතා නිර්ණායක පියවර: 1 වන පියවර (k₁)`;
+      } else {
+        stepsBox.innerHTML =
+          `<p><strong>පියවර 1 (වේගවත් සමතුලිතතාව):</strong> <span class="mono">2A ⇌ A₂</span> (<span class="mono">Kc = [A₂]/[A]²</span>)</p>` +
+          `<p><strong>පියවර 2 (සෙමින් · RDS):</strong> <span class="mono">A₂ + B → ඵල</span> (නියතය <span class="mono">k₂</span>)</p>` +
+          `<p class="chart-sub">අතරමැදි A₂ වෙනුවට <span class="mono">[A₂] = Kc[A]²</span> ආදේශ කෙරේ.</p>`;
+        if (rlEl) rlEl.textContent = `Rate = k₂Kc[A]²[B]`;
+        if (rdsEl) rdsEl.textContent = `සීඝ්‍රතා නිර්ණායක පියවර: 2 වන පියවර (k₂)`;
+      }
+
+      svg.innerHTML = '';
+      var padL = 48, padR = 30, padT = 24, padB = 38;
+      var w = 640 - padL - padR;
+      var h = 310 - padT - padB;
+
+      svg.appendChild(svgEl('line', { x1: padL, y1: padT + h, x2: padL + w, y2: padT + h, 'class': 'baseline' }));
+      svg.appendChild(svgEl('text', { x: padL + w / 2, y: 300, 'text-anchor': 'middle', 'class': 'axis-title' }, `ප්‍රතික්‍රියා ඛණ්ඩාංකය`));
+      svg.appendChild(svgEl('text', {
+        x: 16, y: padT + h / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 16 ` + (padT + h / 2) + `)`, 'class': 'axis-title'
+      }, `විභව ශක්තිය`));
+
+      var reactY = 195;
+      var interY = 148;
+      var prodY = 235;
+      var ts1Y = mechCase === 1 ? 58 : 112;
+      var ts2Y = mechCase === 1 ? 118 : 54;
+
+      var pts1 = [
+        [padL + 20, reactY],
+        [padL + 90, reactY],
+        [padL + 195, ts1Y],
+        [padL + 290, interY]
+      ];
+      var pts2 = [
+        [padL + 290, interY],
+        [padL + 385, ts2Y],
+        [padL + 475, prodY],
+        [padL + w - 15, prodY]
+      ];
+
+      // Draw each segment: RDS in story orange, fast step in comparison blue
+      svg.appendChild(svgEl('path', {
+        d: buildSmoothBezier(pts1),
+        'class': mechCase === 1 ? 'series-story' : 'series-compare'
+      }));
+      svg.appendChild(svgEl('path', {
+        d: buildSmoothBezier(pts2),
+        'class': mechCase === 2 ? 'series-story' : 'series-compare'
+      }));
+
+      // Intermediate dot & label
+      svg.appendChild(svgEl('circle', { cx: padL + 290, cy: interY, r: '4.5', fill: 'var(--on-surface)' }));
+      svg.appendChild(svgEl('text', {
+        x: padL + 290, y: interY + 20, 'text-anchor': 'middle', 'class': 'axis-title'
+      }, mechCase === 1 ? `අතරමැදි B` : `අතරමැදි A₂`));
+
+      // Peak labels
+      svg.appendChild(svgEl('text', {
+        x: padL + 195, y: ts1Y - 10, 'text-anchor': 'middle',
+        'class': mechCase === 1 ? 'label-story' : 'label-compare'
+      }, mechCase === 1 ? `TS₁ (මන්දගාමී RDS)` : `TS₁ (වේගවත් සමතුලිතතාව)`));
+
+      svg.appendChild(svgEl('text', {
+        x: padL + 385, y: ts2Y - 10, 'text-anchor': 'middle',
+        'class': mechCase === 2 ? 'label-story' : 'label-compare'
+      }, mechCase === 2 ? `TS₂ (මන්දගාමී RDS)` : `TS₂ (වේගවත්)`));
+
+      svg.appendChild(svgEl('text', { x: padL + 35, y: reactY - 10, 'class': 'axis-title' }, mechCase === 1 ? `A` : `2A + B`));
+      svg.appendChild(svgEl('text', { x: padL + w - 45, y: prodY - 10, 'class': 'axis-title' }, `ඵල (P)`));
+    }
+
+    // =========================================================
+    // SCROLL REVEAL & INITIALIZATION
+    // =========================================================
+    function setupScrollReveals() {
+      if (!('IntersectionObserver' in window)) return;
+      var items = document.querySelectorAll('.reveal-item');
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.add('will-reveal');
+      }
+      var observer = new IntersectionObserver(function(entries, obs) {
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].isIntersecting) {
+            entries[j].target.classList.add('is-visible');
+            entries[j].target.classList.remove('will-reveal');
+            obs.unobserve(entries[j].target);
+          }
+        }
+      }, { threshold: 0.1 });
+
+      for (var k = 0; k < items.length; k++) {
+        observer.observe(items[k]);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      updateRateChart();
+      startCollisionLoop();
+      updateEnergyCharts();
+      renderOrderCharts();
+      updateRateCalculator();
+      renderExpLab();
+      renderMechanism();
+      setupScrollReveals();
+    });
+
+    window.addEventListener('resize', function() {
+      var canvas = document.getElementById('collision-canvas');
+      if (canvas) {
+        canvas.width = canvas.offsetWidth || 600;
+        canvas.height = canvas.offsetHeight || 330;
+      }
+    });
+  </script>
+</body>
+</html>
