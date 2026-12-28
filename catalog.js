@@ -242,6 +242,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-06-04.html",
     notes: ""
   },
+  "CHM-13-01": {
+    subject: "chem",
+    lesson: "13",
+    title: "Conductivity",
+    type: "sim",
+    file: "chem/chm-13-01.html",
+    notes: ""
+  },
 
 
 
