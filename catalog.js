@@ -250,6 +250,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-13-01.html",
     notes: ""
   },
+  "CHM-13-02": {
+    subject: "chem",
+    lesson: "13",
+    title: "Electrodes in equlibrium",
+    type: "sim",
+    file: "chem/chm-13-02.html",
+    notes: ""
+  },
 
 
 
