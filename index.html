@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimBook</title>
+  <script>try{if(localStorage.getItem("booksim_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main shell: top bar + pages (home, subject, lesson, starred) -->
+  <div id="shell">
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="SimBook home">
+          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <linearGradient id="sb-logo" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2a8bff" />
+                <stop offset="1" stop-color="#7a5cff" />
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="9" fill="url(#sb-logo)" />
+            <path d="M5.5 18.5c2.2-9 4.4-9 6.6 0s4.4 9 6.6 0c1.4-4.2 2.8-6 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="26" cy="12.5" r="2.1" fill="#fff" />
+          </svg>
+          <span>SimBook</span>
+        </a>
+
+        <nav class="pills" id="pills" aria-label="Subjects"></nav>
+
+        <div class="actions">
+          <button type="button" class="icon-btn full-btn" id="page-full" aria-label="Enter full screen" title="Full screen">
+            <span class="fs-in" data-icon="expand" data-size="18"></span>
+            <span class="fs-out" data-icon="shrink" data-size="18"></span>
+          </button>
+          <button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Switch to light theme" title="Light / dark">
+            <span class="sun" data-icon="sun" data-size="19"></span>
+            <span class="moon" data-icon="moon" data-size="19"></span>
+          </button>
+          <a class="icon-btn" id="starred-link" href="#starred" aria-label="Starred items" title="Starred">
+            <span data-icon="bookmark" data-size="19"></span>
+            <span class="count mono" id="starred-count" hidden>0</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="app"></main>
+    </div>
+  </div>
+
+  <!-- Floating find bar: type a textbook code or search -->
+  <div class="dock" id="dock">
+    <div class="dock-inner">
+      <div class="results" id="results" role="listbox" aria-label="Matches" hidden></div>
+      <form class="bar" id="bar" autocomplete="off">
+        <span class="bar-label"><span data-icon="search" data-size="17"></span>Find</span>
+        <input id="q" type="text" placeholder="Type a code like PHY-01-02, or search by title or topic…" spellcheck="false" aria-label="Find a simulation by code or topic" />
+        <kbd class="mono" id="q-kbd">/</kbd>
+        <button class="bar-go" type="submit" aria-label="Open"><span data-icon="enter" data-size="18"></span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Viewer -->
+  <section class="viewer" id="viewer" aria-label="Viewer" hidden>
+    <header class="v-bar">
+      <div class="v-left">
+        <button type="button" id="v-back" class="chip-btn"><span data-icon="back" data-size="16"></span>Back</button>
+        <span id="v-code" class="code-pill mono"></span>
+        <h2 id="v-title"></h2>
+      </div>
+      <div class="v-right">
+        <button type="button" id="v-full" class="icon-btn" title="Fullscreen" aria-label="Fullscreen"><span data-icon="expand" data-size="18"></span></button>
+        <button type="button" id="v-pad" class="chip-btn"><span data-icon="pencil" data-size="16"></span>Notes</button>
+      </div>
+    </header>
+
+    <div class="v-work">
+      <div id="stage" class="stage"></div>
+
+      <aside id="pad" class="pad" hidden>
+        <div class="pad-head">
+          <h3>Topic notes</h3>
+          <span class="save-hint" id="save-hint">Auto-saved locally</span>
+        </div>
+        <p id="v-desc" class="pad-desc"></p>
+        <textarea id="pad-text" aria-label="Topic notes" placeholder="Write derivations, observations, or formulas for this code..."></textarea>
+      </aside>
+    </div>
+  </section>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
