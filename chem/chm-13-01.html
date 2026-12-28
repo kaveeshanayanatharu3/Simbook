@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>විද්‍යුත් රසායනය — 3.1 සන්නායකතාව | අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #eaf6ed;
+      --warning: #bf4800;
+      --warning-container: #fdf0e8;
+      --error-container: #fdebec;
+      --focus: var(--primary);
+
+      /* Fonts (Noto Sans Sinhala listed first for Sinhala rendering) */
+      --font-headline: 'Noto Sans Sinhala', 'Inter Tight', sans-serif;
+      --font-body: 'Noto Sans Sinhala', 'Inter', sans-serif;
+      --font-label: 'Noto Sans Sinhala', 'Inter', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Noto Sans Sinhala', monospace;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: 0em;
+      --figure-tracking: -0.02em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --chevron: " \203A";
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 3vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.85rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      color: var(--on-surface);
+      background: var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: 0;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Navigation Bar */
+    .site-header {
+      background: var(--background);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-block: var(--space-md);
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container-low);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .nav-links a:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Tonal section bands */
+    .band {
+      padding-block: var(--space-2xl);
+      background: var(--background);
+    }
+    .band.alt {
+      background: var(--surface-container-low);
+    }
+    .band.alt .tile {
+      background: var(--background);
+    }
+    .band.alt .tile-nested {
+      background: var(--surface-container-low);
+    }
+
+    /* Centered Headline Stack */
+    .headline-stack {
+      text-align: center;
+      padding-bottom: var(--space-xl);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-weight: 600;
+      font-size: var(--label-size);
+      margin-bottom: var(--space-sm);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      letter-spacing: var(--headline-tracking);
+      margin: 0;
+    }
+
+    .headline-stack h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.2;
+      max-width: 24ch;
+      margin-inline: auto;
+    }
+
+    .headline-stack h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      max-width: 28ch;
+      margin-inline: auto;
+    }
+
+    .lede {
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin: var(--space-md) auto 0;
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+    }
+
+    .prose-measure {
+      max-width: 65ch;
+      margin-inline: auto;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    /* Buttons & Links */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover { background: var(--on-primary-container); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-weight: 500;
+      font-size: var(--label-size);
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); }
+
+    .link-more {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: var(--body-size);
+      text-decoration: none;
+      padding-inline: var(--space-sm);
+    }
+    .link-more::after { content: var(--chevron); }
+    .link-more:hover { text-decoration: underline; }
+
+    /* Tiles & Bento Grid */
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      border: 0;
+    }
+
+    .tile-nested {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+    }
+
+    .tile.interactive {
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .tile.interactive:hover {
+      box-shadow: var(--tile-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .figure-tile {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+
+    .figure-label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .figure-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+      letter-spacing: var(--figure-tracking);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .figure-unit {
+      font-size: 0.6em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .figure-caption {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    /* Formula pills & badges */
+    .formula-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      font-size: 1rem;
+      margin-block: var(--space-sm);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip.positive { background: var(--positive-container); color: var(--positive); }
+    .chip.warning { background: var(--warning-container); color: var(--warning); }
+    .chip.error { background: var(--error-container); color: var(--error); }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .seg-btn:hover { background: var(--surface-container-high); }
+    .seg-btn.active {
+      background: var(--background);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.06);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .mono-readout {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    .data-table th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 600;
+      border-bottom: 1px solid var(--outline);
+    }
+    .data-table td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    .data-table td.num, .data-table th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Visualizations & Canvas Containers */
+    .viz-frame {
+      width: 100%;
+      min-height: 280px;
+      border-radius: var(--rounded-md);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      overflow: hidden;
+    }
+    .band:not(.alt) .viz-frame {
+      background: var(--background);
+    }
+
+    canvas.sim-canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+      border-radius: var(--rounded-md);
+    }
+
+    /* Ion Race Track */
+    .race-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .race-row {
+      display: grid;
+      grid-template-columns: 95px minmax(0, 1fr) 90px;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+    }
+    .band.alt .race-row {
+      background: var(--surface-container-low);
+    }
+
+    .ion-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--label-size);
+    }
+    .ion-cation { background: var(--primary-container); color: var(--on-primary-container); }
+    .ion-anion { background: var(--warning-container); color: var(--warning); }
+
+    .race-track {
+      position: relative;
+      height: 28px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .race-bar {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: 24px;
+      border-radius: var(--rounded);
+      transition: width var(--dur-micro) linear;
+    }
+    .race-bar.cation { background: var(--data-1); }
+    .race-bar.anion { background: var(--data-2); }
+
+    .race-speed {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-opt {
+      min-height: 48px;
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      background: var(--surface-container-low);
+      border: 2px solid transparent;
+      color: var(--on-surface);
+      text-align: left;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .band.alt .quiz-opt { background: var(--surface-container-low); }
+    .quiz-opt:hover { background: var(--surface-container); }
+    .quiz-opt.selected-correct {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .quiz-opt.selected-wrong {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .quiz-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      font-size: var(--body-size);
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.correct { background: var(--positive-container); color: var(--positive); }
+    .quiz-feedback.wrong { background: var(--error-container); color: var(--error); }
+
+    /* Bar comparison chart */
+    .bar-chart-row {
+      display: grid;
+      grid-template-columns: 165px minmax(0, 1fr) 125px;
+      align-items: center;
+      gap: var(--space-md);
+      padding-block: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .bar-track {
+      height: 14px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .bar-fill.water { background: var(--data-3); }
+    .bar-fill.kcl { background: var(--data-1); }
+
+    /* Utility & Accessibility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .muted { color: var(--on-surface-variant); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .mt-sm { margin-top: var(--space-sm); }
+    .mt-md { margin-top: var(--space-md); }
+    .mt-lg { margin-top: var(--space-lg); }
+    .mb-sm { margin-bottom: var(--space-sm); }
+    .mb-md { margin-bottom: var(--space-md); }
+
+    /* Responsive breakpoints */
+    @media (max-width: 860px) {
+      .two-col-grid, .two-col-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding-inline: var(--space-md); }
+      .band { padding-block: var(--space-xl); }
+      .tile { padding: var(--space-lg); }
+      .nav-bar { flex-direction: column; align-items: flex-start; }
+      .race-row { grid-template-columns: 78px minmax(0, 1fr) 78px; gap: var(--space-sm); }
+      .bar-chart-row { grid-template-columns: 1fr; gap: var(--space-xs); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="nav-bar" aria-label="ප්‍රධාන පරිච්ඡේද සංචාලනය">
+        <div class="brand-group">
+          <span class="brand-badge">ඒකකය 13 · 3.1</span>
+          <span class="brand-title">විද්‍යුත් රසායනය: සන්නායකතාව</span>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#sec-basics">මූලික සංකල්ප</a></li>
+          <li><a href="#sec-conductors">සන්නායක හා විච්ඡේද්‍ය</a></li>
+          <li><a href="#sec-factors">බලපාන සාධක</a></li>
+          <li><a href="#sec-mobility">අයන වේගය</a></li>
+          <li><a href="#sec-applications">භාවිත හා ප්‍රශ්න</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Band -->
+    <section class="band">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව · 13 වන ඒකකය</span>
+          <h1>ද්‍රාවණ තුළ විදුලිය ගලන්නේ කෙසේද?</h1>
+          <p class="lede">
+            විද්‍යුත් රසායනය යනු ඔක්සිකරණ–ඔක්සිහරණ (redox) ප්‍රතික්‍රියා හරහා විද්‍යුත් ශක්තිය හා රසායනික ශක්තිය අතර සිදුවන අන්තර් පරිවර්තනය අධ්‍යයනය කිරීමයි. මෙහි ආරම්භක පියවර ලෙස ද්‍රාවණවල <strong>සන්නායකතාව (3.1)</strong> සහ ඊට <strong>බලපාන සාධක (3.1.1)</strong> දෘශ්‍යමය පරීක්ෂණ මගින් අවබෝධ කර ගනිමු.
+          </p>
+          <div class="hero-actions">
+            <a href="#sec-basics" class="btn-primary">
+              <span>අන්තර්ක්‍රියාකාරී පරීක්ෂණාගාරය අරඹන්න</span>
+              <i data-lucide="arrow-down" aria-hidden="true"></i>
+            </a>
+            <a href="#sec-quiz" class="link-more">දැනුම පරීක්ෂා කරන්න</a>
+          </div>
+        </div>
+
+        <!-- 4 Headline Metrics -->
+        <div class="card-grid">
+          <div class="tile figure-tile">
+            <span class="figure-label">සන්නායකතාවේ SI ඒකකය</span>
+            <div class="figure-value">S m<sup>−1</sup></div>
+            <span class="figure-caption">1 S cm<sup>−1</sup> = 100 S m<sup>−1</sup></span>
+          </div>
+          <div class="tile figure-tile">
+            <span class="figure-label">ජලීය ද්‍රාවණ සඳහා බහුල ඒකකය</span>
+            <div class="figure-value">μS cm<sup>−1</sup></div>
+            <span class="figure-caption">1 S cm<sup>−1</sup> = 10<sup>6</sup> μS cm<sup>−1</sup></span>
+          </div>
+          <div class="tile figure-tile">
+            <span class="figure-label">උෂ්ණත්ව සංවේදීතාව</span>
+            <div class="figure-value">~2% <span class="figure-unit">/ °C</span></div>
+            <span class="figure-caption">ද්‍රාවණ සඳහා සාමාන්‍ය වෙනස</span>
+          </div>
+          <div class="tile figure-tile">
+            <span class="figure-label">වේගවත්ම ජලීය අයනය (298 K)</span>
+            <div class="figure-value">2.05 <span class="figure-unit">mm min<sup>−1</sup></span></div>
+            <span class="figure-caption">H<sup>+</sup> අයනය (1 V cm<sup>−1</sup> යටතේ)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 3.1 Basics & Geometry Lab -->
+    <section id="sec-basics" class="band alt">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">3.1 සන්නායකතාව — මූලික රාශි සහ ගණිතමය සම්බන්ධතා</span>
+          <h2>ප්‍රතිරෝධයේ සිට සන්නායකතාව දක්වා</h2>
+          <p class="lede">
+            විද්‍යුත් ප්‍රතිරෝධය (R) හා සන්නයනතාව (G) මනිනු ලබන කොටසේ ජ්‍යාමිතික මාන මත රඳා පවතී. නමුත් ප්‍රතිරෝධතාව (ρ) සහ සන්නායකතාව (κ) යනු දී ඇති උෂ්ණත්වයකදී ද්‍රව්‍යයටම ආවේණික නියත ගුණාංග වේ.
+          </p>
+        </div>
+
+        <div class="card-grid mb-md">
+          <div class="tile">
+            <h3>1. විද්‍යුත් ප්‍රතිරෝධය (R)</h3>
+            <div class="formula-box">R = ρ · (l / A)</div>
+            <p>
+              ඕනෑම ද්‍රව්‍යයක ප්‍රතිරෝධය (වීට්ස්ටන් සේතුව / Wheatstone bridge මගින් මැනිය හැක) එහි දිගට (l) අනුලෝමවත් හරස්කඩ වර්ගඵලයට (A) ප්‍රතිලෝමවත් සමානුපාතික වේ. SI ඒකකය <strong>ඕම් (Ω)</strong> වේ.
+            </p>
+          </div>
+          <div class="tile">
+            <h3>2. ප්‍රතිරෝධතාව (ρ)</h3>
+            <div class="formula-box">ρ = R · (A / l)</div>
+            <p>
+              දිග 1 m සහ හරස්කඩ වර්ගඵලය 1 m<sup>2</sup> වන ද්‍රව්‍ය කොටසක ප්‍රතිරෝධය <strong>විශිෂ්ට ප්‍රතිරෝධය</strong> හෙවත් ප්‍රතිරෝධතාව (ρ) නම් වේ. SI ඒකකය <strong>Ω m</strong> වන අතර බොහෝ විට Ω cm ද භාවිතා වේ (1 Ω m = 100 Ω cm).
+            </p>
+          </div>
+          <div class="tile">
+            <h3>3. සන්නයනතාව (G)</h3>
+            <div class="formula-box">G = 1 / R = κ · (A / l)</div>
+            <p>
+              ප්‍රතිරෝධයේ පරස්පරය සන්නයනතාව (Conductance, G) ලෙස හැඳින්වේ. SI ඒකකය <strong>සීමන්ස් (S)</strong> වන අතර එය Ω<sup>−1</sup> (හෙවත් mho) ට සමාන වේ.
+            </p>
+          </div>
+          <div class="tile">
+            <h3>4. සන්නායකතාව (κ)</h3>
+            <div class="formula-box">κ = 1 / ρ = G · (l / A)</div>
+            <p>
+              ප්‍රතිරෝධතාවේ පරස්පරය <strong>සන්නායකතාව</strong> හෙවත් <strong>විශිෂ්ට සන්නායකතාව</strong> (κ — කප්පා) නම් වේ. දිග 1 m සහ හරස්කඩ 1 m<sup>2</sup> වන ද්‍රාවණයක සන්නයනතාවයි. ඒකකය S m<sup>−1</sup> හෝ S cm<sup>−1</sup> (1 S cm<sup>−1</sup> = 100 S m<sup>−1</sup>) වේ.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Geometry & Conductivity Lab -->
+        <div class="tile mt-lg">
+          <div class="two-col-grid">
+            <div>
+              <h3>අන්තර්ක්‍රියාකාරී සන්නායකතා කෝෂ රූප සටහන (රූපය 3.2)</h3>
+              <p class="muted">
+                ප්‍රතිවිරුද්ධව ආරෝපිත ඉලෙක්ට්‍රෝඩ දෙකක් අතර ඇති l දිග සහ A හරස්කඩ වර්ගඵලය සහිත මනඃකල්පිත ඝනකාභ ද්‍රාවණ කොටසේ මාන වෙනස් කර ප්‍රතිරෝධය (R) හා සන්නයනතාව (G) වෙනස් වන අයුරුත්, සන්නායකතාව (κ) නියතව පවතින අයුරුත් නිරීක්ෂණය කරන්න.
+              </p>
+
+              <div class="control-group mt-md">
+                <span class="control-label">ද්‍රාවණ සාම්පලය (298 K හිදී):</span>
+                <div class="segmented" role="group" aria-label="ද්‍රාවණ සාම්පලය තෝරන්න">
+                  <button type="button" class="seg-btn active" id="geom-sol-0" onclick="setGeomSolution(0)">0.01 M KCl</button>
+                  <button type="button" class="seg-btn" id="geom-sol-1" onclick="setGeomSolution(1)">0.10 M KCl</button>
+                  <button type="button" class="seg-btn" id="geom-sol-2" onclick="setGeomSolution(2)">1.00 M KCl</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="slider-length">
+                  <span>ඉලෙක්ට්‍රෝඩ අතර දිග (l)</span>
+                  <span class="mono-readout" id="val-length">2.0 cm</span>
+                </label>
+                <input type="range" id="slider-length" min="0.5" max="5.0" step="0.1" value="2.0" oninput="updateGeomLab()">
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="slider-area">
+                  <span>හරස්කඩ වර්ගඵලය (A)</span>
+                  <span class="mono-readout" id="val-area">4.0 cm²</span>
+                </label>
+                <input type="range" id="slider-area" min="1.0" max="10.0" step="0.5" value="4.0" oninput="updateGeomLab()">
+              </div>
+            </div>
+
+            <div>
+              <div class="viz-frame tile-nested">
+                <svg id="geom-svg" viewBox="0 0 420 220" width="100%" height="220" role="img" aria-label="ඉලෙක්ට්‍රෝඩ දෙකක් අතර ද්‍රාවණ ඝනකාභයේ ජ්‍යාමිතික රූප සටහන">
+                  <defs>
+                    <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+                    </marker>
+                  </defs>
+                  <!-- Cuboid body -->
+                  <rect id="svg-cuboid" x="110" y="60" width="200" height="90" rx="4" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                  <!-- Left electrode (-) -->
+                  <rect id="svg-elec-left" x="98" y="52" width="12" height="106" rx="3" fill="var(--on-surface)"/>
+                  <text id="svg-lbl-minus" x="104" y="42" text-anchor="middle" font-family="var(--font-mono)" font-size="14" font-weight="600" fill="var(--on-surface)">−</text>
+                  <!-- Right electrode (+) -->
+                  <rect id="svg-elec-right" x="310" y="52" width="12" height="106" rx="3" fill="var(--secondary)"/>
+                  <text id="svg-lbl-plus" x="316" y="42" text-anchor="middle" font-family="var(--font-mono)" font-size="14" font-weight="600" fill="var(--secondary)">+</text>
+                  <!-- Length dimension line -->
+                  <line id="svg-dim-l" x1="110" y1="184" x2="310" y2="184" stroke="var(--on-surface)" stroke-width="1.5" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+                  <text id="svg-txt-l" x="210" y="204" text-anchor="middle" font-family="var(--font-mono)" font-size="13" font-weight="600" fill="var(--on-surface)">l = 2.0 cm</text>
+                  <!-- Area label -->
+                  <text id="svg-txt-a" x="210" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="14" font-weight="600" fill="var(--on-primary-container)">A = 4.0 cm²</text>
+                </svg>
+              </div>
+
+              <div class="two-col-equal mt-md">
+                <div class="tile-nested figure-tile">
+                  <span class="figure-label">ප්‍රතිරෝධය (R)</span>
+                  <div class="figure-value" id="out-R">337.8 <span class="figure-unit">Ω</span></div>
+                </div>
+                <div class="tile-nested figure-tile">
+                  <span class="figure-label">සන්නයනතාව (G = 1/R)</span>
+                  <div class="figure-value" id="out-G">2.96 <span class="figure-unit">mS</span></div>
+                </div>
+                <div class="tile-nested figure-tile">
+                  <span class="figure-label">ප්‍රතිරෝධතාව (ρ)</span>
+                  <div class="figure-value" id="out-rho">675.7 <span class="figure-unit">Ω cm</span></div>
+                </div>
+                <div class="tile-nested figure-tile">
+                  <span class="figure-label">සන්නායකතාව (κ)</span>
+                  <div class="figure-value" id="out-kappa">1,480 <span class="figure-unit">μS cm<sup>−1</sup></span></div>
+                </div>
+              </div>
+              <p class="figure-caption mt-sm">
+                නිරීක්ෂණය: l වැඩි වන විට R වැඩි වී G අඩු වේ; නමුත් ද්‍රාවණය හා උෂ්ණත්වය නියත බැවින් κ හා ρ නොවෙනස්ව පවතී! උෂ්ණත්වය සමඟ κ වෙනස් වන නිසා සෑම විටම උෂ්ණත්වය (උදා: 298 K) සඳහන් කළ යුතුය.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Conductors & Electrolytes Classification -->
+    <section id="sec-conductors" class="band">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">සන්නායක වර්ග හා විද්‍යුත් විච්ඡේද්‍ය වර්ගීකරණය</span>
+          <h2>විදුලිය ගෙන යන්නේ ඉලෙක්ට්‍රෝනද? අයනද?</h2>
+          <p class="lede">
+            ද්‍රව්‍යයක් හරහා විද්‍යුතය සන්නයනය වීමට විද්‍යුත් ක්ෂේත්‍රයක් යෙදූ විට චලනය විය හැකි ඉලෙක්ට්‍රෝන (හෝ කුහර) හෝ චලනය විය හැකි අයන තිබීම අත්‍යවශ්‍ය වේ.
+          </p>
+        </div>
+
+        <!-- Comparison Cards: Electrical vs Ionic -->
+        <div class="two-col-equal mb-md">
+          <div class="tile">
+            <span class="chip">විද්‍යුත් සන්නායක (Electrical Conductors)</span>
+            <h3 class="mt-sm">ලෝහ හා ඉලෙක්ට්‍රෝන සන්නායක</h3>
+            <p class="mt-sm">
+              ලෝහ වැනි ද්‍රව්‍ය තුළ නිදහසේ චලනය විය හැකි <strong>ඉලෙක්ට්‍රෝන</strong> (හෝ කුහර / holes) මගින් විදුලිය සන්නයනය වේ. මෙහිදී ද්‍රව්‍යයේ රසායනික සංයුතිය වෙනස් නොවේ.
+            </p>
+            <p class="muted">උදාහරණ: තඹ (Cu), රිදී (Ag), රන් (Au), ග්‍රැෆයිට්.</p>
+          </div>
+          <div class="tile">
+            <span class="chip positive">අයනික සන්නායක (Ionic Conductors)</span>
+            <h3 class="mt-sm">විද්‍යුත් විච්ඡේද්‍ය ද්‍රාවණ හා විලීන සංයෝග</h3>
+            <p class="mt-sm">
+              ජලීය ද්‍රාවණයක් තුළ හෝ විලීන (molten) අයනික සංයෝගයක් තුළ චලනය වන <strong>අයන</strong> (කැටායන හා ඇනායන) මගින් විදුලිය සන්නයනය වේ. ඝන අවස්ථාවේදී අයන බැඳී ඇති බැවින් සන්නයනය නොකරයි.
+            </p>
+            <p class="muted">උදාහරණ: NaCl(aq), KCl(aq), විලීන NaCl(l), HCl(aq).</p>
+          </div>
+        </div>
+
+        <!-- Interactive Electrolyte Classifier Lab -->
+        <div class="tile mt-lg">
+          <h3>අන්තර්ක්‍රියාකාරී විද්‍යුත් විච්ඡේද්‍ය පරීක්ෂණාගාරය</h3>
+          <p class="muted">
+            මයිකල් ෆැරඩේ විසින් ද්‍රාවණ කාණ්ඩ 3 කට වර්ග කරන ලදී. පහත ද්‍රව්‍යවලින් එකක් තෝරා, එහි අයනීකරණ ප්‍රමාණය, බල්බයේ දීප්තිය සහ අංශු ස්වභාවය නිරීක්ෂණය කරන්න.
+          </p>
+
+          <div class="control-group mt-md">
+            <span class="control-label">පරීක්ෂා කිරීමට ද්‍රව්‍යය තෝරන්න:</span>
+            <div class="segmented" role="group" aria-label="ද්‍රව්‍ය තෝරාගැනීම">
+              <button type="button" class="seg-btn active" id="el-btn-0" onclick="selectElectrolyte(0)">NaCl(aq)</button>
+              <button type="button" class="seg-btn" id="el-btn-1" onclick="selectElectrolyte(1)">HCl(aq)</button>
+              <button type="button" class="seg-btn" id="el-btn-2" onclick="selectElectrolyte(2)">KNO₃(aq)</button>
+              <button type="button" class="seg-btn" id="el-btn-3" onclick="selectElectrolyte(3)">CH₃COOH(aq)</button>
+              <button type="button" class="seg-btn" id="el-btn-4" onclick="selectElectrolyte(4)">NH₃(aq)</button>
+              <button type="button" class="seg-btn" id="el-btn-5" onclick="selectElectrolyte(5)">NaCl(s) ඝන</button>
+              <button type="button" class="seg-btn" id="el-btn-6" onclick="selectElectrolyte(6)">සීනි / බෙන්සීන්</button>
+            </div>
+          </div>
+
+          <div class="two-col-grid mt-md">
+            <div class="viz-frame tile-nested">
+              <canvas id="electrolyte-canvas" class="sim-canvas" aria-label="බීකරය තුළ අයන හා අණු චලනය වන ආකාරය දැක්වෙන සජීවී රූප සටහන"></canvas>
+              <div class="figure-caption mt-sm" id="el-canvas-caption">සම්පූර්ණ විඝටනය — නිදහස් අයන බහුලව ඇත</div>
+            </div>
+
+            <div class="tile-nested">
+              <div class="mb-sm">
+                <span class="chip positive" id="el-class-badge">ප්‍රබල විද්‍යුත් විච්ඡේද්‍ය</span>
+              </div>
+              <h3 id="el-title">සෝඩියම් ක්ලෝරයිඩ් ජලීය ද්‍රාවණය — NaCl(aq)</h3>
+              <div class="formula-box mt-sm" id="el-eq">NaCl(s) → Na⁺(aq) + Cl⁻(aq)</div>
+              <p id="el-desc" class="mt-sm">
+                අයනික ඝනයක් ජලයේ දිය වූ විට සම්පූර්ණයෙන්ම පාහේ සජලීය කැටායන හා ඇනායන බවට විඝටනය වේ. අයන සාන්ද්‍රණය ද්‍රාව්‍ය සාන්ද්‍රණයට සමානුපාතික වන බැවින් ඉහළ සන්නායකතාවක් පෙන්වයි.
+              </p>
+
+              <div class="two-col-equal mt-md">
+                <div>
+                  <span class="figure-label">අයනීකරණ ප්‍රතිශතය</span>
+                  <div class="figure-value" id="el-ion-pct">~100%</div>
+                </div>
+                <div>
+                  <span class="figure-label">බල්බයේ දීප්තිය</span>
+                  <div class="figure-value" id="el-bulb-state">දීප්තිමත්</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 3.1.1 Factors Affecting Conductivity -->
+    <section id="sec-factors" class="band alt">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">3.1.1 ද්‍රාවණයක සන්නායකතාව කෙරෙහි බලපාන සාධක</span>
+          <h2>සාන්ද්‍රණය, උෂ්ණත්වය සහ ද්‍රාව්‍යයේ ස්වභාවය</h2>
+          <p class="lede">
+            ද්‍රාවණයක සන්නායකතාව තීරණය වන්නේ එහි ඇති <strong>ආරෝපණ වාහකයන්ගේ සංඛ්‍යාව</strong> සහ <strong>සංචලතාව (mobility)</strong> මතයි. සාන්ද්‍රණය හා උෂ්ණත්වය වෙනස් වන විට සන්නායකතාව වෙනස් වන අයුරු පහත සිමියුලේටරයෙන් අත්හදා බලන්න.
+          </p>
+        </div>
+
+        <div class="card-grid mb-md">
+          <div class="tile">
+            <h3>1. ද්‍රාව්‍යයේ ස්වභාවය</h3>
+            <p>
+              ජලයේදී නිපදවන අයන ප්‍රමාණය තීරණය කරයි. ඝන NaCl හි අයන සංචල නොවන බැවින් විදුලිය නොගලයි; විලීන NaCl(l) හෝ ජලීය NaCl(aq) හිදී අයන සංචල වේ. විනාකිරි (CH<sub>3</sub>COOH) අර්ධ ලෙස විඝටනය වී H<sub>3</sub>O<sup>+</sup> සහ CH<sub>3</sub>COO<sup>−</sup> සාදන නිසා සුළු සන්නායකතාවක් දක්වයි.
+            </p>
+          </div>
+          <div class="tile">
+            <h3>2. ද්‍රාව්‍යයේ සාන්ද්‍රණය</h3>
+            <p>
+              තනුක ජලීය ද්‍රාවණයක සාන්ද්‍රණය අඩු කළ විට (තනුක කළ විට), ඒකක පරිමාවක ඇති අයන ප්‍රමාණය සහ අයන අතර අන්තර්ක්‍රියා අඩු වන බැවින් සන්නායකතාව (κ) අඩු වේ.
+            </p>
+          </div>
+          <div class="tile">
+            <h3>3. ද්‍රාවණයේ උෂ්ණත්වය</h3>
+            <p>
+              උෂ්ණත්වය ඉහළ යන විට ද්‍රාවණයේ දුස්ස්‍රාවිතාව අඩු වී අයනවල සංචලතාව වැඩි වේ. එනිසා සන්නායකතාව වැඩි වේ (සෑම 1 °C කටම ~2% පමණ).
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive KCl Concentration & Temperature Simulator -->
+        <div class="tile mt-lg">
+          <div class="two-col-grid">
+            <div>
+              <h3>KCl(aq) සාන්ද්‍රණ හා උෂ්ණත්ව සිමියුලේටරය</h3>
+              <p class="muted">
+                298 K (25 °C) හිදී KCl(aq) හි සම්මත දත්ත (1,480; 12,400; 110,000 μS cm<sup>−1</sup>) පදනම් කරගනිමින්, සාන්ද්‍රණය හා උෂ්ණත්වය (0 °C, 13 °C, 25 °C) වෙනස් වන විට සන්නායකතාව වෙනස් වන ආකාරය බලන්න.
+              </p>
+
+              <div class="control-group mt-md">
+                <span class="control-label">KCl සාන්ද්‍රණය (mol dm⁻³):</span>
+                <div class="segmented" role="group" aria-label="KCl සාන්ද්‍රණය තෝරන්න">
+                  <button type="button" class="seg-btn active" id="kcl-conc-0" onclick="setKclConc(0)">0.01 mol dm⁻³</button>
+                  <button type="button" class="seg-btn" id="kcl-conc-1" onclick="setKclConc(1)">0.10 mol dm⁻³</button>
+                  <button type="button" class="seg-btn" id="kcl-conc-2" onclick="setKclConc(2)">1.00 mol dm⁻³</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">උෂ්ණත්ව පූර්ව-සැකසුම් (Preset Temperatures):</span>
+                <div class="segmented" role="group" aria-label="උෂ්ණත්ව අගය තෝරන්න">
+                  <button type="button" class="seg-btn" id="kcl-temp-0" onclick="setKclTemp(0)">0 °C (273 K)</button>
+                  <button type="button" class="seg-btn" id="kcl-temp-13" onclick="setKclTemp(13)">13 °C (286 K)</button>
+                  <button type="button" class="seg-btn active" id="kcl-temp-25" onclick="setKclTemp(25)">25 °C (298 K)</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="slider-temp">
+                  <span>උෂ්ණත්වය සියුම්ව වෙනස් කරන්න (°C)</span>
+                  <span class="mono-readout" id="val-temp">25 °C (298 K)</span>
+                </label>
+                <input type="range" id="slider-temp" min="0" max="40" step="1" value="25" oninput="updateKclSimFromSlider(this.value)">
+              </div>
+
+              <div class="tile-nested figure-tile mt-md">
+                <span class="figure-label">සන්නායකතා මාන කියවීම (κ)</span>
+                <div class="figure-value" id="kcl-kappa-out">1,480 <span class="figure-unit">μS cm<sup>−1</sup></span></div>
+                <span class="figure-caption" id="kcl-si-out">= 0.148 S m⁻¹ · 298 K පෙළපොත් අගය</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="viz-frame tile-nested">
+                <canvas id="kcl-canvas" class="sim-canvas" aria-label="සාන්ද්‍රණය හා උෂ්ණත්වය අනුව අයන ඝනත්වය හා චලන වේගය පෙන්වන සිමියුලේටරය"></canvas>
+                <div class="figure-caption mt-sm" id="kcl-canvas-note">
+                  K⁺ (නිල්) සහ Cl⁻ (තැඹිලි) අයන ඝනත්වය හා සංචලතාව
+                </div>
+              </div>
+              <p class="figure-caption mt-sm">
+                සටහන: 25 °C (298 K) අගයන් පෙළපොතේ (Unit 13 වගුව 3.1/3.2) සෘජු මිනුම් වේ (0.01 M සඳහා Unit 14 හි සම්මත ද්‍රාවණ අගය 1,410 μS cm⁻¹ ලෙසද දැක්වේ). අනෙකුත් උෂ්ණත්ව අගයන් ~2%/°C නියමය අනුව ඇස්තමේන්තු කර ඇත.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Datasets Comparison Chart (Water Samples & KCl) -->
+        <div class="tile mt-lg">
+          <div class="two-col-grid">
+            <div>
+              <h3>ජල සාම්පල සහ KCl ද්‍රාවණ සංසන්දන වගුව (298 K)</h3>
+              <p class="muted">
+                සාමාන්‍ය ජල සාම්පලවල සන්නායකතාව එහි දිය වී ඇති ලවණ ප්‍රමාණය අනුව විශාල පරාසයක විහිදේ. ආස්‍රැත ජලයේ ඉතා සුළු H⁺ හා OH⁻ අයන ප්‍රමාණයක් (1.0 × 10⁻⁷ mol dm⁻³) පමණක් පවතින බැවින් සන්නායකතාව ඉතා අඩුය.
+              </p>
+              <div class="control-group mt-md">
+                <span class="control-label">ප්‍රස්තාර පරිමාණය (Scale):</span>
+                <div class="segmented" role="group" aria-label="ප්‍රස්තාර පරිමාණය">
+                  <button type="button" class="seg-btn active" id="scale-log" onclick="setChartScale('log')">ලඝුගණක පරිමාණය (Log)</button>
+                  <button type="button" class="seg-btn" id="scale-lin" onclick="setChartScale('linear')">රේඛීය පරිමාණය (Linear)</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div id="dataset-bars" aria-label="ජල සාම්පල සහ KCl ද්‍රාවණ සන්නායකතා සංසන්දන ප්‍රස්තාරය"></div>
+              <p class="figure-caption mt-sm">
+                මූලාශ්‍රය: අ.පො.ස. (උ/පෙ) රසායන විද්‍යාව 13 වන ඒකකය (වගුව 3.1) සහ 14 වන ඒකකය (වගුව 1.10).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Ion Speeds (Table 3.3) -->
+    <section id="sec-mobility" class="band">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">අයනවල වේගය හා සන්නායකතාවට ඇති දායකත්වය</span>
+          <h2>H⁺ සහ OH⁻ අයන සියල්ලටම වඩා වේගවත් ඇයි?</h2>
+          <p class="lede">
+            දී ඇති උෂ්ණත්වයකදී හා විද්‍යුත් ක්ෂේත්‍රයකදී අයනයක් ගෙන යන ධාරාව එහි සාන්ද්‍රණය හා වේගය මත රඳා පවතී. අයනයේ වේගය එහි <strong>ආරෝපණය</strong>, <strong>ප්‍රමාණය</strong> සහ <strong>විභව අනුක්‍රමණය</strong> මත තීරණය වේ.
+          </p>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Animated Ion Race -->
+          <div class="tile">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+              <div>
+                <h3>අයන වේග ධාවන සිමියුලේටරය</h3>
+                <span class="figure-caption">1 V cm⁻¹ විභව අනුක්‍රමණය යටතේ · 298 K</span>
+              </div>
+              <div style="display:flex; gap:var(--space-sm);">
+                <button type="button" class="btn-primary" id="btn-run-race" onclick="startIonRace()">ධාවනය අරඹන්න</button>
+                <button type="button" class="btn-secondary" onclick="resetIonRace()">නැවත සකසන්න</button>
+              </div>
+            </div>
+
+            <div class="race-list" id="ion-race-list"></div>
+
+            <p class="figure-caption mt-md">
+              <span class="chip" style="margin-right: var(--space-xs);">කැටායන (+) → කැතෝඩයට (−)</span>
+              <span class="chip warning">ඇනායන (−) → ඇනෝඩයට (+)</span>
+            </p>
+          </div>
+
+          <!-- Table 3.3 Data & Explanation -->
+          <div class="tile">
+            <h3>වගුව 3.3: ජලීය ද්‍රාවණයේ අයන වේග (298 K, 1 V cm⁻¹)</h3>
+            <p class="muted">
+              H⁺ සහ OH⁻ අයන සාපේක්ෂව ඉතා කුඩා ප්‍රමාණයකින් යුක්ත වීම (සහ ජල අණු ජාලය හරහා පහසුවෙන් සංක්‍රමණය වීම) නිසා වැඩිම වේගයක් පෙන්වයි. එබැවින් ජලීය ද්‍රාවණවල සන්නයනතාවට ප්‍රධානතම දායකත්වය සපයන්නේ මෙම අයන දෙකයි.
+            </p>
+
+            <table class="data-table mt-md">
+              <thead>
+                <tr>
+                  <th>අයනය</th>
+                  <th>වර්ගය</th>
+                  <th class="num">වේගය (mm min⁻¹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>H⁺</strong></td>
+                  <td>කැටායනය</td>
+                  <td class="num"><strong>2.05</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>OH⁻</strong></td>
+                  <td>ඇනායනය</td>
+                  <td class="num"><strong>1.12</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono">SO₄²⁻</td>
+                  <td>ඇනායනය</td>
+                  <td class="num">0.88</td>
+                </tr>
+                <tr>
+                  <td class="mono">Ca²⁺</td>
+                  <td>කැටායනය</td>
+                  <td class="num">0.67</td>
+                </tr>
+                <tr>
+                  <td class="mono">K⁺</td>
+                  <td>කැටායනය</td>
+                  <td class="num">0.42</td>
+                </tr>
+                <tr>
+                  <td class="mono">Cl⁻</td>
+                  <td>ඇනායනය</td>
+                  <td class="num">0.42</td>
+                </tr>
+                <tr>
+                  <td class="mono">NO₃⁻</td>
+                  <td>ඇනායනය</td>
+                  <td class="num">0.40</td>
+                </tr>
+                <tr>
+                  <td class="mono">Na⁺</td>
+                  <td>කැටායනය</td>
+                  <td class="num">0.29</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Practical Applications & Interactive Quiz -->
+    <section id="sec-applications" class="band alt">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">ප්‍රායෝගික යෙදීම් සහ දැනුම පරීක්ෂාව</span>
+          <h2>සන්නායකතා මාන (Conductivity Meters) භාවිතය</h2>
+          <p class="lede">
+            ජල සාම්පලයක අයනික සංයුතිය විශ්ලේෂණය කිරීමේදී සන්නායකතාව ප්‍රධාන කාර්යභාරයක් ඉටු කරයි.
+          </p>
+        </div>
+
+        <div class="card-grid mb-md">
+          <div class="tile">
+            <span class="chip">භාවිතය 01</span>
+            <h3 class="mt-sm">ලවණතාව (Salinity) ඇගයීම</h3>
+            <p class="mt-sm">
+              පානීය ජලය, ළිං ජලය සහ මුහුදු ජලයෙහි දිය වී ඇති ඛනිජ ලවණ ප්‍රමාණය හා ලවණතාව ක්ෂණිකව මැනීමට සන්නායකතා මාන භාවිතා කරයි.
+            </p>
+          </div>
+          <div class="tile">
+            <span class="chip positive">භාවිතය 02</span>
+            <h3 class="mt-sm">ද්‍රාව්‍යතා ගුණිතය (K<sub>sp</sub>) ගණනය</h3>
+            <p class="mt-sm">
+              AgCl වැනි අල්ප ද්‍රාව්‍ය අයනික ලවණවල සන්තෘප්ත ද්‍රාවණයක සන්නායකතාව මැනීමෙන් දිය වී ඇති අයන සාන්ද්‍රණය හා ද්‍රාව්‍යතා ගුණිතය (K<sub>sp</sub>) ගණනය කළ හැක.
+            </p>
+          </div>
+          <div class="tile">
+            <span class="chip warning">භාවිතය 03</span>
+            <h3 class="mt-sm">ජල සංශුද්ධතාව පරීක්ෂාව</h3>
+            <p class="mt-sm">
+              රසායනාගාර හා කර්මාන්තශාලා සඳහා භාවිතා කරන ආස්‍රැත ජලයේ (1–2 μS cm⁻¹) හෝ අයනීහරිත ජලයේ (0.1–5 μS cm⁻¹) සංශුද්ධතාව තහවුරු කිරීමට යොදා ගනී.
+            </p>
+          </div>
+        </div>
+
+        <!-- Check Your Understanding Quiz -->
+        <div id="sec-quiz" class="tile mt-lg">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <h3>ඔබේ දැනුම පරීක්ෂා කරන්න (විභාග ආදර්ශ ප්‍රශ්න)</h3>
+              <span class="figure-caption" id="quiz-score-label">ලකුණු: 0 / 4</span>
+            </div>
+            <button type="button" class="btn-secondary" onclick="resetQuiz()">ප්‍රශ්නාවලිය නැවත අරඹන්න</button>
+          </div>
+
+          <div id="quiz-container" style="display:flex; flex-direction:column; gap:var(--space-lg);"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band" style="padding-block: var(--space-xl); border-top: 1px solid var(--outline-variant);">
+    <div class="container">
+      <div class="prose-measure" style="text-align:center;">
+        <p class="figure-caption">
+          මූලාශ්‍ර: අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව සම්පත් පොත — 13 වන ඒකකය (විද්‍යුත් රසායනය: 3.1 සන්නායකතාව සහ 3.1.1 සන්නායකතාවට බලපාන සාධක) සහ 14 වන ඒකකය (කර්මාන්ත රසායනය හා පරිසර දූෂණය).
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. State & Theme Colors Helper
+    // =========================================================================
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // 2. Geometry & Conductivity Lab (3.1)
+    // =========================================================================
+    const geomSolutions = [
+      { name: `0.01 M KCl`, kappa: 1480 },
+      { name: `0.10 M KCl`, kappa: 12400 },
+      { name: `1.00 M KCl`, kappa: 110000 }
+    ];
+    let currentGeomSol = 0;
+
+    function setGeomSolution(idx) {
+      currentGeomSol = idx;
+      for (let i = 0; i < geomSolutions.length; i++) {
+        const btn = document.getElementById(`geom-sol-${i}`);
+        if (btn) btn.classList.toggle('active', i === idx);
+      }
+      updateGeomLab();
+    }
+
+    function updateGeomLab() {
+      const lenInput = document.getElementById('slider-length');
+      const areaInput = document.getElementById('slider-area');
+      if (!lenInput || !areaInput) return;
+
+      const l = parseFloat(lenInput.value);
+      const A = parseFloat(areaInput.value);
+      const sol = geomSolutions[currentGeomSol];
+
+      const kappaScm = sol.kappa * 1e-6; // S cm^-1
+      const rho = 1 / kappaScm;          // Ohm cm
+      const R = rho * (l / A);           // Ohm
+      const G_mS = (1 / R) * 1000;       // mS
+
+      const valL = document.getElementById('val-length');
+      const valA = document.getElementById('val-area');
+      if (valL) valL.textContent = `${l.toFixed(1)} cm`;
+      if (valA) valA.textContent = `${A.toFixed(1)} cm²`;
+
+      const outR = document.getElementById('out-R');
+      const outG = document.getElementById('out-G');
+      const outRho = document.getElementById('out-rho');
+      const outKappa = document.getElementById('out-kappa');
+
+      if (outR) outR.innerHTML = `${R >= 100 ? R.toFixed(1) : R.toFixed(2)} <span class="figure-unit">Ω</span>`;
+      if (outG) outG.innerHTML = `${G_mS >= 100 ? G_mS.toFixed(0) : G_mS.toFixed(2)} <span class="figure-unit">mS</span>`;
+      if (outRho) outRho.innerHTML = `${rho >= 100 ? rho.toFixed(1) : rho.toFixed(2)} <span class="figure-unit">Ω cm</span>`;
+      if (outKappa) outKappa.innerHTML = `${sol.kappa.toLocaleString('en-US')} <span class="figure-unit">μS cm<sup>−1</sup></span>`;
+
+      // Update SVG geometry proportionally
+      const widthPx = 70 + (l / 5.0) * 210; // 70..280
+      const heightPx = 36 + (A / 10.0) * 90; // 36..126
+      const cx = 210;
+      const cy = 105;
+      const x1 = cx - widthPx / 2;
+      const x2 = cx + widthPx / 2;
+      const y1 = cy - heightPx / 2;
+
+      const cuboid = document.getElementById('svg-cuboid');
+      const elecL = document.getElementById('svg-elec-left');
+      const elecR = document.getElementById('svg-elec-right');
+      const lblM = document.getElementById('svg-lbl-minus');
+      const lblP = document.getElementById('svg-lbl-plus');
+      const dimL = document.getElementById('svg-dim-l');
+      const txtL = document.getElementById('svg-txt-l');
+      const txtA = document.getElementById('svg-txt-a');
+
+      if (cuboid) {
+        cuboid.setAttribute('x', x1);
+        cuboid.setAttribute('y', y1);
+        cuboid.setAttribute('width', widthPx);
+        cuboid.setAttribute('height', heightPx);
+      }
+      if (elecL) {
+        elecL.setAttribute('x', x1 - 12);
+        elecL.setAttribute('y', y1 - 8);
+        elecL.setAttribute('height', heightPx + 16);
+      }
+      if (elecR) {
+        elecR.setAttribute('x', x2);
+        elecR.setAttribute('y', y1 - 8);
+        elecR.setAttribute('height', heightPx + 16);
+      }
+      if (lblM) {
+        lblM.setAttribute('x', x1 - 6);
+        lblM.setAttribute('y', y1 - 14);
+      }
+      if (lblP) {
+        lblP.setAttribute('x', x2 + 6);
+        lblP.setAttribute('y', y1 - 14);
+      }
+      if (dimL) {
+        dimL.setAttribute('x1', x1);
+        dimL.setAttribute('x2', x2);
+      }
+      if (txtL) txtL.textContent = `l = ${l.toFixed(1)} cm`;
+      if (txtA) {
+        txtA.setAttribute('y', cy + 5);
+        txtA.textContent = `A = ${A.toFixed(1)} cm²`;
+      }
+    }
+
+    // =========================================================================
+    // 3. Electrolyte Classifier & Canvas Beaker Animation
+    // =========================================================================
+    const electrolytes = [
+      {
+        title: `සෝඩියම් ක්ලෝරයිඩ් ජලීය ද්‍රාවණය — NaCl(aq)`,
+        badge: `ප්‍රබල විද්‍යුත් විච්ඡේද්‍ය`,
+        badgeType: `positive`,
+        eq: `NaCl(s) → Na⁺(aq) + Cl⁻(aq)`,
+        desc: `අයනික ඝනයක් ජලයේ දිය වූ විට සම්පූර්ණයෙන්ම පාහේ සජලීය කැටායන හා ඇනායන බවට විඝටනය වේ. අයන සාන්ද්‍රණය ද්‍රාව්‍ය සාන්ද්‍රණයට සමානුපාතික වන බැවින් ඉහළ සන්නායකතාවක් පෙන්වයි.`,
+        pct: `~100%`,
+        bulb: `දීප්තිමත්`,
+        caption: `සම්පූර්ණ විඝටනය — නිදහස් Na⁺ හා Cl⁻ අයන බහුලව සංචලනය වේ`,
+        mode: `strong`
+      },
+      {
+        title: `හයිඩ්‍රොක්ලෝරික් අම්ලය — HCl(aq)`,
+        badge: `ප්‍රබල විද්‍යුත් විච්ඡේද්‍ය`,
+        badgeType: `positive`,
+        eq: `HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq)`,
+        desc: `HCl යනු ප්‍රබල අම්ලයකි. ජලයේදී සම්පූර්ණයෙන්ම අයනීකරණය වී වේගවත් H⁺ (H₃O⁺) සහ Cl⁻ අයන නිපදවන බැවින් ඉතා ඉහළ සන්නායකතාවක් ඇත.`,
+        pct: `~100%`,
+        bulb: `ඉතා දීප්තිමත්`,
+        caption: `සම්පූර්ණ අයනීකරණය — වේගවත් H₃O⁺ හා Cl⁻ අයන විශාල ප්‍රමාණයක් ඇත`,
+        mode: `strong`
+      },
+      {
+        title: `පොටෑසියම් නයිට්‍රේට් — KNO₃(aq)`,
+        badge: `ප්‍රබල විද්‍යුත් විච්ඡේද්‍ය`,
+        badgeType: `positive`,
+        eq: `KNO₃(s) → K⁺(aq) + NO₃⁻(aq)`,
+        desc: `ජලයේ සම්පූර්ණයෙන් විඝටනය වන අයනික ලවණයකි. නිදහස් K⁺ හා NO₃⁻ අයන ඉලෙක්ට්‍රෝඩ වෙත චලනය වෙමින් විදුලිය සන්නයනය කරයි.`,
+        pct: `~100%`,
+        bulb: `දීප්තිමත්`,
+        caption: `සම්පූර්ණ විඝටනය — K⁺ හා NO₃⁻ අයන නිදහසේ ගමන් කරයි`,
+        mode: `strong`
+      },
+      {
+        title: `ඇසිටික් අම්ලය (විනාකිරි) — CH₃COOH(aq)`,
+        badge: `දුබල විද්‍යුත් විච්ඡේද්‍ය`,
+        badgeType: `warning`,
+        eq: `CH₃COOH(aq) + H₂O(l) ⇌ H₃O⁺(aq) + CH₃COO⁻(aq)`,
+        desc: `විනාකිරි යනු ප්‍රධාන වශයෙන් ඇසිටික් අම්ලයයි. මෙය දුබල බ්‍රොන්ස්ටඩ් අම්ලයක් බැවින් ජලයේදී අර්ධ වශයෙන් පමණක් විඝටනය වී අඩු අයන ප්‍රමාණයක් සාදයි.`,
+        pct: `~1% (අර්ධ)`,
+        bulb: `මඳ ආලෝකය`,
+        caption: `අර්ධ විඝටනය — බොහෝමයක් අවිඝටිත අණු වන අතර සුළු අයන සංඛ්‍යාවක් පවතී`,
+        mode: `weak`
+      },
+      {
+        title: `ඇමෝනියා ජලීය ද්‍රාවණය — NH₃(aq)`,
+        badge: `දුබල විද්‍යුත් විච්ඡේද්‍ය`,
+        badgeType: `warning`,
+        eq: `NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)`,
+        desc: `දුබල භෂ්මයක් වන ඇමෝනියා ජලය සමඟ ප්‍රතික්‍රියා කර අර්ධ වශයෙන් NH₄⁺ හා OH⁻ අයන සාදයි. එබැවින් දුබල සන්නයනයක් පෙන්වයි.`,
+        pct: `~1% (අර්ධ)`,
+        bulb: `මඳ ආලෝකය`,
+        caption: `අර්ධ අයනීකරණය — NH₃ අණු අතර සුළු NH₄⁺ හා OH⁻ අයන ප්‍රමාණයක් ඇත`,
+        mode: `weak`
+      },
+      {
+        title: `ඝන සෝඩියම් ක්ලෝරයිඩ් — NaCl(s)`,
+        badge: `සන්නයනය නොකරයි (ඝන)`,
+        badgeType: `error`,
+        eq: `Na⁺Cl⁻(s) — දැලිස තුළ අයන නිශ්චල වේ`,
+        desc: `ඝන අවස්ථාවේ අයනික සංයෝග තුළ Na⁺ හා Cl⁻ අයන පැවතියද ඒවා ස්ඵටික දැලිස තුළ තදින් බැඳී ඇති බැවින් චලනය විය නොහැක. නමුත් විලීන (NaCl(l)) හෝ ජලීය කළ විට සන්නයනය කරයි.`,
+        pct: `0% (නිශ්චල)`,
+        bulb: `නොදැල්වේ`,
+        caption: `ඝන ස්ඵටික දැලිස — අයනවලට චලනය විය නොහැකි බැවින් විදුලිය නොගලයි`,
+        mode: `solid`
+      },
+      {
+        title: `ග්ලූකෝස් / සීනි ද්‍රාවණය හා බෙන්සීන් (C₆H₆)`,
+        badge: `විද්‍යුත් අවිච්ඡේද්‍ය / පරිවාරක`,
+        badgeType: `error`,
+        eq: `C₆H₁₂O₆(s) → C₆H₁₂O₆(aq) (අණු ලෙසම පවතී)`,
+        desc: `ග්ලූකෝස්, සුක්‍රෝස්, බෙන්සීන් (C₆H₆) සහ භූමිතෙල් වැනි සහසංයුජ අණුක ද්‍රව්‍ය අයන නිපදවන්නේ නැත. ආරෝපණ වාහකයන් නොමැති බැවින් විදුලිය සන්නයනය නොකරයි.`,
+        pct: `0% (අයන නැත)`,
+        bulb: `නොදැල්වේ`,
+        caption: `උදාසීන අණු පමණි — කිසිදු අයනයක් නොමැති බැවින් ධාරාවක් නොගලයි`,
+        mode: `none`
+      }
+    ];
+
+    let currentElIdx = 0;
+    let elParticles = [];
+    let elAnimId = null;
+
+    function initElParticles(mode) {
+      elParticles = [];
+      if (mode === `strong`) {
+        for (let i = 0; i < 18; i++) {
+          elParticles.push({
+            x: 70 + Math.random() * 240,
+            y: 75 + Math.random() * 145,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: (Math.random() - 0.5) * 0.6,
+            type: i % 2 === 0 ? 'cat' : 'an'
+          });
+        }
+      } else if (mode === `weak`) {
+        for (let i = 0; i < 4; i++) {
+          elParticles.push({
+            x: 70 + Math.random() * 240,
+            y: 75 + Math.random() * 145,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            type: i % 2 === 0 ? 'cat' : 'an'
+          });
+        }
+        for (let i = 0; i < 12; i++) {
+          elParticles.push({
+            x: 70 + Math.random() * 240,
+            y: 75 + Math.random() * 145,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            type: 'mol'
+          });
+        }
+      } else if (mode === `solid`) {
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 6; c++) {
+            elParticles.push({
+              baseX: 115 + c * 28,
+              baseY: 115 + r * 26,
+              x: 115 + c * 28,
+              y: 115 + r * 26,
+              type: (r + c) % 2 === 0 ? 'cat' : 'an'
+            });
+          }
+        }
+      } else {
+        for (let i = 0; i < 16; i++) {
+          elParticles.push({
+            x: 70 + Math.random() * 240,
+            y: 75 + Math.random() * 145,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            type: 'mol'
+          });
+        }
+      }
+    }
+
+    function selectElectrolyte(idx) {
+      currentElIdx = idx;
+      for (let i = 0; i < electrolytes.length; i++) {
+        const btn = document.getElementById(`el-btn-${i}`);
+        if (btn) btn.classList.toggle('active', i === idx);
+      }
+      const item = electrolytes[idx];
+      const badge = document.getElementById('el-class-badge');
+      const title = document.getElementById('el-title');
+      const eq = document.getElementById('el-eq');
+      const desc = document.getElementById('el-desc');
+      const pct = document.getElementById('el-ion-pct');
+      const bulb = document.getElementById('el-bulb-state');
+      const cap = document.getElementById('el-canvas-caption');
+
+      if (badge) {
+        badge.textContent = item.badge;
+        badge.className = `chip ${item.badgeType}`;
+      }
+      if (title) title.textContent = item.title;
+      if (eq) eq.textContent = item.eq;
+      if (desc) desc.textContent = item.desc;
+      if (pct) pct.textContent = item.pct;
+      if (bulb) bulb.textContent = item.bulb;
+      if (cap) cap.textContent = item.caption;
+
+      initElParticles(item.mode);
+    }
+
+    function renderElectrolyteCanvas() {
+      const canvas = document.getElementById('electrolyte-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 380;
+      const h = canvas.clientHeight || 260;
+
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const scaleX = w / 380;
+      const scaleY = h / 260;
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+
+      const cPrimary = getToken('--primary');
+      const cSecondary = getToken('--secondary');
+      const cInk = getToken('--on-surface');
+      const cMuted = getToken('--on-surface-variant');
+      const cOutline = getToken('--outline');
+      const cWater = getToken('--primary-container');
+      const cBulbOn = getToken('--data-2');
+      const cSurface = getToken('--surface-container');
+
+      const item = electrolytes[currentElIdx];
+
+      // Circuit wires & Bulb at top
+      ctx.strokeStyle = cInk;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(85, 65);
+      ctx.lineTo(85, 24);
+      ctx.lineTo(168, 24);
+      ctx.moveTo(212, 24);
+      ctx.lineTo(295, 24);
+      ctx.lineTo(295, 65);
+      ctx.stroke();
+
+      // Bulb
+      ctx.beginPath();
+      ctx.arc(190, 24, 15, 0, Math.PI * 2);
+      if (item.mode === `strong`) {
+        ctx.fillStyle = cBulbOn;
+        ctx.fill();
+      } else if (item.mode === `weak`) {
+        ctx.fillStyle = cWater;
+        ctx.fill();
+      } else {
+        ctx.fillStyle = cSurface;
+        ctx.fill();
+      }
+      ctx.strokeStyle = cInk;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Beaker
+      ctx.fillStyle = item.mode === `solid` ? cSurface : cWater;
+      ctx.globalAlpha = item.mode === `solid` ? 0.35 : 0.45;
+      ctx.fillRect(55, 68, 270, 162);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = cOutline;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(55, 58);
+      ctx.lineTo(55, 230);
+      ctx.lineTo(325, 230);
+      ctx.lineTo(325, 58);
+      ctx.stroke();
+
+      // Electrodes
+      ctx.fillStyle = cInk;
+      ctx.fillRect(80, 62, 10, 140);
+      ctx.fillStyle = cSecondary;
+      ctx.fillRect(290, 62, 10, 140);
+
+      // Update & draw particles
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (let i = 0; i < elParticles.length; i++) {
+        const p = elParticles[i];
+        if (!prefersReduced) {
+          if (item.mode === `solid`) {
+            p.x = p.baseX + (Math.random() - 0.5) * 1.2;
+            p.y = p.baseY + (Math.random() - 0.5) * 1.2;
+          } else {
+            let drift = 0;
+            if (p.type === 'cat') drift = -0.65;
+            if (p.type === 'an') drift = 0.65;
+            p.x += p.vx + drift;
+            p.y += p.vy;
+            if (p.x < 98) p.x = 282;
+            if (p.x > 282) p.x = 98;
+            if (p.y < 78) { p.y = 78; p.vy *= -1; }
+            if (p.y > 218) { p.y = 218; p.vy *= -1; }
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.type === 'mol' ? 7 : 8, 0, Math.PI * 2);
+        if (p.type === 'cat') {
+          ctx.fillStyle = cPrimary;
+          ctx.fill();
+          ctx.fillStyle = getToken('--on-primary');
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('+', p.x, p.y);
+        } else if (p.type === 'an') {
+          ctx.fillStyle = cSecondary;
+          ctx.fill();
+          ctx.fillStyle = getToken('--on-primary');
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('−', p.x, p.y);
+        } else {
+          ctx.fillStyle = cMuted;
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+      elAnimId = requestAnimationFrame(renderElectrolyteCanvas);
+    }
+
+    // =========================================================================
+    // 4. KCl Concentration & Temperature Simulator (3.1.1)
+    // =========================================================================
+    const kclLevels = [
+      { label: `0.01 mol dm⁻³`, kappa25: 1480, count: 10 },
+      { label: `0.10 mol dm⁻³`, kappa25: 12400, count: 24 },
+      { label: `1.00 mol dm⁻³`, kappa25: 110000, count: 46 }
+    ];
+    let currentKclConcIdx = 0;
+    let currentKclTemp = 25;
+    let kclParticles = [];
+    let kclAnimId = null;
+
+    function initKclParticles() {
+      const count = kclLevels[currentKclConcIdx].count;
+      kclParticles = [];
+      for (let i = 0; i < count; i++) {
+        kclParticles.push({
+          x: 60 + Math.random() * 260,
+          y: 45 + Math.random() * 175,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8,
+          cat: i % 2 === 0
+        });
+      }
+    }
+
+    function setKclConc(idx) {
+      currentKclConcIdx = idx;
+      for (let i = 0; i < kclLevels.length; i++) {
+        const btn = document.getElementById(`kcl-conc-${i}`);
+        if (btn) btn.classList.toggle('active', i === idx);
+      }
+      initKclParticles();
+      updateKclDisplay();
+    }
+
+    function setKclTemp(temp) {
+      currentKclTemp = temp;
+      const slider = document.getElementById('slider-temp');
+      if (slider) slider.value = temp;
+      updateTempButtons(temp);
+      updateKclDisplay();
+    }
+
+    function updateKclSimFromSlider(val) {
+      currentKclTemp = parseInt(val, 10);
+      updateTempButtons(currentKclTemp);
+      updateKclDisplay();
+    }
+
+    function updateTempButtons(temp) {
+      const presets = [0, 13, 25];
+      for (let i = 0; i < presets.length; i++) {
+        const btn = document.getElementById(`kcl-temp-${presets[i]}`);
+        if (btn) btn.classList.toggle('active', presets[i] === temp);
+      }
+    }
+
+    function updateKclDisplay() {
+      const level = kclLevels[currentKclConcIdx];
+      // Textbook ~2% change per 1 °C around 25 °C (298 K)
+      const factor = Math.max(0.35, 1 + 0.02 * (currentKclTemp - 25));
+      const estKappa = Math.round(level.kappa25 * factor);
+      const siVal = (estKappa * 1e-4).toFixed(3);
+      const kelvin = currentKclTemp + 273;
+
+      const valTemp = document.getElementById('val-temp');
+      const kappaOut = document.getElementById('kcl-kappa-out');
+      const siOut = document.getElementById('kcl-si-out');
+
+      if (valTemp) valTemp.textContent = `${currentKclTemp} °C (${kelvin} K)`;
+      if (kappaOut) kappaOut.innerHTML = `${estKappa.toLocaleString('en-US')} <span class="figure-unit">μS cm<sup>−1</sup></span>`;
+      if (siOut) {
+        const note = currentKclTemp === 25
+          ? `298 K පෙළපොත් සෘජු අගය`
+          : `~2%/°C නියමය අනුව ${currentKclTemp} °C ඇස්තමේන්තුව`;
+        siOut.textContent = `= ${siVal} S m⁻¹ · ${note}`;
+      }
+    }
+
+    function renderKclCanvas() {
+      const canvas = document.getElementById('kcl-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 380;
+      const h = canvas.clientHeight || 260;
+
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.scale(w / 380, h / 260);
+
+      const cPrimary = getToken('--primary');
+      const cSecondary = getToken('--secondary');
+      const cWater = getToken('--primary-container');
+      const cOutline = getToken('--outline');
+
+      ctx.fillStyle = cWater;
+      ctx.globalAlpha = 0.4;
+      ctx.fillRect(40, 25, 300, 210);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = cOutline;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, 25, 300, 210);
+
+      const speedMult = 0.4 + (currentKclTemp / 40) * 1.9;
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      for (let i = 0; i < kclParticles.length; i++) {
+        const p = kclParticles[i];
+        if (!prefersReduced) {
+          p.x += (p.vx + (p.cat ? -0.35 : 0.35)) * speedMult;
+          p.y += p.vy * speedMult;
+          if (p.x < 50) p.x = 330;
+          if (p.x > 330) p.x = 50;
+          if (p.y < 35) { p.y = 35; p.vy *= -1; }
+          if (p.y > 225) { p.y = 225; p.vy *= -1; }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = p.cat ? cPrimary : cSecondary;
+        ctx.fill();
+        ctx.fillStyle = getToken('--on-primary');
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.cat ? '+' : '−', p.x, p.y);
+      }
+
+      ctx.restore();
+      kclAnimId = requestAnimationFrame(renderKclCanvas);
+    }
+
+    // =========================================================================
+    // 5. Reference Datasets Bar Chart (Water & KCl)
+    // =========================================================================
+    const datasetItems = [
+      { label: `ආස්‍රැත ජලය`, val: 1.5, display: `1–2 μS cm⁻¹`, cls: `water` },
+      { label: `නළ ජලය`, val: 100, display: `50–150 μS cm⁻¹`, cls: `water` },
+      { label: `ළිං ජලය`, val: 150, display: `100–200 μS cm⁻¹`, cls: `water` },
+      { label: `0.01 M KCl`, val: 1480, display: `1,480 μS cm⁻¹`, cls: `kcl` },
+      { label: `0.10 M KCl`, val: 12400, display: `12,400 μS cm⁻¹`, cls: `kcl` },
+      { label: `මුහුදු ජලය`, val: 40000, display: `40,000 μS cm⁻¹`, cls: `water` },
+      { label: `1.00 M KCl`, val: 110000, display: `110,000 μS cm⁻¹`, cls: `kcl` }
+    ];
+    let currentScale = 'log';
+
+    function setChartScale(mode) {
+      currentScale = mode;
+      const btnLog = document.getElementById('scale-log');
+      const btnLin = document.getElementById('scale-lin');
+      if (btnLog) btnLog.classList.toggle('active', mode === 'log');
+      if (btnLin) btnLin.classList.toggle('active', mode === 'linear');
+      renderDatasetBars();
+    }
+
+    function renderDatasetBars() {
+      const container = document.getElementById('dataset-bars');
+      if (!container) return;
+
+      const maxVal = 110000;
+      const maxLog = Math.log10(maxVal + 1);
+      let html = '';
+
+      for (let i = 0; i < datasetItems.length; i++) {
+        const d = datasetItems[i];
+        const pct = currentScale === 'log'
+          ? Math.max(4, (Math.log10(d.val + 1) / maxLog) * 100)
+          : Math.max(1.5, (d.val / maxVal) * 100);
+
+        html += `
+          <div class="bar-chart-row">
+            <span style="font-weight:600; font-size:var(--label-size);">${d.label}</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill ${d.cls}" style="width: ${pct.toFixed(1)}%;"></div>
+            </div>
+            <span class="mono" style="font-size:var(--label-size); text-align:right;">${d.display}</span>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. Ion Speed Race (Table 3.3)
+    // =========================================================================
+    const ionsTable33 = [
+      { sym: `H⁺`, speed: 2.05, kind: `cation` },
+      { sym: `OH⁻`, speed: 1.12, kind: `anion` },
+      { sym: `SO₄²⁻`, speed: 0.88, kind: `anion` },
+      { sym: `Ca²⁺`, speed: 0.67, kind: `cation` },
+      { sym: `K⁺`, speed: 0.42, kind: `cation` },
+      { sym: `Cl⁻`, speed: 0.42, kind: `anion` },
+      { sym: `NO₃⁻`, speed: 0.40, kind: `anion` },
+      { sym: `Na⁺`, speed: 0.29, kind: `cation` }
+    ];
+    let raceProgress = 0;
+    let raceRunning = false;
+    let raceAnimId = null;
+
+    function buildIonRaceRows() {
+      const list = document.getElementById('ion-race-list');
+      if (!list) return;
+      let html = '';
+      for (let i = 0; i < ionsTable33.length; i++) {
+        const ion = ionsTable33[i];
+        const cls = ion.kind === 'cation' ? 'ion-cation' : 'ion-anion';
+        html += `
+          <div class="race-row">
+            <span class="ion-badge ${cls}">${ion.sym}</span>
+            <div class="race-track">
+              <div class="race-bar ${ion.kind}" id="race-bar-${i}" style="width: 16px;"></div>
+            </div>
+            <span class="race-speed">${ion.speed.toFixed(2)} mm/min</span>
+          </div>
+        `;
+      }
+      list.innerHTML = html;
+    }
+
+    function startIonRace() {
+      if (raceRunning) return;
+      if (raceProgress >= 1) raceProgress = 0;
+      raceRunning = true;
+      const btn = document.getElementById('btn-run-race');
+      if (btn) btn.textContent = 'ධාවනය වෙමින්…';
+      stepIonRace();
+    }
+
+    function stepIonRace() {
+      if (!raceRunning) return;
+      raceProgress = Math.min(1, raceProgress + 0.014);
+      for (let i = 0; i < ionsTable33.length; i++) {
+        const bar = document.getElementById(`race-bar-${i}`);
+        if (bar) {
+          const ratio = ionsTable33[i].speed / 2.05;
+          const pct = 6 + ratio * 90 * raceProgress;
+          bar.style.width = `${pct.toFixed(1)}%`;
+        }
+      }
+      if (raceProgress < 1) {
+        raceAnimId = requestAnimationFrame(stepIonRace);
+      } else {
+        raceRunning = false;
+        const btn = document.getElementById('btn-run-race');
+        if (btn) btn.textContent = 'නැවත ධාවනය කරන්න';
+      }
+    }
+
+    function resetIonRace() {
+      raceRunning = false;
+      cancelAnimationFrame(raceAnimId);
+      raceProgress = 0;
+      for (let i = 0; i < ionsTable33.length; i++) {
+        const bar = document.getElementById(`race-bar-${i}`);
+        if (bar) bar.style.width = `16px`;
+      }
+      const btn = document.getElementById('btn-run-race');
+      if (btn) btn.textContent = 'ධාවනය අරඹන්න';
+    }
+
+    // =========================================================================
+    // 7. Interactive 4-Question Exam Quiz
+    // =========================================================================
+    const quizData = [
+      {
+        q: `1. පහත සඳහන් ද්‍රව්‍ය අතරින් ජලීය ද්‍රාවණයේදී අර්ධ වශයෙන් විඝටනය වන දුබල විද්‍යුත් විච්ඡේද්‍යය කුමක්ද?`,
+        options: [`NaCl(aq)`, `CH₃COOH(aq) (විනාකිරි)`, `C₆H₁₂O₆(aq) (ග්ලූකෝස්)`, `HCl(aq)`],
+        correct: 1,
+        exp: `නිවැරදියි! ඇසිටික් අම්ලය (විනාකිරි) යනු දුබල අම්ලයක් වන අතර ජලයේදී අර්ධ වශයෙන් පමණක් H₃O⁺ හා CH₃COO⁻ බවට විඝටනය වේ. NaCl සහ HCl ප්‍රබල විද්‍යුත් විච්ඡේද්‍ය වන අතර ග්ලූකෝස් විද්‍යුත් අවිච්ඡේද්‍යයකි.`
+      },
+      {
+        q: `2. ඉලෙක්ට්‍රෝඩ දෙකක් අතර දිග (l) දෙගුණ කරන අතර හරස්කඩ වර්ගඵලය (A) නියතව තබා ගතහොත්, නියත උෂ්ණත්වයේ ඇති 0.10 M KCl ද්‍රාවණයක සන්නායකතාවට (κ) කුමක් සිදු වේද?`,
+        options: [`අඩකින් අඩු වේ`, `දෙගුණ වේ`, `නොවෙනස්ව පවතී`, `හතර ගුණයකින් වැඩි වේ`],
+        correct: 2,
+        exp: `නිවැරදියි! ප්‍රතිරෝධය (R) දෙගුණ වී සන්නයනතාව (G) අඩකින් අඩු වුවද, සන්නායකතාව (κ = 1/ρ) යනු ද්‍රාවණයේ ස්වභාවය, සාන්ද්‍රණය හා උෂ්ණත්වය මත පමණක් රඳා පවතින නියත ගුණාංගයක් බැවින් එය නොවෙනස්ව පවතී.`
+      },
+      {
+        q: `3. 298 K හිදී 1 V cm⁻¹ විභව අනුක්‍රමණයක් යටතේ ජලීය ද්‍රාවණවල සන්නයනතාවට වැඩිම දායකත්වයක් සපයන අයන යුගලය කුමක්ද?`,
+        options: [`Na⁺ සහ Cl⁻`, `K⁺ සහ NO₃⁻`, `H⁺ සහ OH⁻`, `Ca²⁺ සහ SO₄²⁻`],
+        correct: 2,
+        exp: `නිවැරදියි! වගුව 3.3 අනුව H⁺ (2.05 mm min⁻¹) සහ OH⁻ (1.12 mm min⁻¹) අයන ඉතා කුඩා ප්‍රමාණය නිසා වැඩිම වේගයක් සහිත වන අතර ජලීය ද්‍රාවණවල සන්නායකතාවට ප්‍රධානතම දායකත්වය සපයයි.`
+      },
+      {
+        q: `4. ජලීය විද්‍යුත් විච්ඡේද්‍ය ද්‍රාවණයක උෂ්ණත්වය 1 °C කින් ඉහළ නැංවූ විට එහි සන්නායකතාව ආසන්න වශයෙන් කොපමණකින් වෙනස් වේද?`,
+        options: [`~2% කින් වැඩි වේ`, `~2% කින් අඩු වේ`, `~20% කින් වැඩි වේ`, `කිසිදු වෙනසක් සිදු නොවේ`],
+        correct: 0,
+        exp: `නිවැරදියි! සාමාන්‍යයෙන් ද්‍රාවණ සඳහා සෙල්සියස් අංශක 1 °C ක උෂ්ණත්ව වැඩිවීමකට සන්නායකතාව ආසන්න වශයෙන් 2% කින් ඉහළ යයි.`
+      }
+    ];
+    let quizAnswers = [-1, -1, -1, -1];
+
+    function buildQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+      let html = '';
+      for (let qi = 0; qi < quizData.length; qi++) {
+        const item = quizData[qi];
+        html += `<div class="tile-nested quiz-card" id="quiz-card-${qi}">`;
+        html += `<p style="font-weight:600; margin:0;">${item.q}</p>`;
+        html += `<div class="quiz-options">`;
+        for (let oi = 0; oi < item.options.length; oi++) {
+          html += `<button type="button" class="quiz-opt" id="q-${qi}-opt-${oi}" onclick="answerQuiz(${qi}, ${oi})">${item.options[oi]}</button>`;
+        }
+        html += `</div>`;
+        html += `<div class="quiz-feedback" id="q-${qi}-fb"></div>`;
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+      updateQuizScore();
+    }
+
+    function answerQuiz(qi, oi) {
+      quizAnswers[qi] = oi;
+      const item = quizData[qi];
+      for (let k = 0; k < item.options.length; k++) {
+        const btn = document.getElementById(`q-${qi}-opt-${k}`);
+        if (btn) {
+          btn.classList.remove('selected-correct', 'selected-wrong');
+          if (k === oi) {
+            btn.classList.add(oi === item.correct ? 'selected-correct' : 'selected-wrong');
+          }
+        }
+      }
+      const fb = document.getElementById(`q-${qi}-fb`);
+      if (fb) {
+        fb.classList.add('show');
+        fb.classList.remove('correct', 'wrong');
+        if (oi === item.correct) {
+          fb.classList.add('correct');
+          fb.textContent = item.exp;
+        } else {
+          fb.classList.add('wrong');
+          fb.textContent = `වැරදියි. නිවැරදි පිළිතුර: ${item.options[item.correct]} — ${item.exp}`;
+        }
+      }
+      updateQuizScore();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      for (let i = 0; i < quizData.length; i++) {
+        if (quizAnswers[i] === quizData[i].correct) score++;
+      }
+      const lbl = document.getElementById('quiz-score-label');
+      if (lbl) lbl.textContent = `ලකුණු: ${score} / ${quizData.length}`;
+    }
+
+    function resetQuiz() {
+      quizAnswers = [-1, -1, -1, -1];
+      buildQuiz();
+    }
+
+    // =========================================================================
+    // 8. Initialization
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      updateGeomLab();
+      initElParticles(electrolytes[0].mode);
+      cancelAnimationFrame(elAnimId);
+      renderElectrolyteCanvas();
+
+      initKclParticles();
+      updateKclDisplay();
+      cancelAnimationFrame(kclAnimId);
+      renderKclCanvas();
+
+      renderDatasetBars();
+      buildIonRaceRows();
+      buildQuiz();
+    });
+  </script>
+</body>
+</html>
