@@ -274,7 +274,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-06-06.html",
     notes: ""
   },
-
+  "CHM-01-05": {
+    subject: "chem",
+    lesson: "01",
+    title: "Cathode & Anode ray tubes",
+    type: "sim",
+    file: "chem/chm-01-05.html",
+    notes: ""
+  },
 
 
 
