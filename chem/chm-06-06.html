@@ -100,6 +100,23 @@
         .stage-pin:hover {
             transform: translate(-50%, -106%) scale(1.04);
         }
+        /* Component names: HUD callouts */
+        #parts-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; overflow: visible; }
+        .part { display: none; }
+        .part polyline { fill: none; stroke: #ffffff; stroke-width: 1; }
+        .part .head { fill: #ffffff; }
+        .part .tip { fill: #ffffff; }
+        .part .ring { fill: none; stroke: #ffffff; stroke-width: 1; stroke-dasharray: 7 4; }
+        .part .pulse { fill: #ffffff; }
+        .part text { fill: #ffffff; stroke: #04111d; stroke-width: 3px; paint-order: stroke;
+            font: 600 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+
+        /* Names on/off switch */
+        #btn-parts .track { position: relative; width: 28px; height: 16px; border-radius: 999px; background: #475569; transition: background 0.2s; }
+        #btn-parts .track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+        #btn-parts[aria-checked="true"] .track { background: #0891b2; }
+        #btn-parts[aria-checked="true"] .track::after { transform: translateX(12px); }
+
         /* Mobile responsive scrollbar hiding */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -112,6 +129,10 @@
 
     <!-- Floating 3D Labels projected from world space -->
     <div id="labels-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- Component names and arrows -->
+    <svg id="parts-layer" aria-hidden="true">
+    </svg>
 
     <!-- Top Header Bar -->
     <header class="fixed top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
@@ -147,6 +168,11 @@
                 <span id="cutaway-label">Cutaway: ON</span>
             </button>
 
+            <button id="btn-parts" role="switch" aria-checked="false" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-500/50 text-slate-100 text-xs font-semibold">
+                Names <span class="track"></span>
+            </button>
+            <button id="btn-replay" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-semibold transition">Replay</button>
+
             <div class="flex items-center gap-2 pl-1">
                 <span class="text-[11px] text-slate-400 font-medium">Speed</span>
                 <input id="speed-slider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-16 sm:w-20">
@@ -156,7 +182,7 @@
     </header>
 
     <!-- Right-side Dynamic Engineering Info Panel -->
-    <aside id="info-panel" class="fixed top-20 right-3 sm:right-4 z-20 w-[calc(100vw-24px)] max-w-[320px] glass-panel rounded-2xl p-4 transition-all duration-300 max-h-[calc(100vh-170px)] overflow-y-auto no-scrollbar">
+    <aside id="info-panel" class="fixed top-44 sm:top-20 right-3 sm:right-4 z-20 w-[calc(100vw-24px)] max-w-[320px] glass-panel rounded-2xl p-4 transition-all duration-300 max-h-[calc(100vh-170px)] overflow-y-auto no-scrollbar">
         <div class="flex items-start justify-between gap-2 mb-2.5">
             <div>
                 <div id="info-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 mb-1.5">
@@ -181,8 +207,8 @@
                 <div class="text-xs font-mono-code font-semibold text-cyan-300 mt-0.5">1 : 9–12</div>
             </div>
             <div class="rounded-lg bg-slate-800/70 border border-slate-700/60 p-2">
-                <div class="text-[10px] text-slate-400 uppercase tracking-wide">Final Yield</div>
-                <div class="text-xs font-mono-code font-semibold text-emerald-300 mt-0.5">~96% HNO₃</div>
+                <div class="text-[10px] text-slate-400 uppercase tracking-wide">Acid Strength</div>
+                <div class="text-xs font-mono-code font-semibold text-emerald-300 mt-0.5">~60% HNO₃</div>
             </div>
         </div>
 
@@ -211,13 +237,13 @@
                 <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>NO Gas</div>
                 <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-700 shadow-[0_0_6px_#c2410c]"></span>NO₂ (Brown)</div>
                 <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_6px_#3b82f6]"></span>H₂O Spray</div>
-                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>HNO₃ (~96%)</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>HNO₃ (~60%)</div>
             </div>
         </div>
     </aside>
 
     <!-- Reopen Panel Button (hidden when open) -->
-    <button id="btn-reopen" class="hidden fixed top-20 right-4 z-20 glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-amber-300 hover:text-white transition">
+    <button id="btn-reopen" class="hidden fixed top-44 sm:top-20 right-4 z-20 glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-amber-300 hover:text-white transition">
         Show Info Panel
     </button>
 
@@ -251,7 +277,7 @@
                 desc: 'Industrial synthesis of nitric acid (HNO₃) from ammonia (NH₃) and air across three integrated stainless-steel units. Drag to orbit, scroll to zoom, or select a chamber below to inspect inside.',
                 conditions: [
                     { label: 'Feed Ratio', value: '1 : 9–12', color: 'text-cyan-300' },
-                    { label: 'Final Yield', value: '~96% HNO₃', color: 'text-emerald-300' }
+                    { label: 'Acid Strength', value: '~60% HNO₃', color: 'text-emerald-300' }
                 ],
                 equation: 'NH₃(g) + 2O₂(g) → HNO₃(aq) + H₂O(l)',
                 note: 'Excess air (1:9–12 by volume) supplies enough oxygen for both oxidation steps and keeps the mixture safely outside explosive limits.',
@@ -299,7 +325,7 @@
                     { label: 'Pressure', value: '5–10 atm', color: 'text-purple-300' },
                     { label: 'Packing', value: 'Quartz Rings', color: 'text-slate-200' },
                     { label: 'Solvent', value: 'H₂O Spray', color: 'text-blue-300' },
-                    { label: 'Output', value: '~96% HNO₃', color: 'text-emerald-300' }
+                    { label: 'Output', value: '~60% HNO₃', color: 'text-emerald-300' }
                 ],
                 equation: '3NO₂(g) + H₂O(l) → 2HNO₃(aq) + NO(g)',
                 note: 'Counter-current flow over high-surface-area quartz packing maximizes gas-liquid contact. Recycled NO ensures near-complete nitrogen utilization.',
@@ -459,6 +485,9 @@
         const cutawayMeshes = [];
         const solidCoverMeshes = [];
 
+        const matShellInner = matShellSolid.clone();
+        matShellInner.side = THREE.DoubleSide;
+
         function createVesselShell(x, yCenter, radius, height, colorAccent) {
             const group = new THREE.Group();
             group.position.set(x, 0, 0);
@@ -476,7 +505,7 @@
             // Back half solid metal shell (always visible)
             const backShell = new THREE.Mesh(
                 new THREE.CylinderGeometry(radius, radius, height, 36, 1, false, Math.PI * 0.5, Math.PI),
-                matShellSolid
+                matShellInner
             );
             backShell.position.y = yCenter;
             backShell.castShadow = true;
@@ -659,7 +688,7 @@
         sprayNozzle.position.y = 10.2;
         ch3Group.add(sprayNozzle);
 
-        // Bottom liquid HNO3 (~96%) pool
+        // Bottom liquid HNO3 (~60%) pool
         const hno3Pool = new THREE.Mesh(new THREE.CylinderGeometry(2.22, 2.22, 1.1, 28), matHno3Pool);
         hno3Pool.position.y = 2.4;
         ch3Group.add(hno3Pool);
@@ -763,7 +792,7 @@
         const labelsData = [
             { id: 'lbl-ch1', pos: new THREE.Vector3(-9.5, 9.2, 0), stage: 'ch1', title: '01 • Catalytic Oxidation', sub: '800–850 °C | Pt/Rh' },
             { id: 'lbl-ch2', pos: new THREE.Vector3(0, 10.4, 0), stage: 'ch2', title: '02 • Oxidation Tower', sub: '~150 °C | NO₂ (Brown)' },
-            { id: 'lbl-ch3', pos: new THREE.Vector3(9.5, 12.2, 0), stage: 'ch3', title: '03 • Absorption Tower', sub: '5–10 atm | HNO₃ (~96%)' }
+            { id: 'lbl-ch3', pos: new THREE.Vector3(9.5, 12.2, 0), stage: 'ch3', title: '03 • Absorption Tower', sub: '5–10 atm | HNO₃ (~60%)' }
         ];
         const labelsLayer = document.getElementById('labels-layer');
         const labelEls = labelsData.map(item => {
@@ -791,6 +820,149 @@
         }
 
         /* =========================================================================
+           9b. COMPONENT NAMES WITH ANIMATED ARROWS
+           at: point on the model | off: label position in pixels from that point
+           views: camera views in which the name appears
+           ========================================================================= */
+        const PARTS = [
+            { name: 'NH₃ inlet pipe',        at: [-17.5, 6.4, 1.2],  off: [-30, -55], views: ['overview', 'ch1'] },
+            { name: 'Air inlet pipe',        at: [-17.5, 3.2, -1.2], off: [-30, 55],  views: ['overview', 'ch1'] },
+            { name: 'Mixing chamber',        at: [-14.2, 4.8, 0.65], off: [10, 80],   views: ['overview', 'ch1'] },
+            { name: 'Pt/Rh gauze catalyst',  at: [-8.6, 4.7, 1.9],   off: [65, -60],  views: ['overview', 'ch1'] },
+            { name: 'Reactor shell',         at: [-11.4, 2.8, 1.4],  off: [-40, 80],  views: ['ch1'] },
+            { name: 'NO gas pipe',           at: [-4.5, 4.8, 0.3],   off: [5, 90],    views: ['overview', 'ch1', 'ch2'] },
+            { name: 'Cooling fins',          at: [-1.5, 6.2, 2.1],   off: [-75, -35], views: ['overview', 'ch2'] },
+            { name: 'NO₂ gas zone',          at: [0.6, 4.6, 2.0],    off: [55, -35],  views: ['ch2'] },
+            { name: 'NO₂ gas pipe',          at: [4.8, 2.6, 0.3],    off: [-10, 70],  views: ['overview', 'ch2', 'ch3'] },
+            { name: 'Water inlet pipe',      at: [13.2, 10.8, 0.2],  off: [45, -45],  views: ['overview', 'ch3'] },
+            { name: 'Water spray nozzle',    at: [9.5, 10.2, 0.6],   off: [-100, 10], views: ['overview', 'ch3'] },
+            { name: 'Quartz packing',        at: [10.2, 6.4, 1.0],   off: [115, -15], views: ['overview', 'ch3'] },
+            { name: 'Recycled NO pipe',      at: [4.2, 12.6, -2.5],  off: [0, -45],   views: ['overview', 'ch2', 'ch3'] },
+            { name: 'HNO₃ collection pool',  at: [8.8, 2.6, 2.1],    off: [-25, 95],  views: ['overview', 'ch3'] },
+            { name: 'HNO₃ outlet pipe',      at: [15.2, 2.2, 0.3],   off: [25, 65],   views: ['overview', 'ch3'] }
+        ];
+
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const partsLayer = document.getElementById('parts-layer');
+        const svgEl = (tag, parent) => parent.appendChild(document.createElementNS(SVG_NS, tag));
+        let showParts = false;
+        let currentView = 'overview';
+        let viewChangedAt = performance.now();
+
+        const partEls = PARTS.map(part => {
+            const g = svgEl('g', partsLayer);
+            g.setAttribute('class', 'part');
+            const make = (tag, cls) => {
+                const el = svgEl(tag, g);
+                if (cls) el.setAttribute('class', cls);
+                return el;
+            };
+            const line = make('polyline');
+            const ring = make('circle', 'ring');
+            const pulse = make('circle', 'pulse');
+            const head = make('path', 'head');
+            const tip = make('circle', 'tip');
+            const text = make('text');
+            text.textContent = part.name;
+            const width = text.getComputedTextLength();
+            return { ...part, pos: new THREE.Vector3(...part.at), g, line, ring, pulse, head, tip, text, width };
+        });
+        // Measure again once the web font has arrived
+        document.fonts.ready.then(() => partEls.forEach(p => {
+            p.text.textContent = p.name;
+            p.width = p.text.getComputedTextLength();
+        }));
+
+        const clamp01 = n => Math.min(1, Math.max(0, n));
+        const setAttrs = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+
+        function updateParts() {
+            const W = window.innerWidth, H = window.innerHeight;
+            const scale = Math.min(1, Math.max(0.55, W / 1300));
+            const now = performance.now();
+            // Areas a name must not cover
+            const taken = [...document.querySelectorAll('header > div, nav > div, #info-panel, #btn-reopen, .stage-pin')]
+                .map(e => e.getBoundingClientRect()).filter(r => r.width);
+            const hits = (a) => taken.some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+            let order = 0;
+
+            partEls.forEach(p => {
+                const inView = showParts && p.views.includes(currentView);
+                // Each part starts a little after the previous one
+                const age = inView ? now - viewChangedAt - 500 - 380 * order++ : -1;
+                const v = p.pos.clone().project(camera);
+                const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+                let spot = null;
+
+                if (age >= 0 && v.z < 1 && x > 0 && x < W && y > 0 && y < H && !hits({ left: x, right: x, top: y, bottom: y })) {
+                    const w = p.width + 8;
+                    const side = p.off[0] < 0 ? -1 : 1;
+                    const baseX = x + p.off[0] * scale, baseY = y + p.off[1] * scale;
+                    // Find a clear place for the name: preferred side first
+                    search: for (const dy of [0, 22, -22, 44, -44, 66, -66, 88, -88]) {
+                        for (const dir of [side, -side]) {
+                            let ex = dir === side ? baseX : x + dir * 30;
+                            ex = dir > 0 ? Math.min(ex, W - w - 4) : Math.max(ex, w + 4);
+                            const ly = Math.min(H - 8, Math.max(20, baseY + dy));
+                            const r = { left: Math.min(ex, ex + dir * w), right: Math.max(ex, ex + dir * w), top: ly - 16, bottom: ly + 3 };
+                            if (!hits(r)) { spot = { ex, ly, dir, w, r }; break search; }
+                        }
+                    }
+                }
+
+                p.g.style.display = spot ? 'inline' : 'none';
+                if (!spot) return;
+                const { ex, ly, dir, w, r } = spot;
+                taken.push(r);
+
+                // 1. Ring locks on
+                const lock = clamp01(age / 350);
+                setAttrs(p.ring, { cx: x, cy: y, r: 7 + 22 * Math.pow(1 - lock, 2), opacity: lock,
+                    transform: `rotate(${(now / 12) % 360} ${x} ${y})` });
+                setAttrs(p.pulse, { cx: x, cy: y, r: 2 + 0.8 * Math.sin(now / 180), opacity: lock });
+
+                // 2. Line shoots out: slant first, then flat under the name
+                const grow = clamp01((age - 250) / 500);
+                const slant = Math.hypot(ex - x, ly - y);
+                let len = grow * (slant + w);
+                let endX, endY;
+                const pts = [`${x},${y}`];
+                if (len <= slant) {
+                    const t = len / (slant || 1);
+                    endX = x + (ex - x) * t;
+                    endY = y + (ly - y) * t;
+                } else {
+                    pts.push(`${ex},${ly}`);
+                    endX = ex + dir * (len - slant);
+                    endY = ly;
+                }
+                pts.push(`${endX},${endY}`);
+                setAttrs(p.line, { points: pts.join(' ') });
+                setAttrs(p.tip, { cx: endX, cy: endY, r: 2.4, opacity: grow > 0 && grow < 1 ? 1 : 0 });
+
+                // 3. Arrowhead points at the part
+                const a = Math.atan2(y - ly, x - ex);
+                const at = (d, turn) => `${x - d * Math.cos(a + turn)} ${y - d * Math.sin(a + turn)}`;
+                setAttrs(p.head, { d: `M${at(8, 0)} L${at(18, 0.4)} L${at(15, 0)} L${at(18, -0.4)}Z`,
+                    opacity: clamp01((age - 650) / 200) });
+
+                // 4. Name types out
+                const typed = Math.floor(clamp01((age - 750) / 500) * p.name.length);
+                p.text.textContent = p.name.slice(0, typed) + (typed > 0 && typed < p.name.length ? '▌' : '');
+                setAttrs(p.text, { x: dir > 0 ? ex + 4 : ex - w + 4, y: ly - 5 });
+            });
+        }
+
+        const partsSwitch = document.getElementById('btn-parts');
+        function setParts(on) {
+            showParts = on;
+            partsSwitch.setAttribute('aria-checked', String(on));
+            viewChangedAt = performance.now();   // restart the animation
+        }
+        partsSwitch.addEventListener('click', () => setParts(!showParts));
+        document.getElementById('btn-replay').addEventListener('click', () => setParts(true));
+
+        /* =========================================================================
            10. UI INTERACTION & CAMERA TWEENING
            ========================================================================= */
         let isPlaying = true;
@@ -807,6 +979,10 @@
         function selectStage(key) {
             const data = STAGES[key];
             if (!data) return;
+
+            currentView = key;
+            viewChangedAt = performance.now();
+            fitView();
 
             // Update active button styling
             document.querySelectorAll('.btn-stage').forEach(btn => {
@@ -837,6 +1013,14 @@
             tweenProgress = 0;
             tweenActive = true;
         }
+
+        // Zoom out on narrow screens so the plant stays in frame
+        function fitView() {
+            const needed = currentView === 'overview' ? 1.6 : 0.9;
+            camera.zoom = Math.min(1, camera.aspect / needed);
+            camera.updateProjectionMatrix();
+        }
+        fitView();
 
         document.querySelectorAll('.btn-stage').forEach(btn => {
             btn.addEventListener('click', () => selectStage(btn.dataset.stage));
@@ -876,12 +1060,18 @@
             btnReopen.classList.add('hidden');
         });
 
+        // Start with the panel closed on phones
+        if (window.innerWidth < 640) {
+            infoPanel.classList.add('hidden');
+            btnReopen.classList.remove('hidden');
+        }
+
         // Cancel tween when user manually orbits
         controls.addEventListener('start', () => { tweenActive = false; });
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
+            fitView();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
@@ -937,6 +1127,7 @@
 
             controls.update();
             updateLabels();
+            updateParts();
             renderer.render(scene, camera);
         }
 
