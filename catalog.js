@@ -266,6 +266,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-06-05.html",
     notes: ""
   },
+  "CHM-06-06": {
+    subject: "chem",
+    lesson: "06",
+    title: "Ostwald Process",
+    type: "sim",
+    file: "chem/chm-06-06.html",
+    notes: ""
+  },
 
 
 
