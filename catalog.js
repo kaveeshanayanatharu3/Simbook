@@ -258,6 +258,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-13-02.html",
     notes: ""
   },
+  "CHM-06-05": {
+    subject: "chem",
+    lesson: "06",
+    title: "Density Variation",
+    type: "sim",
+    file: "chem/chm-06-05.html",
+    notes: ""
+  },
 
 
 
