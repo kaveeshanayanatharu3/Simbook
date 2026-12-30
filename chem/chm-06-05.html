@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 කාණ්ඩයේ (ක්ෂාර ලෝහ) ඝනත්ව ප්‍රවණතාව: ස්කන්ධය එදිරිව පරිමාව</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN for crisp, interactive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Google Fonts: Noto Sans Sinhala & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sinhala: ['"Noto Sans Sinhala"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Smooth animations for atom visual and progress bars */
+    .atom-shell {
+      transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.35s ease,
+                  background-color 0.35s ease;
+    }
+
+    .progress-bar-fill {
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(0.96); opacity: 0.7; }
+    }
+
+    .electron-dot {
+      animation: orbit 6s linear infinite;
+    }
+
+    @keyframes orbit {
+      from { transform: rotate(0deg) translateX(var(--orbit-r)) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(var(--orbit-r)) rotate(-360deg); }
+    }
+
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    html body .text-slate-900,html body .text-slate-800,html body .text-indigo-900{color:#17181a!important}
+    html body .text-slate-700{color:#17181a!important}
+    html body .text-slate-600,html body .text-slate-500{color:#56585c!important}
+    html body .text-indigo-800,html body .text-indigo-700,html body .text-indigo-600,html body .text-cyan-600{color:#1f4e5f!important}
+    html body .text-amber-900,html body .text-amber-800,html body .text-amber-700{color:#785008!important}
+    html body .text-emerald-800,html body .text-emerald-700{color:#2b6e52!important}
+    html body .bg-slate-50,html body .bg-slate-50\/80{background-color:#faf9f5!important;background-image:none!important}
+    html body .bg-indigo-50\/70,html body .bg-indigo-50\/90{background-color:#d9eaf7!important;background-image:none!important}
+    html body .bg-indigo-100{background-color:#d9eaf7!important;background-image:none!important}
+    html body .bg-slate-200,html body .bg-slate-200\/80{background-color:#e6e2d6!important;background-image:none!important}
+    html body .bg-amber-50,html body .bg-amber-50\/70,html body .bg-amber-50\/40,html body .bg-amber-100,html body .bg-amber-100\/80,html body .bg-amber-200{background-color:#f5e6c4!important;background-image:none!important}
+    html body .bg-emerald-50\/60{background-color:#dff0e8!important;background-image:none!important}
+    html body .bg-indigo-600{background-color:#1f4e5f!important;background-image:none!important}
+    html body .bg-emerald-600{background-color:#2b6e52!important;background-image:none!important}
+    html body .bg-amber-500{background-color:#d99000!important;background-image:none!important}
+    html body .hover\:bg-slate-50:hover{background-color:#f1efe8!important;background-image:none!important}
+    html body .hover\:bg-amber-50:hover,html body .hover\:bg-amber-100\/70:hover{background-color:#f5e6c4!important;background-image:none!important}
+    html body .hover\:bg-indigo-50\/40:hover{background-color:#f1efe8!important;background-image:none!important}
+    html body .border-slate-100,html body .border-slate-200,html body .border-slate-300\/80,html body .border-indigo-100,html body .border-indigo-200\/80{border-color:#dedad0!important}
+    html body .border-amber-200,html body .border-amber-200\/80,html body .border-emerald-200{border-color:#dedad0!important}
+    html body .border-amber-300,html body .border-amber-500,html body .border-amber-600{border-color:#d99000!important}
+    html body .border-indigo-500,html body .border-indigo-700{border-color:#1f4e5f!important}
+    html body .hover\:border-indigo-300:hover{border-color:#17181a!important}
+    html body .hover\:border-amber-400:hover{border-color:#b37400!important}
+    /* ---- theme: chm-06-04 "Briefing" style ---- */
+    html body { background:#faf9f5; color:#17181a; font-family:'Noto Sans Sinhala','Plus Jakarta Sans',sans-serif !important; line-height:1.65; }
+    html body .font-mono { font-family:'Geist Mono','Noto Sans Sinhala',monospace !important; }
+    html body h1, html body h2, html body h3 { font-family:'Noto Sans Sinhala','Source Serif 4',serif; letter-spacing:-0.015em; }
+    html body .rounded-3xl, html body .rounded-2xl { border-radius:.375rem !important; }
+    html body .rounded-xl, html body .rounded-lg, html body .rounded-md { border-radius:.25rem !important; }
+    html body span.rounded-full, html body div.inline-flex.rounded-full, html body #element-detail-panel ~ * span.rounded-full, html body .self-start.rounded-full { border-radius:2px !important; }
+    html body .atom-shell, html body .electron-dot, html body #atom-nucleus { border-radius:9999px !important; }
+    html body .shadow-sm, html body .shadow-lg, html body .shadow-xl { box-shadow:none !important; }
+    html body .card-hover:hover { transform:none; box-shadow:none; }
+    /* header */
+    html body header { background:#faf9f5 !important; color:#17181a !important; }
+    html body header > .absolute { display:none; }
+    html body header > .relative { padding-bottom:0; }
+    html body header > .relative > .inline-flex { display:flex; background:#f2b705; color:#17181a; border:0; border-radius:2px !important; width:fit-content; max-width:100%; font-weight:700; backdrop-filter:none; }
+    html body header h1 { color:#17181a !important; }
+    html body header h1 span { background:none !important; color:#17181a !important; }
+    html body header h1 + p { color:#1f4e5f !important; font-weight:600; }
+    html body header p span.font-semibold { color:#785008 !important; }
+    html body header .mt-8 { background:#f1efe8 !important; border:0 !important; border-top:1.5px solid #17181a !important; border-radius:0 0 .375rem .375rem !important; backdrop-filter:none; }
+    html body header .mt-8 .shrink-0 { background:#ffffff !important; border:1px solid #dedad0 !important; border-top:3px solid #1f4e5f !important; }
+    html body header .mt-8 div, html body header .mt-8 p, html body header .mt-8 strong { color:#17181a !important; }
+    html body header .mt-8 span { color:#1f4e5f !important; }
+    html body header .mt-8 span.text-amber-300 { color:#785008 !important; }
+    /* section headings */
+    html body main section > div:first-child { border-bottom:1.5px solid #17181a; padding-bottom:.5rem; }
+    html body main thead tr { background:#f1efe8 !important; }
+    html body main tbody > tr { border-color:#dedad0 !important; }
+    /* element tabs */
+    html body #element-tabs button[aria-selected="true"] { background:#17181a !important; border-color:#17181a !important; color:#faf9f5 !important; }
+    html body #element-tabs button[aria-selected="true"] span { color:#faf9f5 !important; }
+    html body #element-tabs button { border-width:1px !important; }
+    /* atom */
+    html body .atom-shell.bg-indigo-500\/10 { background:rgba(31,78,95,.10) !important; }
+    html body .atom-shell.bg-amber-500\/10 { background:rgba(217,144,0,.10) !important; }
+    html body #atom-nucleus { background-image:none !important; background-color:#1f4e5f !important; }
+    html body #atom-nucleus.from-amber-500 { background-color:#d99000 !important; }
+    /* footer */
+    html body footer { background:#f1efe8 !important; border-top:1.5px solid #17181a !important; color:#56585c; }
+    html body main .bg-gradient-to-br { background:#ffffff !important; border-color:#dedad0 !important; border-top:3px solid #1f4e5f !important; }
+    html body main .bg-gradient-to-br.from-amber-50 { border-top-color:#f2b705 !important; }
+  </style>
+</head>
+<body class="font-sinhala antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Main Container -->
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Header & Core Principle -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white relative overflow-hidden">
+      <!-- Subtle decorative background circles -->
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-indigo-200 mb-4 backdrop-blur-sm">
+          <span>⚛️</span>
+          <span>රසායන විද්‍යාව • අන්තර්ක්‍රියාකාරී පාඩම</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight !leading-[1.35] text-white">
+          1 කාණ්ඩයේ (ක්ෂාර ලෝහ) ඝනත්ව ප්‍රවණතාව:
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-300">
+            ස්කන්ධය එදිරිව පරිමාව
+          </span>
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
+          Li සිට Na දක්වා ඝනත්වය වැඩි වන, <span class="text-amber-300 font-semibold">K හිදී අසාමාන්‍ය ලෙස අඩු වන</span>, සහ Rb හා Cs සඳහා නැවත වැඩි වන ආකාරය.
+        </p>
+
+        <!-- Core Principle Box -->
+        <div class="mt-8 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col md:flex-row md:items-center gap-4">
+            <div class="shrink-0 bg-indigo-500/20 border border-indigo-400/30 rounded-xl px-4 py-3 text-center">
+              <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold mb-1">මූලික සිද්ධාන්තය</div>
+              <div class="text-lg sm:text-xl font-bold text-white sm:whitespace-nowrap">
+                ඝනත්වය = <span class="text-cyan-300">ස්කන්ධය</span> / <span class="text-amber-300">පරිමාව</span>
+              </div>
+              <div class="text-xs text-slate-300 mt-1">(v &prop; r&sup3;)</div>
+            </div>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              ඝනත්වය රඳා පවතින්නේ <strong class="text-white">ඝනත්වය = ස්කන්ධය / පරිමාව (Density = Mass / Volume)</strong> අනුපාතය මතයි.
+              මෙහිදී පරමාණුක පරිමාව ලෝහක අරයේ ඝනයට සමානුපාතික වේ (<span class="font-mono text-cyan-200">v &prop; r&sup3;</span>).
+              1 කාණ්ඩයේ පහළට යන විට සෑම පියවරකදීම නව ප්‍රධාන ඉලෙක්ට්‍රෝන කවචයක් එකතු වී පරිමාව ප්‍රසාරණය වන අතර, ප්‍රෝටෝන හා නියුට්‍රෝන එකතු වීමෙන් පරමාණුක ස්කන්ධය වැඩි වේ.
+              <strong class="text-white">වැඩි ප්‍රතිශතයකින් වර්ධනය වන්නේ කුමක්ද යන්න මත ඝනත්වය වැඩි වීම හෝ අඩු වීම තීරණය වේ.</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+      <!-- 2. Interactive Element Selector & Visual Comparison -->
+      <section aria-labelledby="selector-heading" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 id="selector-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              අන්තර්ක්‍රියාකාරී මූලද්‍රව්‍ය සංසන්දනය
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              එක් එක් මූලද්‍රව්‍යයේ පරමාණුක විශාලත්වය, ඝනත්වය සහ ස්කන්ධ-පරිමා තරගය බැලීමට පහතින් තෝරන්න.
+            </p>
+          </div>
+          <div class="text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
+            ⚠️ K (පොටෑසියම්) හිදී අසාමාන්‍ය අඩුවීම නිරීක්ෂණය කරන්න
+          </div>
+        </div>
+
+        <!-- Element Selector Buttons / Tabs -->
+        <div id="element-tabs" class="grid grid-cols-2 sm:grid-cols-5 gap-3" role="tablist" aria-label="1 කාණ්ඩයේ මූලද්‍රව්‍ය">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Selected Element Detail Panel -->
+        <div id="element-detail-panel" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden transition-colors duration-300">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Left: Scaled Visual Atom -->
+            <div class="lg:col-span-5 bg-slate-50/80 border-b lg:border-b-0 lg:border-r border-slate-200 p-6 pt-14 sm:p-8 sm:pt-14 flex flex-col items-center justify-center relative min-h-[320px] sm:min-h-[360px]">
+              <div class="absolute top-4 left-4 flex items-center gap-2">
+                <span id="atom-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                  2s¹
+                </span>
+                <span class="text-xs text-slate-500 font-medium">සංයුජතා කවචය</span>
+              </div>
+
+              <!-- Concentric Atom Canvas Container -->
+              <div class="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72">
+                <div id="atom-visual-rings" class="absolute inset-0 flex items-center justify-center">
+                  <!-- Rings dynamically updated via JS -->
+                </div>
+                <!-- Nucleus -->
+                <div id="atom-nucleus" class="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center text-white font-bold shadow-lg transition-colors duration-300">
+                  <span id="nucleus-symbol" class="text-xl sm:text-2xl leading-none">Li</span>
+                  <span id="nucleus-shell" class="text-[10px] opacity-90 mt-0.5">2s¹</span>
+                </div>
+              </div>
+
+              <div class="mt-3 text-center">
+                <div id="atom-caption-name" class="text-lg font-bold text-slate-900">ලිතියම් (Lithium - Li)</div>
+                <div id="atom-caption-radius" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  ලෝහක අරය: 152 pm (පරිමාණයට අනුව දක්වා ඇත)
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Metrics & "Who Wins" Card -->
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <!-- Key Metrics Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <div class="text-xs font-semibold text-slate-500">පරමාණුක ස්කන්ධය</div>
+                  <div class="mt-1 flex items-baseline gap-1">
+                    <span id="metric-mass" class="text-2xl font-extrabold text-slate-900">6.94</span>
+                    <span class="text-sm font-medium text-slate-500">u</span>
+                  </div>
+                  <div id="metric-mass-pct" class="mt-1 text-xs font-semibold text-indigo-600">ආරම්භක අගය</div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                  <div class="text-xs font-semibold text-slate-500">ලෝහක අරය</div>
+                  <div class="mt-1 flex items-baseline gap-1">
+                    <span id="metric-radius" class="text-2xl font-extrabold text-slate-900">152</span>
+                    <span class="text-sm font-medium text-slate-500">pm</span>
+                  </div>
+                  <div id="metric-vol-pct" class="mt-1 text-xs font-semibold text-cyan-600">ආරම්භක අගය</div>
+                </div>
+
+                <div id="density-card" class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 transition-colors duration-300">
+                  <div id="density-card-label" class="text-xs font-semibold text-indigo-700">ඝනත්වය</div>
+                  <div class="mt-1 flex items-baseline gap-1">
+                    <span id="metric-density" class="text-2xl font-extrabold text-indigo-900">0.53</span>
+                    <span class="text-sm font-medium text-indigo-700">g/cm³</span>
+                  </div>
+                  <div id="metric-density-trend" class="mt-1 text-xs font-semibold text-indigo-600">මූලික මූලද්‍රව්‍යය</div>
+                </div>
+              </div>
+
+              <!-- Who Wins & Animated Progress Bars -->
+              <div id="winner-card" class="rounded-2xl p-5 sm:p-6 border transition-colors duration-300 bg-slate-50 border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                    ජයග්‍රහණය කරන්නේ කවුද සහ පරමාණුක හේතුව
+                  </h3>
+                  <span id="winner-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800">
+                    ආරම්භක මූලද්‍රව්‍යය
+                  </span>
+                </div>
+
+                <!-- Side-by-side Progress Bars -->
+                <div id="progress-comparison" class="space-y-4 mb-5">
+                  <div>
+                    <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                      <span class="text-indigo-700">% ස්කන්ධ වැඩිවීම (Mass Increase)</span>
+                      <span id="bar-mass-label" class="text-indigo-900">—</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200/80 rounded-full overflow-hidden">
+                      <div id="bar-mass-fill" class="progress-bar-fill h-full bg-indigo-600 rounded-full" style="width: 0%;"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                      <span class="text-amber-700">% පරිමා වැඩිවීම (Volume Increase)</span>
+                      <span id="bar-vol-label" class="text-amber-900">—</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200/80 rounded-full overflow-hidden">
+                      <div id="bar-vol-fill" class="progress-bar-fill h-full bg-amber-500 rounded-full" style="width: 0%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Reason Text -->
+                <p id="winner-reason" class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  1 කාණ්ඩයේ මූලික (ආරම්භක) මූලද්‍රව්‍යය.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Interactive Charts -->
+      <section aria-labelledby="charts-heading" class="space-y-6">
+        <div>
+          <h2 id="charts-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            ප්‍රස්තාරික විශ්ලේෂණය
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            ඝනත්වයේ අසාමාන්‍ය වෙනස සහ ස්කන්ධ-පරිමා ප්‍රතිශත වර්ධනය දෘශ්‍යමානව සංසන්දනය කරන්න.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Chart 1: Density Trend -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm card-hover">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                  ඝනත්ව ප්‍රවණතාව (g/cm³)
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  K (0.86) හිදී සිදුවන පහත වැටීම පැහැදිලිව දැක්වේ.
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
+                K හි අසාමාන්‍ය අඩුවීම
+              </span>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="densityChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: % Mass vs % Volume Increase -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm card-hover">
+            <div class="mb-4">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                % ස්කන්ධ වැඩිවීම එදිරිව % පරිමා වැඩිවීම
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                පෙර මූලද්‍රව්‍යයට සාපේක්ෂව Na, K, Rb, Cs හි ප්‍රතිශත වෙනස.
+              </p>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="comparisonChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Complete Data Table -->
+      <section aria-labelledby="table-heading" class="space-y-4">
+        <div>
+          <h2 id="table-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            සම්පූර්ණ දත්ත වගුව
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            ඉහත අන්තර්ක්‍රියාකාරී කොටසේ විස්තර බැලීමට ඕනෑම පේළියක් මත ක්ලික් කරන්න.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1060px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="px-5 py-4">මූලද්‍රව්‍යය</th>
+                  <th class="px-4 py-4">සංයුජතා කවචය</th>
+                  <th class="px-4 py-4">පරමාණුක ස්කන්ධය (u)</th>
+                  <th class="px-4 py-4">% ස්කන්ධ වැඩිවීම</th>
+                  <th class="px-4 py-4">ලෝහක අරය (pm)</th>
+                  <th class="px-4 py-4">% පරිමා වැඩිවීම</th>
+                  <th class="px-4 py-4">ඝනත්වය (g/cm³)</th>
+                  <th class="px-5 py-4 w-[300px]">ජයග්‍රහණය කරන්නේ කවුද &amp; හේතුව</th>
+                </tr>
+              </thead>
+              <tbody id="data-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Key Takeaways for Exams -->
+      <section aria-labelledby="exam-heading" class="space-y-6">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎓</span>
+          <h2 id="exam-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            විභාග සඳහා වැදගත් කරුණු
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card 1 -->
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-6 sm:p-7 border border-amber-200/80 shadow-sm card-hover">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold mb-4">
+              කරුණ 01
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3">
+              Na හෝ K හි d-කාක්ෂික නොමැත
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              Na (<span class="font-mono font-semibold text-slate-900">1s²2s²2p⁶3s¹</span>) හෝ K (<span class="font-mono font-semibold text-slate-900">[Ar]4s¹</span>) හි භූමි අවස්ථා ඉලෙක්ට්‍රෝන d-කාක්ෂිකවල නොමැත; K හිදී සිදුවන ඝනත්ව පහත වැටීමට හේතුව <strong class="text-amber-900">4s කවචයේ ප්‍රසාරණය ස්කන්ධ වර්ධනය අභිබවා යාමයි.</strong>
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-gradient-to-br from-indigo-50 to-cyan-50 rounded-3xl p-6 sm:p-7 border border-indigo-200/80 shadow-sm card-hover">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-bold mb-4">
+              කරුණ 02
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3">
+              K ට පසුව d-කාක්ෂික වැදගත් වන්නේ ඇයි?
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              ස්කැන්ඩියම් (Sc) සිට ආරම්භ වී, අභ්‍යන්තර 3d ඉලෙක්ට්‍රෝන දුර්වල ආවරණ සහිත කාක්ෂික පුරවන අතර, එමඟින් බාහිර ඉලෙක්ට්‍රෝන වඩාත් ළඟට ඇද ගනී (<strong class="text-indigo-900">d-block contraction</strong>). එබැවින් Rb සහ Cs සඳහා ඉතා කුඩා පරිමා ප්‍රසාරණයකින් විශාල න්‍යෂ්ටික ස්කන්ධයක් ලැබේ.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs sm:text-sm text-slate-500">
+        1 කාණ්ඩයේ ක්ෂාර ලෝහ (Li, Na, K, Rb, Cs) ඝනත්ව ප්‍රවණතාව • අධ්‍යාපනික අන්තර්ක්‍රියාකාරී යෙදුම
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Complete dataset in Sinhala matching exact source figures
+    const elementsData = [
+      {
+        id: 'Li',
+        symbol: 'Li',
+        nameSi: 'ලිතියම්',
+        nameEn: 'Lithium',
+        shell: '2s¹',
+        shellCount: 2,
+        mass: 6.94,
+        massIncreaseText: '—',
+        massIncreaseVal: 0,
+        radius: 152,
+        volIncreaseText: '—',
+        volIncreaseVal: 0,
+        density: 0.53,
+        winnerType: 'baseline',
+        winnerLabel: 'ආරම්භක මූලද්‍රව්‍යය',
+        trendLabel: 'මූලික (Baseline) අගය',
+        reason: '1 කාණ්ඩයේ මූලික (ආරම්භක) මූලද්‍රව්‍යය.',
+        accent: 'indigo'
+      },
+      {
+        id: 'Na',
+        symbol: 'Na',
+        nameSi: 'සෝඩියම්',
+        nameEn: 'Sodium',
+        shell: '3s¹',
+        shellCount: 3,
+        mass: 22.99,
+        massIncreaseText: '+231%',
+        massIncreaseVal: 231,
+        radius: 186,
+        volIncreaseText: '+83%',
+        volIncreaseVal: 83,
+        density: 0.97,
+        winnerType: 'mass',
+        winnerLabel: 'ස්කන්ධය ජය ගනී (+231% vs +83%)',
+        trendLabel: 'ඝනත්වය වැඩි වේ ▲',
+        reason: 'ප්‍රෝටෝන 8ක් සහ නියුට්‍රෝන ~8ක් එකතු වීමෙන් Li හි කුඩා ආරම්භක ස්කන්ධය තුන් ගුණයකට වඩා වැඩි වන අතර, එය නව 3s කවච ප්‍රසාරණය පහසුවෙන් අභිබවා යයි.',
+        accent: 'emerald'
+      },
+      {
+        id: 'K',
+        symbol: 'K',
+        nameSi: 'පොටෑසියම්',
+        nameEn: 'Potassium',
+        shell: '4s¹',
+        shellCount: 4,
+        mass: 39.10,
+        massIncreaseText: '+70%',
+        massIncreaseVal: 70,
+        radius: 227,
+        volIncreaseText: '+82%',
+        volIncreaseVal: 82,
+        density: 0.86,
+        winnerType: 'volume',
+        winnerLabel: 'පරිමාව ජය ගනී (+82% vs +70%)',
+        trendLabel: 'අසාමාන්‍ය ලෙස අඩු වේ ▼',
+        reason: 'ප්‍රෝටෝන 8ක් සහ නියුට්‍රෝන ~8ක් එකතු වීමෙන් බරින් වැඩි Na හා සසඳන විට ලැබෙන්නේ කුඩා ප්‍රතිශත ස්කන්ධ වර්ධනයකි; නමුත් 4s කවචය එකතු වීමෙන් පරිමාව තවමත් දෙගුණයකට ආසන්න වේ.',
+        accent: 'amber'
+      },
+      {
+        id: 'Rb',
+        symbol: 'Rb',
+        nameSi: 'රුබීඩියම්',
+        nameEn: 'Rubidium',
+        shell: '5s¹',
+        shellCount: 5,
+        mass: 85.47,
+        massIncreaseText: '+119%',
+        massIncreaseVal: 119,
+        radius: 248,
+        volIncreaseText: '+30%',
+        volIncreaseVal: 30,
+        density: 1.53,
+        winnerType: 'mass',
+        winnerLabel: 'ස්කන්ධය ජය ගනී (+119% vs +30%)',
+        trendLabel: 'ඝනත්වය නැවත වැඩි වේ ▲',
+        reason: '3d ගොනුව හරහා යාමේදී ප්‍රෝටෝන 18ක් සහ නියුට්‍රෝන ~28ක් එකතු වන අතර, දුර්වල d-ඉලෙක්ට්‍රෝන ආවරණ ආචරණය (d-block contraction) නිසා 5s අරයේ වැඩිවීම සීමා වේ.',
+        accent: 'indigo'
+      },
+      {
+        id: 'Cs',
+        symbol: 'Cs',
+        nameSi: 'සීසියම්',
+        nameEn: 'Cesium',
+        shell: '6s¹',
+        shellCount: 6,
+        mass: 132.91,
+        massIncreaseText: '+56%',
+        massIncreaseVal: 56,
+        radius: 265,
+        volIncreaseText: '+22%',
+        volIncreaseVal: 22,
+        density: 1.93,
+        winnerType: 'mass',
+        winnerLabel: 'ස්කන්ධය ජය ගනී (+56% vs +22%)',
+        trendLabel: 'ඝනත්වය තවත් වැඩි වේ ▲',
+        reason: '4d ගොනුව හරහා යාමේදී ප්‍රෝටෝන 18ක් සහ නියුට්‍රෝන ~29ක් එකතු වන අතර, d-block contraction නිසා 6s කවචයේ ප්‍රසාරණය නැවතත් කුඩා වේ.',
+        accent: 'indigo'
+      }
+    ];
+
+    let selectedId = 'K'; // Highlight K by default so users immediately see the abnormal drop!
+    let densityChartInstance = null;
+    let comparisonChartInstance = null;
+
+    // Render element selector tabs
+    function renderTabs() {
+      const container = document.getElementById('element-tabs');
+      container.innerHTML = '';
+
+      elementsData.forEach((el) => {
+        const isActive = el.id === selectedId;
+        const isK = el.id === 'K';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+        let classes = 'flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border-2 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 ';
+
+        if (isActive) {
+          if (isK) {
+            classes += 'bg-amber-500 text-white border-amber-600 shadow-lg shadow-amber-500/25 focus:ring-amber-500';
+          } else {
+            classes += 'bg-indigo-600 text-white border-indigo-700 shadow-lg shadow-indigo-500/25 focus:ring-indigo-500';
+          }
+        } else {
+          if (isK) {
+            classes += 'bg-amber-50 text-amber-900 border-amber-200 hover:border-amber-400 hover:bg-amber-100/70 focus:ring-amber-400';
+          } else {
+            classes += 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 focus:ring-indigo-400';
+          }
+        }
+
+        if (el.id === 'Cs') classes += ' col-span-2 sm:col-span-1';
+
+        btn.className = classes;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="text-xl sm:text-2xl font-extrabold">${el.symbol}</span>
+            ${isK ? `<span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/25 text-white' : 'bg-amber-200 text-amber-900'} font-bold">▼</span>` : ''}
+          </div>
+          <span class="text-xs sm:text-sm font-semibold mt-0.5">${el.nameSi}</span>
+          <span class="text-[11px] ${isActive ? 'text-white/85' : 'text-slate-500'} mt-0.5">${el.density.toFixed(2)} g/cm³</span>
+        `;
+
+        btn.addEventListener('click', () => selectElement(el.id));
+        container.appendChild(btn);
+      });
+    }
+
+    // Update atom visual scaled proportionally to Metallic Radius (152pm - 265pm)
+    function updateAtomVisual(el) {
+      const ringsContainer = document.getElementById('atom-visual-rings');
+      const nucleus = document.getElementById('atom-nucleus');
+      const isK = el.id === 'K';
+
+      // Scale outer diameter smoothly between 128px (Li) and 244px (Cs)
+      const minR = 152;
+      const maxR = 265;
+      const minPx = 128;
+      const maxPx = 244;
+      const outerSize = minPx + ((el.radius - minR) / (maxR - minR)) * (maxPx - minPx);
+
+      ringsContainer.innerHTML = '';
+
+      for (let i = 1; i <= el.shellCount; i++) {
+        const fraction = i / el.shellCount;
+        const size = 68 + (outerSize - 68) * fraction;
+        const ring = document.createElement('div');
+        const isOutermost = i === el.shellCount;
+
+        ring.className = `atom-shell absolute rounded-full flex items-center justify-center ${
+          isOutermost
+            ? isK
+              ? 'border-2 border-amber-500 bg-amber-500/10'
+              : 'border-2 border-indigo-500 bg-indigo-500/10'
+            : 'border border-slate-300/80'
+        }`;
+        ring.style.width = `${size}px`;
+        ring.style.height = `${size}px`;
+
+        if (isOutermost) {
+          // Animated valence electron dot
+          const dot = document.createElement('div');
+          dot.className = `electron-dot absolute w-3 h-3 rounded-full shadow-sm ${
+            isK ? 'bg-amber-500 ring-2 ring-amber-200' : 'bg-indigo-600 ring-2 ring-indigo-200'
+          }`;
+          dot.style.setProperty('--orbit-r', `${size / 2}px`);
+          ring.appendChild(dot);
+        }
+
+        ringsContainer.appendChild(ring);
+      }
+
+      nucleus.className = `relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center text-white font-bold shadow-lg transition-colors duration-300 ${
+        isK ? 'bg-gradient-to-br from-amber-500 to-orange-600' : 'bg-gradient-to-br from-indigo-600 to-slate-800'
+      }`;
+      document.getElementById('nucleus-symbol').textContent = el.symbol;
+      document.getElementById('nucleus-shell').textContent = el.shell;
+
+      const badge = document.getElementById('atom-badge');
+      badge.textContent = el.shell;
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold ${
+        isK ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'
+      }`;
+
+      document.getElementById('atom-caption-name').textContent = `${el.nameSi} (${el.nameEn} - ${el.symbol})`;
+      document.getElementById('atom-caption-radius').textContent = `ලෝහක අරය: ${el.radius} pm (පරිමාණයට අනුව දක්වා ඇත)`;
+    }
+
+    // Update detail metrics & winner card
+    function updateDetails(el) {
+      const isK = el.id === 'K';
+
+      document.getElementById('metric-mass').textContent = el.mass.toFixed(2);
+      document.getElementById('metric-mass-pct').textContent =
+        el.massIncreaseVal > 0 ? `${el.massIncreaseText} (පෙර මූලද්‍රව්‍යයට වඩා)` : 'ආරම්භක අගය';
+
+      document.getElementById('metric-radius').textContent = el.radius;
+      document.getElementById('metric-vol-pct').textContent =
+        el.volIncreaseVal > 0 ? `පරිමාව ${el.volIncreaseText}` : 'ආරම්භක අගය';
+
+      document.getElementById('metric-density').textContent = el.density.toFixed(2);
+      document.getElementById('metric-density-trend').textContent = el.trendLabel;
+
+      const densityCard = document.getElementById('density-card');
+      const densityLabel = document.getElementById('density-card-label');
+      const densityVal = document.getElementById('metric-density');
+      const densityTrend = document.getElementById('metric-density-trend');
+
+      if (isK) {
+        densityCard.className = 'bg-amber-50 rounded-2xl p-4 border-2 border-amber-300 transition-colors duration-300';
+        densityLabel.className = 'text-xs font-bold text-amber-800';
+        densityVal.className = 'text-2xl font-extrabold text-amber-900';
+        densityTrend.className = 'mt-1 text-xs font-bold text-amber-700';
+      } else {
+        densityCard.className = 'bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 transition-colors duration-300';
+        densityLabel.className = 'text-xs font-semibold text-indigo-700';
+        densityVal.className = 'text-2xl font-extrabold text-indigo-900';
+        densityTrend.className = 'mt-1 text-xs font-semibold text-indigo-600';
+      }
+
+      const winnerCard = document.getElementById('winner-card');
+      const winnerBadge = document.getElementById('winner-badge');
+      winnerBadge.textContent = el.winnerLabel;
+
+      if (el.winnerType === 'volume') {
+        winnerCard.className = 'rounded-2xl p-5 sm:p-6 border-2 transition-colors duration-300 bg-amber-50/70 border-amber-300';
+        winnerBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm';
+      } else if (el.winnerType === 'mass') {
+        winnerCard.className = 'rounded-2xl p-5 sm:p-6 border transition-colors duration-300 bg-emerald-50/60 border-emerald-200';
+        winnerBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm';
+      } else {
+        winnerCard.className = 'rounded-2xl p-5 sm:p-6 border transition-colors duration-300 bg-slate-50 border-slate-200';
+        winnerBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800';
+      }
+
+      // Progress Bars (max scale 240% for clear comparison against Na's +231%)
+      const maxScale = 240;
+      const massPctWidth = el.massIncreaseVal > 0 ? Math.min(100, (el.massIncreaseVal / maxScale) * 100) : 0;
+      const volPctWidth = el.volIncreaseVal > 0 ? Math.min(100, (el.volIncreaseVal / maxScale) * 100) : 0;
+
+      document.getElementById('bar-mass-label').textContent = el.massIncreaseText;
+      document.getElementById('bar-vol-label').textContent = el.volIncreaseText;
+      document.getElementById('bar-mass-fill').style.width = `${massPctWidth}%`;
+      document.getElementById('bar-vol-fill').style.width = `${volPctWidth}%`;
+
+      document.getElementById('winner-reason').textContent = el.reason;
+    }
+
+    // Render clickable data table
+    function renderTable() {
+      const tbody = document.getElementById('data-table-body');
+      tbody.innerHTML = '';
+
+      elementsData.forEach((el) => {
+        const isActive = el.id === selectedId;
+        const isK = el.id === 'K';
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition-colors ${
+          isActive
+            ? isK
+              ? 'bg-amber-100/80'
+              : 'bg-indigo-50/90'
+            : isK
+              ? 'bg-amber-50/40 hover:bg-amber-50'
+              : 'hover:bg-slate-50'
+        }`;
+
+        tr.innerHTML = `
+          <td class="px-5 py-4 font-bold text-slate-900 whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-extrabold text-white ${
+                isK ? 'bg-amber-500' : 'bg-indigo-600'
+              }">${el.symbol}</span>
+              <span>${el.nameSi}</span>
+            </div>
+          </td>
+          <td class="px-4 py-4 font-mono font-semibold text-slate-700">${el.shell}</td>
+          <td class="px-4 py-4 font-semibold text-slate-800">${el.mass.toFixed(2)}</td>
+          <td class="px-4 py-4 font-semibold ${el.massIncreaseVal > el.volIncreaseVal ? 'text-emerald-700' : 'text-slate-600'}">${el.massIncreaseText}</td>
+          <td class="px-4 py-4 font-semibold text-slate-800">${el.radius}</td>
+          <td class="px-4 py-4 font-semibold ${isK ? 'text-amber-700' : 'text-slate-600'}">${el.volIncreaseText}</td>
+          <td class="px-4 py-4 font-extrabold ${isK ? 'text-amber-700' : 'text-indigo-800'}">${el.density.toFixed(2)}</td>
+          <td class="px-5 py-4 text-xs sm:text-sm text-slate-700 max-w-xs leading-relaxed">
+            ${el.winnerType !== 'baseline' ? `<strong class="${isK ? 'text-amber-800' : 'text-emerald-800'} block mb-0.5">${el.winnerLabel}</strong>` : ''}
+            ${el.reason}
+          </td>
+        `;
+
+        tr.addEventListener('click', () => {
+          selectElement(el.id);
+          document.getElementById('selector-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Initialize Chart.js graphs
+    function initCharts() {
+      const ctxDensity = document.getElementById('densityChart').getContext('2d');
+      const ctxCompare = document.getElementById('comparisonChart').getContext('2d');
+
+      const labels = elementsData.map((e) => `${e.symbol} (${e.nameSi})`);
+      const densities = elementsData.map((e) => e.density);
+      const pointColors = elementsData.map((e) => (e.id === 'K' ? '#d99000' : '#1f4e5f'));
+
+      densityChartInstance = new Chart(ctxDensity, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'ඝනත්වය (g/cm³)',
+              data: densities,
+              borderColor: '#1f4e5f',
+              backgroundColor: 'rgba(31, 78, 95, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.25,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: elementsData.map((e) => (e.id === 'K' ? 8 : 6)),
+              pointHoverRadius: 10
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (evt, activeElements) => {
+            if (activeElements.length > 0) {
+              const index = activeElements[0].index;
+              selectElement(elementsData[index].id);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#17181a',
+              titleFont: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 13 },
+              bodyFont: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 13 },
+              padding: 12,
+              callbacks: {
+                label: (ctx) => `ඝනත්වය: ${ctx.parsed.y.toFixed(2)} g/cm³`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 2.2,
+              ticks: { includeBounds: false },
+              title: {
+                display: true,
+                text: 'ඝනත්වය (g/cm³)',
+                font: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", weight: '600' }
+              },
+              grid: { color: '#dedad0' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 11 }
+              }
+            }
+          }
+        }
+      });
+
+      const compElements = elementsData.slice(1); // Na, K, Rb, Cs
+      comparisonChartInstance = new Chart(ctxCompare, {
+        type: 'bar',
+        data: {
+          labels: compElements.map((e) => `${e.symbol} (${e.nameSi})`),
+          datasets: [
+            {
+              label: '% ස්කන්ධ වැඩිවීම',
+              data: compElements.map((e) => e.massIncreaseVal),
+              backgroundColor: '#1f4e5f',
+              borderRadius: 6
+            },
+            {
+              label: '% පරිමා වැඩිවීම',
+              data: compElements.map((e) => e.volIncreaseVal),
+              backgroundColor: '#d99000',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (evt, activeElements) => {
+            if (activeElements.length > 0) {
+              const index = activeElements[0].index;
+              selectElement(compElements[index].id);
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                font: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 12 },
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              backgroundColor: '#17181a',
+              titleFont: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 13 },
+              bodyFont: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 13 },
+              padding: 12,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: +${ctx.parsed.y}%`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'ප්‍රතිශත වර්ධනය (%)',
+                font: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", weight: '600' }
+              },
+              grid: { color: '#dedad0' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { family: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif", size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Master selection function
+    function selectElement(id) {
+      selectedId = id;
+      const el = elementsData.find((e) => e.id === id);
+      if (!el) return;
+
+      renderTabs();
+      updateAtomVisual(el);
+      updateDetails(el);
+      renderTable();
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      selectElement(selectedId);
+    });
+  </script>
+</body>
+</html>
