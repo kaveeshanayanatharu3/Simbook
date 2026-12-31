@@ -148,7 +148,7 @@ window.SIM_CATALOG = {
 
   "CHM-01-01": {
     subject: "chem",
-    lesson: "02",
+    lesson: "01",
     title: "Carbon sp2 Hybridization",
     type: "video",
     file: "chem/chm-01-01.mp4",
