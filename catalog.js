@@ -290,6 +290,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-02-01.html",
     notes: ""
   },
+  "CHM-06-07": {
+    subject: "chem",
+    lesson: "06",
+    title: "Group 16 Tute",
+    type: "sim",
+    file: "chem/chm-06-07.html",
+    notes: ""
+  },
 
 
 
