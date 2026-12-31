@@ -282,6 +282,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-01-05.html",
     notes: ""
   },
+  "CHM-02-01": {
+    subject: "chem",
+    lesson: "02",
+    title: "Molecular shapes",
+    type: "sim",
+    file: "chem/chm-02-01.html",
+    notes: ""
+  },
 
 
 
