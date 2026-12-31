@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VSEPR 3D Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{--bg:#0e0f11;--card:rgba(23,24,27,.9);--line:#2a2c31;--ink:#f2f2f0;--mute:#8d9097;--soft:#22242a;--lp:#b49cff}
+[data-theme=light]{--bg:#f4f4f2;--card:rgba(255,255,255,.9);--line:#e3e3df;--ink:#17181a;--mute:#6d7076;--soft:#eeeeeb;--lp:#6d42d8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.5 Inter,system-ui,sans-serif;user-select:none}
+canvas{display:block}
+.card{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:14px;z-index:10;padding:16px;scrollbar-width:thin}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+#info{top:16px;left:16px;width:280px}
+#info small,.lbl{color:var(--mute);font-size:11px;display:block}
+h1{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:2px 0 10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}
+.row span:first-child{color:var(--mute)}
+.row span:last-child{text-align:right}
+#why{color:var(--mute);font-size:12px;margin-top:8px}
+#panel{top:16px;right:16px;width:268px;max-height:calc(100vh - 32px);overflow-y:auto}
+.lbl{margin:14px 0 6px}
+button{font:500 12px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lp);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;padding:6px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+#units{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#units button{display:flex;justify-content:space-between}
+#units button.lp{border-color:var(--lp);color:var(--lp)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:5px 0;cursor:pointer;font-size:12px}
+.sw input{-webkit-appearance:none;appearance:none;width:30px;height:17px;border-radius:99px;background:var(--line);position:relative;cursor:pointer}
+.sw input::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .2s}
+.sw input:checked{background:var(--lp)}
+.sw input:checked::after{transform:translateX(13px)}
+#marks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#marks polyline{fill:none;stroke:var(--ink);stroke-width:1}
+#marks circle{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:6 3}
+#marks path{fill:var(--ink)}
+#marks text{fill:var(--ink);stroke:var(--bg);stroke-width:3px;paint-order:stroke;font:500 13px 'JetBrains Mono',monospace}
+#marks text.sub{fill:var(--mute);font-size:10px}
+@media(max-width:760px){
+  #info{left:10px;right:10px;top:10px;width:auto;padding:10px 12px}
+  h1{font-size:17px;margin-bottom:4px}
+  #info .extra,#why{display:none}
+  #panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:40vh;padding:12px}
+}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<svg id="marks" aria-hidden="true"></svg>
+
+<section class="card" id="info" aria-live="polite">
+  <small>Molecular shape</small>
+  <h1 id="shape"></h1>
+  <div class="row"><span>Electron pair arrangement</span><span id="arr"></span></div>
+  <div class="row"><span>Repulsion units</span><span class="mono" id="count"></span></div>
+  <div class="row extra"><span>Type</span><span class="mono" id="axe"></span></div>
+  <div class="row extra"><span>Bond angles</span><span class="mono" id="angles"></span></div>
+  <div class="row extra"><span>Example</span><span class="mono" id="example"></span></div>
+  <p id="why"></p>
+</section>
+
+<aside class="card" id="panel">
+  <span class="lbl" style="margin-top:0">Repulsion units</span>
+  <div class="seg" id="sizes"><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button></div>
+  <span class="lbl">Tap a unit to switch σ bond / lone pair (or tap it in 3D)</span>
+  <div id="units"></div>
+  <div class="pair"><button id="all-sigma">All σ bonds</button><button id="replay">Replay</button></div>
+  <span class="lbl">Show</span>
+  <label class="sw">Angle markers<input type="checkbox" id="c-angles" checked></label>
+  <label class="sw">Ideal positions<input type="checkbox" id="c-ghost" checked></label>
+  <label class="sw">Auto rotate<input type="checkbox" id="c-spin"></label>
+  <div class="pair"><button id="theme">Light theme</button><button id="view">Reset view</button></div>
+  <span class="lbl">Repulsion: LP–LP &gt; LP–σ &gt; σ–σ. Angles with lone pairs are typical values from the example molecule.</span>
+</aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
+const rad = d => d * Math.PI / 180, sin = d => Math.sin(rad(d)), cos = d => Math.cos(rad(d));
+const eq = a => V(cos(a), 0, sin(a));          // direction in the horizontal plane
+
+/* ---------- Data ---------- */
+const ARR = { 2:'Linear', 3:'Trigonal planar', 4:'Tetrahedral', 5:'Trigonal bipyramidal', 6:'Octahedral' };
+const s3 = Math.sqrt(8) / 3;
+const IDEAL = {
+  2:[V(1,0,0), V(-1,0,0)],
+  3:[V(0,1,0), V(cos(-30),sin(-30),0), V(cos(210),sin(210),0)],
+  4:[V(0,1,0), V(s3,-1/3,0), V(-s3/2,-1/3,.8165), V(-s3/2,-1/3,-.8165)],
+  5:[V(0,1,0), V(0,-1,0), eq(0), eq(120), eq(240)],
+  6:[V(0,1,0), V(0,-1,0), V(1,0,0), V(-1,0,0), V(0,0,1), V(0,0,-1)]
+};
+const down = (half, plane) => plane === 'x' ? V(sin(half), -cos(half), 0) : V(0, cos(half), sin(half));
+function pyramid(theta) {                      // three bonds below a lone pair
+  const a = Math.asin(Math.sqrt((1 - cos(theta)) / 1.5));
+  return [0, 120, 240].map(p => V(Math.sin(a) * cos(p), -Math.cos(a), Math.sin(a) * sin(p)));
+}
+
+/* key = units + lone pairs. pos = directions (lone pairs listed in lp), marks = bond pairs to measure */
+const G = {};
+function geo(key, shape, example, lp, pos, marks) { G[key] = { shape, example, lp, pos, marks }; }
+const I = IDEAL;
+geo('2,0','Linear','BeCl₂, CO₂',[],I[2],[[0,1]]);
+geo('2,1','Linear (2 atoms)','—',[1],I[2],[]);
+geo('3,0','Trigonal planar','BF₃',[],I[3],[[1,2]]);
+geo('3,1','Angular','SO₂',[0],[I[3][0], down(59.5,'x'), down(-59.5,'x')],[[1,2]]);
+geo('3,2','Linear (2 atoms)','—',[0,1],I[3],[]);
+geo('4,0','Tetrahedral','CH₄',[],I[4],[[1,2]]);
+geo('4,1','Trigonal pyramidal','NH₃',[0],[I[4][0], ...pyramid(107)],[[1,2]]);
+geo('4,2','Angular','H₂O',[0,1],[down(57,'z'), down(-57,'z'), down(52.25,'x'), down(-52.25,'x')],[[2,3]]);
+geo('4,3','Linear (2 atoms)','HF, Cl₂',[0,1,2],I[4],[]);
+geo('5,0','Trigonal bipyramidal','PCl₅',[],I[5],[[0,2],[3,4],[0,1]]);
+const tilt = (up, t) => V(-sin(t), up * cos(t), 0);   // axial bond bent toward -x
+geo('5,1','See-saw','SF₄',[2],[tilt(1,3.5), tilt(-1,3.5), eq(0), eq(129.2), eq(230.8)],[[3,4],[0,1],[0,3]]);
+geo('5,2','T-shaped','ClF₃',[3,4],[tilt(1,2.5), tilt(-1,2.5), eq(180), eq(60), eq(-60)],[[0,2],[0,1]]);
+geo('5,3','Linear','XeF₂',[2,3,4],I[5],[[0,1]]);
+geo('6,0','Octahedral','SF₆',[],I[6],[[0,2],[4,5]]);
+const up = (x, z) => V(x * cos(5.2), sin(5.2), z * cos(5.2));
+geo('6,1','Square pyramidal','BrF₅',[1],[I[6][0], I[6][1], up(1,0), up(-1,0), up(0,1), up(0,-1)],[[0,2]]);
+geo('6,2','Square planar','XeF₄',[0,1],I[6],[[2,4],[2,3]]);
+geo('6,3','T-shaped','No common example',[0,1,2],I[6],[[3,4],[4,5]]);
+geo('6,4','Linear','No common example',[0,1,2,3],I[6],[[4,5]]);
+geo('5,4','Linear (2 atoms)','—',[0,1,2,3],I[5],[]);
+geo('6,5','Linear (2 atoms)','—',[0,1,2,3,4],I[6],[]);
+
+/* ---------- Scene ---------- */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$('scene').appendChild(renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 7;
+controls.maxDistance = 60;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555a66, .85));
+const sun = new THREE.DirectionalLight(0xffffff, .65);
+sun.position.set(4, 8, 6);
+scene.add(sun);
+
+const world = new THREE.Group();
+scene.add(world);
+const std = o => new THREE.MeshStandardMaterial(o);
+const centralMat = std({ color:0x4f7cff, roughness:.35, metalness:.15 });
+const atomMat = std({ color:0xd9dce2, roughness:.35, metalness:.1 });
+const bondMat = std({ color:0x9aa0ab, roughness:.45, metalness:.2 });
+world.add(new THREE.Mesh(new THREE.SphereGeometry(.55, 48, 32), centralMat));
+
+/* soft round dot for the electron cloud */
+const dotCanvas = document.createElement('canvas');
+dotCanvas.width = dotCanvas.height = 32;
+const dg = dotCanvas.getContext('2d');
+const grad = dg.createRadialGradient(16,16,0,16,16,16);
+grad.addColorStop(0,'#fff'); grad.addColorStop(.5,'rgba(255,255,255,.8)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+dg.fillStyle = grad; dg.fillRect(0,0,32,32);
+const dotTex = new THREE.CanvasTexture(dotCanvas);
+
+const CLOUD = 1800;
+const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(2 * Math.PI * Math.random());
+function sample(out, i) {                     // teardrop-shaped density along +y
+  const t = Math.pow(Math.random(), .9) * .6 + Math.random() * .4;
+  const y = .4 + t * 2.1;
+  const width = .5 * Math.pow(Math.sin(Math.PI * Math.min(.98, t * .9 + .04)), .8) * (.55 + t * .6);
+  out[i] = gauss() * width * .62; out[i+1] = y + gauss() * .1; out[i+2] = gauss() * width * .62;
+}
+
+const UP = new THREE.Vector3(0,1,0);
+const units = [];
+for (let n = 0; n < 6; n++) {
+  const g = new THREE.Group();
+  const bond = new THREE.Group();
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 2.2, 20), bondMat);
+  stick.position.y = 1.3;
+  const atom = new THREE.Mesh(new THREE.SphereGeometry(.38, 32, 24), atomMat);
+  atom.position.y = 2.5;
+  bond.add(stick, atom);
+  const base = new Float32Array(CLOUD * 3), pos = new Float32Array(CLOUD * 3);
+  for (let i = 0; i < CLOUD * 3; i += 3) sample(base, i);
+  pos.set(base);
+  const cg = new THREE.BufferGeometry();
+  cg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const cloud = new THREE.Points(cg, new THREE.PointsMaterial({ map:dotTex, size:.085, transparent:true, depthWrite:false }));
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(.6, 8, 8), new THREE.MeshBasicMaterial({ visible:false }));
+  hit.position.y = 2.1;
+  hit.userData.i = n;
+  const ghostGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0,3.1,0)]);
+  const ghost = new THREE.Line(ghostGeo, new THREE.LineDashedMaterial({ dashSize:.14, gapSize:.11, transparent:true, opacity:.55 }));
+  ghost.computeLineDistances();
+  g.add(bond, cloud, hit);
+  world.add(g, ghost);
+  units.push({ g, bond, cloud, base, pos, hit, ghost, lone:false, mix:0, dir:V(0,1,0), target:V(0,1,0), ideal:V(0,1,0), slot:n });
+}
+
+/* ---------- State: place each unit in the best slot ---------- */
+let size = 4, current, markPairs = [], startedAt = 0;
+function permutations(a) {
+  return a.length < 2 ? [a] : a.flatMap((x, i) => permutations([...a.slice(0,i), ...a.slice(i+1)]).map(r => [x, ...r]));
+}
+function arrange(instant) {
+  const act = units.slice(0, size), k = act.filter(u => u.lone).length;
+  if (k === size) current = { shape:'No bonded atoms', example:'—', lp:[...act.keys()], pos:IDEAL[size], marks:[] };
+  else current = G[`${size},${k}`];
+  // lone pairs must take the lone pair slots; among those choices move each unit as little as possible
+  let best, cost = Infinity;
+  for (const p of permutations([...act.keys()])) {
+    let c = 0;
+    for (let i = 0; i < size; i++) {
+      if (act[i].lone !== current.lp.includes(p[i])) { c = Infinity; break; }
+      c += act[i].dir.angleTo(current.pos[p[i]]) + (p[i] === act[i].slot ? 0 : .01);
+    }
+    if (c < cost) { cost = c; best = p; }
+  }
+  const bySlot = [];
+  act.forEach((u, i) => {
+    u.slot = best[i];
+    u.target.copy(current.pos[u.slot]);
+    u.ideal.copy(IDEAL[size][u.slot]);
+    bySlot[u.slot] = u;
+    if (instant) { u.dir.copy(u.target); u.mix = u.lone ? 1 : 0; }
+  });
+  units.forEach((u, i) => { u.g.visible = i < size; });
+  buildMarks(current.marks.map(([a, b]) => [bySlot[a], bySlot[b]]));
+  updateInfo(k);
+  startedAt = performance.now();
+}
+
+const deg = (a, b) => a.angleTo(b) * 180 / Math.PI;
+const fmt = d => (Math.abs(d - Math.round(d)) < .15 ? Math.round(d) : d.toFixed(1)) + '°';
+function updateInfo(k) {
+  const b = size - k;
+  $('shape').textContent = current.shape;
+  $('arr').textContent = ARR[size];
+  $('count').textContent = `${b} σ + ${k} LP = ${size}`;
+  $('axe').textContent = `AX${'₀₁₂₃₄₅₆'[b]}E${'₀₁₂₃₄₅₆'[k]}`;
+  $('angles').textContent = markPairs.length ? [...new Set(markPairs.map(m => (k ? '≈' : '') + fmt(deg(m.a.target, m.b.target))))].join(', ') : '—';
+  $('example').textContent = current.example;
+  const changed = markPairs.some(m => Math.abs(deg(m.a.target, m.b.target) - deg(m.a.ideal, m.b.ideal)) > .3);
+  $('why').textContent = k === 0 ? 'All units are σ bonds, so this is the ideal arrangement.'
+    : b < 2 ? 'With fewer than two bonded atoms there is no bond angle to measure.'
+    : changed ? 'Lone pairs repel more strongly, so the bond angles are pushed away from the ideal values.'
+    : 'The lone pair pushes balance out, so the angles stay at the ideal values. The visible shape still changes.';
+  [...$('units').children].forEach((el, i) => {
+    el.classList.toggle('lp', units[i].lone);
+    el.lastChild.textContent = units[i].lone ? 'Lone pair' : 'σ bond';
+    el.setAttribute('aria-pressed', units[i].lone);
+  });
+}
+function buildUnitButtons() {
+  $('units').innerHTML = '';
+  for (let i = 0; i < size; i++) {
+    const el = document.createElement('button');
+    el.innerHTML = `<span>${i + 1}</span><span></span>`;
+    el.onclick = () => toggle(i);
+    $('units').appendChild(el);
+  }
+}
+function toggle(i) { units[i].lone = !units[i].lone; arrange(); }
+function setSize(n) {
+  size = n;
+  units.forEach(u => u.lone = false);
+  units.slice(0, n).forEach((u, i) => { u.slot = i; if (!u.g.visible) u.dir.copy(IDEAL[n][i]); });
+  [...$('sizes').children].forEach(b => b.classList.toggle('on', +b.textContent === n));
+  buildUnitButtons();
+  arrange();
+}
+
+/* ---------- Angle markers: 3D arc + animated pointer ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const node = (tag, parent) => parent.appendChild(document.createElementNS(NS, tag));
+const set = (el, o) => Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v));
+const clamp = n => Math.max(0, Math.min(1, n));
+const SEG = 60;
+let inkColor = 0xf2f2f0;
+function buildMarks(pairs) {
+  markPairs.forEach(m => { world.remove(m.arc); m.arc.geometry.dispose(); m.svg.remove(); });
+  markPairs = pairs.map(([a, b], i) => {
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array((SEG + 1) * 3), 3));
+    const arc = new THREE.Line(geom, new THREE.LineBasicMaterial({ color:inkColor, depthTest:false }));
+    arc.frustumCulled = false;
+    world.add(arc);
+    const svg = node('g', $('marks'));
+    const text = node('text', svg), sub = node('text', svg);
+    sub.setAttribute('class', 'sub');
+    return { a, b, arc, svg, text, sub, line:node('polyline', svg), ring:node('circle', svg), head:node('path', svg),
+             radius:1.05 + i * .34, mid:new THREE.Vector3() };
+  });
+}
+function arcPoint(a, b, t, out) {
+  const angle = a.angleTo(b);
+  let side = b.clone().addScaledVector(a, -a.dot(b));
+  if (side.lengthSq() < 1e-4) {                   // 180°: pick a plane facing the viewer
+    const toCam = camera.position.clone().normalize();
+    side = new THREE.Vector3().crossVectors(toCam, a);
+  }
+  side.normalize();
+  return out.copy(a).multiplyScalar(Math.cos(angle * t)).addScaledVector(side, Math.sin(angle * t));
+}
+const tmp = new THREE.Vector3();
+function updateMarks(now) {
+  const W = innerWidth, H = innerHeight;
+  const taken = [...document.querySelectorAll('.card')].map(e => e.getBoundingClientRect());
+  const hits = r => taken.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+  const centre = new THREE.Vector3().project(camera);
+  const cx = (centre.x + 1) / 2 * W, cy = (1 - centre.y) / 2 * H;
+  const show = $('c-angles').checked;
+  markPairs.forEach((m, i) => {
+    const age = now - startedAt - 700 - i * 450;
+    m.arc.visible = show && age > 0;
+    m.svg.style.display = 'none';
+    if (!m.arc.visible) return;
+    const attr = m.arc.geometry.attributes.position;
+    for (let s = 0; s <= SEG; s++) {
+      arcPoint(m.a.dir, m.b.dir, s / SEG, tmp).multiplyScalar(m.radius);
+      attr.setXYZ(s, tmp.x, tmp.y, tmp.z);
+    }
+    attr.needsUpdate = true;
+    m.arc.geometry.setDrawRange(0, Math.floor(clamp(age / 500) * SEG) + 1);
+
+    arcPoint(m.a.dir, m.b.dir, .5, m.mid).multiplyScalar(m.radius);
+    const p = world.localToWorld(m.mid.clone()).project(camera);
+    const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
+    if (hits({ left:x, right:x, top:y, bottom:y })) return;
+
+    const real = deg(m.a.dir, m.b.dir), ideal = deg(m.a.ideal, m.b.ideal), goal = deg(m.a.target, m.b.target);
+    const changed = Math.abs(goal - ideal) > .3;
+    const typed = clamp((age - 700) / 400);
+    // the number counts from the ideal angle to the new one
+    const label = fmt(ideal + (real - ideal) * clamp((age - 900) / 900));
+    const note = changed ? `ideal ${fmt(ideal)} ${goal < ideal ? '▼' : '▲'} ${Math.abs(ideal - goal).toFixed(1)}°` : 'ideal angle';
+    const w = Math.max(56, note.length * 6.2) + 8;
+
+    let ox = x - cx, oy = y - cy;
+    const len0 = Math.hypot(ox, oy) || 1;
+    ox /= len0; oy /= len0;
+    const reach = Math.min(W, H) * (W < 760 ? .2 : .24);
+    let spot;
+    search: for (const turn of [0,.4,-.4,.8,-.8,1.3,-1.3,2,-2,3.14]) {
+      const dx = ox * Math.cos(turn) - oy * Math.sin(turn), dy = ox * Math.sin(turn) + oy * Math.cos(turn);
+      const dir = dx >= 0 ? 1 : -1;
+      const ex = x + dx * reach, ey = y + dy * reach;
+      const r = { left:Math.min(ex, ex + dir*w), right:Math.max(ex, ex + dir*w), top:ey - 20, bottom:ey + 17 };
+      if (r.left > 4 && r.right < W - 4 && r.top > 4 && r.bottom < H - 4 && !hits(r)) { spot = { ex, ey, dir, r }; break search; }
+    }
+    if (!spot) return;
+    taken.push(spot.r);
+    m.svg.style.display = '';
+    const { ex, ey, dir } = spot;
+    const lock = clamp(age / 300), grow = clamp((age - 250) / 450);
+    set(m.ring, { cx:x, cy:y, r:5 + 18 * (1 - lock) ** 2, opacity:lock });
+    const slant = Math.hypot(ex - x, ey - y), len = grow * (slant + w), t = Math.min(1, len / slant);
+    let pts = `${x},${y} ${x + (ex - x) * t},${y + (ey - y) * t}`;
+    if (len > slant) pts += ` ${ex + dir * (len - slant)},${ey}`;
+    set(m.line, { points:pts });
+    const a = Math.atan2(y - ey, x - ex), q = (d, s) => `${x - d * Math.cos(a + s)} ${y - d * Math.sin(a + s)}`;
+    set(m.head, { d:`M${q(5,0)}L${q(14,.4)}L${q(14,-.4)}Z`, opacity:clamp((age - 500) / 200) });
+    const tx = dir > 0 ? ex + 4 : ex - w + 4;
+    m.text.textContent = label.slice(0, Math.ceil(typed * label.length));
+    m.sub.textContent = note.slice(0, Math.floor(clamp((age - 1100) / 500) * note.length));
+    set(m.text, { x:tx, y:ey - 6 });
+    set(m.sub, { x:tx, y:ey + 13 });
+  });
+}
+
+/* ---------- Theme, camera, input ---------- */
+function applyTheme(name) {
+  const dark = name === 'dark';
+  document.documentElement.dataset.theme = name;
+  $('theme').textContent = dark ? 'Light theme' : 'Dark theme';
+  inkColor = dark ? 0xf2f2f0 : 0x17181a;
+  atomMat.color.setHex(dark ? 0xd9dce2 : 0x5b6270);
+  bondMat.color.setHex(dark ? 0x9aa0ab : 0x9096a1);
+  units.forEach(u => { u.cloud.material.color.setHex(dark ? 0xb49cff : 0x6d42d8); u.ghost.material.color.setHex(inkColor); });
+  markPairs.forEach(m => m.arc.material.color.setHex(inkColor));
+}
+function resetView() {
+  const narrow = innerWidth <= 760;
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : -6, narrow ? innerHeight * .09 : 0, innerWidth, innerHeight);
+  const tan = Math.tan(rad(16));
+  const freeW = narrow ? innerWidth : innerWidth - 580, freeH = narrow ? innerHeight * .4 : innerHeight * .8;
+  const dist = 6.4 * innerHeight / (2 * tan * Math.max(260, Math.min(freeW, freeH)));
+  camera.position.set(.35, .28, 1).normalize().multiplyScalar(dist);
+  controls.target.set(0,0,0);
+  world.rotation.y = 0;
+}
+[...$('sizes').children].forEach(b => b.onclick = () => setSize(+b.textContent));
+$('all-sigma').onclick = () => { units.forEach(u => u.lone = false); arrange(); };
+$('replay').onclick = () => { $('c-angles').checked = true; startedAt = performance.now(); };
+$('c-angles').onchange = () => { startedAt = performance.now(); };
+$('theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('view').onclick = resetView;
+addEventListener('resize', resetView);
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downAt;
+renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  ray.setFromCamera(mouse, camera);
+  const h = ray.intersectObjects(units.slice(0, size).map(u => u.hit))[0];
+  if (h) toggle(h.object.userData.i);
+});
+
+/* ---------- Loop ---------- */
+const clock = new THREE.Clock();
+const q = new THREE.Quaternion(), step = new THREE.Quaternion();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05), ease = 1 - Math.exp(-dt * 4);
+  units.slice(0, size).forEach(u => {
+    // swing along the sphere toward the target
+    q.setFromUnitVectors(u.dir, u.target);
+    step.identity().slerp(q, ease);
+    u.dir.applyQuaternion(step).normalize();
+    u.g.quaternion.setFromUnitVectors(UP, u.dir);
+    u.ghost.quaternion.setFromUnitVectors(UP, u.ideal);
+    u.ghost.visible = $('c-ghost').checked;
+    u.mix += ((u.lone ? 1 : 0) - u.mix) * ease;
+    u.bond.visible = u.mix < .98;
+    u.bond.scale.setScalar(Math.max(.001, 1 - u.mix));
+    u.cloud.visible = u.mix > .02;
+    u.cloud.material.opacity = u.mix * .95;
+    u.cloud.scale.setScalar(.4 + .6 * u.mix);
+    if (u.cloud.visible) {                       // electrons keep flickering to new positions
+      for (let n = 0; n < 40; n++) sample(u.base, Math.floor(Math.random() * CLOUD) * 3);
+      for (let i = 0; i < CLOUD * 3; i++) u.pos[i] = u.base[i] + (Math.random() - .5) * .07;
+      u.cloud.geometry.attributes.position.needsUpdate = true;
+    }
+  });
+  units.slice(size).forEach(u => u.ghost.visible = false);
+  if ($('c-spin').checked) world.rotation.y += dt * .25;
+  controls.update();
+  camera.updateMatrixWorld();
+  world.updateMatrixWorld();
+  updateMarks(performance.now());
+  renderer.render(scene, camera);
+}
+
+resetView();
+setSize(4);
+units.forEach((u, i) => { if (i < 4) u.dir.copy(u.target); });
+applyTheme('dark');
+animate();
+</script>
+</body>
+</html>
