@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 හා 14 කාණ්ඩ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f5;--card:#fff;--soft:#f1efe8;--high:#e6e2d6;--ink:#17181a;--mute:#56585c;--line:#dedad0;--yellow:#f2b705;--sec:#1f4e5f;--ter:#785008;--err:#b42318;--green:#2b6e52;--amberp:#f5e6c4;--bluep:#d9eaf7;--greenp:#dff0e8;--redp:#fbe4e1;
+--body:'Noto Sans Sinhala','Plus Jakarta Sans',sans-serif;--mono:'Geist Mono','Noto Sans Sinhala',monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.7 var(--body);overflow-wrap:break-word}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(1.7rem,1.2rem + 2.4vw,2.9rem);line-height:1.35;margin:12px 0}
+h2{font-size:clamp(1.35rem,1.1rem + 1.1vw,1.9rem);line-height:1.4;margin:0}
+h3{font-size:1.15rem;line-height:1.5;margin:0 0 8px}
+p{margin:6px 0}section{margin-top:48px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:18px}
+.pill{background:var(--yellow);font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:2px}
+.meta{font:500 .8rem/1.6 var(--mono);color:var(--mute)}
+.lead{color:var(--sec);font-weight:600;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{font:600 .92rem/1.4 var(--body);padding:8px 14px;min-height:42px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2.5px solid var(--sec);outline-offset:2px}
+.eq{background:var(--soft);border-left:3px solid var(--sec);border-radius:4px;padding:9px 12px;margin:8px 0;font:500 .95rem/1.9 var(--mono)}
+.eq sub,.eq sup{line-height:0}
+.why{background:var(--amberp);border-radius:4px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.why b.q{display:block;color:var(--ter)}
+.fix{border:1px dashed var(--err);background:var(--redp);border-radius:4px;padding:8px 12px;margin:10px 0;font-size:.88rem}
+.viewer canvas{display:block;width:100%;height:290px;touch-action:pan-y;cursor:grab;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.viewer .info{margin-top:10px;font-size:.92rem}
+.chip{display:inline-block;background:var(--bluep);color:var(--sec);font-weight:700;font-size:.8rem;padding:2px 8px;border-radius:2px;margin:0 6px 4px 0}
+input[type=range]{width:100%;accent-color:var(--sec)}
+.big{font:600 1.5rem/1.5 var(--mono)}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere;gap:8px;text-align:center;margin:10px 0}
+.ladder .chip{padding:2px 4px;margin:4px 0 0;font-size:.72rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.meter{height:12px;background:var(--high);border-radius:2px;overflow:hidden;margin:2px 0 10px}.meter i{display:block;height:100%;background:var(--sec);transition:width .3s}
+.tf{margin-bottom:10px}.tf .btns{margin:8px 0 0}
+footer{margin-top:48px;border-top:1.5px solid var(--ink);padding-top:12px;font-size:.85rem;color:var(--mute)}
+.tubes{display:flex;justify-content:center;margin:8px 0}.tubes svg{width:120px;height:170px}
+#xt{display:block;width:100%;height:230px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+</style>
+</head>
+<body><main><header><div class="bar"><span class="pill">අකාබනික රසායනය · p ගොනුව</span><span class="meta">CHM-06-01 · Unit 06 · Theory Book 2</span></div><h1>13 හා 14 කාණ්ඩ: B, Al, C හා Pb</h1><p class="lead">ව්‍යුහ 3D ලෙස කරකවා බලන්න, පරීක්ෂණ නළ ක්‍රියාත්මක කරන්න, හැම හැසිරීමකටම “ඇයි?” කියවන්න.</p><nav class="toc" aria-label="කොටස්"><a href="#s1">01 13 කාණ්ඩය</a><a href="#s2">02 බෝරෝන්</a><a href="#s3">03 ඇලුමිනියම්</a><a href="#s4">04 14 කාණ්ඩය</a><a href="#s5">05 කාබන් ආකාර</a><a href="#s6">06 කාබන් ඔක්සයිඩ</a><a href="#s7">07 කාබොනික් අම්ලය</a><a href="#s8">08 ලෙඩ්</a><a href="#s9">09 True / False</a></nav></header>
+<section id="s1"><div class="bar"><h2>01. 13 වැනි කාණ්ඩය</h2><span class="meta">B · Al · Ga · In · Tl</span></div><div class="grid"><div class="card viewer" data-set="g13"></div><div class="card"><h3>වර්ගීකරණය</h3><table><tr><th>B</th><th>Al</th><th>Ga, In, Tl</th></tr><tr><td>ලෝහාලෝහ</td><td>උභයගුණික ලෝහ</td><td>ලෝහ</td></tr></table><ul><li>පොදු ඉලෙක්ට්‍රෝන වින්‍යාසය ns² np¹.</li><li>සියලු මූලද්‍රව්‍ය +3 ඔක්සිකරණ අංකය පෙන්වයි.</li><li>B හා Al +3 පමණක් පෙන්වන අතර අනෙක් ඒවා +3 ට අමතරව +1 ද සුළු වශයෙන් පෙන්වයි.</li></ul><div class="why"><b class="q">ඇයි පහළින් +1?</b>අක්‍රිය යුගල ආචරණය: බර පරමාණුවල ns² යුගලය බන්ධනවලට සහභාගී වීමට අකමැතියි. එවිට np¹ ඉලෙක්ට්‍රෝනය පමණක් යෙදේ.</div><div class="why"><b class="q">උභයගුණික යනු? (ඔබේ සටහන)</b>අම්ල හා භෂ්ම දෙකම සමඟ ප්‍රතික්‍රියා කිරීම.</div></div></div></section>
+<section id="s2"><div class="bar"><h2>02. බෝරෝන් (B)</h2><span class="meta">ලෝහාලෝහ</span></div><div class="grid"><div class="card viewer" data-set="boron"></div><div class="card"><h3>ලක්ෂණ</h3><ul><li>B ලෝහාලෝහයකි.</li><li>සාපේක්ෂව කුඩා පරමාණුක අරය නිසා අනෙක් සාමාජිකයන්ගෙන් වෙනස් වේ.</li><li>අනෙක් බොහෝ මූලද්‍රව්‍යවල සංයෝග අයනික වුවද, B හි බොහෝ සංයෝග සහසංයුජ වේ.</li><li>Si සමඟ විකර්ණ සම්බන්ධතාවයක් පෙන්වයි. (ඔබේ සටහන: අර්ධ සන්නායක.)</li><li>13 කාණ්ඩයේ ඉහළම ද්‍රවාංක හා තාපාංක පෙන්වයි.</li></ul><div class="why"><b class="q">ඇයි ඉහළම ද්‍රවාංකය?</b>අනෙක් මූලද්‍රව්‍ය ලෝහක දැලිස් ලෙස පවතින නමුත් B සමපරමාණුක සහසංයුජ ජාලයකි. උණු කිරීමට ප්‍රබල සහසංයුජ බන්ධන බිඳිය යුතුයි.</div><div class="why"><b class="q">ඇයි සහසංයුජ සංයෝග?</b>කුඩා B හි ඉලෙක්ට්‍රෝන 3ක් ඉවත් කිරීමට විශාල ශක්තියක් වැය වේ. B³⁺ සෑදුනත් එය ඇනායනයේ ඉලෙක්ට්‍රෝන වලාව තදින් ධ්‍රැවණය කරයි.</div></div></div></section>
+<section id="s3"><div class="bar"><h2>03. ඇලුමිනියම් (Al)</h2><span class="meta">උභයගුණී ලෝහය</span></div><div class="grid"><div class="card viewer" data-set="al"></div><div class="card"><h3>ලක්ෂණ</h3><ul><li>Be සමඟ විකර්ණ සම්බන්ධතාවයක් පෙන්වයි. Be මෙන් ම අම්ල හා භෂ්ම දෙවර්ගයම සමඟ ප්‍රතික්‍රියා කරයි.</li><li>සැහැල්ලු හා පහසුවෙන් විඛාදනය නොවන ලෝහයක් නිසා වාහන නිපදවීම හා ඉදිකිරීම් සඳහා භාවිත වේ.</li><li>O₂, N₂ හා හැලජන සමඟ ප්‍රතික්‍රියා කරයි. 1 හා 2 කාණ්ඩවල මූලද්‍රව්‍යවලට වඩා ප්‍රතික්‍රියාශීලී බවින් අඩුය.</li><li>පෘථිවි කබොලේ තුන්වැනියට සුලබම මූලද්‍රව්‍යයයි.</li><li>වාතයට නිරාවරණ පෘෂ්ඨය මත තුනී Al₂O₃ ස්තරයක් සෑදී තවදුරටත් ඔක්සිකරණය වළක්වයි. එබැවින් වාතය සමඟ ප්‍රතික්‍රියා නොකරන මූලද්‍රව්‍යයක් ලෙස හැඳින්විය හැක.</li></ul></div><div class="card"><h3>Al හි ප්‍රතික්‍රියා</h3><div data-rx="al"></div></div><div class="card"><h3>ඉලෙක්ට්‍රෝන ඌන සංයෝග හා ද්විඅවයවිකය</h3><p>ns² np¹ නිසා සහසංයුජ බන්ධන තුනක් සාදන විට සංයුජතා කවචයේ ඉලෙක්ට්‍රෝන 6ක් පමණක් ඇත (අසම්පූර්ණ අෂ්ටකය). එවැනි <b>ඉලෙක්ට්‍රෝන ඌන සංයෝග</b> යුගලයක් ලබා ගනිමින් <b>ලුවිස් අම්ල</b> ලෙස ක්‍රියා කරයි. නිර්ජලීය අවස්ථාවේ දී අෂ්ටකය සපුරා ගැනීමට බොහෝ විට ද්විඅවයවික සාදයි: Al₂Cl₆. 3D ආකෘතියේ “Al₂Cl₆” හා “BF₃” බලන්න.</p><div class="why"><b class="q">ඇයි B හි හේලයිඩ ද්විඅවයවික නොසාදන්නේ? (ඔබේ සටහන)</b>B කුඩා නිසා විශාල හැලජන වටා තදබදයක් ඇති වේ (steric hindrance). නමුත් කුඩා H සහිත BH₃, B₂H₆ සාදයි.</div><p class="meta">අතිරේක: BF₃ හි F වල යුගල B හි හිස් p කාක්ෂිකයට ආපසු ලබා දීම (back bonding) ද හේතුවකි.</p></div><div class="card"><h3>ජලීය Al³⁺ ආම්ලික වන්නේ ඇයි?</h3><p>3 වන ආවර්තයේ Al³⁺ අයනයට හිස් d කාක්ෂික ඇති බැවින් H₂O වැනි අණු සමඟ දායක බන්ධන සාදා සංගත සංකීර්ණ සාදයි.</p><div class="eq">[Al(H2O)6]^3+ + H2O <=> [Al(H2O)5(OH)]^2+ + H3O^+</div><div class="eq">[Al(H2O)6]^3+ + 2H2O <=> [Al(H2O)4(OH)2]^+ + 2H3O^+</div><div class="why"><b class="q">ඇයි?</b>කුඩා, +3 ආරෝපිත Al³⁺ ජලයේ O හි ඉලෙක්ට්‍රෝන වලාව තමා වෙත ඇද ගනී. O–H බන්ධනය දුබල වී H⁺ මුදා හැරේ.</div><div class="fix">ඔබේ දෙවන අතින් ලියූ සමීකරණයේ H₂O හා H₃O⁺ එක බැගින් ඇත. තුලිත කිරීමට 2 බැගින් අවශ්‍යයි (ඉහත නිවැරදි කර ඇත).</div></div><div class="card"><h3>Al³⁺ ට OH⁻ එක් කිරීම</h3><div class="tubes"><svg viewBox="0 0 80 120" role="img" aria-label="පරීක්ෂණ නළය"><path id="aliq" d="M22 40H58V92A18 18 0 0 1 22 92Z" fill="#d9eaf7"/><path id="appt" d="M22 88H58V92A18 18 0 0 1 22 92Z" fill="#fff" stroke="#c4bfb2" opacity="0"/><path d="M20 10V92A20 20 0 0 0 60 92V10" fill="none" stroke="#17181a" stroke-width="2"/></svg></div><div class="btns" id="alb"></div><div id="alo" aria-live="polite"></div></div></div></section>
+<section id="s4"><div class="bar"><h2>04. 14 වැනි කාණ්ඩය</h2><span class="meta">C · Si · Ge · Sn · Pb</span></div><div class="grid"><div class="card viewer" data-set="g14"></div><div class="card"><h3>වර්ගීකරණය</h3><table><tr><th>C</th><th>Si, Ge</th><th>Sn, Pb</th></tr><tr><td>අලෝහ</td><td>ලෝහාලෝහ</td><td>උභයගුණික ලෝහ</td></tr></table><ul><li>සහසංයුජ ජාල ව්‍යුහ නිසා පළමු මූලද්‍රව්‍ය තුනට ඉහළ ද්‍රවාංක ඇත.</li><li>කාබන් ජීවයේ පදනම වන අතර කාබනික රසායනයේ වැදගත්ම මූලද්‍රව්‍යයයි.</li><li>Si හා Ge අර්ධ සන්නායක කර්මාන්තයේ භාවිත වේ. අකාබනික බහුඅවයවික කර්මාන්තයේ Si විශාල වශයෙන් යොදා ගැනේ.</li></ul><p><b>කාබන් හමුවන ප්‍රභව:</b> ගල් අඟුරු, බොරතෙල්, කැල්සයිට් (CaCO₃), වායුගෝලීය CO₂, මැග්නසයිට් (MgCO₃), ඩොලමයිට් (CaCO₃·MgCO₃).</p></div></div></section>
+<section id="s5"><div class="bar"><h2>05. කාබන් වල බහුරූපී ආකාර</h2><span class="meta">මිනිරන් · දියමන්ති · ෆුලරීන්</span></div><div class="grid"><div class="card viewer" data-set="carbon"></div><div class="card"><h3>මිනිරන්</h3><ul><li>C වල ස්ථායීම බහුරූපී ආකාරයයි.</li><li>සෑම C එකක්ම තවත් C 3ක් සමඟ බැඳී ඇත (තලීය ත්‍රිකෝණාකාර), sp² මුහුම්කරණය.</li><li>සෑම පරමාණුවකම ඇති වියුග්ම π ඉලෙක්ට්‍රෝනය විස්ථානගතව පවතී, එබැවින් විද්‍යුතය හා තාපය සන්නයනය කරයි.</li><li>අට්ටි ගැසුණු ද්විමාන ස්තර වලින් සමන්විතයි.</li><li>ස්තර අතර බල (ලන්ඩන් අපකිරණ) දුර්වල නිසා ලිහිසි ගුණ දක්වයි.</li></ul><div class="why"><b class="q">ඇයි විදුලිය ගෙන යන්නේ?</b>එක් එක් C හි sp² මුහුම් කාක්ෂික 3 σ බන්ධන සාදයි. ඉතිරි p කාක්ෂිකය තලයට ලම්බකව ඇත. ඒවා එකිනෙක අතිච්ඡාදනය වී මුළු ස්තරයම පුරා විහිදේ. 3D හි “sp² හා π” බලන්න.</div></div><div class="card"><h3>දියමන්ති</h3><ul><li>ඉතා දෘඩ ත්‍රිමාණ ව්‍යුහයකි.</li><li>සෑම C එකක්ම තවත් C 4ක් සමඟ බැඳී ඇත (චතුස්තලීය), sp³.</li><li>වියුග්ම (නිදහස්) ඉලෙක්ට්‍රෝන නැති නිසා විදුලිය සන්නයනය නොකරයි.</li></ul><div class="why"><b class="q">ඇයි දෘඩ?</b>සෑම දිශාවකටම ප්‍රබල සහසංයුජ බන්ධන ඇති නිසා ලිස්සා යන ස්තර නැත.</div><div class="fix">පොතේ දියමන්ති තාපය ද සන්නයනය නොකරන බව ඇත. එය වැරදියි: දියමන්ති ඉතා හොඳ තාප සන්නායකයකි (තද දැලිසේ කම්පන මගින්).</div></div><div class="card"><h3>ෆුලරීන්</h3><ul><li>කාබන් පරමාණු ගෝලාකාරව සම්බන්ධ වීමෙන් ඇති වේ.</li><li>වඩාත් ප්‍රසිද්ධ ආකාරය C₆₀, බක්මින්ස්ටර් ෆුලරීන් (බකී බෝල).</li></ul><div class="why"><b class="q">ව්‍යුහය</b>පංචාස්‍ර 12ක් හා ෂඩාස්‍ර 20ක් ඇත. පංචාස්‍ර නිසා තලය වක්‍ර වී බෝලයක් සෑදේ. අණු වෙන වෙනම පවතින බැවින් සමහර කාබනික ද්‍රාවකවල දිය වේ.</div></div></div></section>
+<section id="s6"><div class="bar"><h2>06. කාබන් වල ඔක්සයිඩ</h2><span class="meta">CO · CO₂</span></div><div class="grid"><div class="card viewer" data-set="oxides"></div><div class="card"><h3>CO: කාබන් මොනොක්සයිඩ්</h3><ul><li>අවර්ණ, ගන්ධයක් නැති, ඉතා විෂ වායුවකි.</li><li>උදාසීනයි (ආම්ලික හෝ භාස්මික නොවේ).</li><li>ලුවිස් ව්‍යුහය <b>:C≡O:</b> (C මත ⊖, O මත ⊕).</li><li>යකඩ නිෂ්පාදනයේ ඔක්සිහාරකයක් ලෙස භාවිත වේ.</li><li>C මත එකසර යුගලය නිසා බොහෝ උත්ප්‍රේරක ප්‍රතික්‍රියාවල ලිගන ලෙස ක්‍රියා කරයි.</li></ul><div class="why"><b class="q">ඇයි විෂ?</b>(අතිරේක) CO හිමොග්ලොබින් හි යකඩ සමඟ O₂ ට වඩා තදින් බැඳේ. එවිට රුධිරයට ඔක්සිජන් ගෙන යා නොහැක.</div></div><div class="card"><h3>CO₂: කාබන් ඩයොක්සයිඩ්</h3><ul><li>අවර්ණ, දුබල ආම්ලික.</li><li>ලුවිස් ව්‍යුහය O=C=O (O එකකට එකසර යුගල 2).</li><li>පහළ උෂ්ණත්ව හෝ අධික පීඩනවල ලන්ඩන් බල නිසා ඝනීභවනය වේ. වියළි අයිස් සාමාන්‍ය තත්ත්ව යටතේ ඌර්ධ්වපාතනය වේ.</li><li>ආහාර කර්මාන්තයේ හිමායනකාරකයක් ලෙස හා කෘත්‍රිම වැසි සඳහා යොදා ගැනේ.</li></ul><div class="eq">CO2 + H2O -> H2CO3</div></div><div class="card"><h3>හුණු දියර පරීක්ෂාව</h3><div class="tubes"><svg viewBox="0 0 80 120" role="img" aria-label="පරීක්ෂණ නළය"><path id="lliq" d="M22 40H58V92A18 18 0 0 1 22 92Z" fill="#d9eaf7"/><path id="lppt" d="M22 88H58V92A18 18 0 0 1 22 92Z" fill="#fff" stroke="#c4bfb2" opacity="0"/><path d="M20 10V92A20 20 0 0 0 60 92V10" fill="none" stroke="#17181a" stroke-width="2"/></svg></div><div class="btns" id="lmb"></div><div id="lmo" aria-live="polite"></div></div></div></section>
+<section id="s7"><div class="bar"><h2>07. කාබොනික් අම්ලය (H₂CO₃)</h2><span class="meta">දුබල ඔක්සො අම්ලය</span></div><div class="grid"><div class="card viewer" data-set="acid"></div><div class="card"><h3>ගුණ</h3><p>ඉහළ පීඩනයක් යටතේ CO₂ ජලයේ දිය කර නිපදවිය හැක.</p><div class="eq">CO2(g) + H2O(l) <=> H2CO3(aq)</div><div class="eq">H2CO3(aq) + H2O(l) <=> HCO3^-(aq) + H3O^+(aq)</div><div class="eq">HCO3^-(aq) + H2O(l) <=> CO3^2-(aq) + H3O^+(aq)</div><p>භෂ්ම සමඟ කාබනේට් සාදමින් CO₂ ආම්ලික ලක්ෂණ පෙන්වයි. 1 හා 2 කාණ්ඩවල කාබනේට්, වැඩිපුර CO₂ හමුවේ හයිඩ්‍රජන් කාබනේට් සාදයි.</p><div class="eq">2NaOH + CO2 -> Na2CO3 + H2O</div><div class="eq">Na2CO3 + CO2 + H2O -> 2NaHCO3</div></div></div></section>
+<section id="s8"><div class="bar"><h2>08. ලෙඩ් (Pb²⁺)</h2><span class="meta">ඔබේ අතින් ලියූ සටහන්</span></div><div class="grid"><div class="card"><h3>Pb²⁺ අවක්ෂේප</h3><div class="tubes"><svg viewBox="0 0 80 120" role="img" aria-label="පරීක්ෂණ නළය"><path id="pliq" d="M22 40H58V92A18 18 0 0 1 22 92Z" fill="#d9eaf7"/><path id="pppt" d="M22 88H58V92A18 18 0 0 1 22 92Z" fill="#fff" stroke="#c4bfb2" opacity="0"/><path d="M20 10V92A20 20 0 0 0 60 92V10" fill="none" stroke="#17181a" stroke-width="2"/></svg></div><div class="btns" id="pbk"></div><div class="btns" id="pba"></div><div id="pbo" aria-live="polite"></div></div><div class="card"><h3>සිසිල් කිරීමේ වේගය හා ස්ඵටික</h3><canvas id="xt" role="img" aria-label="PbI2 ස්ඵටික සෑදීමේ සජීවිකරණය"></canvas><div class="btns" style="margin-top:10px"><button id="slow">සෙමින් සිසිල් කරන්න</button><button id="fast">ඉක්මනින් සිසිල් කරන්න</button></div><p class="meta" id="xtt"></p><div class="why"><b class="q">ඇයි සෙමින් සිසිල් කළ විට විශාල ස්ඵටික?</b>උෂ්ණත්වය අඩු වන විට ද්‍රාව්‍යතාව අඩු වේ. සෙමින් නම් න්‍යෂ්ටි ස්වල්පයක් සෑදී, අයන ඒවා මත පිළිවෙළට එකතු වීමට කාලය ලැබේ. ඉක්මනින් නම් එකවර න්‍යෂ්ටි රාශියක් සෑදී කුඩා කුඩු ලැබේ.</div><div class="why"><b class="q">බල</b>ඉහළ උෂ්ණත්වයේ තාප චලිතය අයන වෙන් කර තබයි. සිසිල් වන විට ඒවා අතර ආකර්ෂණය ක්‍රමයෙන් ප්‍රමුඛ වේ.</div><div class="fix">ඔබේ සටහනේ “slow heating” ලෙස ඇතත්, රූපය පෙන්වන්නේ slow <b>cooling</b> ය. අයන අතර බලය ද වැන්ඩර්වාල්ස් නොව ප්‍රධාන වශයෙන් ස්ථිති විද්‍යුත් ආකර්ෂණයයි.</div></div></div></section>
+<section id="s9"><div class="bar"><h2>09. True or False</h2><span class="meta"><span id="score"></span></span></div><div id="quiz"></div></section><footer>මූලාශ්‍රය: Chemistry Unit 06 Theory Book 2 හා එහි අතින් ලියූ සටහන්. “ඇයි?” පැහැදිලි කිරීම් හා 3D ආකෘති අධ්‍යයනය සඳහා එක් කළ ඒවාය. 3D ආකෘති පරිමාණයට අනුව නොවේ.</footer></main><script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function chem(t){return t.replace(/<=>/g,'⇌').replace(/->\[([^\]]+)\]/g,' —($1)→ ').replace(/->/g,'→')
+ .replace(/\^(\d*[+\-])/g,(m,a)=>'<sup>'+a.replace('-','−')+'</sup>')
+ .replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>')}
+$$('.eq').forEach(e=>e.innerHTML=e.innerHTML.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:chem(p.replace(/&lt;/g,'<').replace(/&gt;/g,'>'))).join(''));
+const eqs=a=>a.map(x=>'<div class="eq">'+chem(x)+'</div>').join('');
+const why=(q,a)=>`<div class="why"><b class="q">${q}</b>${a}</div>`;
+const fix=a=>`<div class="fix">${a}</div>`;
+function tabs(host,items){const b=document.createElement('div');b.className='btns';const o=document.createElement('div');host.append(b,o);
+ items.forEach(([n,h],i)=>{const x=document.createElement('button');x.textContent=n;x.onclick=()=>{$$('button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));o.innerHTML=h};b.append(x);if(!i)x.click()})}
+const RX={al:[
+['O₂, N₂, Cl₂',eqs(['4Al + 3O2 -> 2Al2O3','2Al + N2 ->[Δ] 2AlN','2Al + 3Cl2 -> 2AlCl3'])+why('ඇයි?','Al ඉලෙක්ට්‍රෝන 3ක් දී +3 වේ.')],
+['අම්ල සමඟ',eqs(['2Al + 6HCl -> 2AlCl3 + 3H2','Al2O3 + 6HCl -> 2AlCl3 + 3H2O','Al(OH)3 + 3HCl -> AlCl3 + 3H2O'])+why('මෙහිදී','Al හි ඔක්සයිඩය හා හයිඩ්‍රොක්සයිඩය භෂ්ම ලෙස හැසිරේ.')],
+['භෂ්ම සමඟ',eqs(['2Al + 2H2O + 2NaOH -> 2NaAlO2 + 3H2','Al2O3 + 2NaOH -> 2NaAlO2 + H2O','Al(OH)3 + NaOH -> NaAlO2 + 2H2O'])+why('මෙහිදී','ආම්ලික හැසිරීමෙන් සෝඩියම් ඇලුමිනේට් සාදයි. ජලයේ එය Na[Al(OH)4] ලෙස ද ලිවිය හැක.')]]};
+$$('[data-rx]').forEach(h=>tabs(h,RX[h.dataset.rx]));
+function states(bid,oid,list,apply){list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>{$$('button',$(bid)).forEach(x=>x.setAttribute('aria-pressed',x===b));$(oid).innerHTML=s[3];apply(s)};$(bid).append(b);if(!i)b.click()})}
+const tube=p=>([,liq,ppt])=>{$('#'+p+'liq').setAttribute('fill',liq);$('#'+p+'ppt').setAttribute('opacity',ppt?1:0);if(ppt)$('#'+p+'ppt').setAttribute('fill',ppt)};
+states('#alb','#alo',[
+['Al³⁺','#d9eaf7',null,'<p><b>අවර්ණ ද්‍රාවණයකි.</b></p>'],
+['ස්වල්ප OH⁻','#eef0ee','#fff',eqs(['Al^3+ + 3OH^- -> Al(OH)3'])+'<p><b>සුදු ජෙලටිනීය අවක්ෂේපයක්.</b></p>'],
+['වැඩිපුර OH⁻','#d9eaf7',null,eqs(['Al(OH)3 + OH^- -> [Al(OH)4]^-'])+'<p><b>අවක්ෂේපය දිය වී අවර්ණ ද්‍රාවණයක්.</b></p>'+why('ඇයි?','Al(OH)<sub>3</sub> උභයගුණී නිසා වැඩිපුර භෂ්මය සමඟ අම්ලයක් ලෙස ප්‍රතික්‍රියා කරයි.')]],tube('a'));
+states('#lmb','#lmo',[
+['හුණු දියර','#d9eaf7',null,eqs(['Ca(OH)2(aq)'])+'<p><b>අවර්ණයි.</b></p>'],
+['CO₂ යවන්න','#eef0ee','#fff',eqs(['Ca(OH)2 + CO2 -> CaCO3 + H2O'])+'<p><b>කිරි පැහැ වේ (සුදු අවක්ෂේපය).</b></p>'+why('ඇයි CaCO₃ අද්‍රාව්‍ය?','Ca²⁺ හා CO₃²⁻ අතර ස්ථිති විද්‍යුත් ආකර්ෂණය ඉතා ප්‍රබලයි.')],
+['තවත් CO₂','#d9eaf7',null,eqs(['CaCO3 + CO2 + H2O -> Ca(HCO3)2'])+'<p><b>නැවත අවර්ණ වේ.</b></p>'+why('ඇයි දිය වන්නේ?','HCO₃⁻ හි ආරෝපණය −1 පමණක් නිසා Ca²⁺ සමඟ ආකර්ෂණය දුර්වල වේ; ජලය අයන වෙන් කර ගනී.')+'<div class="fix">ඔබේ සටහනේ හේතුවක් ලෙස “O–H බන්ධනය දුබල වීම” ද ඇත. විභාගයට අයන ආරෝපණය අඩු වීම යන හේතුව යොදන්න.</div>']],tube('l'));
+
+const PB={Cl:['PbCl₂','#ffffff','සුදු'],Br:['PbBr₂','#fbfaf3','සුදු'],I:['PbI₂','#f2c500','කහ'],Cr:['PbCrO₄','#e8a900','කහ']};let pk='Cl';
+function lead(a){const [f,col,nm]=PB[pk];let liq='#eef0ee',ppt=col,h;
+ const bs=[['p','අවක්ෂේපය']];if(pk!=='Cr')bs.push(['h','රත් කරන්න'],['c','සිසිල් කරන්න']);if(pk==='Cl')bs.push(['x','සාන්ද්‍ර HCl']);
+ if(a==='h'){liq='#d9eaf7';ppt=null;h='<p><b>දිය වී අවර්ණ ද්‍රාවණයක් ලැබේ.</b></p>'+why('ඇයි?','උෂ්ණත්වය වැඩි වන විට PbX₂ හි ද්‍රාව්‍යතාව වැඩි වේ.')}
+ else if(a==='x'){liq='#d9eaf7';ppt=null;h=eqs(['PbCl2(s) + 2Cl^-(aq) -> [PbCl4]^2-(aq)'])+'<p><b>අවර්ණ ද්‍රාවණයක්.</b> වැඩිපුර Cl⁻ HCl වලින් ලැබේ.</p>'+why('ඇයි?','Pb²⁺, Cl⁻ සමඟ ද්‍රාව්‍ය සංකීර්ණ අයනයක් සාදයි.')}
+ else h=`<p><b>${f}: ${nm} අවක්ෂේපය.</b>${a==='c'?' සිසිල් වන විට ස්ඵටික ලෙස නැවත අවක්ෂේප වේ.':''}</p>`;
+ $('#pliq').setAttribute('fill',liq);$('#pppt').setAttribute('opacity',ppt?1:0);if(ppt)$('#pppt').setAttribute('fill',ppt);$('#pbo').innerHTML=h;
+ $('#pba').innerHTML='';bs.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k===a);b.onclick=()=>lead(k);$('#pba').append(b)})}
+Object.keys(PB).forEach((k,i)=>{const b=document.createElement('button');b.textContent=PB[k][0];b.setAttribute('aria-pressed',!i);b.onclick=()=>{pk=k;$$('#pbk button').forEach(x=>x.setAttribute('aria-pressed',x===b));lead('p')};$('#pbk').append(b)});lead('p');
+
+(()=>{const c=$('#xt'),g=c.getContext('2d');let list=[],n=0,speed=null;
+ const start=f=>{speed=f;n=0;list=f?Array.from({length:160},()=>({x:.04+Math.random()*.92,y:.06+Math.random()*.88,r:Math.random()*6.3,m:3+Math.random()*2})):[[.15,.3],[.4,.7],[.5,.25],[.66,.68],[.83,.3],[.14,.75],[.86,.76]].map(([x,y])=>({x,y,r:Math.random()*6.3,m:16+Math.random()*8}));
+  $('#slow').setAttribute('aria-pressed',!f);$('#fast').setAttribute('aria-pressed',f);$('#xtt').textContent=f?'න්‍යෂ්ටි රාශියක් → කුඩා කුඩු':'න්‍යෂ්ටි ස්වල්පයක් → විශාල රන්වන් ෂඩාස්‍ර තහඩු'};
+ $('#slow').onclick=()=>start(false);$('#fast').onclick=()=>start(true);
+ const ions=Array.from({length:90},()=>[Math.random(),Math.random()]);
+ (function loop(){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  if(speed!==null)n=Math.min(1,n+(speed?.03:.003));const T=1-n;
+  g.fillStyle='rgba(31,78,95,'+(.6*T+.08)+')';ions.forEach(p=>{p[0]=(p[0]+(Math.random()-.5)*.02*T+1)%1;p[1]=(p[1]+(Math.random()-.5)*.03*T+1)%1;g.beginPath();g.arc(p[0]*w,p[1]*h,2,0,7);g.fill()});
+  list.forEach(q=>{const r=q.m*n;g.fillStyle='#f2b705';g.strokeStyle='#785008';g.beginPath();for(let i=0;i<6;i++){const t=q.r+i*Math.PI/3;g.lineTo(q.x*w+r*Math.cos(t),q.y*h+r*Math.sin(t))}g.closePath();g.fill();g.stroke()});
+  requestAnimationFrame(loop)})()})();
+
+const Q=[['13 කාණ්ඩය: බෝරෝන්',[
+['බෝරෝන් ලෝහාලෝහයක් වන අතර ඇලුමිනියම් ලෝහයක් වේ.',1],['B සාදන බොහෝමයක් සංයෝග අයනික වේ.',0,'ඒවා සහසංයුජයි.'],['B, Si සමඟ විකර්ණ සම්බන්ධතා පෙන්වයි.',1],['13 කාණ්ඩයේ සියලුම මූලද්‍රව්‍ය +3 ඔක්සිකරණ අංකය පෙන්වයි.',1],['13 කාණ්ඩයේ ඉහළම ද්‍රවාංක හා තාපාංක පෙන්වන්නේ Al වේ.',0,'B ය (සහසංයුජ ජාලය).']]],
+['ඇලුමිනියම්',[
+['වාතය සමඟ ප්‍රතික්‍රියා නොකරන මූලද්‍රව්‍යයක් ලෙස Al සැලකිය හැක.',1,'Al₂O₃ ආරක්ෂක ස්තරය නිසා.'],['Al අම්ල හා භෂ්ම දෙවර්ගයම සමඟ ප්‍රතික්‍රියා කරයි.',1],['ජලීය ද්‍රාවණවල Al, [Al(H₂O)₆]³⁺ ලෙස පවතී.',1],['ජලීය Al³⁺ ද්‍රාවණයක් භාෂ්මික වේ.',0,'ආම්ලිකයි.'],['13 කාණ්ඩයේ බහුතරයක් මූලද්‍රව්‍යවල සහසංයුජ සංයෝග ලුවිස් අම්ල ලෙස හැසිරේ.',1],['B හා Al සාදන අසම්පූර්ණ අෂ්ටක සහිත සංයෝග වායු කලාපයේ දී ද්විඅවයවික සාදයි.',0,'සියල්ලම නොවේ; උදා: BF₃, BCl₃ සාදන්නේ නැත.']]],
+['14 කාණ්ඩය හා කාබන්',[
+['සහසංයුජ ජාල ව්‍යුහ නිසා 14 කාණ්ඩයේ පළමු මූලද්‍රව්‍ය තුනට ඉහළ ද්‍රවාංක ඇත.',1],['සිලිකන් ලෝහයක් වන නමුත් ජර්මේනියම් ලෝහාලෝහයකි.',0,'Si හා Ge දෙකම ලෝහාලෝහ. ඔබේ පිටපතේ ලකුණ පැහැදිලි නැති නිසා පරීක්ෂා කරන්න.'],['Si හා Ge අර්ධ සන්නායක නිපදවීමේ දී භාවිත වේ.',1],['අකාබනික බහුඅවයවික කර්මාන්තයේ Si බහුලව භාවිත වේ.',1],['මිනිරන් හා දියමන්ති, C වල සමස්ථානික ආකාර දෙකක් වේ.',0,'ඒවා <b>බහුරූපී</b> ආකාර මිස සමස්ථානික නොවේ. ඔබේ පිටපතේ ✓ ලකුණු කර ඇත; ගුරුවරයාගෙන් විමසන්න.'],['දියමන්ති මෙන්ම මිනිරන් ද තලීය ස්ඵටික ව්‍යුහ දරයි.',0,'දියමන්ති ත්‍රිමාණයි.'],['මිනිරන්වල C–C බන්ධන දිග දියමන්තිවලට වඩා අඩුය.',1,'≈142 pm හා ≈154 pm.'],['මිනිරන් හොඳ විද්‍යුත් සන්නායකයක් මෙන්ම ලිහිසි ද්‍රව්‍යයක් ද වේ.',1],['CO අවර්ණ, ගන්ධයක් නැති, උදාසීන, ඉතා විෂ වායුවකි.',1],['CO සඳහා ඇඳිය හැකි සම්ප්‍රයුක්ත ව්‍යුහ දෙකකි.',0,'පොතේ පිළිතුර False ය. (C≡O, C=O, C–O ලෙස තුනක් ඇඳිය හැක.)'],['C මත එකසර යුගලය නිසා CO ට සංගත සංකීර්ණවල ලිගන ලෙස හැසිරිය හැක.',1],['CO₂, කෘත්‍රිම වැසි හා ආහාර කර්මාන්තයේ හිමායනකාරකයක් ලෙස භාවිත වේ.',1],['H₂CO₃ දුබල අම්ලයකි.',1],['CO₂ දුබල ආම්ලික වායුවකි.',1],['NaOH ද්‍රාවණයකට වායුගෝලීය CO₂ අවශෝෂණය කළ හැක.',1]]]];
+let right=0,done=0,total=0;
+Q.forEach(([title,list])=>{const h=document.createElement('h3');h.textContent=title;$('#quiz').append(h);list.forEach(([q,a,w],i)=>{total++;const d=document.createElement('div');d.className='card tf';d.innerHTML=`<b>${i+1}.</b> ${q}<div class="btns"><button>True</button><button>False</button></div><div aria-live="polite"></div>`;
+ const bs=$$('button',d);bs.forEach((b,j)=>b.onclick=()=>{const ok=(j===0)===!!a;done++;if(ok)right++;b.setAttribute('aria-pressed','true');bs.forEach(x=>x.disabled=true);d.lastElementChild.innerHTML=why((ok?'✓ නිවැරදියි':'✗ වැරදියි')+'. පිළිතුර: '+(a?'True':'False'),w||'');$('#score').textContent=right+' / '+done});$('#quiz').append(d)})});
+$('#score').textContent='ප්‍රශ්න '+total;
+/* ---------- 3D viewer ---------- */
+const R=Math.PI/180, V=(x,y,z)=>[x,y,z], add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k), sub=(a,b)=>add(a,mul(b,-1)), len=a=>Math.hypot(...a), nor=a=>mul(a,1/(len(a)||1));
+const STY={O:['#c0392b',.34],H:['#e8e5dc',.23],S:['#f2b705',.44],F:['#3f9b6d',.34],Cl:['#5aa832',.42]};
+const A=(e,p,r,n)=>({e,p,r,n});
+Object.assign(STY,{C:['#4a4a46',.34],B:['#e08a72',.36],Al:['#8f9bb3',.46],Cl:['#5aa832',.4],P:['#1f4e5f',.2]});
+const star=(c,x,dirs,d,o)=>({a:[A(c,V(0,0,0)),...dirs.map(v=>A(x,mul(nor(v),d)))],b:dirs.map((v,i)=>[0,i+1,o[i]??o[0]])});
+const tri=[V(0,1,0),V(.866,-.5,0),V(-.866,-.5,0)];
+const near=(pts,d)=>{const b=[];pts.forEach((p,i)=>pts.forEach((q,j)=>{if(j>i&&Math.abs(len(sub(p,q))-d)<.08)b.push([i,j,1])}));return b};
+const net=(pts,d,r,e='C')=>({a:pts.map(p=>A(e,p,r,1)),b:near(pts,d)});
+const PHI=(1+Math.sqrt(5))/2;
+function cyc(list){const out=[],seen=new Set();list.forEach(([x,y,z])=>{for(const sx of x?[1,-1]:[1])for(const sy of y?[1,-1]:[1])for(const sz of z?[1,-1]:[1]){const p=[x*sx,y*sy,z*sz];[p,[p[1],p[2],p[0]],[p[2],p[0],p[1]]].forEach(q=>{const k=q.map(v=>v.toFixed(3)).join();if(!seen.has(k)){seen.add(k);out.push(q)}})}});return out}
+const c60=net(cyc([[0,1,3*PHI],[1,2+PHI,2*PHI],[PHI,2,2*PHI+1]]).map(p=>mul(p,.5)),1,.16);
+const b12=net(cyc([[0,1,PHI]]).map(p=>mul(p,.75)),1.5,.27,'B');
+const hex=(()=>{const s=.8,pts=[],cen=[[0,0]];for(let i=0;i<6;i++){const t=(30+60*i)*R;cen.push([s*1.732*Math.cos(t),s*1.732*Math.sin(t)])}
+ cen.forEach(([cx,cz])=>{for(let i=0;i<6;i++){const t=60*i*R,p=[cx+s*Math.cos(t),cz+s*Math.sin(t)];if(!pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.1))pts.push(p)}});return pts})();
+const graphite=net([-1.3,0,1.3].flatMap((y,l)=>hex.map(([x,z])=>V(x+(l===1?.8:0),y,z))),.8,.13);
+const ring=[0,1,2,3,4,5].map(i=>V(1.4*Math.cos(60*i*R),0,1.4*Math.sin(60*i*R)));
+const sp2={a:[...ring.map(p=>A('C',p,.25)),...ring.flatMap(p=>[A('P',add(p,V(0,.6,0))),A('P',add(p,V(0,-.6,0)))])],b:[...ring.map((p,i)=>[i,(i+1)%6,1]),...ring.flatMap((p,i)=>[[i,6+2*i,1],[i,7+2*i,1]])]};
+const diamond=(()=>{const pts=[],f=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)f.forEach(v=>[0,.25].forEach(o=>{const p=[i+v[0]+o,j+v[1]+o,k+v[2]+o];if(p.every(x=>x<=1.51))pts.push(mul(add(p,[-.75,-.75,-.75]),2.6))}));
+ const m=net(pts,2.6*Math.sqrt(3)/4,.17);const used=[...new Set(m.b.flatMap(b=>[b[0],b[1]]))];return{a:used.map(i=>m.a[i]),b:m.b.map(([i,j,o])=>[used.indexOf(i),used.indexOf(j),o])}})();
+const al2cl6={a:[A('Al',V(-1.2,0,0)),A('Al',V(1.2,0,0)),A('Cl',V(0,1.15,0)),A('Cl',V(0,-1.15,0)),A('Cl',V(-2.2,0,1.4)),A('Cl',V(-2.2,0,-1.4)),A('Cl',V(2.2,0,1.4)),A('Cl',V(2.2,0,-1.4))],b:[[0,2,1],[1,2,0],[0,3,0],[1,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1]]};
+const aqua=(()=>{const a=[A('Al',V(0,0,0))],b=[];[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach((d,i)=>{const o=mul(d,1.7),s=i<2?[0,1,0]:i<4?[0,0,1]:[1,0,0],k=a.length;a.push(A('O',o,.3),A('H',add(o,add(mul(d,.45),mul(s,.55))),.18),A('H',add(o,add(mul(d,.45),mul(s,-.55))),.18));b.push([0,k,0],[k,k+1,1],[k,k+2,1])});return{a,b}})();
+const shells=(sym,n)=>({shells:n,sym});
+const atom=(s,n)=>[s,shells(s,n),s+' · '+n.join(',')];
+const SETS={
+g13:[atom('B',[2,3]),atom('Al',[2,8,3]),atom('Ga',[2,8,18,3]),atom('In',[2,8,18,18,3]),atom('Tl',[2,8,18,32,18,3])],
+g14:[atom('C',[2,4]),atom('Si',[2,8,4]),atom('Ge',[2,8,18,4]),atom('Sn',[2,8,18,18,4]),atom('Pb',[2,8,18,32,18,4])],
+boron:[['B₁₂',b12,'(අතිරේක) ස්ඵටිකරූපී බෝරෝන් ගොඩනැගී ඇත්තේ B₁₂ විංශතිතල ඒකක එකිනෙක බැඳීමෙනි.']],
+al:[['Al₂Cl₆',al2cl6,'ද්විඅවයවිකය. කඩ ඉරි = Cl → Al දායක බන්ධන.'],['BF₃',star('B','F',tri,1.5,[1]),'තලීය ත්‍රිකෝණාකාර · B වටා ඉලෙක්ට්‍රෝන 6ක් පමණි.'],['[Al(H₂O)₆]³⁺',aqua,'අෂ්ටතලීය සංකීර්ණය. කඩ ඉරි = O → Al දායක බන්ධන.']],
+carbon:[['මිනිරන්',graphite,'ෂඩාස්‍ර ස්තර. ස්තර අතර සහසංයුජ බන්ධන නැත.'],['sp² හා π',sp2,'තලයට ඉහළ පහළ p කාක්ෂික කොටස් (නිල්). ඒවා අතිච්ඡාදනය වී π ඉලෙක්ට්‍රෝන විස්ථානගත වේ.'],['දියමන්ති',diamond,'අභ්‍යන්තර C එකක් වටා බන්ධන 4 · චතුස්තලීය ජාලය.'],['C₆₀',c60,'පංචාස්‍ර 12 · ෂඩාස්‍ර 20.']],
+oxides:[['CO',{a:[A('C',V(-.7,0,0)),A('O',V(.7,0,0))],b:[[0,1,3]]},'රේඛීය · ත්‍රිත්ව බන්ධනය.'],['CO₂',star('C','O',[V(1,0,0),V(-1,0,0)],1.5,[2]),'රේඛීය · 180°.']],
+acid:[['H₂CO₃',{a:[A('C',V(0,0,0)),A('O',V(0,1.4,0)),A('O',V(1.2,-.7,0)),A('O',V(-1.2,-.7,0)),A('H',V(2,-.25,0)),A('H',V(-2,-.25,0))],b:[[0,1,2],[0,2,1],[0,3,1],[2,4,1],[3,5,1]]},'C වටා තලීය ත්‍රිකෝණාකාර · C=O 1, C–OH 2.'],['CO₃²⁻',star('C','O',tri,1.4,[1.5]),'බන්ධන තුනම සමානයි (සම්ප්‍රයුක්තතාව) · 120°.']]};
+const shade=(c,k)=>{const n=parseInt(c.slice(1),16);return'rgb('+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(k>0?v+(255-v)*k:v*(1+k))}).join(',')+')'};
+$$('.viewer').forEach(host=>{const set=SETS[host.dataset.set];
+ host.innerHTML='<h3>3D ආකෘතිය</h3><div class="btns"></div><canvas tabindex="0" role="img"></canvas><div class="info"></div><div class="btns" style="margin:10px 0 0"><button data-a="spin">කරකැවීම</button><button data-a="in" aria-label="විශාල කරන්න">+</button><button data-a="out" aria-label="කුඩා කරන්න">−</button></div>';
+ const bar=$('.btns',host),cv=$('canvas',host),g=cv.getContext('2d'),info=$('.info',host);
+ let m,yaw=.5,pit=.35,zoom=1,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,vis=true,t=0;
+ const rot=p=>{const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]};
+ function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w)return;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const ext=m.shells?m.shells.length*.55+.5:m.poly?Math.max(...m.poly.map(len))+.2:Math.max(...m.a.map(a=>len(a.p)))+.5;
+  const k=Math.min(w,h)/2/ext*.92*zoom, P=p=>{const r=rot(p),f=9/(9-r[2]);return[w/2+r[0]*k*f,h/2-r[1]*k*f,r[2],f]};
+  const items=[];
+  const ball=(p,col,rad,label)=>items.push([p[2],()=>{const r=rad*k*p[3],gr=g.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);gr.addColorStop(0,shade(col,.6));gr.addColorStop(.6,col);gr.addColorStop(1,shade(col,-.35));g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill();
+    if(label&&r>8){g.fillStyle=label==='H'||label==='S'?'#17181a':'#fff';g.font='700 '+Math.min(16,r*.9)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,p[0],p[1])}}]);
+  const line=(a,b,col,wd,z)=>items.push([z??(a[2]+b[2])/2,()=>{g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}]);
+  if(m.shells){const n=m.shells.length;m.shells.forEach((cnt,i)=>{const rr=.55*(i+1)+.25,tilt=i*.9,last=i===n-1;
+     const pt=a=>V(rr*Math.cos(a),rr*Math.sin(a)*Math.sin(tilt),rr*Math.sin(a)*Math.cos(tilt));
+     for(let j=0;j<48;j++)line(P(pt(j/48*2*Math.PI)),P(pt((j+1)/48*2*Math.PI)),last?'#1f4e5f':'#c4bfb2',last?2:1);
+     for(let j=0;j<cnt;j++)ball(P(pt(j/cnt*2*Math.PI+t*(1-i*.12))),last?'#1f4e5f':'#8a877d',last?.11:.07)});
+    ball(P(V(0,0,0)),'#f2b705',.36,null);items.push([.01,()=>{g.fillStyle='#17181a';g.font='700 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.sym,w/2,h/2)}])}
+  else if(m.poly){m.edges.forEach(([i,j])=>line(P(m.poly[i]),P(m.poly[j]),'#785008',2.5));m.poly.forEach(p=>ball(P(p),'#f2b705',.07))}
+  else{m.b.forEach(([i,j,o])=>{const u0=nor(sub(m.a[j].p,m.a[i].p)),a=add(m.a[i].p,mul(u0,(m.a[i].r||STY[m.a[i].e][1])*.9)),b=sub(m.a[j].p,mul(u0,(m.a[j].r||STY[m.a[j].e][1])*.9)),pa=P(a),pb=P(b);let nx=-(pb[1]-pa[1]),ny=pb[0]-pa[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+      const off=o===3?[-.17,0,.17]:o===2||o===1.5?[-.11,.11]:[0];off.forEach((f,q)=>{const N=8;for(let s=0;s<N;s++){if((o===1.5&&q===1||o===0)&&s%2)continue;const u=P(add(a,mul(sub(b,a),s/N))),v=P(add(a,mul(sub(b,a),(s+1)/N)));const dx=nx*f*k,dy=ny*f*k;line([u[0]+dx,u[1]+dy,u[2]],[v[0]+dx,v[1]+dy,v[2]],'#6f6c64',Math.max(2,k*.07))}})});
+    m.a.forEach(a=>ball(P(a.p),STY[a.e][0],a.r||STY[a.e][1],a.n||a.e==='P'?null:a.e))}
+  items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]())}
+ const sb=$('[data-a=spin]',host);sb.setAttribute('aria-pressed',spin);
+ sb.onclick=()=>{spin=!spin;sb.setAttribute('aria-pressed',spin)};
+ $('[data-a=in]',host).onclick=()=>{zoom=Math.min(1.6,zoom*1.15);draw()};$('[data-a=out]',host).onclick=()=>{zoom=Math.max(.6,zoom/1.15);draw()};
+ set.forEach(([n,mod,txt],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$$('button',bar).forEach(x=>x.setAttribute('aria-pressed',x===b));m=mod;info.textContent=txt;cv.setAttribute('aria-label',n+': '+txt);draw()};bar.append(b);if(!i)b.click()});
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pit+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()};
+ cv.onpointerup=cv.onpointercancel=()=>drag=null;
+ cv.onkeydown=e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(d){e.preventDefault();yaw+=d[0];pit+=d[1];draw()}};
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)draw()}).observe(cv);addEventListener('resize',draw);
+ (function loop(){if(vis&&spin&&!drag){yaw+=.007;t+=.01;draw()}requestAnimationFrame(loop)})();
+});
+</script>
+</body>
+</html>
