@@ -1,2276 +1,354 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="artifact-type" content="narrative">
-  <meta name="design-style" content="briefing">
-  <title>16 කාණ්ඩයේ අකාබනික රසායනය — ඒකකය 06 | අ.පො.ස. (උ.පෙළ) රසායන විද්‍යාව</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Serif+Sinhala:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light;
-
-      /* Page and surfaces: warm stone-white paper (Briefing) */
-      --background: #faf9f5;
-      --surface-container-low: #ffffff;
-      --surface-container: #f1efe8;
-      --surface-container-high: #e6e2d6;
-
-      /* Ink */
-      --on-surface: #17181a;
-      --on-surface-variant: #56585c;
-
-      /* Rules */
-      --outline: #17181a;
-      --outline-variant: #dedad0;
-      --control-border: #c8c4b8;
-
-      /* Accents */
-      --primary: #17181a;
-      --on-primary: #faf9f5;
-      --primary-container: #f2b705;
-      --on-primary-container: #17181a;
-      --secondary: #1f4e5f;
-      --secondary-soft: #e6eff2;
-      --tertiary: #785008;
-      --tertiary-soft: #f5e6c4;
-      --error: #b42318;
-      --error-soft: #fbeae9;
-      --on-error: #ffffff;
-
-      /* Data series */
-      --data-1: #1f4e5f;
-      --data-2: #d99000;
-      --data-3: #2b6e52;
-      --data-4: #b84a39;
-      --data-context: #c4bfb2;
-
-      /* Semantic */
-      --positive: #2b6e52;
-      --positive-soft: #e7f3ed;
-      --warning: #9a5b00;
-      --focus: #1f4e5f;
-
-      /* Fonts (Sinhala script first, then Briefing families) */
-      --font-headline: 'Noto Serif Sinhala', 'Source Serif 4', serif;
-      --font-body: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif;
-      --font-label: 'Noto Sans Sinhala', 'Geist Mono', monospace;
-      --font-mono: 'Geist Mono', 'Noto Sans Sinhala', monospace;
-
-      /* Shape */
-      --rounded: 0.25rem;
-      --rounded-lg: 0.375rem;
-      --rounded-full: 0.25rem;
-
-      /* Style effects */
-      --section-rule: 1.5px solid var(--outline);
-      --card-border: 1px solid var(--outline-variant);
-      --badge-radius: 2px;
-      --heading-tracking: 0;
-      --label-tracking: 0;
-
-      /* Type scale (Narrative) */
-      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3.1rem);
-      --headline-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.05rem);
-      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
-      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.1rem);
-      --label-size: clamp(0.78rem, 0.75rem + 0.12vw, 0.85rem);
-
-      /* Spacing scale (4pt base) */
-      --space-xs: 0.25rem;
-      --space-sm: 0.5rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-      --space-xl: 2.5rem;
-      --space-2xl: 4rem;
-
-      /* Motion */
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-micro: 120ms;
-      --dur-short: 220ms;
-      --dur-long: 420ms;
-    }
-
-    /* Base reset */
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      overflow-x: clip;
-      margin: 0;
-      padding: 0;
-      background-color: var(--background);
-      color: var(--on-surface);
-      font-family: var(--font-body);
-      font-size: var(--body-size);
-      line-height: 1.72;
-      -webkit-font-smoothing: antialiased;
-    }
-    header { position: static !important; }
-    button, input, select, textarea { font-family: inherit; }
-
-    :focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .page-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xl);
-      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
-      max-width: 1120px;
-      margin: 0 auto;
-      overflow: hidden;
-    }
-    .page-grid * { min-width: 0; }
-
-    /* Briefing Treatments */
-    .dossier-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      border-bottom: var(--section-rule);
-      padding-bottom: var(--space-sm);
-      margin-bottom: var(--space-md);
-    }
-    .dossier-bar-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-sm);
-    }
-    .dossier-pill {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      font-family: var(--font-body);
-      font-weight: 700;
-      font-size: var(--label-size);
-      padding: 0.2rem 0.6rem;
-      border-radius: var(--badge-radius);
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-    }
-    .dossier-meta {
-      font-family: var(--font-mono);
-      font-size: var(--label-size);
-      color: var(--on-surface-variant);
-    }
-
-    .title {
-      font-family: var(--font-headline);
-      font-weight: 700;
-      font-size: var(--display-size);
-      line-height: 1.25;
-      margin: 0 0 var(--space-md) 0;
-      color: var(--on-surface);
-    }
-    .standfirst {
-      font-family: var(--font-body);
-      font-weight: 500;
-      font-size: var(--subhead-size);
-      line-height: 1.65;
-      color: var(--secondary);
-      margin: 0 0 var(--space-lg) 0;
-      max-width: 68ch;
-    }
-    .prose-col {
-      max-width: 68ch;
-    }
-    .prose-col p {
-      margin: 0 0 var(--space-md) 0;
-    }
-    .section-heading {
-      font-family: var(--font-headline);
-      font-weight: 700;
-      font-size: var(--headline-size);
-      line-height: 1.3;
-      margin: 0 0 var(--space-sm) 0;
-      color: var(--on-surface);
-    }
-    .sub-heading {
-      font-family: var(--font-headline);
-      font-weight: 600;
-      font-size: var(--subhead-size);
-      line-height: 1.35;
-      margin: var(--space-lg) 0 var(--space-sm) 0;
-      color: var(--secondary);
-    }
-
-    .index-num {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      font-size: var(--label-size);
-      color: var(--secondary);
-      background: var(--surface-container);
-      padding: 0.15rem 0.45rem;
-      border-radius: var(--badge-radius);
-    }
-
-    /* Navigation Pills (scroll jump links) */
-    .toc-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      padding: var(--space-md);
-      background: var(--surface-container-low);
-      border: var(--card-border);
-      border-radius: var(--rounded-lg);
-      margin-bottom: var(--space-md);
-    }
-    .toc-link {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-      min-height: 44px;
-      padding: 0.4rem 0.75rem;
-      background: var(--background);
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded);
-      color: var(--on-surface);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .toc-link:hover {
-      background: var(--surface-container);
-      border-color: var(--secondary);
-      color: var(--secondary);
-    }
-
-    /* Figure Cards & Stat Grid */
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-      gap: var(--space-md);
-    }
-    .figure-card {
-      background: var(--surface-container-low);
-      border: var(--card-border);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-md) var(--space-lg);
-    }
-    .figure-card-label {
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--on-surface-variant);
-      margin-bottom: var(--space-xs);
-    }
-    .figure-card-value {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      font-size: 1.45rem;
-      color: var(--secondary);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.25;
-      margin-bottom: var(--space-xs);
-    }
-    .figure-card-note {
-      font-size: 0.875rem;
-      color: var(--on-surface-variant);
-      line-height: 1.5;
-    }
-
-    /* Aside / Callout Box */
-    .aside-box {
-      background: var(--surface-container);
-      border-top: var(--section-rule);
-      padding: var(--space-md) var(--space-lg);
-      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
-      margin: var(--space-md) 0;
-    }
-    .aside-title {
-      font-weight: 700;
-      color: var(--on-surface);
-      margin-bottom: var(--space-xs);
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-    }
-    .tag-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.15rem 0.5rem;
-      border-radius: var(--rounded);
-      font-size: var(--label-size);
-      font-weight: 600;
-      background: var(--tertiary-soft);
-      color: var(--tertiary);
-    }
-    .tag-chip.core {
-      background: var(--secondary-soft);
-      color: var(--secondary);
-    }
-    .tag-chip.positive {
-      background: var(--positive-soft);
-      color: var(--positive);
-    }
-
-    /* Interactive Controls & Buttons */
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      margin-bottom: var(--space-md);
-    }
-    .btn-tab {
-      min-height: 44px;
-      padding: 0.45rem 0.95rem;
-      border-radius: var(--rounded);
-      border: 1px solid var(--control-border);
-      background: var(--surface-container-low);
-      color: var(--on-surface);
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
-    }
-    .btn-tab:hover {
-      background: var(--surface-container);
-      box-shadow: 0 0 0 1px var(--secondary);
-    }
-    .btn-tab[aria-pressed="true"],
-    .btn-tab.active {
-      background: var(--primary);
-      color: var(--on-primary);
-      border-color: var(--primary);
-    }
-    .btn-primary {
-      min-height: 44px;
-      padding: 0.5rem 1.15rem;
-      border-radius: var(--rounded);
-      border: 1px solid var(--primary);
-      background: var(--primary);
-      color: var(--on-primary);
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: opacity var(--dur-micro) var(--ease-out);
-    }
-    .btn-primary:hover { opacity: 0.88; }
-    .btn-secondary {
-      min-height: 44px;
-      padding: 0.5rem 1.15rem;
-      border-radius: var(--rounded);
-      border: 1px solid var(--control-border);
-      background: var(--surface-container-low);
-      color: var(--on-surface);
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .btn-secondary:hover { background: var(--surface-container); }
-
-    /* Two-column asymmetric layout for interactive labs */
-    .split-panel {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: var(--space-lg);
-      align-items: start;
-    }
-    .split-panel-equal {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-      gap: var(--space-lg);
-    }
-
-    /* Element Explorer */
-    .el-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border-radius: var(--rounded);
-      background: var(--secondary);
-      color: var(--on-primary);
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 1.25rem;
-      flex-shrink: 0;
-    }
-    .el-header {
-      display: flex;
-      align-items: center;
-      gap: var(--space-md);
-      padding-bottom: var(--space-md);
-      border-bottom: var(--card-border);
-      margin-bottom: var(--space-md);
-    }
-    .kv-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
-      gap: var(--space-sm);
-      margin-bottom: var(--space-md);
-    }
-    .kv-item {
-      background: var(--background);
-      border: var(--card-border);
-      border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-md);
-    }
-    .kv-label {
-      font-size: var(--label-size);
-      color: var(--on-surface-variant);
-    }
-    .kv-val {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      font-size: 1.05rem;
-      color: var(--on-surface);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Data Tables */
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--surface-container-low);
-      border: var(--card-border);
-      border-radius: var(--rounded-lg);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.93rem;
-    }
-    thead th {
-      text-align: left;
-      padding: 0.75rem 0.9rem;
-      border-bottom: var(--section-rule);
-      background: var(--surface-container);
-      font-weight: 600;
-      font-size: var(--label-size);
-      color: var(--on-surface);
-      white-space: nowrap;
-    }
-    tbody td {
-      padding: 0.7rem 0.9rem;
-      border-bottom: var(--card-border);
-      vertical-align: top;
-    }
-    tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: var(--background); }
-    .num-cell {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-      white-space: nowrap;
-    }
-    .mono {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* SVG Charts & Diagrams */
-    .chart-box {
-      width: 100%;
-      min-height: 310px;
-      position: relative;
-    }
-    .chart-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-    }
-    .svg-gridline {
-      stroke: var(--outline-variant);
-      stroke-width: 1;
-      stroke-dasharray: 3 3;
-    }
-    .svg-baseline {
-      stroke: var(--outline);
-      stroke-width: 1.5;
-    }
-    .svg-axis-text {
-      fill: var(--on-surface-variant);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-    .svg-label-si {
-      fill: var(--on-surface);
-      font-family: var(--font-body);
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    .svg-series-1 {
-      stroke: var(--data-1);
-      stroke-width: 3;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .svg-series-2 {
-      stroke: var(--data-2);
-      stroke-width: 2.5;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 6 4;
-    }
-    .svg-dot-1 { fill: var(--data-1); stroke: var(--surface-container-low); stroke-width: 2; }
-    .svg-dot-2 { fill: var(--data-2); stroke: var(--surface-container-low); stroke-width: 2; }
-    .svg-bar-1 { fill: var(--data-1); }
-    .svg-bar-2 { fill: var(--data-2); }
-    .svg-bar-ctx { fill: var(--data-context); }
-
-    /* Molecular Viewer SVG classes */
-    .mol-canvas {
-      width: 100%;
-      min-height: 270px;
-      background: var(--background);
-      border: var(--card-border);
-      border-radius: var(--rounded);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-md);
-    }
-    .mol-bond { stroke: var(--on-surface); stroke-width: 3; stroke-linecap: round; }
-    .mol-bond-dashed { stroke: var(--secondary); stroke-width: 2; stroke-dasharray: 5 4; }
-    .mol-lonepair { fill: var(--primary-container); fill-opacity: 0.45; stroke: var(--tertiary); stroke-width: 1.5; stroke-dasharray: 3 2; }
-    .mol-atom-central { fill: var(--secondary); stroke: var(--on-surface); stroke-width: 2; }
-    .mol-atom-outer { fill: var(--surface-container-low); stroke: var(--on-surface); stroke-width: 2; }
-    .mol-atom-s { fill: var(--primary-container); stroke: var(--on-surface); stroke-width: 2; }
-    .mol-atom-o { fill: var(--data-4); stroke: var(--on-surface); stroke-width: 2; }
-    .mol-atom-f { fill: var(--data-3); stroke: var(--on-surface); stroke-width: 2; }
-    .mol-text-light { fill: var(--on-primary); font-family: var(--font-mono); font-weight: 700; font-size: 14px; text-anchor: middle; dominant-baseline: central; }
-    .mol-text-dark { fill: var(--on-surface); font-family: var(--font-mono); font-weight: 700; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
-    .mol-angle-arc { fill: none; stroke: var(--tertiary); stroke-width: 2; }
-    .mol-angle-text { fill: var(--tertiary); font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
-
-    /* Chemical Equations & Redox Lab */
-    .eq-card {
-      background: var(--background);
-      border: var(--card-border);
-      border-left: 4px solid var(--secondary);
-      border-radius: var(--rounded);
-      padding: var(--space-md);
-      margin-bottom: var(--space-md);
-    }
-    .eq-card.ox-highlight { border-left-color: var(--data-4); }
-    .eq-card.red-highlight { border-left-color: var(--data-3); }
-    .eq-formula {
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--on-surface);
-      background: var(--surface-container-low);
-      padding: var(--space-sm) var(--space-md);
-      border-radius: var(--rounded);
-      border: var(--card-border);
-      overflow-x: auto;
-      margin: var(--space-xs) 0 var(--space-sm) 0;
-    }
-    .ox-state-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      align-items: center;
-      font-size: 0.9rem;
-    }
-    .ox-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-      padding: 0.15rem 0.5rem;
-      border-radius: var(--rounded);
-      background: var(--surface-container);
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    /* Quiz Module */
-    .quiz-option {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-sm);
-      width: 100%;
-      text-align: left;
-      min-height: 44px;
-      padding: 0.7rem 1rem;
-      margin-bottom: var(--space-sm);
-      background: var(--background);
-      border: 1px solid var(--control-border);
-      border-radius: var(--rounded);
-      color: var(--on-surface);
-      font-size: 0.96rem;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .quiz-option:hover:not(:disabled) {
-      background: var(--surface-container);
-      border-color: var(--secondary);
-    }
-    .quiz-option.correct {
-      background: var(--positive-soft);
-      border-color: var(--positive);
-      color: var(--on-surface);
-    }
-    .quiz-option.wrong {
-      background: var(--error-soft);
-      border-color: var(--error);
-      color: var(--on-surface);
-    }
-    .quiz-feedback {
-      padding: var(--space-md);
-      border-radius: var(--rounded);
-      margin-top: var(--space-sm);
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-    .quiz-feedback.correct {
-      background: var(--positive-soft);
-      border-left: 4px solid var(--positive);
-    }
-    .quiz-feedback.wrong {
-      background: var(--error-soft);
-      border-left: 4px solid var(--error);
-    }
-
-    /* Subtle reveal animation */
-    .reveal {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 760px) {
-      .split-panel {
-        grid-template-columns: 1fr;
-      }
-    }
-    @media (max-width: 640px) {
-      .page-grid {
-        padding: var(--space-md) var(--space-md) var(--space-xl);
-        gap: var(--space-lg);
-      }
-      .figure-card {
-        padding: var(--space-md);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 වැනි කාණ්ඩය: ඔක්සිජන් හා සල්ෆර්</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f5;--card:#fff;--soft:#f1efe8;--high:#e6e2d6;--ink:#17181a;--mute:#56585c;--line:#dedad0;--yellow:#f2b705;--sec:#1f4e5f;--ter:#785008;--err:#b42318;--green:#2b6e52;--amberp:#f5e6c4;--bluep:#d9eaf7;--greenp:#dff0e8;--redp:#fbe4e1;
+--body:'Noto Sans Sinhala','Plus Jakarta Sans',sans-serif;--mono:'Geist Mono','Noto Sans Sinhala',monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.7 var(--body);overflow-wrap:break-word}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(1.7rem,1.2rem + 2.4vw,2.9rem);line-height:1.35;margin:12px 0}
+h2{font-size:clamp(1.35rem,1.1rem + 1.1vw,1.9rem);line-height:1.4;margin:0}
+h3{font-size:1.15rem;line-height:1.5;margin:0 0 8px}
+p{margin:6px 0}section{margin-top:48px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:18px}
+.pill{background:var(--yellow);font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:2px}
+.meta{font:500 .8rem/1.6 var(--mono);color:var(--mute)}
+.lead{color:var(--sec);font-weight:600;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{font:600 .92rem/1.4 var(--body);padding:8px 14px;min-height:42px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2.5px solid var(--sec);outline-offset:2px}
+.eq{background:var(--soft);border-left:3px solid var(--sec);border-radius:4px;padding:9px 12px;margin:8px 0;font:500 .95rem/1.9 var(--mono)}
+.eq sub,.eq sup{line-height:0}
+.why{background:var(--amberp);border-radius:4px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.why b.q{display:block;color:var(--ter)}
+.fix{border:1px dashed var(--err);background:var(--redp);border-radius:4px;padding:8px 12px;margin:10px 0;font-size:.88rem}
+.viewer canvas{display:block;width:100%;height:290px;touch-action:pan-y;cursor:grab;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.viewer .info{margin-top:10px;font-size:.92rem}
+.chip{display:inline-block;background:var(--bluep);color:var(--sec);font-weight:700;font-size:.8rem;padding:2px 8px;border-radius:2px;margin:0 6px 4px 0}
+input[type=range]{width:100%;accent-color:var(--sec)}
+.big{font:600 1.5rem/1.5 var(--mono)}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere;gap:8px;text-align:center;margin:10px 0}
+.ladder .chip{padding:2px 4px;margin:4px 0 0;font-size:.72rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.meter{height:12px;background:var(--high);border-radius:2px;overflow:hidden;margin:2px 0 10px}.meter i{display:block;height:100%;background:var(--sec);transition:width .3s}
+.tf{margin-bottom:10px}.tf .btns{margin:8px 0 0}
+footer{margin-top:48px;border-top:1.5px solid var(--ink);padding-top:12px;font-size:.85rem;color:var(--mute)}
+</style>
 </head>
 <body>
-  <main class="page-grid">
-
-    <!-- HERO / DOSSIER OPENING -->
-    <header>
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="dossier-pill">ඒකකය 06 · 4.6 කොටස</span>
-          <span class="dossier-meta">අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව · s, p සහ d ගොනුවේ මූලද්‍රව්‍ය</span>
-        </div>
-        <span class="dossier-meta">16 කාණ්ඩය: O · S · Se · Te · Po</span>
-      </div>
-
-      <h1 class="title">16 කාණ්ඩයේ මූලද්‍රව්‍ය: පරමාණුක ව්‍යුහයේ සිට රසායනික ප්‍රතික්‍රියා දක්වා සවිස්තරාත්මක දෘශ්‍ය මාර්ගෝපදේශය</h1>
-
-      <p class="standfirst">
-        වායුමය ඔක්සිජන් (O₂) සිට කහ පැහැති ස්ඵටිකික සල්ෆර් (S₈) දක්වාත්, ද්‍රව ජලයේ (H₂O) සිට විෂ සහිත H₂S වායුව දක්වාත් 16 කාණ්ඩය පුරා දැකිය හැකි පුදුම සහගත රසායනික හා භෞතික වෙනස්කම් සියල්ල, පරමාණුක අරය, විද්‍යුත් ඍණතාව සහ හයිඩ්‍රජන් බන්ධන මගින් පැහැදිලි වන ආකාරය මෙම අන්තර්ක්‍රියාකාරී සටහනෙන් ගවේෂණය කරමු.
-      </p>
-
-      <div class="stat-grid" aria-label="16 කාණ්ඩයේ මූලික දත්ත">
-        <div class="figure-card">
-          <div class="figure-card-label">සංයුජතා ඉලෙක්ට්‍රෝන වින්‍යාසය</div>
-          <div class="figure-card-value">ns² np⁴</div>
-          <div class="figure-card-note">සංයුජතා කවචයේ ඉලෙක්ට්‍රෝන 6 කි; p-කාක්ෂිකවල වියුග්ම ඉලෙක්ට්‍රෝන 2 ක් පවතී.</div>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">ප්‍රධාන ඔක්සිකරණ අංක</div>
-          <div class="figure-card-value">-2 සිට +6</div>
-          <div class="figure-card-note">ඔක්සිජන් හැර අනෙක් මූලද්‍රව්‍ය -2, +2, +4, +6 යන ඉරට්ටේ ඔක්සිකරණ අංක පෙන්වයි.</div>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">H₂O හි අසාමාන්‍ය තාපාංකය</div>
-          <div class="figure-card-value">100.0 °C</div>
-          <div class="figure-card-note">H₂S (-60.3 °C) ට වඩා 160.3 °C කින් ඉහළ යන්නේ ප්‍රබල H-බන්ධන ජාලය නිසාය.</div>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">ප්‍රමුඛතම ඔක්සොඅම්ලය</div>
-          <div class="figure-card-value">H₂SO₄</div>
-          <div class="figure-card-note">ප්‍රබල ද්විභාෂ්මික අම්ලයක්, ප්‍රබල විජලකාරකයක් සහ උණුසුම් තත්ත්වයේ ඔක්සිකාරකයකි.</div>
-        </div>
-      </div>
-    </header>
-
-    <!-- IN-PAGE JUMP NAVIGATION -->
-    <nav class="toc-nav" aria-label="පරිච්ඡේද අනුක්‍රමණිකාව">
-      <a class="toc-link" href="#sec-trends"><span class="index-num">01</span> කාණ්ඩ ප්‍රවණතා හා මූලද්‍රව්‍ය ගවේෂකය</a>
-      <a class="toc-link" href="#sec-charts"><span class="index-num">02</span> ප්‍රස්තාරික දත්ත විශ්ලේෂණය</a>
-      <a class="toc-link" href="#sec-hydrides"><span class="index-num">03</span> 16 කාණ්ඩයේ හයිඩ්‍රයිඩ</a>
-      <a class="toc-link" href="#sec-vsepr"><span class="index-num">04</span> අණුක හැඩය හා VSEPR ආකෘතිය</a>
-      <a class="toc-link" href="#sec-redox"><span class="index-num">05</span> O₂, O₃, H₂O₂, SO₂ හා H₂SO₄ ප්‍රතික්‍රියා</a>
-      <a class="toc-link" href="#sec-oxoacids"><span class="index-num">06</span> සල්ෆර් බහුරූපීතාව හා ඔක්සොඅම්ල</a>
-      <a class="toc-link" href="#sec-quiz"><span class="index-num">07</span> අ.පො.ස. (උ.පෙළ) දැනුම පරීක්ෂාව</a>
-    </nav>
-
-    <!-- SECTION 01: GROUP TRENDS & ELEMENT EXPLORER -->
-    <section id="sec-trends" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">01</span>
-          <span class="dossier-meta">4.6.1 කාණ්ඩ ප්‍රවණතා (GROUP TRENDS)</span>
-        </div>
-        <span class="tag-chip core">විෂය නිර්දේශ මූලික කොටස: O සහ S</span>
-      </div>
-
-      <h2 class="section-heading">කාණ්ඩය දිගේ පහළට යන විට අලෝහමය ස්වභාවය අඩු වුවත් සැබෑ ලෝහයක් හමු නොවේ</h2>
-
-      <div class="prose-col">
-        <p>
-          ආවර්තිතා වගුවේ 16 වන කාණ්ඩයට <strong>ඔක්සිජන් (O), සල්ෆර් (S), සෙලේනියම් (Se), ටෙලූරියම් (Te)</strong> සහ <strong>පොලෝනියම් (Po)</strong> අයත් වේ. කාණ්ඩය දිගේ පහළට යන විට පරමාණුක අරය වැඩි වීම සහ අයනීකරණ ශක්තිය අඩු වීම නිසා <strong>ලෝහමය ස්වභාවය ක්‍රමයෙන් වැඩි වේ</strong>. කෙසේ වෙතත්, 16 කාණ්ඩයේ කිසිදු මූලද්‍රව්‍යයක් සැබෑ ලෝහයක් (true metal) ලෙස හැසිරෙන්නේ නැත.
-        </p>
-        <p>
-          ඔක්සිජන් සහ සල්ෆර් පැහැදිලිවම <strong>අලෝහ</strong> වන අතර Se සහ Te ලෝහමය හා අලෝහමය ගුණ යන දෙකම (අර්ධ ලෝහ / ලෝහාලෝහ ගුණ) පෙන්වයි. කාණ්ඩයේ පළමු මූලද්‍රව්‍යය වන ඔක්සිජන් කාමර උෂ්ණත්වයේදී <strong>වායුවක් (O₂)</strong> ලෙස පවතින අතර අනෙකුත් සියලුම මූලද්‍රව්‍ය <strong>ඝන</strong> අවස්ථාවේ පවතී.
-        </p>
-      </div>
-
-      <!-- Interactive Element Explorer -->
-      <div class="figure-card" style="margin-top: var(--space-md);">
-        <div class="figure-card-label">අන්තර්ක්‍රියාකාරී මූලද්‍රව්‍ය ගවේෂකය — මූලද්‍රව්‍යයක් තෝරා ගුණාංග පරීක්ෂා කරන්න</div>
-        <div class="btn-group" role="group" aria-label="16 කාණ්ඩයේ මූලද්‍රව්‍ය තේරීම">
-          <button type="button" class="btn-tab active" data-el="O" onclick="selectElement('O')">O · ඔක්සිජන් (Z=8)</button>
-          <button type="button" class="btn-tab" data-el="S" onclick="selectElement('S')">S · සල්ෆර් (Z=16)</button>
-          <button type="button" class="btn-tab" data-el="Se" onclick="selectElement('Se')">Se · සෙලේනියම් (Z=34)</button>
-          <button type="button" class="btn-tab" data-el="Te" onclick="selectElement('Te')">Te · ටෙලූරියම් (Z=52)</button>
-          <button type="button" class="btn-tab" data-el="Po" onclick="selectElement('Po')">Po · පොලෝනියම් (Z=84)</button>
-        </div>
-
-        <div id="element-detail-panel" class="split-panel">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <div class="aside-box">
-        <div class="aside-title">
-          <span class="tag-chip">විභාග අවධානයට</span>
-          <span>ඔක්සිජන් (O) කාණ්ඩයේ අනෙක් මූලද්‍රව්‍යවලින් වෙනස් වීමට හේතු 4</span>
-        </div>
-        <p style="margin: 0;">
-          1. ඉතා කුඩා පරමාණුක අරය (74 pm) ·
-          2. ඉතා ඉහළ පෝලිං විද්‍යුත් ඍණතාව (3.5 — F ට පමණක් දෙවැනි වේ) ·
-          3. සංයුජතා කවචයේ (n=2) හිස් d-කාක්ෂික නොමැති වීම (එබැවින් සංයුජතාව 4 කට වඩා විහිදුවිය නොහැක) ·
-          4. කුඩා පරමාණුක ප්‍රමාණය නිසා ප්‍රබල <em>pπ–pπ</em> බහු බන්ධන (උදා: O=O) සෑදීමේ ඉහළ හැකියාව (මෙය S=S සඳහා දුර්වල බැවින් සල්ෆර් S₈ වැනි තනි බන්ධන වළලු සාදයි).
-        </p>
-      </div>
-
-      <!-- Table 4.10 Reference -->
-      <h3 class="sub-heading">වගුව 4.10: 16 කාණ්ඩයේ මූලද්‍රව්‍යවල භෞතික හා පරමාණුක ගුණ (සම්පත් පොත ඇසුරින්)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ගුණාංගය</th>
-              <th class="num-cell">O</th>
-              <th class="num-cell">S</th>
-              <th class="num-cell">Se *</th>
-              <th class="num-cell">Te *</th>
-              <th class="num-cell">Po *</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>භූමි අවස්ථා ඉලෙක්ට්‍රෝන වින්‍යාසය</td>
-              <td class="num-cell">[He]2s²2p⁴</td>
-              <td class="num-cell">[Ne]3s²3p⁴</td>
-              <td class="num-cell">[Ar]3d¹⁰4s²4p⁴</td>
-              <td class="num-cell">[Kr]4d¹⁰5s²5p⁴</td>
-              <td class="num-cell">[Xe]4f¹⁴5d¹⁰6s²6p⁴</td>
-            </tr>
-            <tr>
-              <td>අයනික අරය X²⁻ / pm</td>
-              <td class="num-cell">140</td>
-              <td class="num-cell">184</td>
-              <td class="num-cell">198</td>
-              <td class="num-cell">221</td>
-              <td class="num-cell">—</td>
-            </tr>
-            <tr>
-              <td>සහසංයුජ අරය / pm</td>
-              <td class="num-cell">74</td>
-              <td class="num-cell">104</td>
-              <td class="num-cell">117</td>
-              <td class="num-cell">137</td>
-              <td class="num-cell">140</td>
-            </tr>
-            <tr>
-              <td>ද්‍රවාංකය / °C</td>
-              <td class="num-cell">-218</td>
-              <td class="num-cell">113 (α)</td>
-              <td class="num-cell">217</td>
-              <td class="num-cell">450</td>
-              <td class="num-cell">254</td>
-            </tr>
-            <tr>
-              <td>පෝලිං විද්‍යුත් ඍණතාව</td>
-              <td class="num-cell">3.5</td>
-              <td class="num-cell">2.5</td>
-              <td class="num-cell">2.4</td>
-              <td class="num-cell">2.1</td>
-              <td class="num-cell">2.0</td>
-            </tr>
-            <tr>
-              <td>1 වන ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය / kJ mol⁻¹<br><span class="dossier-meta">X(g) + e⁻ → X⁻(g)</span></td>
-              <td class="num-cell">-141</td>
-              <td class="num-cell">-200</td>
-              <td class="num-cell">-195</td>
-              <td class="num-cell">-190</td>
-              <td class="num-cell">-183</td>
-            </tr>
-            <tr>
-              <td>2 වන ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය / kJ mol⁻¹<br><span class="dossier-meta">X⁻(g) + e⁻ → X²⁻(g)</span></td>
-              <td class="num-cell">+844</td>
-              <td class="num-cell">+532</td>
-              <td class="num-cell">—</td>
-              <td class="num-cell">—</td>
-              <td class="num-cell">—</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="dossier-meta" style="margin-top: var(--space-xs);">
-        * සටහන: වත්මන් අ.පො.ස. (උ.පෙළ) රසායන විද්‍යාව විෂය නිර්දේශයට Se, Te සහ Po හි සංකීර්ණ රසායනය ඇතුළත් නොවන අතර, කාණ්ඩ ප්‍රවණතා සැසඳීම සඳහා පමණක් දත්ත භාවිත කෙරේ.
-      </p>
-    </section>
-
-    <!-- SECTION 02: INTERACTIVE DATA VISUALIZER & OXIDATION STATES -->
-    <section id="sec-charts" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">02</span>
-          <span class="dossier-meta">ප්‍රස්තාරික ප්‍රවණතා හා ඔක්සිකරණ අංක ස්ථායීතාව</span>
-        </div>
-        <span class="tag-chip">විශ්ලේෂණාත්මක දත්ත</span>
-      </div>
-
-      <h2 class="section-heading">ප්‍රස්තාරයෙන් කියැවෙන රහස්: ඔක්සිජන්හි ඉලෙක්ට්‍රෝන ලබාගැනීමේ අසාමාන්‍යතාව සහ ජලයේ තාපාංක උච්චාවචනය</h2>
-
-      <div class="figure-card">
-        <div class="figure-card-label">දත්ත මාලාව තෝරා ප්‍රස්තාරය සහ විද්‍යාත්මක පැහැදිලි කිරීම නරඹන්න</div>
-        <div class="btn-group" role="group" aria-label="ප්‍රස්තාර දත්ත තේරීම">
-          <button type="button" class="btn-tab active" data-chart="ege" onclick="selectChart('ege')">1 වන ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය</button>
-          <button type="button" class="btn-tab" data-chart="radii" onclick="selectChart('radii')">සහසංයුජ හා අයනික අරය (pm)</button>
-          <button type="button" class="btn-tab" data-chart="bp" onclick="selectChart('bp')">හයිඩ්‍රයිඩවල තාපාංක හා ද්‍රවාංක (°C)</button>
-          <button type="button" class="btn-tab" data-chart="angle" onclick="selectChart('angle')">හයිඩ්‍රයිඩ බන්ධන කෝණය හා දිග</button>
-        </div>
-
-        <div class="split-panel">
-          <div class="chart-box" id="trend-chart-container">
-            <!-- Populated by JS SVG -->
-          </div>
-          <div id="trend-chart-explanation" class="aside-box" style="margin: 0; border-radius: var(--rounded-lg);">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Oxidation States Deep Dive -->
-      <h3 class="sub-heading">ඔක්සිකරණ අංක (+6, +4, -2) සහ කාණ්ඩය දිගේ ස්ථායීතා වෙනස</h3>
-      <div class="split-panel-equal">
-        <div class="figure-card">
-          <div class="figure-card-label">ඔක්සිජන් හැර අනෙක් මූලද්‍රව්‍ය (S, Se, Te, Po)</div>
-          <p style="margin-top: 0;">
-            ඔක්සිජන් හැර කාණ්ඩයේ අනෙක් මූලද්‍රව්‍යවලට <strong>-2 සිට +6 දක්වා ඉරට්ටේ ඔක්සිකරණ අංක</strong> (-2, 0, +2, +4, +6) සෑදිය හැකිය.
-          </p>
-          <ul style="padding-left: 1.2rem; margin: 0;">
-            <li><strong>+6 හා -2 ස්ථායීතාව අඩු වේ:</strong> කාණ්ඩය පහළට යන විට විද්‍යුත් ඍණතාව අඩු වන නිසා -2 අවස්ථාවේ ස්ථායීතාව අඩු වේ. එමෙන්ම <em>නිෂ්ක්‍රිය යුගල ආචරණය (Inert pair effect)</em> නිසා සංයුජතා <em>ns²</em> ඉලෙක්ට්‍රෝන යුගලය බන්ධන සෑදීමට සහභාගී වීමට ඇති අකමැත්ත වැඩි වන බැවින් +6 ස්ථායීතාව ද පහළට අඩු වේ.</li>
-            <li><strong>+4 ස්ථායීතාව වැඩි වේ:</strong> ඉහත නිෂ්ක්‍රිය යුගල ආචරණය නිසාම පහළට යන විට <em>np⁴</em> ඉලෙක්ට්‍රෝන පමණක් සම්බන්ධ වන <strong>+4 ඔක්සිකරණ අවස්ථාවේ ස්ථායීතාව වැඩි වේ</strong> (උදා: SO₂ ප්‍රබල ඔක්සිහාරකයක් වුවද TeO₂ හා PoO₂ ඔක්සිකරණය වීමට මැලි වේ).</li>
-          </ul>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">ඔක්සිජන් පෙන්වන විශේෂ ඔක්සිකරණ අංක</div>
-          <p style="margin-top: 0;">
-            ඔක්සිජන් සාමාන්‍යයෙන් <strong>-2</strong> ඔක්සිකරණ අංකය පෙන්වුවද, සුවිශේෂී සංයෝග කිහිපයකදී වෙනත් අගයන් පෙන්වයි:
-          </p>
-          <div class="kv-grid" style="margin-bottom: 0;">
-            <div class="kv-item">
-              <div class="kv-label">සාමාන්‍ය ඔක්සයිඩ (H₂O, MgO)</div>
-              <div class="kv-val">-2</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">පෙරොක්සයිඩ (H₂O₂, BaO₂)</div>
-              <div class="kv-val">-1</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">සුපර්ඔක්සයිඩ (KO₂)</div>
-              <div class="kv-val">-1/2</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">ෆ්ලෝරයිඩ (OF₂ / O₂F₂)</div>
-              <div class="kv-val">+2 / +1</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 03: HYDRIDES OF GROUP 16 -->
-    <section id="sec-hydrides" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">03</span>
-          <span class="dossier-meta">4.6.2 16 කාණ්ඩයේ හයිඩ්‍රයිඩ (HYDRIDES)</span>
-        </div>
-        <span class="tag-chip core">වගුව 4.11 විශ්ලේෂණය</span>
-      </div>
-
-      <h2 class="section-heading">H₂O, H₂S, H₂Se, H₂Te: සියල්ල සහසංයුජ හයිඩ්‍රයිඩ වුවත් ජලය සුවිශේෂී වන්නේ ඇයි?</h2>
-
-      <div class="prose-col">
-        <p>
-          16 කාණ්ඩයේ මූලද්‍රව්‍ය හයිඩ්‍රජන් සමඟ <strong>H₂X</strong> ආකාරයේ සරල <strong>සහසංයුජ හයිඩ්‍රයිඩ</strong> සාදයි. කාණ්ඩයේ අනෙකුත් සියලුම හයිඩ්‍රයිඩ (H₂S, H₂Se, H₂Te) විෂ සහිත වායූන් වන අතර <strong>ජලය (H₂O) විෂ නොවන එකම හයිඩ්‍රයිඩයයි</strong>.
-        </p>
-      </div>
-
-      <div class="table-wrap" style="margin: var(--space-md) 0;">
-        <table>
-          <thead>
-            <tr>
-              <th>හයිඩ්‍රයිඩය</th>
-              <th class="num-cell">ද්‍රවාංකය / °C</th>
-              <th class="num-cell">තාපාංකය / °C</th>
-              <th class="num-cell">H–X බන්ධන දිග / pm</th>
-              <th class="num-cell">H–X–H බන්ධන කෝණය / °</th>
-              <th>කාමර උෂ්ණත්ව අවස්ථාව හා ගුණ</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="mono"><strong>H₂O</strong></td>
-              <td class="num-cell">0.0</td>
-              <td class="num-cell">100.0</td>
-              <td class="num-cell">96</td>
-              <td class="num-cell">104.5°</td>
-              <td>විෂ නොවන ද්‍රවයකි (පුළුල් H-බන්ධන ඇත)</td>
-            </tr>
-            <tr>
-              <td class="mono"><strong>H₂S</strong></td>
-              <td class="num-cell">-85.6</td>
-              <td class="num-cell">-60.3</td>
-              <td class="num-cell">134</td>
-              <td class="num-cell">92.1°</td>
-              <td>කුණු බිත්තර ගඳැති විෂ වායුවකි; දුර්වල අම්ලයකි</td>
-            </tr>
-            <tr>
-              <td class="mono"><strong>H₂Se</strong></td>
-              <td class="num-cell">-65.7</td>
-              <td class="num-cell">-41.3</td>
-              <td class="num-cell">146</td>
-              <td class="num-cell">91°</td>
-              <td>විෂ වායුවකි; H₂S ට වඩා ප්‍රබල අම්ලයකි</td>
-            </tr>
-            <tr>
-              <td class="mono"><strong>H₂Te</strong></td>
-              <td class="num-cell">-51</td>
-              <td class="num-cell">-4</td>
-              <td class="num-cell">169</td>
-              <td class="num-cell">90°</td>
-              <td>ඉතා විෂ වායුවකි; ප්‍රබලම ඔක්සිහාරකය හා අම්ලයයි</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="stat-grid">
-        <div class="figure-card">
-          <div class="figure-card-label">1. තාපාංක හා ද්‍රවාංක ප්‍රවණතාව</div>
-          <p style="margin: 0; font-size: 0.94rem;">
-            H₂S සිට H₂Te දක්වා අණුක ස්කන්ධය වැඩි වන විට ලන්ඩන් අපකිරණ බල (dispersion forces) වැඩි වී තාපාංකය (-60.3 °C → -4 °C) ඉහළ යයි. එහෙත් <strong>H₂O</strong> හි අන්තර් අණුක <strong>හයිඩ්‍රජන් බන්ධන</strong> පවතින බැවින් අසාමාන්‍ය ලෙස ඉහළ තාපාංකයක් (100.0 °C) හා ද්‍රවාංකයක් (0.0 °C) පෙන්වයි.
-          </p>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">2. බන්ධන දිග වැඩි වීම (96 → 169 pm)</div>
-          <p style="margin: 0; font-size: 0.94rem;">
-            කාණ්ඩය දිගේ පහළට යන විට මධ්‍යම පරමාණුවේ (O → S → Se → Te) <strong>පරමාණුක ප්‍රමාණය / අරය</strong> ක්‍රමයෙන් වැඩි වේ. එබැවින් H–X සහසංයුජ බන්ධන දිග වැඩි වී බන්ධන විඝටන ශක්තිය අඩු වේ.
-          </p>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">3. බන්ධන කෝණය අඩු වීම (104.5° → 90°)</div>
-          <p style="margin: 0; font-size: 0.94rem;">
-            මධ්‍යම පරමාණුවේ <strong>විද්‍යුත් ඍණතාව අඩු වීම</strong> නිසා බන්ධන ඉලෙක්ට්‍රෝන යුගල මධ්‍යම පරමාණුවෙන් ඈත් වී හයිඩ්‍රජන් දෙසට නැඹුරු වේ. එවිට බන්ධන යුගල–බන්ධන යුගල විකර්ෂණය අඩු වී, එකසර යුගල විකර්ෂණය නිසා බන්ධන කෝණය 90° දෙසට ක්‍රමයෙන් අඩු වේ.
-          </p>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">4. ආම්ලිකතාව, තාප ස්ථායීතාව හා ඔක්සිහාරක හැකියාව</div>
-          <p style="margin: 0; font-size: 0.94rem;">
-            H–X බන්ධන දිග වැඩි වී බන්ධන ප්‍රබලතාව අඩු වන විට, ජලීය ද්‍රාවණයේදී H⁺ ප්‍රෝටෝන මුදාහැරීම පහසු වේ: <strong>ආම්ලිකතාව හා ඔක්සිහාරක හැකියාව</strong> H₂O &lt; H₂S &lt; H₂Se &lt; H₂Te ලෙස වැඩි වන අතර <strong>තාප ස්ථායීතාව</strong> ප්‍රතිවිරුද්ධ ලෙස අඩු වේ.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 04: VSEPR & MOLECULAR GEOMETRY VIEWER -->
-    <section id="sec-vsepr" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">04</span>
-          <span class="dossier-meta">අණුක ජ්‍යාමිතිය, බන්ධන සහ VSEPR ආකෘති</span>
-        </div>
-        <span class="tag-chip core">ඒකක 2 හා 6 සම්බන්ධතාව</span>
-      </div>
-
-      <h2 class="section-heading">16 කාණ්ඩයේ ප්‍රධාන අණු හා අයනවල ත්‍රිමාණ ජ්‍යාමිතිය පරීක්ෂා කරන්න</h2>
-
-      <div class="figure-card">
-        <div class="figure-card-label">අණුව හෝ අයනය තෝරා එහි VSEPR විකර්ෂණ ඒකක, බන්ධන කෝණය සහ ව්‍යුහය නරඹන්න</div>
-        <div class="btn-group" role="group" aria-label="අණුක ව්‍යුහ තේරීම">
-          <button type="button" class="btn-tab active" data-mol="H2O" onclick="selectMolecule('H2O')">H₂O</button>
-          <button type="button" class="btn-tab" data-mol="H2S" onclick="selectMolecule('H2S')">H₂S</button>
-          <button type="button" class="btn-tab" data-mol="O3" onclick="selectMolecule('O3')">O₃ (ඕසෝන්)</button>
-          <button type="button" class="btn-tab" data-mol="SO2" onclick="selectMolecule('SO2')">SO₂</button>
-          <button type="button" class="btn-tab" data-mol="SO3" onclick="selectMolecule('SO3')">SO₃</button>
-          <button type="button" class="btn-tab" data-mol="SO4" onclick="selectMolecule('SO4')">SO₄²⁻</button>
-          <button type="button" class="btn-tab" data-mol="SF6" onclick="selectMolecule('SF6')">SF₆</button>
-          <button type="button" class="btn-tab" data-mol="S8" onclick="selectMolecule('S8')">S₈ වළල්ල</button>
-        </div>
-
-        <div id="molecule-viewer-panel" class="split-panel">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 05: OXYGEN, OZONE, H2O2, SO2, H2S, H2SO4 INTERACTIVE REACTIONS LAB -->
-    <section id="sec-redox" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">05</span>
-          <span class="dossier-meta">4.6.3 – 4.6.8 ඔක්සිජන්, H₂O₂, SO₂, H₂S සහ H₂SO₄ රසායනික ප්‍රතික්‍රියා</span>
-        </div>
-        <span class="tag-chip">විභාග අත්‍යවශ්‍ය සමීකරණ</span>
-      </div>
-
-      <h2 class="section-heading">ඔක්සිකාරක, ඔක්සිහාරක සහ විජලකාරක ක්‍රියා: ප්‍රතික්‍රියා ගවේෂණාගාරය</h2>
-
-      <div class="prose-col">
-        <p>
-          16 කාණ්ඩයේ අකාබනික රසායනයේ වැදගත්ම ප්‍රායෝගික හා විභාග කොටස වන්නේ <strong>H₂O₂ (-1), SO₂ (+4), H₂S (-2)</strong> සහ <strong>සාන්ද්‍ර H₂SO₄ (+6)</strong> යන සංයෝගවල ඔක්සිකරණ-ඔක්සිහරණ හැසිරීමයි. මධ්‍යම ඔක්සිකරණ අවස්ථාවල පවතින H₂O₂ (-1) සහ SO₂ (+4) යන දෙකටම <strong>ඔක්සිකාරකයක් ලෙස මෙන්ම ඔක්සිහාරකයක් ලෙස ද</strong> ක්‍රියා කළ හැකිය.
-        </p>
-      </div>
-
-      <div class="figure-card">
-        <div class="figure-card-label">ප්‍රභේදය තෝරා තුලිත රසායනික සමීකරණ, ඔක්සිකරණ අංක වෙනස සහ වර්ණ විපර්යාස නරඹන්න</div>
-        <div class="btn-group" role="group" aria-label="රසායනික ප්‍රතික්‍රියා කාණ්ඩ තේරීම">
-          <button type="button" class="btn-tab active" data-rx="h2o2_ox" onclick="selectReactionCat('h2o2_ox')">H₂O₂ ඔක්සිකාරක ක්‍රියා</button>
-          <button type="button" class="btn-tab" data-rx="h2o2_red" onclick="selectReactionCat('h2o2_red')">H₂O₂ ඔක්සිහාරක හා ද්විධාකරණය</button>
-          <button type="button" class="btn-tab" data-rx="o3" onclick="selectReactionCat('o3')">O₂ සහ ඕසෝන් (O₃)</button>
-          <button type="button" class="btn-tab" data-rx="so2" onclick="selectReactionCat('so2')">SO₂ (ඔක්සිහාරක / ඔක්සිකාරක)</button>
-          <button type="button" class="btn-tab" data-rx="h2s" onclick="selectReactionCat('h2s')">H₂S ආම්ලික හා ඔක්සිහාරක ක්‍රියා</button>
-          <button type="button" class="btn-tab" data-rx="h2so4" onclick="selectReactionCat('h2so4')">සාන්ද්‍ර H₂SO₄ හි ත්‍රිත්ව ක්‍රියාකාරිත්වය</button>
-        </div>
-
-        <div id="reaction-lab-panel">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 06: SULPHUR ALLOTROPES & OXOACIDS -->
-    <section id="sec-oxoacids" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">06</span>
-          <span class="dossier-meta">4.6.4 සහ 4.6.8 සල්ෆර් බහුරූපීතාව හා සල්ෆර් ඔක්සොඅම්ල</span>
-        </div>
-        <span class="tag-chip core">ව්‍යුහ හා අයනීකරණය</span>
-      </div>
-
-      <h2 class="section-heading">සල්ෆර්හි බහුරූපී ආකාර සහ ඔක්සොඅම්ලවල ව්‍යුහාත්මක සම්බන්ධතාව</h2>
-
-      <div class="split-panel-equal" style="margin-bottom: var(--space-lg);">
-        <div class="figure-card">
-          <div class="figure-card-label">රොම්බික සල්ෆර් (α-සල්ෆර්) vs මොනොක්ලිනික සල්ෆර් (β-සල්ෆර්)</div>
-          <p style="margin-top: 0;">
-            මූලද්‍රව්‍ය සල්ෆර් ප්‍රධාන ස්ඵටිකික බහුරූපී ආකාර දෙකකින් පවතින අතර ඒ දෙකම <strong>S₈ ඔටුනු හැඩැති වළලු (crown-shaped rings)</strong> වලින් සමන්විත වේ:
-          </p>
-          <ul style="padding-left: 1.2rem; margin: 0;">
-            <li><strong>α-සල්ෆර් (රොම්බික):</strong> කාමර උෂ්ණත්වයේදී සහ <strong>95.6 °C ට අඩු</strong> උෂ්ණත්වවලදී ස්ථායී වේ; දීප්තිමත් කහ ස්ඵටික වේ (ද්‍රවාංකය 113 °C).</li>
-            <li><strong>β-සල්ෆර් (මොනොක්ලිනික):</strong> <strong>95.6 °C</strong> සංක්‍රාන්ති උෂ්ණත්වයට ඉහළින් ස්ථායී වේ; ඉඳිකටු හැඩැති ස්ඵටික සාදයි.</li>
-          </ul>
-        </div>
-        <div class="figure-card">
-          <div class="figure-card-label">සල්ෆියුරික් අම්ලයේ (H₂SO₄) ජලීය අයනීකරණය (4.6.8)</div>
-          <p style="margin-top: 0;">
-            සල්ෆර් ට්‍රයොක්සයිඩ් ජලය සමඟ ප්‍රතික්‍රියා කර H₂SO₄ සාදයි. එය <strong>ප්‍රබල ද්විභාෂ්මික අම්ලයක් (strong diprotic acid)</strong> ලෙස පියවර දෙකකින් අයනීකරණය වේ:
-          </p>
-          <div class="eq-formula" style="margin-bottom: var(--space-xs);">SO₃(g) + H₂O(l) → H₂SO₄(aq)</div>
-          <div class="eq-formula" style="margin-bottom: var(--space-xs);">පියවර 1: H₂SO₄(aq) + H₂O(l) → HSO₄⁻(aq) + H₃O⁺(aq)</div>
-          <div class="eq-formula" style="margin-bottom: 0;">පියවර 2: HSO₄⁻(aq) + H₂O(l) ⇌ SO₄²⁻(aq) + H₃O⁺(aq)</div>
-        </div>
-      </div>
-
-      <h3 class="sub-heading">ප්‍රධාන සල්ෆර් ඔක්සොඅම්ල සංසන්දනය</h3>
-      <div class="stat-grid">
-        <div class="figure-card">
-          <div class="figure-card-label">සල්ෆියුරස් අම්ලය · S (+4)</div>
-          <div class="figure-card-value">H₂SO₃</div>
-          <svg class="chart-svg" viewBox="0 0 220 120" aria-hidden="true" style="max-height: 115px; margin: var(--space-xs) 0;">
-            <line x1="110" y1="60" x2="110" y2="25" class="mol-bond" />
-            <line x1="115" y1="60" x2="115" y2="25" class="mol-bond" />
-            <line x1="110" y1="60" x2="65" y2="85" class="mol-bond" />
-            <line x1="110" y1="60" x2="155" y2="85" class="mol-bond" />
-            <ellipse cx="112" cy="92" rx="14" ry="8" class="mol-lonepair" />
-            <circle cx="112" cy="60" r="15" class="mol-atom-s" />
-            <text x="112" y="60" class="mol-text-dark">S</text>
-            <circle cx="112" cy="20" r="12" class="mol-atom-o" />
-            <text x="112" y="20" class="mol-text-light">O</text>
-            <circle cx="58" cy="88" r="13" class="mol-atom-outer" />
-            <text x="58" y="88" class="mol-text-dark">OH</text>
-            <circle cx="166" cy="88" r="13" class="mol-atom-outer" />
-            <text x="166" y="88" class="mol-text-dark">OH</text>
-          </svg>
-          <div class="figure-card-note">එක් S=O ද්විත්ව බන්ධනයක්, S–OH බන්ධන 2 ක් සහ එකසර යුගල 1 ක් ඇත (ත්‍රිකෝණ පිරමීඩීය).</div>
-        </div>
-
-        <div class="figure-card">
-          <div class="figure-card-label">සල්ෆියුරික් අම්ලය · S (+6)</div>
-          <div class="figure-card-value">H₂SO₄</div>
-          <svg class="chart-svg" viewBox="0 0 220 120" aria-hidden="true" style="max-height: 115px; margin: var(--space-xs) 0;">
-            <line x1="108" y1="58" x2="72" y2="26" class="mol-bond" />
-            <line x1="113" y1="53" x2="77" y2="21" class="mol-bond" />
-            <line x1="112" y1="58" x2="148" y2="26" class="mol-bond" />
-            <line x1="107" y1="53" x2="143" y2="21" class="mol-bond" />
-            <line x1="110" y1="60" x2="65" y2="90" class="mol-bond" />
-            <line x1="110" y1="60" x2="155" y2="90" class="mol-bond" />
-            <circle cx="110" cy="60" r="15" class="mol-atom-s" />
-            <text x="110" y="60" class="mol-text-dark">S</text>
-            <circle cx="68" cy="20" r="12" class="mol-atom-o" />
-            <text x="68" y="20" class="mol-text-light">O</text>
-            <circle cx="152" cy="20" r="12" class="mol-atom-o" />
-            <text x="152" y="20" class="mol-text-light">O</text>
-            <circle cx="58" cy="94" r="13" class="mol-atom-outer" />
-            <text x="58" y="94" class="mol-text-dark">OH</text>
-            <circle cx="162" cy="94" r="13" class="mol-atom-outer" />
-            <text x="162" y="94" class="mol-text-dark">OH</text>
-          </svg>
-          <div class="figure-card-note">S=O ද්විත්ව බන්ධන 2 ක් සහ S–OH බන්ධන 2 ක් ඇත (චතුස්තලීය ජ්‍යාමිතිය).</div>
-        </div>
-
-        <div class="figure-card">
-          <div class="figure-card-label">තයෝසල්ෆියුරික් අම්ලය · සාමාන්‍ය S (+2)</div>
-          <div class="figure-card-value">H₂S₂O₃</div>
-          <svg class="chart-svg" viewBox="0 0 220 120" aria-hidden="true" style="max-height: 115px; margin: var(--space-xs) 0;">
-            <line x1="108" y1="58" x2="72" y2="26" class="mol-bond" />
-            <line x1="113" y1="53" x2="77" y2="21" class="mol-bond" />
-            <line x1="112" y1="58" x2="148" y2="26" class="mol-bond" />
-            <line x1="107" y1="53" x2="143" y2="21" class="mol-bond" />
-            <line x1="110" y1="60" x2="65" y2="90" class="mol-bond" />
-            <line x1="110" y1="60" x2="155" y2="90" class="mol-bond" />
-            <circle cx="110" cy="60" r="15" class="mol-atom-s" />
-            <text x="110" y="60" class="mol-text-dark">S</text>
-            <circle cx="68" cy="20" r="13" class="mol-atom-s" />
-            <text x="68" y="20" class="mol-text-dark">S</text>
-            <circle cx="152" cy="20" r="12" class="mol-atom-o" />
-            <text x="152" y="20" class="mol-text-light">O</text>
-            <circle cx="58" cy="94" r="13" class="mol-atom-outer" />
-            <text x="58" y="94" class="mol-text-dark">OH</text>
-            <circle cx="162" cy="94" r="13" class="mol-atom-outer" />
-            <text x="162" y="94" class="mol-text-dark">OH</text>
-          </svg>
-          <div class="figure-card-note">H₂SO₄ හි එක් =O පරමාණුවක් =S මගින් ප්‍රතිස්ථාපනය වූ ව්‍යුහයයි (S₂O₃²⁻ ලෙස ලවණ සාදයි).</div>
-        </div>
-
-        <div class="figure-card">
-          <div class="figure-card-label">පෙරොක්සොඩයිසල්ෆියුරික් අම්ලය · S (+6)</div>
-          <div class="figure-card-value">H₂S₂O₈</div>
-          <svg class="chart-svg" viewBox="0 0 220 120" aria-hidden="true" style="max-height: 115px; margin: var(--space-xs) 0;">
-            <line x1="55" y1="60" x2="90" y2="60" class="mol-bond" />
-            <line x1="90" y1="60" x2="130" y2="60" class="mol-bond" />
-            <line x1="130" y1="60" x2="165" y2="60" class="mol-bond" />
-            <line x1="55" y1="60" x2="55" y2="22" class="mol-bond" />
-            <line x1="55" y1="60" x2="55" y2="96" class="mol-bond" />
-            <line x1="165" y1="60" x2="165" y2="22" class="mol-bond" />
-            <line x1="165" y1="60" x2="165" y2="96" class="mol-bond" />
-            <line x1="55" y1="60" x2="22" y2="60" class="mol-bond" />
-            <line x1="165" y1="60" x2="198" y2="60" class="mol-bond" />
-            <circle cx="55" cy="60" r="14" class="mol-atom-s" />
-            <text x="55" y="60" class="mol-text-dark">S</text>
-            <circle cx="165" cy="60" r="14" class="mol-atom-s" />
-            <text x="165" y="60" class="mol-text-dark">S</text>
-            <circle cx="92" cy="60" r="11" class="mol-atom-o" />
-            <text x="92" y="60" class="mol-text-light">O</text>
-            <circle cx="128" cy="60" r="11" class="mol-atom-o" />
-            <text x="128" y="60" class="mol-text-light">O</text>
-            <circle cx="55" cy="20" r="10" class="mol-atom-o" />
-            <text x="55" y="20" class="mol-text-light">O</text>
-            <circle cx="55" cy="98" r="10" class="mol-atom-o" />
-            <text x="55" y="98" class="mol-text-light">O</text>
-            <circle cx="165" cy="20" r="10" class="mol-atom-o" />
-            <text x="165" y="20" class="mol-text-light">O</text>
-            <circle cx="165" cy="98" r="10" class="mol-atom-o" />
-            <text x="165" y="98" class="mol-text-light">O</text>
-            <circle cx="18" cy="60" r="11" class="mol-atom-outer" />
-            <text x="18" y="60" class="mol-text-dark">OH</text>
-            <circle cx="202" cy="60" r="11" class="mol-atom-outer" />
-            <text x="202" y="60" class="mol-text-dark">OH</text>
-          </svg>
-          <div class="figure-card-note">මැද –O–O– පෙරොක්සයිඩ් බන්ධනයක් ඇත (එම O දෙක -1 වේ; සල්ෆර් +6 අවස්ථාවේම පවතී).</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 07: INTERACTIVE A/L QUIZ -->
-    <section id="sec-quiz" class="reveal">
-      <div class="dossier-bar">
-        <div class="dossier-bar-left">
-          <span class="index-num">07</span>
-          <span class="dossier-meta">ස්වයං-ඇගයුම් ප්‍රශ්නාවලිය (G.C.E. A/L SELF-CHECK)</span>
-        </div>
-        <span class="dossier-meta" id="quiz-score-badge">ලකුණු: 0 / 6</span>
-      </div>
-
-      <h2 class="section-heading">ඔබේ අවබෝධය පරීක්ෂා කරන්න: අ.පො.ස. (උ.පෙළ) ආදර්ශ බහුවරණ ප්‍රශ්න</h2>
-
-      <div id="quiz-container" style="display: grid; gap: var(--space-md);">
-        <!-- Populated by JS -->
-      </div>
-
-      <div style="margin-top: var(--space-md); display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
-        <button type="button" class="btn-secondary" onclick="resetQuiz()">ප්‍රශ්නාවලිය නැවත ආරම්භ කරන්න</button>
-        <span id="quiz-summary-text" class="dossier-meta"></span>
-      </div>
-    </section>
-
-    <!-- FOOTER / SOURCES -->
-    <footer style="border-top: var(--section-rule); padding-top: var(--space-md); color: var(--on-surface-variant); font-size: 0.9rem;">
-      <p style="margin: 0 0 var(--space-xs) 0;">
-        <strong>මූලාශ්‍ර:</strong> අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව — 12 ශ්‍රේණිය සම්පත් පොත (ඒකකය 01: පරමාණුක ව්‍යුහය, ඒකකය 02: ව්‍යුහය හා බන්ධන, ඒකකය 06: s, p සහ d ගොනුවේ මූලද්‍රව්‍යවල රසායනය — 4.6 කොටස: 16 කාණ්ඩයේ මූලද්‍රව්‍ය) සහ උසස් පෙළ රසායන විද්‍යා ප්‍රායෝගික අත්පොත.
-      </p>
-      <p style="margin: 0;">
-        සටහන: සියලුම සංඛ්‍යාත්මක දත්ත (පරමාණුක/අයනික අරය, ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පි, ද්‍රවාංක, තාපාංක, බන්ධන දිග හා කෝණ) ඒකක 06 වගු 4.10 සහ 4.11 ඇසුරින් උපුටා දක්වා ඇත.
-      </p>
-    </footer>
-
-  </main>
-
-  <script>
-    // =========================================================================
-    // DATA: GROUP 16 ELEMENTS (Table 4.10)
-    // =========================================================================
-    const ELEMENTS_DATA = {
-      O: {
-        symbol: `O`,
-        name: `ඔක්සිජන් (Oxygen)`,
-        atomicNo: 8,
-        config: `[He] 2s² 2p⁴`,
-        sCount: 2,
-        pCounts: [2, 1, 1],
-        shell: `2s / 2p`,
-        state: `අවර්ණ, ගන්ධයක් නැති වායුව (O₂)`,
-        covalentR: `74 pm`,
-        ionicR: `140 pm (O²⁻)`,
-        mp: `-218 °C`,
-        en: `3.5`,
-        ege1: `-141 kJ mol⁻¹`,
-        ege2: `+844 kJ mol⁻¹`,
-        oxStates: `-2 (ප්‍රධාන), -1, -1/2, +1, +2`,
-        syllabus: `විෂය නිර්දේශ මූලික කොටස`,
-        notes: [
-          `16 කාණ්ඩයේ කාමර උෂ්ණත්වයේදී වායුවක් ලෙස පවතින එකම මූලද්‍රව්‍යයයි (O₂ ද්විපරමාණුක අණුවකි; අනුචුම්භක වේ).`,
-          `පළමු ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය (-141 kJ mol⁻¹) සල්ෆර්ට (-200 kJ mol⁻¹) වඩා අඩු ඍණ අගයකි. හේතුව: ඉතා කුඩා 2p කාක්ෂික තුළ පවතින ඉහළ ඉලෙක්ට්‍රෝන ඝනත්වය නිසා පැමිණෙන ඉලෙක්ට්‍රෝනය මත ඇතිවන ප්‍රබල අන්තර්-ඉලෙක්ට්‍රෝන විකර්ෂණයයි.`,
-          `දෙවන ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය (+844 kJ mol⁻¹) ධන අගයකි; මන්ද ඍණ ආරෝපිත O⁻ අයනයකට තවත් ඉලෙක්ට්‍රෝනයක් එක් කිරීමේදී විකර්ෂණය මැඬපැවැත්වීමට ශක්තිය සැපයිය යුතු බැවිනි.`
-        ]
-      },
-      S: {
-        symbol: `S`,
-        name: `සල්ෆර් (Sulphur)`,
-        atomicNo: 16,
-        config: `[Ne] 3s² 3p⁴`,
-        sCount: 2,
-        pCounts: [2, 1, 1],
-        shell: `3s / 3p`,
-        state: `කහ පැහැති ස්ඵටිකික ඝනය (S₈)`,
-        covalentR: `104 pm`,
-        ionicR: `184 pm (S²⁻)`,
-        mp: `113 °C (α-සල්ෆර්)`,
-        en: `2.5`,
-        ege1: `-200 kJ mol⁻¹`,
-        ege2: `+532 kJ mol⁻¹`,
-        oxStates: `-2, 0, +2, +4, +6`,
-        syllabus: `විෂය නිර්දේශ මූලික කොටස`,
-        notes: [
-          `සල්ෆර්හි pπ–pπ බන්ධන සෑදීමේ හැකියාව දුර්වල බැවින් O₂ මෙන් S₂ වායුවක් ලෙස නොපැවතී S–S තනි බන්ධන සහිත S₈ ඔටුනු වළලු සාදා ඝනයක් ලෙස පවතී.`,
-          `සංයුජතා කවචයේ හිස් 3d-කාක්ෂික පවතින නිසා අෂ්ටකය විහිදුවා +4 (SO₂, SF₄) සහ +6 (SO₃, H₂SO₄, SF₆) යන ඔක්සිකරණ අවස්ථා පහසුවෙන් සාදයි.`,
-          `16 කාණ්ඩයේ ඉහළම ඍණ (වඩාත්ම තාපදායක) පළමු ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය (-200 kJ mol⁻¹) සල්ෆර් සතු වේ.`
-        ]
-      },
-      Se: {
-        symbol: `Se`,
-        name: `සෙලේනියම් (Selenium)`,
-        atomicNo: 34,
-        config: `[Ar] 3d¹⁰ 4s² 4p⁴`,
-        sCount: 2,
-        pCounts: [2, 1, 1],
-        shell: `4s / 4p`,
-        state: `අළු/රතු ඝනය (ලෝහාලෝහ ගුණ)`,
-        covalentR: `117 pm`,
-        ionicR: `198 pm (Se²⁻)`,
-        mp: `217 °C`,
-        en: `2.4`,
-        ege1: `-195 kJ mol⁻¹`,
-        ege2: `—`,
-        oxStates: `-2, +2, +4, +6`,
-        syllabus: `ප්‍රවණතා සැසඳීම සඳහා පමණි`,
-        notes: [
-          `ලෝහමය හා අලෝහමය ගුණ යන දෙකම පෙන්වන අතර අර්ධ සන්නායක (photoconductor) ගුණ සහිත ඝනයකි.`,
-          `3d¹⁰ පිරුණු කවචය නිසා ආවරණ ආචරණය දුර්වල වී පරමාණුක අරය වැඩිවීමේ ප්‍රමාණය මඳක් සීමා වේ.`,
-          `H₂Se හි තාපාංකය (-41.3 °C) H₂S ට වඩා ඉහළ නමුත් H₂O ට වඩා බෙහෙවින් අඩුය.`
-        ]
-      },
-      Te: {
-        symbol: `Te`,
-        name: `ටෙලූරියම් (Tellurium)`,
-        atomicNo: 52,
-        config: `[Kr] 4d¹⁰ 5s² 5p⁴`,
-        sCount: 2,
-        pCounts: [2, 1, 1],
-        shell: `5s / 5p`,
-        state: `රිදී පැහැති භංගුර ඝනය (ලෝහාලෝහ)`,
-        covalentR: `137 pm`,
-        ionicR: `221 pm (Te²⁻)`,
-        mp: `450 °C`,
-        en: `2.1`,
-        ege1: `-190 kJ mol⁻¹`,
-        ege2: `—`,
-        oxStates: `-2, +2, +4 (වඩා ස්ථායී), +6`,
-        syllabus: `ප්‍රවණතා සැසඳීම සඳහා පමණි`,
-        notes: [
-          `16 කාණ්ඩයේ ඉහළම ද්‍රවාංකය (450 °C) ඇති මූලද්‍රව්‍යයයි.`,
-          `+4 ඔක්සිකරණ අවස්ථාව +6 අවස්ථාවට වඩා කැපී පෙනෙන ලෙස ස්ථායී වේ (නිෂ්ක්‍රිය යුගල ආචරණය).`,
-          `H₂Te (බන්ධන කෝණය 90°, දිග 169 pm) ඉතා අස්ථායී විෂ වායුවක් වන අතර ප්‍රබලම ඔක්සිහාරක හයිඩ්‍රයිඩයයි.`
-        ]
-      },
-      Po: {
-        symbol: `Po`,
-        name: `පොලෝනියම් (Polonium)`,
-        atomicNo: 84,
-        config: `[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴`,
-        sCount: 2,
-        pCounts: [2, 1, 1],
-        shell: `6s / 6p`,
-        state: `විකිරණශීලී රිදී ඝනය (ලෝහමය ගුණ වැඩි)`,
-        covalentR: `140 pm`,
-        ionicR: `—`,
-        mp: `254 °C`,
-        en: `2.0`,
-        ege1: `-183 kJ mol⁻¹`,
-        ege2: `—`,
-        oxStates: `+2, +4 (වඩා ස්ථායී), (+6 දුර්ලභයි)`,
-        syllabus: `ප්‍රවණතා සැසඳීම සඳහා පමණි`,
-        notes: [
-          `4f¹⁴ හා 5d¹⁰ කාක්ෂිකවල දුර්වල ආවරණ ආචරණය සහ නිෂ්ක්‍රිය යුගල ආචරණය නිසා +6 අවස්ථාව ඉතා දුර්ලභ වන අතර +2 හා +4 අවස්ථා ප්‍රමුඛ වේ.`,
-          `Te ට වඩා දුර්වල ලෝහමය බන්ධන නිසා ද්‍රවාංකය (254 °C) Te (450 °C) ට වඩා අඩු වේ.`,
-          `විද්‍යුත් ඍණතාව (2.0) කාණ්ඩයේ අවම අගය වන අතර H₂Po වැනි හයිඩ්‍රයිඩ ඉතා අස්ථායී වේ.`
-        ]
-      }
-    };
-
-    function renderOrbitalSVG(shellLabel) {
-      return `
-        <svg class="chart-svg" viewBox="0 0 320 92" aria-hidden="true" style="max-width: 320px;">
-          <text x="48" y="18" class="svg-axis-text" text-anchor="middle">${shellLabel.split('/')[0].trim()} (යුගල 1)</text>
-          <rect x="24" y="26" width="48" height="44" rx="4" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
-          <!-- Up & down arrows in s -->
-          <line x1="40" y1="60" x2="40" y2="36" stroke="var(--secondary)" stroke-width="2.5"/>
-          <polyline points="35,42 40,35 45,42" fill="none" stroke="var(--secondary)" stroke-width="2"/>
-          <line x1="56" y1="36" x2="56" y2="60" stroke="var(--secondary)" stroke-width="2.5"/>
-          <polyline points="51,54 56,61 61,54" fill="none" stroke="var(--secondary)" stroke-width="2"/>
-
-          <text x="200" y="18" class="svg-axis-text" text-anchor="middle">${shellLabel.split('/')[1].trim()} (වියුග්ම ඉලෙක්ට්‍රෝන 2)</text>
-          <rect x="116" y="26" width="52" height="44" rx="4" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
-          <rect x="172" y="26" width="52" height="44" rx="4" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
-          <rect x="228" y="26" width="52" height="44" rx="4" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
-          <!-- Box 1: paired -->
-          <line x1="134" y1="60" x2="134" y2="36" stroke="var(--secondary)" stroke-width="2.5"/>
-          <polyline points="129,42 134,35 139,42" fill="none" stroke="var(--secondary)" stroke-width="2"/>
-          <line x1="150" y1="36" x2="150" y2="60" stroke="var(--secondary)" stroke-width="2.5"/>
-          <polyline points="145,54 150,61 155,54" fill="none" stroke="var(--secondary)" stroke-width="2"/>
-          <!-- Box 2: unpaired -->
-          <line x1="198" y1="60" x2="198" y2="36" stroke="var(--data-2)" stroke-width="2.5"/>
-          <polyline points="193,42 198,35 203,42" fill="none" stroke="var(--data-2)" stroke-width="2"/>
-          <!-- Box 3: unpaired -->
-          <line x1="254" y1="60" x2="254" y2="36" stroke="var(--data-2)" stroke-width="2.5"/>
-          <polyline points="249,42 254,35 259,42" fill="none" stroke="var(--data-2)" stroke-width="2"/>
-        </svg>
-      `;
-    }
-
-    function selectElement(key) {
-      const data = ELEMENTS_DATA[key];
-      const panel = document.getElementById('element-detail-panel');
-      if (!data || !panel) return;
-
-      document.querySelectorAll('[data-el]').forEach(btn => {
-        const isActive = btn.getAttribute('data-el') === key;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-
-      const listHtml = data.notes.map(n => `<li style="margin-bottom: var(--space-xs);">${n}</li>`).join('');
-
-      panel.innerHTML = `
-        <div>
-          <div class="el-header">
-            <div class="el-badge">${data.symbol}</div>
-            <div>
-              <div style="font-weight: 700; font-size: 1.2rem;">${data.name} · පරමාණුක ක්‍රමාංකය ${data.atomicNo}</div>
-              <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs);">
-                <span class="tag-chip ${key === 'O' || key === 'S' ? 'core' : ''}">${data.syllabus}</span>
-                <span class="dossier-meta">${data.state}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="kv-grid">
-            <div class="kv-item">
-              <div class="kv-label">ඉලෙක්ට්‍රෝන වින්‍යාසය</div>
-              <div class="kv-val">${data.config}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">සහසංයුජ / X²⁻ අයනික අරය</div>
-              <div class="kv-val">${data.covalentR} / ${data.ionicR}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">විද්‍යුත් ඍණතාව (Pauling)</div>
-              <div class="kv-val">${data.en}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">ද්‍රවාංකය</div>
-              <div class="kv-val">${data.mp}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">1 වන ඉලෙක්ට්‍රෝන ලබාගැනීම (ΔEGH₁)</div>
-              <div class="kv-val">${data.ege1}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">ඔක්සිකරණ අංක</div>
-              <div class="kv-val">${data.oxStates}</div>
-            </div>
-          </div>
-
-          <ul style="padding-left: 1.2rem; margin: 0; font-size: 0.95rem;">
-            ${listHtml}
-          </ul>
-        </div>
-        <div style="background: var(--background); border: var(--card-border); border-radius: var(--rounded); padding: var(--space-md);">
-          <div class="figure-card-label" style="margin-bottom: var(--space-sm);">සංයුජතා කාක්ෂික ඉලෙක්ට්‍රෝන සැකැස්ම</div>
-          ${renderOrbitalSVG(data.shell)}
-          <p style="font-size: 0.88rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0 0;">
-            භූමි අවස්ථාවේදී p-කාක්ෂිකවල වියුග්ම ඉලෙක්ට්‍රෝන 2 ක් පවතින බැවින් සාමාන්‍යයෙන් සහසංයුජ බන්ධන 2 ක් (-2 ඔක්සිකරණ අවස්ථාව) සාදයි. ${key === 'O' ? 'O සතුව d-කාක්ෂික නොමැති නිසා උපරිම සහසංයුජතාව සීමිත වේ.' : 'හිස් d-කාක්ෂිකවලට ඉලෙක්ට්‍රෝන උත්තේජනය වීමෙන් +4 සහ +6 ඔක්සිකරණ අවස්ථා සෑදිය හැකිය.'}
-          </p>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // DATA: INTERACTIVE TREND CHARTS
-    // =========================================================================
-    function selectChart(type) {
-      document.querySelectorAll('[data-chart]').forEach(btn => {
-        const isActive = btn.getAttribute('data-chart') === type;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-
-      const container = document.getElementById('trend-chart-container');
-      const exp = document.getElementById('trend-chart-explanation');
-      if (!container || !exp) return;
-
-      if (type === 'ege') {
-        // 1st Electron Gain Enthalpy: O=-141, S=-200, Se=-195, Te=-190, Po=-183
-        const labels = ['O', 'S', 'Se', 'Te', 'Po'];
-        const vals = [-141, -200, -195, -190, -183];
-        // Map 0 at y=40, -240 at y=250
-        const yMap = v => 40 + (Math.abs(v) / 240) * 210;
-        const xPos = [80, 175, 270, 365, 460];
-        const barW = 46;
-
-        let bars = labels.map((lbl, i) => {
-          const h = yMap(vals[i]) - 40;
-          const cls = lbl === 'O' ? 'svg-bar-2' : (lbl === 'S' ? 'svg-bar-1' : 'svg-bar-ctx');
-          const valY = yMap(vals[i]) + 18;
-          return `
-            <rect x="${xPos[i] - barW/2}" y="40" width="${barW}" height="${h}" rx="3" class="${cls}"/>
-            <text x="${xPos[i]}" y="${valY}" class="svg-axis-text" text-anchor="middle" font-weight="700">${vals[i]}</text>
-            <text x="${xPos[i]}" y="28" class="svg-label-si" text-anchor="middle">${lbl}</text>
-          `;
-        }).join('');
-
-        container.innerHTML = `
-          <svg class="chart-svg" viewBox="0 0 540 300" role="img" aria-label="1 වන ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පි ප්‍රස්තාරය">
-            <text x="15" y="18" class="svg-axis-text">ΔEGH₁ (kJ mol⁻¹) · 0 සිට පහළට (වඩා ඍණ = වැඩි ආකර්ෂණය)</text>
-            <line x1="45" y1="40" x2="510" y2="40" class="svg-baseline"/>
-            <text x="38" y="44" class="svg-axis-text" text-anchor="end">0</text>
-            <line x1="45" y1="127" x2="510" y2="127" class="svg-gridline"/>
-            <text x="38" y="131" class="svg-axis-text" text-anchor="end">-100</text>
-            <line x1="45" y1="215" x2="510" y2="215" class="svg-gridline"/>
-            <text x="38" y="219" class="svg-axis-text" text-anchor="end">-200</text>
-            ${bars}
-            <text x="80" y="195" class="mol-angle-text" text-anchor="middle">O අසාමාන්‍යතාව</text>
-            <line x1="80" y1="180" x2="80" y2="168" stroke="var(--tertiary)" stroke-width="1.5"/>
-          </svg>
-        `;
-        exp.innerHTML = `
-          <div class="aside-title"><span class="tag-chip">විශ්ලේෂණය</span><span>ඔක්සිජන් (-141) සල්ෆර් (-200) ට වඩා අඩු ඍණ වන්නේ ඇයි?</span></div>
-          <p style="margin: 0 0 var(--space-sm) 0;">
-            සාමාන්‍යයෙන් කාණ්ඩය පහළට යන විට පරමාණුක අරය වැඩි වන නිසා පළමු ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය අඩු ඍණ විය යුතුය (S → Se → Te → Po එසේ සිදුවේ).
-          </p>
-          <p style="margin: 0;">
-            නමුත් <strong>ඔක්සිජන් පරමාණුව ඉතා කුඩා බැවින්</strong> එහි 2p උපකවචයේ ඉලෙක්ට්‍රෝන ඝනත්වය ඉතා ඉහළය. එබැවින් පිටතින් එන ඉලෙක්ට්‍රෝනය සමඟ ප්‍රබල අන්තර්-ඉලෙක්ට්‍රෝන විකර්ෂණයක් හටගෙන නිදහස් වන ශක්තිය (-141 kJ mol⁻¹) සල්ෆර්ට (-200 kJ mol⁻¹) වඩා අඩු වේ.
-          </p>
-        `;
-      } else if (type === 'radii') {
-        const labels = ['O', 'S', 'Se', 'Te', 'Po'];
-        const cov = [74, 104, 117, 137, 140];
-        const ion = [140, 184, 198, 221, null];
-        const xPos = [80, 175, 270, 365, 460];
-        // Map 0..250 pm -> y 250..40
-        const yMap = v => 250 - (v / 250) * 210;
-
-        const covPts = cov.map((v, i) => `${xPos[i]},${yMap(v)}`).join(' ');
-        const ionPts = ion.filter(v => v !== null).map((v, i) => `${xPos[i]},${yMap(v)}`).join(' ');
-
-        const covDots = cov.map((v, i) => `
-          <circle cx="${xPos[i]}" cy="${yMap(v)}" r="5.5" class="svg-dot-1"/>
-          <text x="${xPos[i]}" y="${yMap(v) + 18}" class="svg-axis-text" text-anchor="middle">${v}</text>
-        `).join('');
-        const ionDots = ion.filter(v => v !== null).map((v, i) => `
-          <circle cx="${xPos[i]}" cy="${yMap(v)}" r="5.5" class="svg-dot-2"/>
-          <text x="${xPos[i]}" y="${yMap(v) - 10}" class="mol-angle-text" text-anchor="middle">${v}</text>
-        `).join('');
-        const xLabels = labels.map((l, i) => `<text x="${xPos[i]}" y="274" class="svg-label-si" text-anchor="middle">${l}</text>`).join('');
-
-        container.innerHTML = `
-          <svg class="chart-svg" viewBox="0 0 540 295" role="img" aria-label="සහසංයුජ සහ X2- අයනික අරය ප්‍රස්තාරය">
-            <text x="15" y="18" class="svg-axis-text">අරය (pm) · — සහසංයුජ අරය (නිල්) | - - - X²⁻ අයනික අරය (රන්)</text>
-            <line x1="45" y1="250" x2="510" y2="250" class="svg-baseline"/>
-            <line x1="45" y1="166" x2="510" y2="166" class="svg-gridline"/>
-            <text x="38" y="170" class="svg-axis-text" text-anchor="end">100</text>
-            <line x1="45" y1="82" x2="510" y2="82" class="svg-gridline"/>
-            <text x="38" y="86" class="svg-axis-text" text-anchor="end">200</text>
-            <polyline points="${covPts}" class="svg-series-1"/>
-            <polyline points="${ionPts}" class="svg-series-2"/>
-            ${covDots}
-            ${ionDots}
-            ${xLabels}
-          </svg>
-        `;
-        exp.innerHTML = `
-          <div class="aside-title"><span class="tag-chip core">ප්‍රවණතාව</span><span>පරමාණුක හා අයනික අරය කාණ්ඩය පහළට වැඩි වීම</span></div>
-          <p style="margin: 0 0 var(--space-sm) 0;">
-            කාණ්ඩය දිගේ පහළට යන විට නව ප්‍රධාන ශක්ති මට්ටම් (කවච) එකතු වන නිසා සහසංයුජ අරය (74 → 140 pm) සහ X²⁻ අයනික අරය (140 → 221 pm) ක්‍රමයෙන් වැඩි වේ.
-          </p>
-          <p style="margin: 0;">
-            එකම මූලද්‍රව්‍යය සඳහා X²⁻ ඇනායනයේ අරය උදාසීන පරමාණුවේ අරයට වඩා බෙහෙවින් විශාල වන්නේ ඉලෙක්ට්‍රෝන 2 ක් එකතු වූ පසු න්‍යෂ්ටික ආරෝපණයට සාපේක්ෂව ඉලෙක්ට්‍රෝන–ඉලෙක්ට්‍රෝන විකර්ෂණය ඉහළ යන බැවිනි.
-          </p>
-        `;
-      } else if (type === 'bp') {
-        const labels = ['H₂O', 'H₂S', 'H₂Se', 'H₂Te'];
-        const bp = [100.0, -60.3, -41.3, -4];
-        const mp = [0.0, -85.6, -65.7, -51];
-        const xPos = [105, 225, 345, 465];
-        // Map -100 to +120 -> y 250 to 40 (range 220)
-        const yMap = v => 250 - ((v + 100) / 220) * 210;
-
-        const bpPts = bp.map((v, i) => `${xPos[i]},${yMap(v)}`).join(' ');
-        const mpPts = mp.map((v, i) => `${xPos[i]},${yMap(v)}`).join(' ');
-
-        const bpDots = bp.map((v, i) => `
-          <circle cx="${xPos[i]}" cy="${yMap(v)}" r="6" class="svg-dot-1"/>
-          <text x="${xPos[i]}" y="${yMap(v) - 11}" class="svg-axis-text" text-anchor="middle" font-weight="700">${v}°C</text>
-        `).join('');
-        const mpDots = mp.map((v, i) => `
-          <circle cx="${xPos[i]}" cy="${yMap(v)}" r="5" class="svg-dot-2"/>
-          <text x="${xPos[i]}" y="${yMap(v) + 18}" class="mol-angle-text" text-anchor="middle">${v}°C</text>
-        `).join('');
-        const xLabels = labels.map((l, i) => `<text x="${xPos[i]}" y="280" class="svg-label-si" text-anchor="middle">${l}</text>`).join('');
-
-        container.innerHTML = `
-          <svg class="chart-svg" viewBox="0 0 540 300" role="img" aria-label="16 කාණ්ඩයේ හයිඩ්‍රයිඩවල තාපාංක හා ද්‍රවාංක ප්‍රස්තාරය">
-            <text x="15" y="18" class="svg-axis-text">උෂ්ණත්වය (°C) · — තාපාංකය (නිල්) | - - - ද්‍රවාංකය (රන්)</text>
-            <line x1="50" y1="${yMap(0)}" x2="510" y2="${yMap(0)}" class="svg-baseline"/>
-            <text x="43" y="${yMap(0)+4}" class="svg-axis-text" text-anchor="end">0°C</text>
-            <line x1="50" y1="${yMap(100)}" x2="510" y2="${yMap(100)}" class="svg-gridline"/>
-            <text x="43" y="${yMap(100)+4}" class="svg-axis-text" text-anchor="end">100°C</text>
-            <line x1="50" y1="${yMap(-50)}" x2="510" y2="${yMap(-50)}" class="svg-gridline"/>
-            <text x="43" y="${yMap(-50)+4}" class="svg-axis-text" text-anchor="end">-50°C</text>
-            <polyline points="${bpPts}" class="svg-series-1"/>
-            <polyline points="${mpPts}" class="svg-series-2"/>
-            ${bpDots}
-            ${mpDots}
-            ${xLabels}
-          </svg>
-        `;
-        exp.innerHTML = `
-          <div class="aside-title"><span class="tag-chip">වැදගත්ම ප්‍රවණතාව</span><span>H₂O හි තාපාංකය (100 °C) හා ද්‍රවාංකය (0 °C)</span></div>
-          <p style="margin: 0 0 var(--space-sm) 0;">
-            අණුක ස්කන්ධය අඩුම හයිඩ්‍රයිඩය H₂O (18 g mol⁻¹) වුවද, අනෙක් හයිඩ්‍රයිඩ සියල්ලටම වඩා ඉතා ඉහළ තාපාංකයක් හා ද්‍රවාංකයක් එයට ඇත.
-          </p>
-          <p style="margin: 0;">
-            ඊට හේතුව ඔක්සිජන්හි ඉහළ විද්‍යුත් ඍණතාව (3.5) නිසා H₂O අණු අතර ත්‍රිමාණ <strong>අන්තර්-අණුක හයිඩ්‍රජන් බන්ධන</strong> ජාලයක් ගොඩනැගීමයි. H₂S, H₂Se, H₂Te තුළ H-බන්ධන නැති අතර, පහළට මවුලික ස්කන්ධය වැඩිවීමත් සමඟ ලන්ඩන් බල වැඩි වීමෙන් තාපාංක ක්‍රමයෙන් ඉහළ යයි.
-          </p>
-        `;
-      } else {
-        const labels = ['H₂O', 'H₂S', 'H₂Se', 'H₂Te'];
-        const angles = [104.5, 92.1, 91, 90];
-        const lengths = [96, 134, 146, 169];
-        const xPos = [105, 225, 345, 465];
-        // Map angle 80..115 -> y 240..50
-        const yAngle = v => 240 - ((v - 80) / 35) * 190;
-        // Map length 80..180 -> y 240..50
-        const yLen = v => 240 - ((v - 80) / 100) * 190;
-
-        const aPts = angles.map((v, i) => `${xPos[i]},${yAngle(v)}`).join(' ');
-        const lPts = lengths.map((v, i) => `${xPos[i]},${yLen(v)}`).join(' ');
-
-        const aDots = angles.map((v, i) => `
-          <circle cx="${xPos[i]}" cy="${yAngle(v)}" r="6" class="svg-dot-1"/>
-          <text x="${xPos[i]}" y="${yAngle(v) - 11}" class="svg-axis-text" text-anchor="middle" font-weight="700">${v}°</text>
-        `).join('');
-        const lDots = lengths.map((v, i) => `
-          <circle cx="${xPos[i]}" cy="${yLen(v)}" r="5.5" class="svg-dot-2"/>
-          <text x="${xPos[i]}" y="${yLen(v) + 18}" class="mol-angle-text" text-anchor="middle">${v} pm</text>
-        `).join('');
-        const xLabels = labels.map((l, i) => `<text x="${xPos[i]}" y="274" class="svg-label-si" text-anchor="middle">${l}</text>`).join('');
-
-        container.innerHTML = `
-          <svg class="chart-svg" viewBox="0 0 540 295" role="img" aria-label="හයිඩ්‍රයිඩවල බන්ධන කෝණය සහ බන්ධන දිග ප්‍රස්තාරය">
-            <text x="15" y="18" class="svg-axis-text">— බන්ධන කෝණය (°) [නිල්] | - - - H–X බන්ධන දිග (pm) [රන්]</text>
-            <line x1="45" y1="240" x2="510" y2="240" class="svg-baseline"/>
-            <line x1="45" y1="145" x2="510" y2="145" class="svg-gridline"/>
-            <line x1="45" y1="50" x2="510" y2="50" class="svg-gridline"/>
-            <polyline points="${aPts}" class="svg-series-1"/>
-            <polyline points="${lPts}" class="svg-series-2"/>
-            ${aDots}
-            ${lDots}
-            ${xLabels}
-          </svg>
-        `;
-        exp.innerHTML = `
-          <div class="aside-title"><span class="tag-chip core">VSEPR හා බන්ධන</span><span>බන්ධන කෝණය අඩු වීම සහ බන්ධන දිග වැඩි වීම</span></div>
-          <p style="margin: 0 0 var(--space-sm) 0;">
-            මධ්‍යම පරමාණුවේ ප්‍රමාණය විශාල වන විට <strong>බන්ධන දිග</strong> 96 pm (H₂O) සිට 169 pm (H₂Te) දක්වා වැඩි වේ.
-          </p>
-          <p style="margin: 0;">
-            ඒ අතරම මධ්‍යම පරමාණුවේ විද්‍යුත් ඍණතාව (3.5 → 2.1) අඩු වන විට බන්ධන ඉලෙක්ට්‍රෝන යුගල මධ්‍යම පරමාණුවෙන් ඈත් වේ. එබැවින් බන්ධන යුගල අතර විකර්ෂණය අඩු වී, එකසර ඉලෙක්ට්‍රෝන යුගලවල තෙරපුම නිසා <strong>බන්ධන කෝණය 104.5° සිට 90° දක්වා අඩු වේ</strong>.
-          </p>
-        `;
-      }
-    }
-
-    // =========================================================================
-    // DATA: MOLECULAR GEOMETRY & VSEPR VIEWER
-    // =========================================================================
-    const MOLECULES_DATA = {
-      H2O: {
-        title: `H₂O · ජල අණුව`,
-        shape: `කෝණික / V-හැඩය (Bent / Angular)`,
-        vsepr: `VSEPR ඒකක 4 (බන්ධන යුගල 2 + එකසර යුගල 2)`,
-        angle: `104.5°`,
-        oxState: `O: -2`,
-        desc: `ඔක්සිජන්හි sp³ මුහුම්කරණය සමඟ චතුස්තලීය ඉලෙක්ට්‍රෝන ජ්‍යාමිතියක් ඇත. නමුත් එකසර යුගල 2 මගින් ඇති කරන ප්‍රබල විකර්ෂණය (LP–LP > LP–BP > BP–BP) නිසා H–O–H කෝණය 109.5° සිට 104.5° දක්වා අඩු වේ.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <ellipse cx="122" cy="58" rx="18" ry="26" transform="rotate(-32 122 58)" class="mol-lonepair"/>
-            <ellipse cx="178" cy="58" rx="18" ry="26" transform="rotate(32 178 58)" class="mol-lonepair"/>
-            <line x1="150" y1="95" x2="80" y2="165" class="mol-bond"/>
-            <line x1="150" y1="95" x2="220" y2="165" class="mol-bond"/>
-            <path d="M 120 125 A 42 42 0 0 0 180 125" class="mol-angle-arc"/>
-            <text x="150" y="152" class="mol-angle-text" text-anchor="middle">104.5°</text>
-            <circle cx="150" cy="95" r="22" class="mol-atom-o"/>
-            <text x="150" y="95" class="mol-text-light">O</text>
-            <circle cx="80" cy="165" r="16" class="mol-atom-outer"/>
-            <text x="80" y="165" class="mol-text-dark">H</text>
-            <circle cx="220" cy="165" r="16" class="mol-atom-outer"/>
-            <text x="220" y="165" class="mol-text-dark">H</text>
-          </svg>
-        `
-      },
-      H2S: {
-        title: `H₂S · හයිඩ්‍රජන් සල්ෆයිඩ්`,
-        shape: `කෝණික / V-හැඩය (Bent / Angular)`,
-        vsepr: `බන්ධන යුගල 2 + එකසර යුගල 2 (ශුද්ධ p-කාක්ෂික ලක්ෂණ වැඩිය)`,
-        angle: `92.1°`,
-        oxState: `S: -2`,
-        desc: `සල්ෆර්හි විද්‍යුත් ඍණතාව (2.5) ඔක්සිජන්ට වඩා අඩු නිසා බන්ධන ඉලෙක්ට්‍රෝන යුගල සල්ෆර්ගෙන් ඈත්ව පිහිටයි. එබැවින් බන්ධන යුගල අතර විකර්ෂණය අඩු වී කෝණය 92.1° දක්වා හැකිළේ.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <ellipse cx="122" cy="54" rx="18" ry="26" transform="rotate(-32 122 54)" class="mol-lonepair"/>
-            <ellipse cx="178" cy="54" rx="18" ry="26" transform="rotate(32 178 54)" class="mol-lonepair"/>
-            <line x1="150" y1="90" x2="88" y2="175" class="mol-bond"/>
-            <line x1="150" y1="90" x2="212" y2="175" class="mol-bond"/>
-            <path d="M 126 123 A 40 40 0 0 0 174 123" class="mol-angle-arc"/>
-            <text x="150" y="148" class="mol-angle-text" text-anchor="middle">92.1°</text>
-            <circle cx="150" cy="90" r="24" class="mol-atom-s"/>
-            <text x="150" y="90" class="mol-text-dark">S</text>
-            <circle cx="88" cy="175" r="15" class="mol-atom-outer"/>
-            <text x="88" y="175" class="mol-text-dark">H</text>
-            <circle cx="212" cy="175" r="15" class="mol-atom-outer"/>
-            <text x="212" y="175" class="mol-text-dark">H</text>
-          </svg>
-        `
-      },
-      O3: {
-        title: `O₃ · ඕසෝන් අණුව`,
-        shape: `කෝණික (Bent · සම්ප්‍රයුක්ත දෙමුහුම)`,
-        vsepr: `VSEPR ඒකක 3 (බන්ධන 2 + එකසර යුගල 1)`,
-        angle: `117°`,
-        oxState: `මධ්‍යම O (+1 විධිමත් ආරෝපණය)`,
-        desc: `O₃ අණුව සමාන සම්ප්‍රයුක්ත ව්‍යුහ දෙකක දෙමුහුමකි. එබැවින් O–O බන්ධන දෙකම සමාන දිගකින් (128 pm, බන්ධන පෙළ 1.5) යුක්ත වන අතර ඒකල O=O සහ O–O බන්ධන අතරමැදි ස්වභාවයක් ගනී.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <ellipse cx="150" cy="48" rx="22" ry="18" class="mol-lonepair"/>
-            <line x1="150" y1="90" x2="72" y2="148" class="mol-bond"/>
-            <line x1="145" y1="84" x2="67" y2="142" class="mol-bond-dashed"/>
-            <line x1="150" y1="90" x2="228" y2="148" class="mol-bond"/>
-            <line x1="155" y1="84" x2="233" y2="142" class="mol-bond-dashed"/>
-            <path d="M 118 114 A 40 40 0 0 0 182 114" class="mol-angle-arc"/>
-            <text x="150" y="140" class="mol-angle-text" text-anchor="middle">117°</text>
-            <circle cx="150" cy="90" r="21" class="mol-atom-o"/>
-            <text x="150" y="90" class="mol-text-light">O</text>
-            <circle cx="70" cy="146" r="20" class="mol-atom-o"/>
-            <text x="70" y="146" class="mol-text-light">O</text>
-            <circle cx="230" cy="146" r="20" class="mol-atom-o"/>
-            <text x="230" y="146" class="mol-text-light">O</text>
-          </svg>
-        `
-      },
-      SO2: {
-        title: `SO₂ · සල්ෆර් ඩයොක්සයිඩ්`,
-        shape: `කෝණික (Bent · ත්‍රිකෝණ තලීය ඉලෙක්ට්‍රෝන ජ්‍යාමිතිය)`,
-        vsepr: `VSEPR ඒකක 3 (ද්විත්ව බන්ධන 2 + එකසර යුගල 1)`,
-        angle: `119.5°`,
-        oxState: `S: +4`,
-        desc: `මධ්‍යම සල්ෆර් පරමාණුව වටා විකර්ෂණ ඒකක 3 ක් පවතී. එකසර යුගලයේ විකර්ෂණය නිසා O–S–O කෝණය 120° ට මඳක් අඩු 119.5° ක් වේ. pπ–dπ හා සම්ප්‍රයුක්ත බන්ධන පවතී.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <ellipse cx="150" cy="48" rx="22" ry="18" class="mol-lonepair"/>
-            <line x1="147" y1="88" x2="72" y2="144" class="mol-bond"/>
-            <line x1="153" y1="94" x2="78" y2="150" class="mol-bond"/>
-            <line x1="153" y1="88" x2="228" y2="144" class="mol-bond"/>
-            <line x1="147" y1="94" x2="222" y2="150" class="mol-bond"/>
-            <path d="M 116 116 A 42 42 0 0 0 184 116" class="mol-angle-arc"/>
-            <text x="150" y="142" class="mol-angle-text" text-anchor="middle">119.5°</text>
-            <circle cx="150" cy="90" r="23" class="mol-atom-s"/>
-            <text x="150" y="90" class="mol-text-dark">S</text>
-            <circle cx="72" cy="147" r="19" class="mol-atom-o"/>
-            <text x="72" y="147" class="mol-text-light">O</text>
-            <circle cx="228" cy="147" r="19" class="mol-atom-o"/>
-            <text x="228" y="147" class="mol-text-light">O</text>
-          </svg>
-        `
-      },
-      SO3: {
-        title: `SO₃ · සල්ෆර් ට්‍රයොක්සයිඩ් (වායු අවස්ථාව)`,
-        shape: `ත්‍රිකෝණ තලීය (Trigonal Planar)`,
-        vsepr: `VSEPR ඒකක 3 (ද්විත්ව බන්ධන 3 + එකසර යුගල 0)`,
-        angle: `120°`,
-        oxState: `S: +6`,
-        desc: `මධ්‍යම සල්ෆර් මත එකසර යුගල නොමැති අතර සමාන S=O බන්ධන 3 ක් පවතී. එබැවින් සමමිතික ත්‍රිකෝණ තලීය හැඩයක් සහ නිර්ධ්‍රැවීය ස්වභාවයක් ගනී.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <line x1="146" y1="115" x2="146" y2="38" class="mol-bond"/>
-            <line x1="154" y1="115" x2="154" y2="38" class="mol-bond"/>
-            <line x1="147" y1="111" x2="77" y2="160" class="mol-bond"/>
-            <line x1="153" y1="118" x2="83" y2="167" class="mol-bond"/>
-            <line x1="153" y1="111" x2="223" y2="160" class="mol-bond"/>
-            <line x1="147" y1="118" x2="217" y2="167" class="mol-bond"/>
-            <path d="M 150 76 A 38 38 0 0 1 182 136" class="mol-angle-arc"/>
-            <text x="196" y="96" class="mol-angle-text">120°</text>
-            <circle cx="150" cy="115" r="22" class="mol-atom-s"/>
-            <text x="150" y="115" class="mol-text-dark">S</text>
-            <circle cx="150" cy="36" r="18" class="mol-atom-o"/>
-            <text x="150" y="36" class="mol-text-light">O</text>
-            <circle cx="76" cy="166" r="18" class="mol-atom-o"/>
-            <text x="76" y="166" class="mol-text-light">O</text>
-            <circle cx="224" cy="166" r="18" class="mol-atom-o"/>
-            <text x="224" y="166" class="mol-text-light">O</text>
-          </svg>
-        `
-      },
-      SO4: {
-        title: `SO₄²⁻ · සල්ෆේට් අයනය`,
-        shape: `චතුස්තලීය (Tetrahedral)`,
-        vsepr: `VSEPR ඒකක 4 (බන්ධන දිශා 4 + එකසර යුගල 0)`,
-        angle: `109.5°`,
-        oxState: `S: +6`,
-        desc: `සම්ප්‍රයුක්ත ව්‍යුහ හේතුවෙන් S–O බන්ධන හතරම සමාන දිගකින් හා සමාන බන්ධන පෙළකින් (1.5) යුක්ත වන අතර පරිපූර්ණ චතුස්තලීය ජ්‍යාමිතියක් ගනී.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <line x1="150" y1="112" x2="150" y2="34" class="mol-bond"/>
-            <line x1="150" y1="112" x2="78" y2="162" class="mol-bond"/>
-            <line x1="150" y1="112" x2="222" y2="162" class="mol-bond"/>
-            <line x1="150" y1="112" x2="195" y2="180" class="mol-bond-dashed"/>
-            <text x="195" y="92" class="mol-angle-text">109.5°</text>
-            <circle cx="150" cy="112" r="22" class="mol-atom-s"/>
-            <text x="150" y="112" class="mol-text-dark">S</text>
-            <circle cx="150" cy="34" r="18" class="mol-atom-o"/>
-            <text x="150" y="34" class="mol-text-light">O</text>
-            <circle cx="78" cy="162" r="18" class="mol-atom-o"/>
-            <text x="78" y="162" class="mol-text-light">O</text>
-            <circle cx="222" cy="162" r="18" class="mol-atom-o"/>
-            <text x="222" y="162" class="mol-text-light">O</text>
-            <circle cx="195" cy="180" r="16" class="mol-atom-o"/>
-            <text x="195" y="180" class="mol-text-light">O</text>
-            <text x="255" y="38" class="mol-angle-text" font-size="16">2−</text>
-          </svg>
-        `
-      },
-      SF6: {
-        title: `SF₆ · සල්ෆර් හෙක්සාෆ්ලෝරයිඩ්`,
-        shape: `අෂ්ටතලීය (Octahedral)`,
-        vsepr: `VSEPR ඒකක 6 (බන්ධන යුගල 6 + එකසර යුගල 0)`,
-        angle: `90°`,
-        oxState: `S: +6`,
-        desc: `සල්ෆර්හි 3d-කාක්ෂිකවලට ඉලෙක්ට්‍රෝන උත්තේජනය වී sp³d² මුහුම්කරණයෙන් අෂ්ටතලීය අණුවක් සාදයි. ජ්‍යාමිතික ආරක්ෂණය (steric hindrance) නිසා ජලය සමඟ ජල විච්ඡේදනය නොවන නිෂ්ක්‍රිය වායුවකි.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <line x1="150" y1="110" x2="150" y2="32" class="mol-bond"/>
-            <line x1="150" y1="110" x2="150" y2="188" class="mol-bond"/>
-            <line x1="150" y1="110" x2="72" y2="85" class="mol-bond"/>
-            <line x1="150" y1="110" x2="228" y2="135" class="mol-bond"/>
-            <line x1="150" y1="110" x2="215" y2="75" class="mol-bond-dashed"/>
-            <line x1="150" y1="110" x2="85" y2="145" class="mol-bond"/>
-            <text x="172" y="72" class="mol-angle-text">90°</text>
-            <circle cx="150" cy="110" r="22" class="mol-atom-s"/>
-            <text x="150" y="110" class="mol-text-dark">S</text>
-            <circle cx="150" cy="32" r="15" class="mol-atom-f"/>
-            <text x="150" y="32" class="mol-text-light">F</text>
-            <circle cx="150" cy="188" r="15" class="mol-atom-f"/>
-            <text x="150" y="188" class="mol-text-light">F</text>
-            <circle cx="72" cy="85" r="15" class="mol-atom-f"/>
-            <text x="72" y="85" class="mol-text-light">F</text>
-            <circle cx="228" cy="135" r="15" class="mol-atom-f"/>
-            <text x="228" y="135" class="mol-text-light">F</text>
-            <circle cx="215" cy="75" r="14" class="mol-atom-f"/>
-            <text x="215" y="75" class="mol-text-light">F</text>
-            <circle cx="85" cy="145" r="15" class="mol-atom-f"/>
-            <text x="85" y="145" class="mol-text-light">F</text>
-          </svg>
-        `
-      },
-      S8: {
-        title: `S₈ · සල්ෆර් ඔටුනු වළල්ල (Crown Ring)`,
-        shape: `රැලි ගැසුණු 8-සාමාජික ඔටුනු වළල්ල`,
-        vsepr: `එක් එක් S මත බන්ධන යුගල 2 + එකසර යුගල 2`,
-        angle: `S–S–S ≈ 108°`,
-        oxState: `S: 0`,
-        desc: `මූලද්‍රව්‍ය සල්ෆර්හි α සහ β ස්ඵටිකික ආකාර දෙකම මෙම S₈ ඔටුනු වළලුවලින් සැදී ඇත. එක් එක් සල්ෆර් පරමාණුව අසල්වැසි සල්ෆර් පරමාණු 2 ක් සමඟ තනි සහසංයුජ බන්ධන 2 ක් සාදයි.`,
-        svg: `
-          <svg viewBox="0 0 300 220" class="chart-svg" style="max-width: 300px;" aria-hidden="true">
-            <polygon points="55,115 95,65 150,95 205,65 245,115 205,155 150,130 95,155" fill="none" stroke="var(--on-surface)" stroke-width="3" stroke-linejoin="round"/>
-            <circle cx="55" cy="115" r="14" class="mol-atom-s"/><text x="55" y="115" class="mol-text-dark">S</text>
-            <circle cx="95" cy="65" r="14" class="mol-atom-s"/><text x="95" y="65" class="mol-text-dark">S</text>
-            <circle cx="150" cy="95" r="14" class="mol-atom-s"/><text x="150" y="95" class="mol-text-dark">S</text>
-            <circle cx="205" cy="65" r="14" class="mol-atom-s"/><text x="205" y="65" class="mol-text-dark">S</text>
-            <circle cx="245" cy="115" r="14" class="mol-atom-s"/><text x="245" y="115" class="mol-text-dark">S</text>
-            <circle cx="205" cy="155" r="14" class="mol-atom-s"/><text x="205" y="155" class="mol-text-dark">S</text>
-            <circle cx="150" cy="130" r="14" class="mol-atom-s"/><text x="150" y="130" class="mol-text-dark">S</text>
-            <circle cx="95" cy="155" r="14" class="mol-atom-s"/><text x="95" y="155" class="mol-text-dark">S</text>
-            <text x="150" y="196" class="mol-angle-text" text-anchor="middle">S–S–S ≈ 108° (ඔටුනු වළල්ල)</text>
-          </svg>
-        `
-      }
-    };
-
-    function selectMolecule(key) {
-      const m = MOLECULES_DATA[key];
-      const panel = document.getElementById('molecule-viewer-panel');
-      if (!m || !panel) return;
-
-      document.querySelectorAll('[data-mol]').forEach(btn => {
-        const isActive = btn.getAttribute('data-mol') === key;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-
-      panel.innerHTML = `
-        <div class="mol-canvas">
-          ${m.svg}
-        </div>
-        <div>
-          <h3 style="margin: 0 0 var(--space-sm) 0; font-family: var(--font-headline); font-size: 1.35rem;">${m.title}</h3>
-          <div class="kv-grid">
-            <div class="kv-item">
-              <div class="kv-label">අණුක හැඩය</div>
-              <div class="kv-val" style="font-family: var(--font-body); font-size: 0.95rem;">${m.shape}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">බන්ධන කෝණය</div>
-              <div class="kv-val">${m.angle}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">VSEPR විස්තරය</div>
-              <div class="kv-val" style="font-family: var(--font-body); font-size: 0.92rem;">${m.vsepr}</div>
-            </div>
-            <div class="kv-item">
-              <div class="kv-label">ඔක්සිකරණ අංකය</div>
-              <div class="kv-val">${m.oxState}</div>
-            </div>
-          </div>
-          <p style="margin: 0; font-size: 0.96rem;">${m.desc}</p>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // DATA: REDOX & REACTIONS LAB
-    // =========================================================================
-    const REACTIONS_DATA = {
-      h2o2_ox: {
-        title: `හයිඩ්‍රජන් පෙරොක්සයිඩ් (H₂O₂) ප්‍රබල ඔක්සිකාරකයක් ලෙස`,
-        summary: `H₂O₂ තුළ ඔක්සිජන් -1 අවස්ථාවේ පවතී. ඔක්සිකාරකයක් ලෙස ක්‍රියා කරන විට එය H₂O හෝ OH⁻ (-2) බවට ඔක්සිහරණය වේ.`,
-        cards: [
-          {
-            role: `ක්ෂාරීය මාධ්‍යයේදී Cr³⁺ හඳුනාගැනීම (විභාග ප්‍රායෝගික පරීක්ෂණය)`,
-            cls: `ox-highlight`,
-            eq: `4OH⁻(aq) + 2Cr(OH)₃(s) + 3H₂O₂(aq) → 2CrO₄²⁻(aq) + 8H₂O(l)`,
-            shift: `Cr: +3 → +6 (ඔක්සිකරණය) | O (H₂O₂): -1 → -2 (ඔක්සිහරණය)`,
-            obs: `කොළ පැහැති Cr(OH)₃ අවක්ෂේපය දිය වී දීප්තිමත් කහ පැහැති CrO₄²⁻ (ක්‍රෝමේට්) ද්‍රාවණයක් සෑදේ.`
-          },
-          {
-            role: `ආම්ලික මාධ්‍යයේදී Fe²⁺ අයන Fe³⁺ බවට ඔක්සිකරණය කිරීම`,
-            cls: `ox-highlight`,
-            eq: `2Fe²⁺(aq) + H₂O₂(aq) + 2H⁺(aq) → 2Fe³⁺(aq) + 2H₂O(l)`,
-            shift: `Fe: +2 → +3 | O (H₂O₂): -1 → -2`,
-            obs: `ලා කොළ පැහැති Fe²⁺ ද්‍රාවණය කහ-දුඹුරු පැහැති Fe³⁺ ද්‍රාවණයක් බවට හැරේ.`
-          },
-          {
-            role: `ආම්ලික මාධ්‍යයේදී අයඩයිඩ් (I⁻) අයන I₂ බවට ඔක්සිකරණය කිරීම`,
-            cls: `ox-highlight`,
-            eq: `2I⁻(aq) + H₂O₂(aq) + 2H⁺(aq) → I₂(aq) + 2H₂O(l)`,
-            shift: `I: -1 → 0 | O (H₂O₂): -1 → -2`,
-            obs: `අවර්ණ ද්‍රාවණය අයඩීන් (I₂) සෑදීම නිසා දුඹුරු පැහැයට හැරේ.`
-          }
-        ]
-      },
-      h2o2_red: {
-        title: `H₂O₂ ඔක්සිහාරකයක් ලෙස හා ද්විධාකරණ (Disproportionation) ප්‍රතික්‍රියාව`,
-        summary: `වඩා ප්‍රබල ඔක්සිකාරකයක් හමුවේදී H₂O₂ (-1) ඉලෙක්ට්‍රෝන මුදාහැර O₂ (0) වායුව බවට ඔක්සිකරණය වේ.`,
-        cards: [
-          {
-            role: `ආම්ලික KMnO₄ සමඟ ඔක්සිහාරක ක්‍රියාව`,
-            cls: `red-highlight`,
-            eq: `2MnO₄⁻(aq) + 5H₂O₂(aq) + 6H⁺(aq) → 2Mn²⁺(aq) + 5O₂(g) + 8H₂O(l)`,
-            shift: `Mn: +7 → +2 (ඔක්සිහරණය) | O (H₂O₂): -1 → 0 (ඔක්සිකරණය)`,
-            obs: `දම් පැහැති MnO₄⁻ ද්‍රාවණය අවර්ණ වී O₂ වායු බුබුළු පිටවේ.`
-          },
-          {
-            role: `ආම්ලික K₂Cr₂O₇ සමඟ ඔක්සිහාරක ක්‍රියාව`,
-            cls: `red-highlight`,
-            eq: `Cr₂O₇²⁻(aq) + 3H₂O₂(aq) + 8H⁺(aq) → 2Cr³⁺(aq) + 3O₂(g) + 7H₂O(l)`,
-            shift: `Cr: +6 → +3 | O (H₂O₂): -1 → 0`,
-            obs: `තැඹිලි පැහැති ද්‍රාවණය කොළ පැහැති Cr³⁺ ද්‍රාවණයක් බවට හැරේ.`
-          },
-          {
-            role: `ස්වයං ද්විධාකරණය (MnO₂ උත්ප්‍රේරකය හෝ ආලෝකය හමුවේ)`,
-            cls: ``,
-            eq: `2H₂O₂(aq) → 2H₂O(l) + O₂(g)`,
-            shift: `O (-1) එකවර -2 (H₂O) හා 0 (O₂) බවට පත්වේ`,
-            obs: `H₂O₂ ගබඩා කරන්නේ දුඹුරු පැහැති බෝතල්වල වන්නේ ආලෝකයෙන් වන මෙම වියෝජනය වැළැක්වීමටය.`
-          }
-        ]
-      },
-      o3: {
-        title: `ඔක්සිජන් (O₂) හා ඕසෝන් (O₃) ප්‍රතික්‍රියා`,
-        summary: `ඔක්සිජන්හි බහුරූපී ආකාර දෙක වන්නේ O₂ සහ O₃ ය. O₃ වඩා ප්‍රබල ඔක්සිකාරකයකි.`,
-        cards: [
-          {
-            role: `ඕසෝන් (O₃) අයඩයිඩ් අයන ඔක්සිකරණය කිරීම (උදාසීන/මෘදු ක්ෂාරීය)`,
-            cls: `ox-highlight`,
-            eq: `2I⁻(aq) + H₂O(l) + O₃(g) → I₂(aq) + 2OH⁻(aq) + O₂(g)`,
-            shift: `I: -1 → 0 | O₃ හි එක් O පරමාණුවක් -2 බවට පත්වේ`,
-            obs: `මෙම ප්‍රතික්‍රියාවෙන් පිටවන I₂ තයෝසල්ෆේට් සමඟ අනුමාපනය කර O₃ ප්‍රමාණය නිර්ණය කළ හැකිය.`
-          },
-          {
-            role: `කළු පැහැති PbS සුදු පැහැති PbSO₄ බවට ඔක්සිකරණය කිරීම`,
-            cls: `ox-highlight`,
-            eq: `PbS(s) + 4O₃(g) → PbSO₄(s) + 4O₂(g)`,
-            shift: `S: -2 → +6`,
-            obs: `කළු පැහැති ලෙඩ් සල්ෆයිඩ් සුදු පැහැති ලෙඩ් සල්ෆේට් බවට පත්වේ.`
-          }
-        ]
-      },
-      so2: {
-        title: `සල්ෆර් ඩයොක්සයිඩ් (SO₂): ප්‍රධාන වශයෙන් ඔක්සිහාරකයක්, නමුත් H₂S හමුවේ ඔක්සිකාරකයකි`,
-        summary: `SO₂ (+4) පහසුවෙන් SO₄²⁻ (+6) බවට ඔක්සිකරණය වන නිසා ප්‍රබල ඔක්සිහාරකයකි.`,
-        cards: [
-          {
-            role: `FeCl₃ (Fe³⁺) ඔක්සිහරණය කිරීම (සම්පත් පොතේ සමීකරණය)`,
-            cls: `red-highlight`,
-            eq: `SO₂(g) + 2FeCl₃(aq) + 2H₂O(l) → H₂SO₄(aq) + 2FeCl₂(aq) + 2HCl(aq)`,
-            shift: `S: +4 → +6 (ඔක්සිකරණය) | Fe: +3 → +2 (ඔක්සිහරණය)`,
-            obs: `කහ-දුඹුරු පැහැති FeCl₃ ද්‍රාවණය ලා කොළ පැහැති FeCl₂ ද්‍රාවණයක් බවට හැරේ.`
-          },
-          {
-            role: `ආම්ලික KMnO₄ හා K₂Cr₂O₇ සමඟ (SO₂ හඳුනාගැනීමේ පරීක්ෂණ)`,
-            cls: `red-highlight`,
-            eq: `2MnO₄⁻(aq) + 5SO₂(g) + 2H₂O(l) → 2Mn²⁺(aq) + 5SO₄²⁻(aq) + 4H⁺(aq)`,
-            shift: `Mn: +7 → +2 | S: +4 → +6`,
-            obs: `දම් MnO₄⁻ අවර්ණ වේ; තැඹිලි Cr₂O₇²⁻ ද්‍රාවණය කොළ පැහැති Cr³⁺ බවට හැරේ.`
-          },
-          {
-            role: `H₂S සමඟ SO₂ ඔක්සිකාරකයක් ලෙස ක්‍රියා කිරීම`,
-            cls: `ox-highlight`,
-            eq: `SO₂(g) + 2H₂S(g) → 3S(s) + 2H₂O(l)`,
-            shift: `S (SO₂): +4 → 0 | S (H₂S): -2 → 0`,
-            obs: `වායු දෙක මිශ්‍ර කළ විට කහ පැහැති සල්ෆර් අවක්ෂේපය තැන්පත් වේ.`
-          }
-        ]
-      },
-      h2s: {
-        title: `හයිඩ්‍රජන් සල්ෆයිඩ් (H₂S): දුර්වල අම්ලයක් සහ ප්‍රබල ඔක්සිහාරකයක්`,
-        summary: `H₂S (-2) හි සල්ෆර් පවතින්නේ අවම ඔක්සිකරණ අවස්ථාවේ බැවින් එයට ක්‍රියා කළ හැක්කේ ඔක්සිහාරකයක් ලෙස පමණි.`,
-        cards: [
-          {
-            role: `ජලයේ අර්ධ වශයෙන් අයනීකරණය වීම (සම්පත් පොතේ සමීකරණය)`,
-            cls: ``,
-            eq: `H₂S(g) + H₂O(l) ⇌ HS⁻(aq) + H₃O⁺(aq)`,
-            shift: `දුර්වල ද්විභාෂ්මික අම්ලයකි`,
-            obs: `ජලීය ද්‍රාවණය ආම්ලික වන අතර දෙවන පියවරේදී S²⁻ අයන සාදයි.`
-          },
-          {
-            role: `Fe³⁺ සහ ආම්ලික MnO₄⁻ ඔක්සිහරණය කිරීම`,
-            cls: `red-highlight`,
-            eq: `2Fe³⁺(aq) + H₂S(g) → 2Fe²⁺(aq) + S(s) + 2H⁺(aq)`,
-            shift: `S: -2 → 0 | Fe: +3 → +2`,
-            obs: `කහ පැහැති සල්ෆර් අවක්ෂේපය සමඟ ලා කොළ Fe²⁺ ද්‍රාවණය සෑදේ.`
-          }
-        ]
-      },
-      h2so4: {
-        title: `සාන්ද්‍ර සල්ෆියුරික් අම්ලය (H₂SO₄): අම්ලය, විජලකාරකය සහ ඔක්සිකාරකය`,
-        summary: `සාන්ද්‍ර H₂SO₄ හි සල්ෆර් +6 උපරිම ඔක්සිකරණ අවස්ථාවේ පවතින බැවින් එය උණුසුම් තත්ත්වයේදී ඔක්සිකාරකයක් ලෙස ක්‍රියා කරයි.`,
-        cards: [
-          {
-            role: `1. විජලකාරක ගුණය (සීනි හා සජල CuSO₄ වලින් ජලය ඉවත් කිරීම)`,
-            cls: ``,
-            eq: `C₁₂H₂₂O₁₁(s) + සාන්ද්‍ර H₂SO₄ → 12C(s) + 11H₂O (H₂SO₄ සමඟ)`,
-            shift: `ඔක්සිකරණ අංක වෙනසක් නැත — රසායනික විජලනය`,
-            obs: `සුදු පැහැති සීනි කළු පැහැති කාබන් ස්කන්ධයක් බවට පිම්බී පත්වේ; නිල් CuSO₄·5H₂O සුදු පැහැති නිර්ජලීය CuSO₄ බවට හැරේ.`
-          },
-          {
-            role: `2. උණුසුම් සාන්ද්‍ර H₂SO₄ ඔක්සිකාරකයක් ලෙස (Cu සහ අලෝහ සමඟ)`,
-            cls: `ox-highlight`,
-            eq: `Cu(s) + 2H₂SO₄(l) → CuSO₄(aq) + SO₂(g) + 2H₂O(l)`,
-            shift: `Cu: 0 → +2 | S: +6 → +4`,
-            obs: `තඹ ලෝහය දිය වී නිල් CuSO₄ ද්‍රාවණය සහ SO₂ වායුව සාදයි. කාබන් (C → CO₂) හා සල්ෆර් (S → SO₂) ද ඔක්සිකරණය කරයි.`
-          },
-          {
-            role: `3. හේලයිඩ සමඟ අම්ල හා ඔක්සිකාරක හැසිරීමේ වෙනස (Cl⁻ vs Br⁻/I⁻)`,
-            cls: `ox-highlight`,
-            eq: `2NaBr(s) + 3H₂SO₄(l) → 2NaHSO₄(s) + Br₂(g) + SO₂(g) + 2H₂O(l)`,
-            shift: `Br: -1 → 0 | S: +6 → +4`,
-            obs: `NaCl සමඟ HCl වායුව පමණක් ලබා දුන්නද, වඩා ප්‍රබල ඔක්සිහාරක වන Br⁻ සහ I⁻ පිළිවෙළින් රතු-දුඹුරු Br₂ හා දම් I₂ වාෂ්ප බවට ඔක්සිකරණය කරයි.`
-          }
-        ]
-      }
-    };
-
-    function selectReactionCat(key) {
-      const cat = REACTIONS_DATA[key];
-      const panel = document.getElementById('reaction-lab-panel');
-      if (!cat || !panel) return;
-
-      document.querySelectorAll('[data-rx]').forEach(btn => {
-        const isActive = btn.getAttribute('data-rx') === key;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-
-      const cardsHtml = cat.cards.map(c => `
-        <div class="eq-card ${c.cls}">
-          <div style="font-weight: 700; color: var(--secondary); margin-bottom: var(--space-xs);">${c.role}</div>
-          <div class="eq-formula">${c.eq}</div>
-          <div class="ox-state-row" style="margin-bottom: var(--space-xs);">
-            <span class="ox-pill">${c.shift}</span>
-          </div>
-          <div style="font-size: 0.93rem; color: var(--on-surface-variant);">
-            <strong>නිරීක්ෂණය:</strong> ${c.obs}
-          </div>
-        </div>
-      `).join('');
-
-      panel.innerHTML = `
-        <div style="margin-bottom: var(--space-md);">
-          <h3 style="margin: 0 0 var(--space-xs) 0; font-family: var(--font-headline); font-size: 1.25rem;">${cat.title}</h3>
-          <p style="margin: 0; color: var(--on-surface-variant);">${cat.summary}</p>
-        </div>
-        ${cardsHtml}
-      `;
-    }
-
-    // =========================================================================
-    // DATA: INTERACTIVE A/L QUIZ
-    // =========================================================================
-    const QUIZ_QUESTIONS = [
-      {
-        q: `1. 16 කාණ්ඩයේ පළමු මූලද්‍රව්‍යය වන ඔක්සිජන්හි පළමු ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය (-141 kJ mol⁻¹), සල්ෆර්හි අගයට (-200 kJ mol⁻¹) වඩා අඩු ඍණ අගයක් ගැනීමට ප්‍රධාන හේතුව කුමක්ද?`,
-        options: [
-          `ඔක්සිජන්හි විද්‍යුත් ඍණතාව සල්ෆර්ට වඩා අඩු වීම`,
-          `ඔක්සිජන් පරමාණුවේ කුඩා ප්‍රමාණය නිසා 2p උපකවචයේ ඉහළ ඉලෙක්ට්‍රෝන ඝනත්වයක් පැවතී ප්‍රබල විකර්ෂණයක් ඇති වීම`,
-          `ඔක්සිජන් කාමර උෂ්ණත්වයේදී වායුවක් ලෙස පැවතීම`,
-          `ඔක්සිජන් සතුව හිස් 3d කාක්ෂික පැවතීම`
-        ],
-        answer: 1,
-        explanation: `නිවැරදියි! ඔක්සිජන් පරමාණුව ඉතා කුඩා නිසා 2p කාක්ෂික තුළ ඉලෙක්ට්‍රෝන ඝනත්වය අධිකය. එබැවින් පැමිණෙන ඉලෙක්ට්‍රෝනය මත ඇතිවන අන්තර්-ඉලෙක්ට්‍රෝන විකර්ෂණය නිසා නිදහස් වන ශක්තිය සල්ෆර්ට වඩා අඩු වේ.`
-      },
-      {
-        q: `2. 16 කාණ්ඩය දිගේ පහළට යන විට +4 සහ +6 ඔක්සිකරණ අවස්ථාවල ස්ථායීතාව වෙනස් වන ආකාරය කුමක්ද?`,
-        options: [
-          `+4 සහ +6 යන දෙකෙහිම ස්ථායීතාව වැඩි වේ`,
-          `+6 ස්ථායීතාව වැඩි වන අතර +4 ස්ථායීතාව අඩු වේ`,
-          `නිෂ්ක්‍රිය යුගල ආචරණය නිසා +6 ස්ථායීතාව අඩු වන අතර +4 ස්ථායීතාව වැඩි වේ`,
-          `-2 ස්ථායීතාව කාණ්ඩය පහළට වැඩි වේ`
-        ],
-        answer: 2,
-        explanation: `නිවැරදියි! කාණ්ඩය පහළට යන විට ns² ඉලෙක්ට්‍රෝන යුගලයේ නිෂ්ක්‍රිය යුගල ආචරණය (Inert pair effect) වැඩි වන නිසා +6 අවස්ථාවේ ස්ථායීතාව අඩු වී +4 අවස්ථාවේ ස්ථායීතාව වැඩි වේ.`
-      },
-      {
-        q: `3. H₂O, H₂S, H₂Se, H₂Te යන හයිඩ්‍රයිඩ ශ්‍රේණියේ බන්ධන කෝණය පිළිවෙළින් 104.5°, 92.1°, 91°, 90° ලෙස අඩු වීමට හේතුව කුමක්ද?`,
-        options: [
-          `මධ්‍යම පරමාණුවේ විද්‍යුත් ඍණතාව පහළට අඩු වීම නිසා බන්ධන ඉලෙක්ට්‍රෝන යුගල අතර විකර්ෂණය අඩු වීම`,
-          `H₂O හි පමණක් එකසර ඉලෙක්ට්‍රෝන යුගල 2 ක් පැවතීම`,
-          `පහළට යන විට හයිඩ්‍රජන් බන්ධන ප්‍රබල වීම`,
-          `H–X බන්ධන දිග පහළට අඩු වීම`
-        ],
-        answer: 0,
-        explanation: `නිවැරදියි! මධ්‍යම පරමාණුවේ විද්‍යුත් ඍණතාව (3.5 → 2.1) අඩු වන විට බන්ධන ඉලෙක්ට්‍රෝන යුගල මධ්‍යම පරමාණුවෙන් ඈත් වේ. එවිට බන්ධන යුගල–බන්ධන යුගල විකර්ෂණය අඩු වී බන්ධන කෝණය 90° දෙසට හැකිළේ.`
-      },
-      {
-        q: `4. ක්ෂාරීය මාධ්‍යයේදී Cr³⁺ අයන හඳුනාගැනීමට Cr(OH)₃ අවක්ෂේපයට H₂O₂ එක් කළ විට සිදුවන විපර්යාසය හා සෑදෙන කහ පැහැති ප්‍රභේදය කුමක්ද?`,
-        options: [
-          `H₂O₂ ඔක්සිහාරකයක් ලෙස ක්‍රියා කර Cr²⁺ සාදයි`,
-          `H₂O₂ ඔක්සිකාරකයක් ලෙස ක්‍රියා කර කහ පැහැති CrO₄²⁻ ද්‍රාවණය සාදයි`,
-          `Cr₂O₇²⁻ සාදා තැඹිලි පැහැති වේ`,
-          `O₂ වායුව පමණක් පිටවී අවක්ෂේපය නොවෙනස්ව පවතී`
-        ],
-        answer: 1,
-        explanation: `නිවැරදියි! 4OH⁻(aq) + 2Cr(OH)₃(s) + 3H₂O₂(aq) → 2CrO₄²⁻(aq) + 8H₂O(l). මෙහිදී H₂O₂ මගින් Cr(+3) අයන Cr(+6) වන කහ පැහැති CrO₄²⁻ බවට ඔක්සිකරණය කෙරේ.`
-      },
-      {
-        q: `5. ජලීය FeCl₃ ද්‍රාවණයක් තුළින් SO₂ වායුව බුබුළු දැමූ විට කහ-දුඹුරු පැහැය ලා කොළ පැහැයට හැරේ. මෙහිදී SO₂ ක්‍රියා කර ඇත්තේ කුමන ආකාරයටද?`,
-        options: [
-          `ඔක්සිකාරකයක් ලෙස (S: +4 → 0)`,
-          `විජලකාරකයක් ලෙස`,
-          `ඔක්සිහාරකයක් ලෙස (S: +4 → +6 සහ Fe: +3 → +2)`,
-          `භෂ්මයක් ලෙස`
-        ],
-        answer: 2,
-        explanation: `නිවැරදියි! SO₂(g) + 2FeCl₃(aq) + 2H₂O(l) → H₂SO₄(aq) + 2FeCl₂(aq) + 2HCl(aq). මෙහිදී SO₂ (+4) ඔක්සිහාරකයක් ලෙස ක්‍රියා කර Fe³⁺ අයන Fe²⁺ (ලා කොළ) බවට ඔක්සිහරණය කරයි.`
-      },
-      {
-        q: `6. පහත සඳහන් සල්ෆර් ඔක්සොඅම්ල අතරින් සල්ෆර් පරමාණු දෙක අතර පෙරොක්සයිඩ් (–O–O–) බන්ධනයක් පවතින්නේ කුමන අම්ලයේද?`,
-        options: [
-          `H₂SO₃ (සල්ෆියුරස් අම්ලය)`,
-          `H₂S₂O₃ (තයෝසල්ෆියුරික් අම්ලය)`,
-          `H₂SO₄ (සල්ෆියුරික් අම්ලය)`,
-          `H₂S₂O₈ (පෙරොක්සොඩයිසල්ෆියුරික් අම්ලය)`
-        ],
-        answer: 3,
-        explanation: `නිවැරදියි! H₂S₂O₈ හි HO–SO₂–O–O–SO₂–OH ලෙස මධ්‍යයේ –O–O– පෙරොක්සයිඩ් බන්ධනයක් පවතී. එබැවින් එහි සල්ෆර් පරමාණු +6 ඔක්සිකරණ අවස්ථාවේම පවතී.`
-      }
-    ];
-
-    let quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
-
-    function renderQuiz() {
-      const container = document.getElementById('quiz-container');
-      const scoreBadge = document.getElementById('quiz-score-badge');
-      const summaryText = document.getElementById('quiz-summary-text');
-      if (!container) return;
-
-      let correctCount = 0;
-      let answeredCount = 0;
-
-      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => {
-        const chosen = quizAnswers[qIdx];
-        const isAnswered = chosen !== null;
-        if (isAnswered) {
-          answeredCount++;
-          if (chosen === item.answer) correctCount++;
-        }
-
-        const optionsHtml = item.options.map((opt, oIdx) => {
-          let cls = 'quiz-option';
-          if (isAnswered) {
-            if (oIdx === item.answer) cls += ' correct';
-            else if (oIdx === chosen) cls += ' wrong';
-          }
-          const marker = String.fromCharCode(65 + oIdx);
-          return `
-            <button type="button" class="${cls}" ${isAnswered ? 'disabled' : ''} onclick="answerQuiz(${qIdx}, ${oIdx})">
-              <span class="mono" style="font-weight: 700;">(${marker})</span>
-              <span>${opt}</span>
-            </button>
-          `;
-        }).join('');
-
-        const feedbackHtml = isAnswered ? `
-          <div class="quiz-feedback ${chosen === item.answer ? 'correct' : 'wrong'}">
-            <strong>${chosen === item.answer ? 'නිවැරදියි!' : 'වැරදියි.'}</strong> ${item.explanation}
-          </div>
-        ` : '';
-
-        return `
-          <div class="figure-card">
-            <div style="font-weight: 700; margin-bottom: var(--space-md); color: var(--on-surface);">${item.q}</div>
-            <div>${optionsHtml}</div>
-            ${feedbackHtml}
-          </div>
-        `;
-      }).join('');
-
-      if (scoreBadge) scoreBadge.textContent = `ලකුණු: ${correctCount} / ${QUIZ_QUESTIONS.length}`;
-      if (summaryText) {
-        if (answeredCount === 0) {
-          summaryText.textContent = `පිළිතුරු තෝරා ඔබේ දැනුම පරීක්ෂා කරන්න.`;
-        } else if (answeredCount < QUIZ_QUESTIONS.length) {
-          summaryText.textContent = `ප්‍රශ්න ${QUIZ_QUESTIONS.length} න් ${answeredCount} කට පිළිතුරු සපයා ඇත.`;
-        } else {
-          summaryText.textContent = `සියලු ප්‍රශ්න අවසන්! ඔබේ මුළු ලකුණු: ${correctCount} / ${QUIZ_QUESTIONS.length}.`;
-        }
-      }
-    }
-
-    function answerQuiz(qIdx, oIdx) {
-      if (quizAnswers[qIdx] !== null) return;
-      quizAnswers[qIdx] = oIdx;
-      renderQuiz();
-    }
-
-    function resetQuiz() {
-      quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
-      renderQuiz();
-    }
-
-    // Initialize interactive sections on DOM ready
-    document.addEventListener('DOMContentLoaded', function() {
-      selectElement('O');
-      selectChart('ege');
-      selectMolecule('H2O');
-      selectReactionCat('h2o2_ox');
-      renderQuiz();
-    });
-  </script>
+<main>
+<header>
+  <div class="bar"><span class="pill">අකාබනික රසායනය - 4</span><span class="meta">CHM-06-07 · Unit 06</span></div>
+  <h1>16 වැනි කාණ්ඩය: ඔක්සිජන් හා සල්ෆර්</h1>
+  <p class="lead">බහුරූපී ආකාර, හයිඩ්‍රයිඩ, ඔක්සයිඩ හා ඔක්සො අම්ල. අණු 3D ලෙස කරකවා බලන්න. සෑම හැසිරීමකටම “ඇයි?” යන්න කියවන්න.</p>
+  <nav class="toc" aria-label="කොටස්"><a href="#g">01 කාණ්ඩය</a><a href="#o">02 ඔක්සිජන්</a><a href="#w">03 ජලය හා H₂O₂</a><a href="#s">04 සල්ෆර්</a><a href="#h2s">05 H₂S</a><a href="#so2">06 SO₂</a><a href="#acid">07 ඔක්සො අම්ල</a><a href="#q">08 True / False</a></nav>
+</header>
+
+<section id="g">
+  <div class="bar"><h2>01. 16 වැනි කාණ්ඩය</h2><span class="meta">O · S · Se · Te · Po</span></div>
+  <div class="grid">
+    <div class="card viewer" data-set="atoms"></div>
+    <div class="card">
+      <table><tr><th>මූලද්‍රව්‍ය</th><th>වර්ගය</th></tr><tr><td>O, S, Se</td><td>අලෝහ</td></tr><tr><td>Te, Po</td><td>ලෝහාලෝහ</td></tr></table>
+      <p>කාණ්ඩයේ පහළට යත් ම ලෝහමය ස්වභාවය වැඩි වුව ද, 16 වන කාණ්ඩයේ එකදු මූලද්‍රව්‍යයක් වත් සැබෑ ලෝහ ලෙස ක්‍රියා නොකරයි.</p>
+      <div class="why"><b class="q">ඇයි ලෝහමය ස්වභාවය වැඩි වන්නේ?</b>පහළට යන විට කවච ගණන වැඩි වී බාහිර ඉලෙක්ට්‍රෝන න්‍යෂ්ටියෙන් ඈත් වේ. ඒවා ඉවත් කිරීම පහසු වේ. නමුත් සංයුජතා ඉලෙක්ට්‍රෝන 6ක් ඇති නිසා ඒවා තවමත් ඉලෙක්ට්‍රෝන ලබා ගැනීමට හෝ හවුලේ තබා ගැනීමට නැඹුරු වේ.</div>
+      <p>+6 හා −2 ඔක්සිකරණ අවස්ථාවල ස්ථායිතාව පහළට යත් ම අඩු වන අතර, +4 අවස්ථාවේ ස්ථායිතාව වැඩි වේ.</p>
+      <label for="per"><b>ආවර්තය අනුව බලන්න:</b> <b id="perName"></b></label>
+      <input id="per" type="range" min="0" max="4" value="0">
+      <p class="meta">+4 ස්ථායිතාව (සාපේක්ෂ නිරූපණයක්)</p><div class="meter"><i id="m4"></i></div>
+      <p class="meta">+6 හා −2 ස්ථායිතාව (සාපේක්ෂ නිරූපණයක්)</p><div class="meter"><i id="m6"></i></div>
+      <div class="why"><b class="q">ඇයි +4 ස්ථායී වන්නේ?</b>බර පරමාණුවල බාහිර ns² ඉලෙක්ට්‍රෝන යුගලය බන්ධනවලට සහභාගී වීමට අකමැති වේ (අක්‍රිය යුගල ආචරණය). එවිට np⁴ ඉලෙක්ට්‍රෝන 4 පමණක් යොදා +4 පෙන්වයි. විද්‍යුත් ඍණතාව අඩු වන නිසා −2 ද දුර්වල වේ.</div>
+    </div>
+  </div>
+</section>
+
+<section id="o">
+  <div class="bar"><h2>02. ඔක්සිජන් වල බහුරූපී ආකාර</h2><span class="meta">O₂ · O₃</span></div>
+  <div class="grid">
+    <div class="card viewer" data-set="oxygen"></div>
+    <div class="card">
+      <h3>ඩයිඔක්සිජන් (O₂)</h3>
+      <p>අවර්ණ, ගන්ධයකින් තොර, ජලයේ මද වශයෙන් ද්‍රාව්‍ය වායුවකි. වාතයෙන් 21% පමණ වේ.</p>
+      <p><b>විද්‍යාගාරයේ දී නිපදවීම</b> (තුලිත සමීකරණ):</p>
+      <div class="eq">2KClO3 ->[Δ] 2KCl + 3O2<br><span class="meta">උත්ප්‍රේරක: MnO₂ හෝ Pt</span></div>
+      <div class="eq">2H2O2 ->[Δ] 2H2O + O2<br><span class="meta">උත්ප්‍රේරක: MnO₂</span></div>
+      <h3>ඕසෝන් (O₃)</h3>
+      <p>කටුක ගන්ධයක් ඇති අතර පහළ වායුගෝලයේ දී වායු දූෂකයකි. ද්‍රව අවස්ථාවේ නිල් පැහැතිය. මූල පොතේ බන්ධන කෝණය 111.5° ලෙස දක්වා ඇත.</p>
+      <div class="fix">පරීක්ෂා කරන්න: O₃ හි මනින ලද බන්ධන කෝණය 116.8° පමණ වේ. 111.5° යනු H₂O₂ හි තල අතර කෝණයයි. 3D ආකෘතිය 116.8° භාවිත කරයි.</div>
+      <p>ඕසෝන්, ඩයිඔක්සිජන්වලට වඩා ප්‍රබල ඔක්සිකාරකයකි. සංවර්ධිත රටවල් රැසක ජලයේ ක්ෂුද්‍ර ජීවීන් නසන විෂබීජ නාශකයක් ලෙස භාවිත කෙරේ. ක්ලෝරීන් මෙන් නොව, හානිදායක අතුරුඵල නිපදවන්නේ නැත.</p>
+      <div class="why"><b class="q">ඇයි O₃ ප්‍රබල ඔක්සිකාරකයක්?</b>O₃ හි බන්ධන පෙළ 1.5ක් පමණි (O₂ හි 2). එම නිසා බන්ධනයක් පහසුවෙන් බිඳී ක්‍රියාශීලී O පරමාණුවක් මුදා හරී: O₃ → O₂ + [O]. ඉතිරි වන්නේ O₂ නිසා ජලයේ හානිකර අවශේෂ ඉතා අඩුය.</div>
+    </div>
+  </div>
+</section>
+
+<section id="w">
+  <div class="bar"><h2>03. ජලය හා හයිඩ්‍රජන් පෙරොක්සයිඩ්</h2><span class="meta">H₂O · H₂O₂</span></div>
+  <div class="grid">
+    <div class="card viewer" data-set="water"></div>
+    <div class="card">
+      <h3>ජලය (H₂O)</h3>
+      <p>ස්වභාවයේ පවතින සුලබත ම ද්‍රාවකයයි. ස්වයං අයනීකරණයෙන් H⁺ හා OH⁻ ලබා දෙන බැවින් අම්ලයක් මෙන් ම භෂ්මයක් ලෙස ද හැසිරිය හැක. ජලය <b>උභයප්‍රෝටික</b> ප්‍රභේදයකි.</p>
+      <div class="eq">H2O(l) <=> H^+(aq) + OH^-(aq)</div>
+      <div class="btns" id="amp"><button data-k="a">අම්ලයක් සමඟ</button><button data-k="b">භෂ්මයක් සමඟ</button></div>
+      <div id="ampOut"></div>
+    </div>
+    <div class="card">
+      <h3>හයිඩ්‍රජන් පෙරොක්සයිඩ් (H₂O₂)</h3>
+      <p><span class="chip">O–H 95.0 pm</span><span class="chip">O–O 147.5 pm</span><span class="chip">O–O–H 94.8°</span><span class="chip">තල අතර 111.5°</span></p>
+      <p>ඒක තලීය නොවන අණුවකි (OH කාණ්ඩ දෙක වෙනස් තලවල පවතී). ප්‍රබල H බන්ධන නිසා කාමර උෂ්ණත්වයේ දී දුස්ස්‍රාවී ද්‍රවයකි. ජලයට වඩා තරමක් ආම්ලික වේ.</p>
+      <div class="why"><b class="q">ඇයි තලීය නොවන්නේ?</b>O පරමාණු දෙකේ එකසර ඉලෙක්ට්‍රෝන යුගල එකිනෙක විකර්ෂණය කරයි. අණුව ඇඹරීමෙන් එම යුගල හැකිතාක් ඈත් වේ.</div>
+      <div class="why"><b class="q">ඇයි ජලයට වඩා ආම්ලික?</b>H⁺ ඉවත් වූ පසු ඇති වන HOO⁻ හි ඍණ ආරෝපණය අසල ඇති විද්‍යුත් ඍණ O පරමාණුව මඟින් ස්ථායී කරයි.</div>
+    </div>
+    <div class="card"><h3>H₂O₂ හි ප්‍රතික්‍රියා</h3><div data-rx="h2o2"></div></div>
+  </div>
+</section>
+
+<section id="s">
+  <div class="bar"><h2>04. සල්ෆර්</h2><span class="meta">S₈ බහුරූපී ආකාර</span></div>
+  <div class="grid">
+    <div class="card viewer" data-set="sulfur"></div>
+    <div class="card">
+      <h3>බහුරූපී ආකාර</h3>
+      <table><tr><th>ස්ඵටිකරූපී</th><th>අස්ඵටිකරූපී</th></tr><tr><td>රොම්බසීය S (α), ද්‍රවාංකය 113 °C<br>ඒකානති S (β), ද්‍රවාංකය 119 °C</td><td>ස්වීකාර්ය (සුවිකාර්ය) S<br>කලිල S<br>කිරි S</td></tr></table>
+      <p>ඔක්සිජන් මෙන් නොව, සල්ෆර් ද්විත්ව බන්ධනවලට වඩා ඒක බන්ධන සාදයි. වඩාත් සුලබ ආකාරය α-සල්ෆර් (α-S₈) ය. α හා β දෙකම පරමාණු 8ක වක්‍රීය (zig-zag) ඔටුන්නක හැඩයේ S₈ අණුවලින් සමන්විත වේ.</p>
+      <div class="why"><b class="q">ඇයි O₂ නමුත් S₈?</b>කුඩා O පරමාණුවල p කාක්ෂික හොඳින් පාර්ශ්වික අතිච්ඡාදනය වී π බන්ධන සාදයි. විශාල S පරමාණුවල එම අතිච්ඡාදනය දුර්වලයි. එම නිසා ද්විත්ව බන්ධන එකකට වඩා ඒක බන්ධන දෙකක් වාසිදායකයි.</div>
+    </div>
+    <div class="card">
+      <h3>සල්ෆර් රත් කර බලන්න</h3>
+      <input id="temp" type="range" min="25" max="250" value="25" aria-label="උෂ්ණත්වය">
+      <p><span class="big" id="tv"></span></p>
+      <div id="tempOut"></div>
+      <div class="btns"><button id="quench">ක්ෂණිකව සිසිල් කරන්න</button><button id="age">කල් තබන්න</button></div>
+      <p>සල්ෆර්වල අස්ඵටිකරූපී ආකාර අස්ථායී වේ. ඕනෑම බහුරූපී ආකාරයක් කල් ගත වූ විට රොම්බසීය S බවට පරිවර්තනය වේ.</p>
+    </div>
+    <div class="card"><h3>සල්ෆර් වල ප්‍රතික්‍රියා</h3><div data-rx="sulfur"></div></div>
+  </div>
+</section>
+
+<section id="h2s">
+  <div class="bar"><h2>05. හයිඩ්‍රජන් සල්ෆයිඩ් (H₂S)</h2><span class="meta">S: −2</span></div>
+  <p>සල්ෆර් පෙන්වන සුලබ ඔක්සිකරණ අංක: −2, 0, +2, +4, +6.</p>
+  <div class="grid">
+    <div class="card viewer" data-set="h2s"></div>
+    <div class="card">
+      <p>නරක් වූ බිත්තර ගඳක් සහිත, අවර්ණ, විෂදායී, ජලයේ මද වශයෙන් ද්‍රාව්‍ය, දුබල ආම්ලික වායුවකි.</p>
+      <p>ලෝහ සල්ෆයිඩ ප්‍රබල අම්ල සමඟ ප්‍රතික්‍රියාවෙන් ලබා ගත හැක:</p>
+      <div class="eq">Na2S + 2HCl -> H2S + 2NaCl</div>
+      <p>ජලීය ද්‍රාවණවල ආංශිකව විඝටනය වේ:</p>
+      <div class="eq">H2S(aq) <=> H^+(aq) + HS^-(aq)<br>HS^-(aq) <=> H^+(aq) + S^2-(aq)</div>
+      <div class="why"><b class="q">ඇයි H₂O ද්‍රවයක්, H₂S වායුවක්?</b>S හි විද්‍යුත් ඍණතාව අඩු නිසා H₂S අණු අතර H බන්ධන නොසෑදේ.</div>
+      <div class="why"><b class="q">ඇයි දෙවන විඝටනය වඩා දුබල?</b>ඍණ ආරෝපිත HS⁻ අයනයකින් ධන H⁺ එකක් ඉවත් කිරීම වඩා අපහසුයි.</div>
+    </div>
+    <div class="card"><h3>H₂S හි ප්‍රතික්‍රියා</h3><div data-rx="h2s"></div></div>
+  </div>
+</section>
+
+<section id="so2">
+  <div class="bar"><h2>06. සල්ෆර් ඩයොක්සයිඩ් (SO₂)</h2><span class="meta">S: +4</span></div>
+  <div class="grid">
+    <div class="card viewer" data-set="so2"></div>
+    <div class="card">
+      <p>කටුක ගන්ධයක් සහිත, අවර්ණ, දුබල ආම්ලික, ජලයේ දිය වන, විෂ වායුවකි.</p>
+      <div class="eq">SO2 + H2O -> H2SO3<br>H2SO3 + H2O <=> H3O^+ + HSO3^-<br>HSO3^- + H2O <=> H3O^+ + SO3^2-</div>
+      <p><b>SO₂ නිපදවීම</b></p>
+      <div class="eq">SO3^2- + 2H^+ -> SO2 + H2O</div>
+    </div>
+    <div class="card"><h3>SO₂ හි ප්‍රතික්‍රියා</h3><div data-rx="so2"></div></div>
+  </div>
+</section>
+
+<section id="acid">
+  <div class="bar"><h2>07. සල්ෆර් වල ඔක්සො අම්ල</h2><span class="meta">H₂SO₄ · H₂SO₃ · H₂S₂O₃</span></div>
+  <div class="grid">
+    <div class="card viewer" data-set="acids"></div>
+    <div class="card">
+      <h3>සල්ෆියුරික් අම්ලය (H₂SO₄)</h3>
+      <div class="eq">SO3 + H2O -> H2SO4</div>
+      <p>ද්විභාස්මික ප්‍රබල අම්ලයකි.</p>
+      <div class="eq">H2SO4 + H2O -> H3O^+ + HSO4^-<br>HSO4^- + H2O -> H3O^+ + SO4^2-</div>
+      <div class="why"><b class="q">ඇයි H₂SO₃ ට වඩා ප්‍රබල?</b>O පරමාණු වැඩි නිසා සංයුග්මක භෂ්මයේ ඍණ ආරෝපණය වැඩි පරමාණු ගණනක් මත විසිරී ස්ථායී වේ.</div>
+    </div>
+    <div class="card">
+      <h3>ස්පර්ශ ක්‍රමය</h3>
+      <div class="btns" id="steps"></div>
+      <div id="stepOut"></div>
+    </div>
+    <div class="card"><h3>H₂SO₄ හි ප්‍රතික්‍රියා</h3><div data-rx="h2so4"></div></div>
+    <div class="card">
+      <h3>සල්ෆියුරස් අම්ලය (H₂SO₃)</h3>
+      <p>සල්ෆියුරික් අම්ලයට වඩා දුබලයි. වායුමය SO₂ ජලය සමඟ ප්‍රතික්‍රියා කර නිපදවයි.</p>
+      <div class="eq">SO2 + H2O -> H2SO3</div>
+      <p>ජලයේ ද්‍රාවිත ඔක්සිජන් සමඟ H₂SO₃ ප්‍රතික්‍රියා කර H₂SO₄ නිපදවයි. එම නිසා වාතය හමුවේ H₂SO₃ හි සැම විට ම H₂SO₄ සුළු ප්‍රමාණයක් අඩංගු වේ.</p>
+      <div class="eq">2H2SO3 + O2 -> 2H2SO4</div>
+    </div>
+    <div class="card">
+      <h3>තයෝසල්ෆියුරික් අම්ලය (H₂S₂O₃)</h3>
+      <p>දුබල අම්ලයකි. අම්ලය අස්ථායී අතර එහි ලවණ පමණක් ස්ථායී වේ. ජලීය ද්‍රාවණවල ස්වයං විඝටනය වේ:</p>
+      <div class="eq">H2S2O3 -> S + SO2 + H2O</div>
+      <p>තයෝසල්ෆේට් අයනය ඔක්සිහාරකයක් ලෙස ක්‍රියා කළ හැක:</p>
+      <div class="eq">2S2O3^2- + I2 -> 2I^- + S4O6^2-</div>
+      <div class="why"><b class="q">ඇයි විඝටනය වන්නේ?</b>S පරමාණුවල සාමාන්‍ය අංකය +2 වේ. එය එකවර 0 (S) හා +4 (SO₂) බවට පත් විය හැක (ද්විධාකරණය). ද්‍රාවණය කිරි පැහැ වන්නේ අවක්ෂේප වන S නිසාය.</div>
+    </div>
+  </div>
+</section>
+
+<section id="q">
+  <div class="bar"><h2>08. True or False</h2><span class="meta" id="score"></span></div>
+  <div id="quiz"></div>
+</section>
+<footer>මූලාශ්‍රය: Chemistry Unit 06 Theory Book (අකාබනික රසායනය - 4). “ඇයි?” පැහැදිලි කිරීම්, අතිරේක සටහන් හා 3D ආකෘති අධ්‍යයනය සඳහා එක් කළ ඒවාය. 3D ආකෘති පරිමාණයට අනුව නොවේ.</footer>
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function chem(t){return t.replace(/<=>/g,'⇌').replace(/->\[([^\]]+)\]/g,' —($1)→ ').replace(/->/g,'→')
+ .replace(/\^(\d*[+\-])/g,(m,a)=>'<sup>'+a.replace('-','−')+'</sup>')
+ .replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>')}
+$$('.eq').forEach(e=>e.innerHTML=e.innerHTML.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:chem(p.replace(/&lt;/g,'<').replace(/&gt;/g,'>'))).join(''));
+const eqs=a=>a.map(x=>'<div class="eq">'+chem(x)+'</div>').join('');
+const why=(q,a)=>`<div class="why"><b class="q">${q}</b>${a}</div>`;
+const fix=a=>`<div class="fix">${a}</div>`;
+function tabs(host,items){const b=document.createElement('div');b.className='btns';const o=document.createElement('div');host.append(b,o);
+ items.forEach(([n,h],i)=>{const x=document.createElement('button');x.textContent=n;x.onclick=()=>{$$('button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));o.innerHTML=h};b.append(x);if(!i)x.click()})}
+const RX={
+h2o2:[
+['ඔක්සිකරණ අංක',`<p>ඔක්සිකාරක මෙන් ම ඔක්සිහාරක ගුණ ද දරයි.</p><div class="ladder"><div><b>H<sub>2</sub>O</b><br>−2<br><span class="chip">ඔක්සිහරණය</span></div><div><b>H<sub>2</sub>O<sub>2</sub></b><br>−1</div><div><b>O<sub>2</sub></b><br>0<br><span class="chip">ඔක්සිකරණය</span></div></div>`+why('ඇයි දෙකම කළ හැකි?','O හි −1 යනු −2 හා 0 අතර මැද අවස්ථාවකි. එබැවින් ඉලෙක්ට්‍රෝන ලබා ගැනීමටත් දීමටත් පුළුවන.')],
+['ඔක්සිකාරක ගුණ',eqs(['4H2O2 + PbS -> PbSO4 + 4H2O','2H^+ + H2O2 + 2I^- -> I2 + 2H2O','2H^+ + H2O2 + 2Fe^2+ -> 2Fe^3+ + 2H2O','10OH^- + 3H2O2 + 2Cr^3+ -> 2CrO4^2- + 8H2O'])+why('කුමක් සිදු වේද?','H₂O₂ හි O, −1 සිට −2 වේ. අනෙක් ප්‍රභේදය ඔක්සිකරණය වේ: S(−2→+6), I(−1→0), Fe(+2→+3), Cr(+3→+6). කළු PbS සුදු PbSO₄ බවට පත් වේ.')],
+['ඔක්සිහාරක ගුණ',eqs(['3H2SO4 + 2KMnO4 + 5H2O2 -> 2MnSO4 + 5O2 + K2SO4 + 8H2O','3H2O2 + Cr2O7^2- + 8H^+ -> 2Cr^3+ + 3O2 + 7H2O'])+why('ඇයි මෙහිදී O₂ පිට වේ?','KMnO₄ හා Cr₂O₇²⁻ H₂O₂ ට වඩා ප්‍රබල ඔක්සිකාරක වේ. ඒවා O(−1) සිට ඉලෙක්ට්‍රෝන ඉවත් කර O₂(0) සාදයි. දම් පැහැය අවර්ණ වේ; තැඹිලි පැහැය කොළ වේ.')]],
+sulfur:[
+['O₂ සමඟ',eqs(['S + O2 -> SO2'])+why('ඇයි +4?','S වල ඉලෙක්ට්‍රෝන O වෙත ඇදේ. සාමාන්‍ය දහනයේ දී SO₂ තෙක් පමණක් යයි; SO₃ සෑදීමට උත්ප්‍රේරකයක් අවශ්‍යයි.')],
+['හැලජන සමඟ',eqs(['S + 2Cl2 ->[Δ] SCl4','S + 3F2 ->[Δ] SF6'])+why('ඇයි F සමඟ +6, Cl සමඟ +4?','F කුඩා හා ඉතා ප්‍රබල ඔක්සිකාරකයකි. එබැවින් S වටා F පරමාණු 6ක් රැඳිය හැක.')+fix('පරීක්ෂා කරන්න: SCl₄ අස්ථායී වන අතර අඩු උෂ්ණත්වවල පමණක් පවතී. රත් කළ S හා Cl₂ සාමාන්‍යයෙන් S₂Cl₂ / SCl₂ ලබා දෙයි. විභාග පිළිතුර සඳහා ගුරුවරයාගෙන් විමසන්න.')],
+['ප්‍රබල අම්ල සමඟ',eqs(['S + 6HNO3(සාන්ද්‍ර) -> 6NO2 + H2SO4 + 2H2O','S + 2H2SO4(සාන්ද්‍ර) -> 3SO2 + 2H2O'])+why('ඇයි ඵල වෙනස්?','සාන්ද්‍ර HNO₃ S, +6 තෙක් ඔක්සිකරණය කරයි. සාන්ද්‍ර H₂SO₄ සමඟ S(0) හා S(+6) දෙකම +4 හි දී හමු වේ.')]],
+h2s:[
+['ආම්ලික ගුණ',eqs(['2NaOH + H2S -> Na2S + 2H2O','NaOH + H2S(වැඩිපුර) -> NaHS + H2O'])+why('ඇයි ඵල දෙකක්?','H₂S හි H⁺ දෙකක් ඇත. භෂ්මය ප්‍රමාණවත් නම් දෙකම ඉවත් වේ; අම්ලය වැඩිපුර නම් එකක් පමණි.')],
+['ඔක්සිකාරක ගුණ',eqs(['2Na + H2S -> Na2S + H2','2Na + 2H2S(වැඩිපුර) -> 2NaHS + H2','Mg + H2S -> MgS + H2'])+why('ඔක්සිහරණය වන්නේ කුමක්ද?','S(−2) තවත් අඩු විය නොහැක. ඔක්සිහරණය වන්නේ H(+1) ය; එය H₂ බවට පත් වේ.')],
+['ඔක්සිහාරක ගුණ',`<div class="ladder"><div><b>H<sub>2</sub>S</b><br>−2</div><div><b>S</b><br>0</div><div><b>H<sub>2</sub>SO<sub>4</sub></b><br>+6</div></div>`+eqs(['6H^+ + 2MnO4^- + 5H2S -> 5S + 2Mn^2+ + 8H2O','8H^+ + Cr2O7^2- + 3H2S -> 3S + 2Cr^3+ + 7H2O','SO2 + 2H2S -> 3S + 2H2O','Cl2 + H2S -> S + 2HCl','2HNO3(සා) + H2S -> S + 2NO2 + 2H2O','8HNO3(වැඩිපුර, සා) + H2S ->[Δ] H2SO4 + 8NO2 + 4H2O','H2SO4(සා) + H2S -> S + SO2 + 2H2O','2FeCl3 + H2S -> S + 2FeCl2 + 2HCl'])+why('ඇයි හොඳ ඔක්සිහාරකයක්?','S(−2) යනු අවම අවස්ථාවයි; එයට කළ හැක්කේ ඉලෙක්ට්‍රෝන දීම පමණි. බොහෝ විට කහ S අවක්ෂේපයක් ලැබේ. වැඩිපුර සාන්ද්‍ර HNO₃ හා තාපය ඇති විට S, +6 තෙක් යයි.')]],
+so2:[
+['ඔක්සිකරණ අංක',`<p>ඔක්සිකාරකයක් මෙන් ම ඔක්සිහාරකයක් ලෙස ද ක්‍රියා කළ හැක.</p><div class="ladder"><div><b>S</b><br>0<br><span class="chip">ඔක්සිහරණය</span></div><div><b>SO<sub>2</sub></b><br>+4</div><div><b>SO<sub>4</sub><sup>2−</sup></b><br>+6<br><span class="chip">ඔක්සිකරණය</span></div></div>`+why('ඇයි?','+4 යනු S හි −2 හා +6 අතර මැද අවස්ථාවකි.')],
+['ඔක්සිකාරක ගුණ',eqs(['SO2 + 4Na -> 2Na2O + S','SO2 + 6Na(වැඩිපුර) -> 2Na2O + Na2S','SO2 + 2Mg -> 2MgO + S','SO2 + 3Mg(වැඩිපුර) -> 2MgO + MgS','SO2 + 2H2S -> 3S + 2H2O'])+why('ඇයි වැඩිපුර ලෝහය සමඟ සල්ෆයිඩයක්?','පළමුව S(+4) → S(0). ලෝහය ඉතිරිව ඇත්නම් එය S ද S(−2) තෙක් ඔක්සිහරණය කරයි.')+fix('මූල පොතේ Mg සමීකරණය ඉහළ “වැඩිපුර Na” ලෙස මුද්‍රණය වී ඇත. එය “වැඩිපුර Mg” විය යුතුය.')],
+['ඔක්සිහාරක ගුණ',eqs(['2H2O + 2MnO4^- + 5SO2 -> 5SO4^2- + 2Mn^2+ + 4H^+','2H^+ + Cr2O7^2- + 3SO2 -> 3SO4^2- + 2Cr^3+ + H2O','2H2O + 2FeCl3 + SO2 -> H2SO4 + 2FeCl2 + 2HCl','SO2 + NO2 -> SO3 + NO','SO2 + Cl2 + 2H2O -> H2SO4 + 2HCl','SO2 + Br2 + 2H2O -> H2SO4 + 2HBr'])+why('දැකිය හැකි වෙනස්කම්','S(+4) → +6. දම් MnO₄⁻ අවර්ණ වේ, තැඹිලි Cr₂O₇²⁻ කොළ වේ, කහ-දුඹුරු Fe³⁺ ලා කොළ වේ, Br₂ හි පැහැය නැති වේ.')]],
+h2so4:[
+['ඔක්සිකාරක ගුණ',`<p><b>(උණු) සාන්ද්‍ර H<sub>2</sub>SO<sub>4</sub></b> ප්‍රබල ඔක්සිකාරකයකි.</p>`+eqs(['2H2SO4 + Mg -> MgSO4 + SO2 + 2H2O','2H2SO4 + C -> CO2 + 2SO2 + 2H2O','2H2SO4 + S -> 3SO2 + 2H2O','H2SO4 + H2S -> S + SO2 + 2H2O','2H^+ + H2SO4 + 2I^- ->[H^+] I2 + SO2 + 2H2O','2H^+ + H2SO4 + 2Br^- ->[H^+] Br2 + SO2 + 2H2O','H2SO4 + Cl^- -> X (ඔක්සිකරණයක් නැත)','H2SO4 + Fe^2+ -> X'])+why('ඇයි Br⁻, I⁻ ඔක්සිකරණය වන නමුත් Cl⁻ නොවන්නේ?','I⁻ හා Br⁻ විශාල නිසා බාහිර ඉලෙක්ට්‍රෝනය පහසුවෙන් දෙයි. කුඩා Cl⁻ එය තදින් රඳවා ගනී.')+fix('මූල පොතේ I⁻ හා Br⁻ එකක් බැගින් ඇත; තුලිත කිරීමට 2I⁻ හා 2Br⁻ අවශ්‍යයි (ඉහත නිවැරදි කර ඇත).')+fix('පරීක්ෂා කරන්න: පොතේ Fe²⁺ සමඟ ප්‍රතික්‍රියාවක් නැති (X) ලෙස දක්වා ඇත. නමුත් උණු සාන්ද්‍ර H₂SO₄, Fe²⁺ → Fe³⁺ ඔක්සිකරණය කරන බව බොහෝ පෙළපොත් දක්වයි. ගුරුවරයාගෙන් තහවුරු කරන්න.')],
+['ආම්ලික ගුණ',`<p><b>තනුක H<sub>2</sub>SO<sub>4</sub></b> ප්‍රබල අම්ලයක් ලෙස හැසිරේ.</p>`+eqs(['H2SO4 + Mg -> MgSO4 + H2','H2SO4 + 2NaOH -> Na2SO4 + 2H2O'])+why('ඇයි තනුක අම්ලයෙන් H₂, සාන්ද්‍රයෙන් SO₂?','තනුක අම්ලයේ ඔක්සිකාරකය H⁺ වේ. උණු සාන්ද්‍ර අම්ලයේ ඔක්සිකාරකය S(+6) වේ.')],
+['විජලකාරක ගුණ',eqs(['C6H12O6 + H2SO4(සා) -> 6C + H2SO4.6H2O','CH3CH2OH + H2SO4(සා) -> CH2=CH2 + H2SO4.H2O'])+why('ඇයි ජලය ඇද ගන්නේ?','H₂SO₄ ජලය සමඟ ඉතා ස්ථායී හයිඩ්‍රේට සාදන අතර විශාල තාපයක් පිට වේ. එබැවින් සීනිවලින් H හා O ජලය ලෙස ඉවත් වී කළු කාබන් ඉතිරි වේ.')]]};
+$$('[data-rx]').forEach(h=>tabs(h,RX[h.dataset.rx]));
+
+/* proton transfer */
+$$('#amp button').forEach(b=>b.onclick=()=>{$$('#amp button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('#ampOut').innerHTML=b.dataset.k==='a'?eqs(['H2O + CH3COOH -> CH3COO^- + H3O^+'])+why('ජලය භෂ්මයකි','O හි එකසර යුගලයක් අම්ලයෙන් H⁺ ලබා ගනී.'):eqs(['H2O + NH3 -> NH4^+ + OH^-'])+why('ජලය අම්ලයකි','ධ්‍රැවීය O–H බන්ධනයෙන් H⁺ එකක් NH₃ වෙත දෙයි.')});
+$('#amp button').click();
+
+/* trend */
+const EL=['O (ආවර්තය 2)','S (ආවර්තය 3)','Se (ආවර්තය 4)','Te (ආවර්තය 5)','Po (ආවර්තය 6)'];
+function per(){const i=+$('#per').value;$('#perName').textContent=EL[i];$('#m4').style.width=[8,40,58,76,92][i]+'%';$('#m6').style.width=[95,80,58,40,20][i]+'%';}
+$('#per').oninput=per;per();
+
+/* heating */
+let mode=0;
+function heat(){const t=+$('#temp').value;$('#tv').textContent=t+' °C';let h;
+ if(mode===1)h=`<span class="chip">සුවිකාර්ය සල්ෆර්</span><p>සංවෘත දාම සහිත විලීන සල්ෆර් ක්ෂණිකව සිසිල් කිරීමේ දී, විවෘත දාම සහිත තාප සුවිකාර්ය සල්ෆර් බවට පරිවර්තනය වේ.</p>`+why('ඇයි රබර් වැනි?','ඇඹරුණු දිගු දාම නැවත S₈ වළලු හා ස්ඵටික සෑදීමට කාලයක් නොලැබේ.');
+ else if(mode===2)h=`<span class="chip">රොම්බසීය S (α)</span>`+why('ඇයි?','කාමර උෂ්ණත්වයේ දී α ආකාරය අඩුම ශක්තිය ඇති, ස්ථායීම ආකාරයයි.');
+ else if(t<96)h=`<span class="chip">රොම්බසීය S (α-S₈)</span><p>95 °C ට පහළ දී වඩාත් ස්ථායී ආකාරය.</p>`;
+ else if(t<119)h=`<span class="chip">ඒකානති S (β-S₈)</span><p>95 °C ට වඩා රත් කළ විට රොම්බසීය S එහි ඇසිරුම් ආකාරය වෙනස් කර ඒකානති S බවට පත් වේ.</p>`+why('ඇයි මාරු වන්නේ?','අණු එකම S₈ ය. වෙනස් වන්නේ ඇසිරීම පමණි. ඉහළ උෂ්ණත්වවල β ඇසිරුම වඩා ස්ථායී වේ.')+'<p class="meta">ඉතා ඉක්මනින් රත් කළහොත් α 113 °C දී ද්‍රව විය හැක.</p>';
+ else if(t<160)h=`<span class="chip">ද්‍රව සල්ෆර්: S₈ වළලු</span><p>වළලු එකිනෙක මත ලිස්සා යන බැවින් පහසුවෙන් ගලයි.</p>`;
+ else h=`<span class="chip">ද්‍රව සල්ෆර්: දිගු දාම</span><p>(අතිරේක) S₈ වළලු බිඳී දිගු දාම සාදයි. දාම එකිනෙක පැටලී ද්‍රවය දුස්ස්‍රාවී වේ.</p>`;
+ $('#tempOut').innerHTML=h;$('#quench').disabled=t<160&&mode!==1;}
+$('#temp').oninput=()=>{mode=0;heat()};$('#quench').onclick=()=>{mode=1;heat()};$('#age').onclick=()=>{mode=2;$('#temp').value=25;heat()};heat();
+
+/* contact process */
+tabs($('#steps').parentNode,[
+['1. දහනය',eqs(['S + O2 -> SO2'])+'<p>සල්ෆයිඩ හෝ S වාතයේ දහනය කර SO₂ ලබා ගනී.</p>'],
+['2. ඔක්සිකරණය',eqs(['2SO2 + O2 <=> 2SO3'])+'<p><span class="chip">450 °C</span><span class="chip">V₂O₅(s)</span></p>'+why('ඇයි 450 °C?','ඉදිරි ප්‍රතික්‍රියාව තාපදායකයි. අඩු උෂ්ණත්වය ඵලදාව වැඩි කළත් වේගය අඩුයි. 450 °C යනු සම්මුතියකි; V₂O₅ වේගය වැඩි කරයි.')],
+['3. අවශෝෂණය',eqs(['SO3 + H2SO4(98%) -> H2S2O7 (ඔලියම්)'])+why('ඇයි SO₃ කෙළින්ම ජලයට නොයවන්නේ?','ප්‍රතික්‍රියාව ඉතා තාපදායක නිසා පාලනය කළ නොහැකි අම්ල මීදුමක් සෑදේ.')],
+['4. තනුක කිරීම',eqs(['H2S2O7 + H2O -> 2H2SO4'])+'<p>ඔලියම් ජලය සමඟ H₂SO₄ ලබා දේ.</p>']]);
+$('#steps').remove();$('#stepOut').remove();
+
+/* quiz */
+const Q=[['16 කාණ්ඩයේ සැබෑ ලෝහ ඇත්තේ 1ක් පමණි.',false,'පොතට අනුව කිසිදු මූලද්‍රව්‍යයක් සැබෑ ලෝහ ලෙස ක්‍රියා නොකරයි.'],
+['16 කාණ්ඩයේ පහළට +4 ඔක්සිකරණ අංකය පෙන්වීමේ නැඹුරුව වැඩි වේ.',true,'අක්‍රිය යුගල ආචරණය නිසා.'],
+['සල්ෆර් මෙන් ම ඔක්සිජන් ද බහුරූපී ආකාර පෙන්වන නමුත් නයිට්‍රජන් බහුරූපීතාව නොපෙන්වයි.',true,'O₂/O₃ හා සල්ෆර්වල ආකාර ඇත.'],
+['O₂ හා O₃ යන වායු දෙක ම ගන්ධයකින් තොර වේ.',false,'O₃ ට කටුක ගන්ධයක් ඇත.'],
+['O₃ ද්‍රව අවස්ථාවේ දී නිල් පැහැයක් පෙන්වයි.',true,'ද්‍රව O₃ නිල් පැහැතිය.'],
+['ඕසෝන් ජල පවිත්‍රකාරකයක් ලෙස භාවිත කරන අතර එහි දී සුළු අහිතකර ඵල ප්‍රමාණයක් නිපදවේ.',false,'පොතට අනුව හානිදායක අතුරුඵල නොසෑදේ. (අතිරේක: බ්‍රෝමයිඩ් ඇති ජලයේ බ්‍රෝමේට් සෑදිය හැක.)'],
+['95 °C ට පහළ දී වඩා ස්ථායී ආකාරය α වන අතර ඊට ඉහළ දී β වේ.',true,'95 °C පමණ සංක්‍රමණ උෂ්ණත්වයයි.'],
+['රොම්බසීය හා ඒකානති සල්ෆර් ආකාර 2 ම S₈ අණුක සැකැස්ම දරයි.',true,'වෙනස ඇසිරීමේ පමණි.'],
+['සංවෘත දාම සහිත විලීන සල්ෆර් ක්ෂණිකව සිසිල් කළ විට විවෘත දාම සහිත තාප සුවිකාර්ය සල්ෆර් බවට පත් වේ.',true,'දාම එලෙසම සිරවේ.'],
+['ඕනෑ ම බහුරූපී ආකාරයක් කල් ගත වූ විට ඒකානති S බවට පරිවර්තනය වේ.',false,'රොම්බසීය S බවට පත් වේ.']];
+let right=0,done=0;
+Q.forEach(([q,a,w],i)=>{const d=document.createElement('div');d.className='card tf';d.innerHTML=`<b>${i+1}.</b> ${q}<div class="btns"><button>True</button><button>False</button></div><div aria-live="polite"></div>`;
+ const bs=$$('button',d);bs.forEach((b,j)=>b.onclick=()=>{const ok=(j===0)===a;done++;if(ok)right++;b.setAttribute('aria-pressed','true');bs.forEach(x=>x.disabled=true);
+ d.lastElementChild.innerHTML=why(ok?'✓ නිවැරදියි':'✗ වැරදියි. පිළිතුර: '+(a?'True':'False'),w);$('#score').textContent=right+' / '+done});$('#quiz').append(d)});
+$('#score').textContent='ප්‍රශ්න 10';
+
+/* ---------- 3D viewer ---------- */
+const R=Math.PI/180, V=(x,y,z)=>[x,y,z], add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k), sub=(a,b)=>add(a,mul(b,-1)), len=a=>Math.hypot(...a), nor=a=>mul(a,1/(len(a)||1));
+const STY={O:['#c0392b',.34],H:['#e8e5dc',.23],S:['#f2b705',.44],F:['#3f9b6d',.34],Cl:['#5aa832',.42]};
+const A=(e,p)=>({e,p});
+function bent(c,x,ang,d){const h=ang*R/2;return{a:[A(c,V(0,.35,0)),A(x,V(-d*Math.sin(h),.35-d*Math.cos(h),0)),A(x,V(d*Math.sin(h),.35-d*Math.cos(h),0))]}}
+const S8=(()=>{const a=[],b=[];for(let i=0;i<8;i++){const t=i*45*R;a.push(A('S',V(2*Math.cos(t),i%2?.38:-.38,2*Math.sin(t))));b.push([i,(i+1)%8,1])}return{a,b}})();
+const H2O2=(()=>{const d=1.47,o=.95,c=Math.cos(94.8*R),s=Math.sin(94.8*R),p=111.5*R;const O1=V(-d/2,0,0),O2=V(d/2,0,0);
+ return{a:[A('O',O1),A('O',O2),A('H',add(O1,V(o*c,o*s,0))),A('H',add(O2,V(-o*c,o*s*Math.cos(p),o*s*Math.sin(p))))],b:[[0,1,1],[0,2,1],[1,3,1]]}})();
+const T=[V(1,1,1),V(-1,-1,1),V(-1,1,-1),V(1,-1,-1)].map(nor);
+function tetra(list,orders,hs){const a=[A('S',V(0,0,0))],b=[];list.forEach((e,i)=>{a.push(A(e,mul(T[i],1.5)));b.push([0,i+1,orders[i]])});hs.forEach(i=>{const p=a[i+1].p;a.push(A('H',add(p,mul(nor(add(nor(p),V(.9,-.2,.3))),.85))));b.push([i+1,a.length-1,1])});return{a,b}}
+const star=(c,x,dirs,d,o)=>({a:[A(c,V(0,0,0)),...dirs.map(v=>A(x,mul(nor(v),d)))],b:dirs.map((v,i)=>[0,i+1,o[i]??o[0]])});
+const B2=(m,o)=>({...m,b:[[0,1,o],[0,2,o]]});
+function poly(pts,edges){return{poly:pts,edges}}
+function rhombic(){const p=[],e=[];const rings=[[1.6,.35],[0,1.15],[-1.6,.35]];rings.forEach(([y,r],k)=>{for(let i=0;i<4;i++){const t=(i*90+45)*R;p.push(V(r*Math.cos(t)*1.2,y,r*Math.sin(t)*.9))}for(let i=0;i<4;i++){e.push([k*4+i,k*4+(i+1)%4]);if(k<2)e.push([k*4+i,k*4+4+i])}});return poly(p,e)}
+function mono(){const p=[],e=[];const q=[[-.45,-.3],[0,-.55],[.45,-.3],[.45,.3],[0,.55],[-.45,.3]];[-1.7,1.7].forEach(y=>q.forEach(([x,z])=>p.push(V(x+y*.15,y+(x*.35),z))));for(let i=0;i<6;i++)e.push([i,(i+1)%6],[6+i,6+(i+1)%6],[i,6+i]);return poly(p,e)}
+const shells=(sym,n)=>({shells:n,sym});
+const SETS={
+atoms:[['O',shells('O',[2,6]),'O · 2,6'],['S',shells('S',[2,8,6]),'S · 2,8,6'],['Se',shells('Se',[2,8,18,6]),'Se · 2,8,18,6'],['Te',shells('Te',[2,8,18,18,6]),'Te · 2,8,18,18,6'],['Po',shells('Po',[2,8,18,32,18,6]),'Po · 2,8,18,32,18,6']],
+oxygen:[['O₂',{a:[A('O',V(-.65,0,0)),A('O',V(.65,0,0))],b:[[0,1,2]]},'රේඛීය · ද්විත්ව බන්ධනය (O=O). (අතිරේක: O₂ හි යුගල නොවූ ඉලෙක්ට්‍රෝන 2ක් ඇත.)'],['O₃',B2(bent('O','O',116.8,1.4),1.5),'කෝණික · ≈116.8° · බන්ධන දෙක සමානයි (සම්ප්‍රයුක්තතාව, පෙළ 1.5).']],
+water:[['H₂O',B2(bent('O','H',104.5,1.2),1),'කෝණික · 104.5° · එකසර යුගල 2.'],['H₂O₂',H2O2,'තලීය නොවන · OH කාණ්ඩ වෙනස් තලවල.']],
+sulfur:[['S₈',S8,'ඔටුන්නක හැඩයේ වළල්ල. කරකවා zig-zag හැඩය බලන්න.'],['රොම්බසීය (α)',rhombic(),'α-S ස්ඵටිකය (ක්‍රමානුරූප හැඩය).'],['ඒකානති (β)',mono(),'β-S ස්ඵටිකය: දිගු, ඇල වූ ප්‍රිස්මයක් (ක්‍රමානුරූප හැඩය).'],['SF₆',star('S','F',[V(1,0,0),V(-1,0,0),V(0,1,0),V(0,-1,0),V(0,0,1),V(0,0,-1)],1.6,[1]),'අෂ්ටතලීය · 90°.'],['SCl₄',star('S','Cl',[V(0,1,0),V(0,-1,0),V(-.5,0,.87),V(-.5,0,-.87)],1.7,[1]),'සීසෝ හැඩය (එකසර යුගලයක් ඇත).']],
+h2s:[['H₂S',B2(bent('S','H',92,1.4),1),'කෝණික · ≈92°.'],['H₂O සමඟ සසඳන්න',B2(bent('O','H',104.5,1.2),1),'H₂O: 104.5°. O කුඩා හා විද්‍යුත් ඍණ නිසා බන්ධන යුගල එකිනෙකට ළං වී විකර්ෂණය වැඩියි.']],
+so2:[['SO₂',B2(bent('S','O',119,1.5),2),'කෝණික · ≈119° · S මත එකසර යුගලයක්.'],['SO₃',star('S','O',[V(0,1,0),V(.87,-.5,0),V(-.87,-.5,0)],1.5,[2]),'තලීය ත්‍රිකෝණාකාර · 120°.']],
+acids:[['H₂SO₄',tetra(['O','O','O','O'],[1,1,2,2],[0,1]),'S වටා චතුස්තලීය · S=O 2, S–OH 2.'],['H₂SO₃',tetra(['O','O','O'],[1,1,2],[0,1]),'ත්‍රිආනති පිරමිඩාකාර · S මත එකසර යුගලයක්.'],['H₂S₂O₃',tetra(['S','O','O','O'],[1,1,2,2],[1,2]),'චතුස්තලීය: H₂SO₄ හි O එකක් S මඟින් ආදේශ වී ඇත.']]};
+const shade=(c,k)=>{const n=parseInt(c.slice(1),16);return'rgb('+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(k>0?v+(255-v)*k:v*(1+k))}).join(',')+')'};
+$$('.viewer').forEach(host=>{const set=SETS[host.dataset.set];
+ host.innerHTML='<h3>3D ආකෘතිය</h3><div class="btns"></div><canvas tabindex="0" role="img"></canvas><div class="info"></div><div class="btns" style="margin:10px 0 0"><button data-a="spin">කරකැවීම</button><button data-a="in" aria-label="විශාල කරන්න">+</button><button data-a="out" aria-label="කුඩා කරන්න">−</button></div>';
+ const bar=$('.btns',host),cv=$('canvas',host),g=cv.getContext('2d'),info=$('.info',host);
+ let m,yaw=.5,pit=.35,zoom=1,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,vis=true,t=0;
+ const rot=p=>{const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]};
+ function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w)return;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const ext=m.shells?m.shells.length*.55+.5:m.poly?Math.max(...m.poly.map(len))+.2:Math.max(...m.a.map(a=>len(a.p)))+.5;
+  const k=Math.min(w,h)/2/ext*.92*zoom, P=p=>{const r=rot(p),f=9/(9-r[2]);return[w/2+r[0]*k*f,h/2-r[1]*k*f,r[2],f]};
+  const items=[];
+  const ball=(p,col,rad,label)=>items.push([p[2],()=>{const r=rad*k*p[3],gr=g.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);gr.addColorStop(0,shade(col,.6));gr.addColorStop(.6,col);gr.addColorStop(1,shade(col,-.35));g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill();
+    if(label&&r>8){g.fillStyle=label==='H'||label==='S'?'#17181a':'#fff';g.font='700 '+Math.min(16,r*.9)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,p[0],p[1])}}]);
+  const line=(a,b,col,wd,z)=>items.push([z??(a[2]+b[2])/2,()=>{g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}]);
+  if(m.shells){const n=m.shells.length;m.shells.forEach((cnt,i)=>{const rr=.55*(i+1)+.25,tilt=i*.9,last=i===n-1;
+     const pt=a=>V(rr*Math.cos(a),rr*Math.sin(a)*Math.sin(tilt),rr*Math.sin(a)*Math.cos(tilt));
+     for(let j=0;j<48;j++)line(P(pt(j/48*2*Math.PI)),P(pt((j+1)/48*2*Math.PI)),last?'#1f4e5f':'#c4bfb2',last?2:1);
+     for(let j=0;j<cnt;j++)ball(P(pt(j/cnt*2*Math.PI+t*(1-i*.12))),last?'#1f4e5f':'#8a877d',last?.11:.07)});
+    ball(P(V(0,0,0)),'#f2b705',.36,null);items.push([.01,()=>{g.fillStyle='#17181a';g.font='700 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.sym,w/2,h/2)}])}
+  else if(m.poly){m.edges.forEach(([i,j])=>line(P(m.poly[i]),P(m.poly[j]),'#785008',2.5));m.poly.forEach(p=>ball(P(p),'#f2b705',.07))}
+  else{m.b.forEach(([i,j,o])=>{const u0=nor(sub(m.a[j].p,m.a[i].p)),a=add(m.a[i].p,mul(u0,STY[m.a[i].e][1]*.9)),b=sub(m.a[j].p,mul(u0,STY[m.a[j].e][1]*.9)),pa=P(a),pb=P(b);let nx=-(pb[1]-pa[1]),ny=pb[0]-pa[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+      const off=o===2?[-.11,.11]:o===1.5?[-.11,.11]:[0];off.forEach((f,q)=>{const N=8;for(let s=0;s<N;s++){if(o===1.5&&q===1&&s%2)continue;const u=P(add(a,mul(sub(b,a),s/N))),v=P(add(a,mul(sub(b,a),(s+1)/N)));const dx=nx*f*k,dy=ny*f*k;line([u[0]+dx,u[1]+dy,u[2]],[v[0]+dx,v[1]+dy,v[2]],'#6f6c64',Math.max(3,k*.09))}})});
+    m.a.forEach(a=>ball(P(a.p),STY[a.e][0],STY[a.e][1],a.e))}
+  items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]())}
+ const sb=$('[data-a=spin]',host);sb.setAttribute('aria-pressed',spin);
+ sb.onclick=()=>{spin=!spin;sb.setAttribute('aria-pressed',spin)};
+ $('[data-a=in]',host).onclick=()=>{zoom=Math.min(1.6,zoom*1.15);draw()};$('[data-a=out]',host).onclick=()=>{zoom=Math.max(.6,zoom/1.15);draw()};
+ set.forEach(([n,mod,txt],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$$('button',bar).forEach(x=>x.setAttribute('aria-pressed',x===b));m=mod;info.textContent=txt;cv.setAttribute('aria-label',n+': '+txt);draw()};bar.append(b);if(!i)b.click()});
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pit+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()};
+ cv.onpointerup=cv.onpointercancel=()=>drag=null;
+ cv.onkeydown=e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(d){e.preventDefault();yaw+=d[0];pit+=d[1];draw()}};
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)draw()}).observe(cv);addEventListener('resize',draw);
+ (function loop(){if(vis&&spin&&!drag){yaw+=.007;t+=.01;draw()}requestAnimationFrame(loop)})();
+});
+</script>
 </body>
 </html>
