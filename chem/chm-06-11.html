@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SO₂ + NaOH Reaction in 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{--bg:#0d0f13;--ink:#f2f2f0;--mute:#9498a1;--lp:#b49cff;--bp:#5ee7ff;--mv:#ffd257}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.55 Inter,'Noto Sans Sinhala',system-ui,sans-serif;user-select:none}
+canvas{display:block}
+.card{position:fixed;z-index:10;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 40px rgba(0,0,0,.4)}
+button{font:500 12px Inter,'Noto Sans Sinhala',system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:7px 11px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.08)}
+button.on{background:var(--ink);color:#111}
+button:focus-visible,input:focus-visible{outline:2px solid var(--bp);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+#info{top:14px;left:14px;width:320px;max-height:calc(100vh - 170px);overflow-y:auto}
+#info.closed{width:auto;padding:8px}
+#info.closed>:not(.fold){display:none}
+.fold{width:100%;display:flex;justify-content:space-between;gap:16px;border:0;padding:2px 4px;font-weight:600}
+.fold::after{content:'−'}
+.closed .fold::after{content:'+'}
+h1{font-size:17px;font-weight:600;line-height:1.35;margin:8px 0 6px}
+#text{color:#c9ccd3;font-size:12.5px}
+#eq{margin-top:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;font-size:12px}
+.key{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;color:var(--mute);font-size:11px}
+.key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#bar{left:50%;bottom:14px;transform:translateX(-50%);width:min(660px,calc(100vw - 20px));padding:10px 12px}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
+#steps button{padding:5px 2px;font-size:11px}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl input{flex:1;min-width:0;accent-color:#fff}
+#tools{top:14px;right:14px;padding:4px;border-radius:14px;display:flex;gap:4px}
+#marks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#marks polyline{fill:none;stroke:#fff;stroke-width:1}
+#marks circle{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 3}
+#marks .head{fill:#fff}
+#marks text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+#marks .call{fill:#fff;font:500 12px 'JetBrains Mono','Noto Sans Sinhala',monospace}
+#marks .atom{fill:#111;stroke:none;font:600 13px Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
+#marks .charge{fill:#fff;font:600 17px Inter,sans-serif;text-anchor:middle}
+#marks .curly{fill:none;stroke:var(--mv);stroke-width:2}
+#marks .curlyhead{fill:var(--mv)}
+@media(max-width:760px){
+  #info{left:8px;right:8px;top:54px;width:auto;max-height:34vh;padding:10px 12px}
+  #info.closed{right:auto}
+  h1{font-size:14px;margin:4px 0}
+  #text{font-size:11.5px}
+  .key{display:none}
+  #tools{top:8px;right:8px}
+  #steps button{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<svg id="marks" aria-hidden="true"></svg>
+
+<section class="card" id="info" aria-live="polite">
+  <button class="fold" aria-expanded="true"><span id="kicker"></span></button>
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <div id="eq" class="mono"></div>
+  <div class="key">
+    <span><i style="background:var(--lp)"></i>Lone pair</span>
+    <span><i style="background:var(--bp)"></i>Bond pair</span>
+    <span><i style="background:var(--mv)"></i>Moving pair</span>
+  </div>
+</section>
+
+<nav class="card" id="tools">
+  <button id="lang">සිංහල</button>
+  <button id="labels" class="on" aria-pressed="true">Labels</button>
+  <button id="view">Reset view</button>
+</nav>
+
+<div class="card" id="bar">
+  <div id="steps"></div>
+  <div class="ctl">
+    <button id="play">Pause</button>
+    <input type="range" id="time" min="0" max="31" step="0.01" value="0" aria-label="Animation time">
+    <button id="speed">1×</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const clamp = n => Math.max(0, Math.min(1, n));
+const ease = (t, a, b) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+const mix = (a, b, k) => a.clone().lerp(b, k);
+
+/* ---------- Story ---------- */
+const CH = [0, 5, 12, 17, 25], END = 31;
+const STEPS = { en:['Reactants','Attack','HSO₃⁻','Proton transfer','Products'], si:['ප්‍රතික්‍රියක','ප්‍රහාරය','HSO₃⁻','H⁺ හුවමාරුව','ඵල'] };
+const EQ = ['SO₂  +  2OH⁻', 'SO₂ + OH⁻ → HSO₃⁻', 'SO₂ + OH⁻ → HSO₃⁻', 'HSO₃⁻ + OH⁻ → SO₃²⁻ + H₂O', 'SO₂ + 2NaOH → Na₂SO₃ + H₂O'];
+const TEXT = {
+ en:[
+  ['Electron-poor sulfur','SO₂ has no H atom, so it cannot give H⁺ by itself. The two O atoms pull electron density away from S, leaving it δ+. That makes SO₂ a Lewis acid.'],
+  ['Nucleophilic attack','A lone pair on the O of OH⁻ moves to S and forms a new S–O bond. At the same time, one π pair of an S=O bond moves onto that oxygen.'],
+  ['Hydrogen sulfite ion','HSO₃⁻ has formed. S now has 3 σ bonds and 1 lone pair, so the shape around S changes from angular to trigonal pyramidal.'],
+  ['Proton transfer','A second OH⁻ uses a lone pair to take H⁺ from HSO₃⁻. The old O–H bond pair stays behind on the oxygen.'],
+  ['Sulfite ion and water','SO₃²⁻ and H₂O are formed. Na⁺ ions are spectators. In SO₃²⁻ the π bond is really shared across all three S–O bonds; one structure is drawn here.']],
+ si:[
+  ['ඉලෙක්ට්‍රෝන ඌන සල්ෆර්','SO₂ හි H පරමාණු නොමැති නිසා තනිවම H⁺ නිදහස් කළ නොහැක. O පරමාණු දෙක S වෙතින් ඉලෙක්ට්‍රෝන ඝනත්වය ඇද ගන්නා නිසා S මත δ+ ආරෝපණයක් ඇති වේ. එබැවින් SO₂ ලුවිස් අම්ලයකි.'],
+  ['නියුක්ලියෝෆිලික ප්‍රහාරය','OH⁻ හි O මත ඇති එකසර යුගලක් S වෙත ගොස් නව S–O බන්ධනයක් සාදයි. එම මොහොතේම S=O බන්ධනයක π යුගලක් ඔක්සිජන් මතට යයි.'],
+  ['හයිඩ්‍රජන් සල්ෆයිට් අයනය','HSO₃⁻ සෑදී ඇත. දැන් S ට σ බන්ධන 3ක් සහ එකසර යුගල 1ක් ඇති නිසා හැඩය කෝණික සිට ත්‍රිආනති පිරමිඩීය වේ.'],
+  ['ප්‍රෝටෝන හුවමාරුව','දෙවන OH⁻ අයනය එකසර යුගලක් මගින් HSO₃⁻ වෙතින් H⁺ ලබා ගනී. පැරණි O–H බන්ධන යුගල ඔක්සිජන් මත රැඳේ.'],
+  ['සල්ෆයිට් අයනය සහ ජලය','SO₃²⁻ සහ H₂O සෑදේ. Na⁺ ප්‍රේක්ෂක අයන වේ. SO₃²⁻ හි π බන්ධනය S–O බන්ධන තුන අතරම බෙදී පවතී; මෙහි එක් ව්‍යුහයක් පමණක් දක්වා ඇත.']]
+};
+
+/* ---------- Geometry: atom positions as a function of time ---------- */
+const S = V(0,0,0), L = 2.5;
+const dir = (x,y,z) => V(x,y,z).normalize();
+const flat1 = dir(0,-.5,.87), flat2 = dir(0,-.5,-.87);       // SO2 is planar
+const a = 1.17;                                              // pyramidal product
+const pyr = az => V(Math.sin(a)*Math.cos(az), -Math.cos(a), Math.sin(a)*Math.sin(az));
+const P1 = pyr(2.094), P2 = pyr(-2.094), P3 = pyr(0);
+const hDir = dir(.62,-.5,.6);
+const O3end = P3.clone().multiplyScalar(L), H1end = O3end.clone().addScaledVector(hDir, 1.6);
+
+function atoms(t) {
+  const come = ease(t, 5, 9.6), bend = ease(t, 7.5, 11);
+  const o1 = mix(flat1, P1, bend).normalize().multiplyScalar(L);
+  const o2 = mix(flat2, P2, bend).normalize().multiplyScalar(L);
+  const float = V(0, Math.sin(t * 1.7) * .12 * (1 - come), 0);
+  const o3 = mix(V(6.6,.2,.2), O3end, come).add(float);
+  const h1 = o3.clone().add(mix(dir(.8,.55,.1), hDir, come).normalize().multiplyScalar(1.6));
+  // second hydroxide approaches along the O-H line, then leaves as water
+  const near = ease(t, 17, 20.4), leave = ease(t, 23.6, 26);
+  const o4 = mix(H1end.clone().addScaledVector(hDir, 5.5), H1end.clone().addScaledVector(hDir, 1.75), near)
+             .addScaledVector(hDir, leave * 1.9).add(V(0, leave * .5, 0));
+  const side = dir(-.2,.9,.4).addScaledVector(hDir, -dir(-.2,.9,.4).dot(hDir)).normalize();
+  const h2 = o4.clone().addScaledVector(hDir, .25 * 1.6).addScaledVector(side, .968 * 1.6);
+  // the transferred proton moves across to the new oxygen
+  const hop = ease(t, 20.8, 23.4);
+  const H = mix(h1, o4.clone().addScaledVector(hDir, -1.6), hop);
+  return { s:S, o1, o2, o3, h1:H, o4, h2 };
+}
+
+/* ---------- Electron pairs ---------- */
+const toward = (p, q, f) => p.clone().lerp(q, f);
+const bondShape = (p, q, off = 0, side) => {
+  const axis = q.clone().sub(p), c = toward(p, q, .5);
+  if (off) c.addScaledVector(side, off);
+  return { c, axis:axis.clone().normalize(), len:axis.length() * .19, rad:off ? .13 : .17, col:'bp' };
+};
+const loneShape = (atom, d) => ({ c:atom.clone().addScaledVector(d, .92), axis:d.clone().normalize(), len:.24, rad:.22, col:'lp' });
+function lonePairs(atom, bonded, n) {                 // n lone pairs spread away from the bond direction
+  const z = bonded.clone().sub(atom).normalize().negate();
+  const x = V(0,1,0).cross(z).normalize(), y = z.clone().cross(x);
+  const tilt = n === 1 ? 0 : n === 2 ? 1.0 : 1.23;
+  return [...Array(n)].map((_, i) => {
+    const az = i / n * Math.PI * 2 + .3;
+    return loneShape(atom, z.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(x, Math.sin(tilt)*Math.cos(az)).addScaledVector(y, Math.sin(tilt)*Math.sin(az)));
+  });
+}
+function morph(A, B, k, lift) {                        // a pair travelling from shape A to shape B
+  const c = mix(A.c, B.c, k);
+  if (lift) c.addScaledVector(lift, Math.sin(Math.PI * k));
+  return { c, axis:mix(A.axis, B.axis, k).normalize(), len:A.len + (B.len - A.len)*k, rad:A.rad + (B.rad - A.rad)*k,
+           col:k > .02 && k < .98 ? 'mv' : (k < .5 ? A.col : B.col) };
+}
+function pairs(t) {
+  const p = atoms(t), out = [];
+  const k1 = ease(t, 8, 11), k2 = ease(t, 20.8, 23.4);
+  const side = d => V(-.4,.42,.82).cross(d).normalize();
+  // S lone pair
+  out.push(loneShape(p.s, V(0,1,0)));
+  // S=O1 stays double
+  const s1 = side(p.o1.clone().normalize());
+  out.push(bondShape(p.s, p.o1, .3, s1), bondShape(p.s, p.o1, -.3, s1));
+  out.push(...lonePairs(p.o1, p.s, 2));
+  // S=O2: sigma stays, pi moves onto O2
+  const s2 = side(p.o2.clone().normalize());
+  out.push(bondShape(p.s, p.o2, .3 * (1 - k1), s2));
+  const o2three = lonePairs(p.o2, p.s, 3), o2two = lonePairs(p.o2, p.s, 2);
+  for (let i = 0; i < 2; i++) out.push(morph(o2two[i], o2three[i], k1));
+  const pi = morph(bondShape(p.s, p.o2, -.3, s2), o2three[2], k1, V(0,-.5,-.5));
+  out.push(pi);
+  // first hydroxide O: one lone pair becomes the new S-O bond
+  const back = p.s.clone().sub(p.o3).normalize();
+  const attack = loneShape(p.o3, back), newBond = bondShape(p.s, p.o3);
+  const attackPair = morph(attack, newBond, k1, V(0,.8,0));
+  out.push(attackPair);
+  // its other two lone pairs, plus the O-H pair that becomes the third on O3
+  const hb = p.h1.clone().sub(p.o3).normalize();
+  const perp = V(0,1,0).cross(back).normalize();
+  const la = loneShape(p.o3, dir(0,1,.2).addScaledVector(back,-.2).addScaledVector(perp,.8).normalize());
+  const lb = loneShape(p.o3, dir(0,-.6,0).addScaledVector(perp,-.9).normalize());
+  out.push(la, lb);
+  const ohShape = bondShape(p.o3, k2 > 0 ? atoms(20.8).h1 : p.h1);
+  const freed = loneShape(p.o3, hDir);
+  const oh = morph(ohShape, freed, k2, V(0,-.7,0));
+  out.push(oh);
+  // second hydroxide: its lone pair reaches out and bonds to H
+  const toH = p.h1.clone().sub(p.o4).normalize();
+  const grab = morph(loneShape(p.o4, toH), bondShape(p.o4, p.h1), k2, V(0,.6,0));
+  out.push(grab, bondShape(p.o4, p.h2));
+  const b4 = p.h2.clone().sub(p.o4).normalize();
+  [1,-1].forEach(s => out.push(loneShape(p.o4, toH.clone().add(b4).negate().normalize().addScaledVector(toH.clone().cross(b4).normalize(), s * 1.1).normalize())));
+  return { p, out, attackPair, pi, oh, grab };
+}
+
+/* ---------- Scene ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f13);
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$('scene').appendChild(renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 8; controls.maxDistance = 90;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333846, .8));
+const sun = new THREE.DirectionalLight(0xffffff, .65); sun.position.set(3, 8, 6); scene.add(sun);
+
+const COLORS = { s:0xf5c542, o1:0xe0524b, o2:0xe0524b, o3:0xe0524b, o4:0xe0524b, h1:0xf1f2f4, h2:0xf1f2f4 };
+const SIZE = { s:.66, o1:.52, o2:.52, o3:.52, o4:.52, h1:.34, h2:.34 };
+const NAME = { s:'S', o1:'O', o2:'O', o3:'O', o4:'O', h1:'H', h2:'H' };
+const NS = 'http://www.w3.org/2000/svg';
+const node = (tag, parent, cls) => { const e = parent.appendChild(document.createElementNS(NS, tag)); if (cls) e.setAttribute('class', cls); return e; };
+const set = (el, o) => Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v));
+const ball = new THREE.SphereGeometry(1, 36, 24);
+const meshes = {}, names = {};
+for (const k in COLORS) {
+  meshes[k] = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({ color:COLORS[k], roughness:.35, metalness:.1 }));
+  meshes[k].scale.setScalar(SIZE[k]);
+  scene.add(meshes[k]);
+}
+const sodium = [V(-4,3.6,1), V(1,4.2,-4)].map(pos => {
+  const m = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({ color:0x8f7bd8, transparent:true, roughness:.3 }));
+  m.scale.setScalar(.55); m.position.copy(pos); scene.add(m); return m;
+});
+
+const dotCanvas = document.createElement('canvas');
+dotCanvas.width = dotCanvas.height = 32;
+const dg = dotCanvas.getContext('2d');
+const gr = dg.createRadialGradient(16,16,0,16,16,16);
+gr.addColorStop(0,'#fff'); gr.addColorStop(.45,'rgba(255,255,255,.8)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+dg.fillStyle = gr; dg.fillRect(0,0,32,32);
+const dot = new THREE.CanvasTexture(dotCanvas);
+const N = 420;
+const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(2 * Math.PI * Math.random());
+const PAIRCOL = { lp:new THREE.Color(0xb49cff), bp:new THREE.Color(0x5ee7ff), mv:new THREE.Color(0xffd257) };
+const clouds = pairs(0).out.map(() => {
+  const seed = Float32Array.from({ length:N * 3 }, gauss);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map:dot, size:.085, transparent:true, opacity:.9, depthWrite:false, blending:THREE.AdditiveBlending }));
+  pts.frustumCulled = false;
+  scene.add(pts);
+  return { pts, seed };
+});
+function drawCloud(c, sh) {
+  const u = V(0,1,0);
+  if (Math.abs(sh.axis.y) > .9) u.set(1,0,0);
+  u.cross(sh.axis).normalize();
+  const w = sh.axis.clone().cross(u), a = c.pts.geometry.attributes.position.array;
+  for (let n = 0; n < 12; n++) { const i = Math.random() * N * 3 | 0; c.seed[i] = gauss(); }   // electrons re-appear elsewhere
+  for (let i = 0; i < N * 3; i += 3) {
+    const x = c.seed[i] * sh.len + (Math.random() - .5) * .05, y = c.seed[i+1] * sh.rad + (Math.random() - .5) * .05, z = c.seed[i+2] * sh.rad + (Math.random() - .5) * .05;
+    a[i]   = sh.c.x + sh.axis.x*x + u.x*y + w.x*z;
+    a[i+1] = sh.c.y + sh.axis.y*x + u.y*y + w.y*z;
+    a[i+2] = sh.c.z + sh.axis.z*x + u.z*y + w.z*z;
+  }
+  c.pts.geometry.attributes.position.needsUpdate = true;
+  c.pts.material.color.copy(PAIRCOL[sh.col]);
+  c.pts.material.size = sh.col === 'mv' ? .12 : .085;
+}
+
+/* ---------- Overlay: atom letters, charges, curly arrows, pointers ---------- */
+for (const k in COLORS) names[k] = node('text', $('marks'), 'atom');
+const charges = ['o3','o2','o4'].map(k => ({ k, el:node('text', $('marks'), 'charge') }));
+const naText = sodium.map(() => node('text', $('marks'), 'charge'));
+const screen = v => { const p = v.clone().project(camera); return { x:(p.x+1)/2*innerWidth, y:(1-p.y)/2*innerHeight }; };
+
+const CURLY = [                                        // [start, end, from, to, bulge]
+  [7.4, 11.2, f => f.attackPair.c, f => f.p.s, -1],          // lone pair on O to S
+  [7.9, 11.2, f => mix(f.p.s, f.p.o2, .5), f => f.p.o2, 1],  // π pair to O
+  [20.4, 23.6, f => f.p.o4, f => f.p.h1, -1],                // lone pair on OH⁻ to H
+  [20.7, 23.6, f => mix(f.p.o3, f.p.h1, .35), f => f.p.o3, 1] // O-H pair back to O
+].map(c => ({ c, path:node('path', $('marks'), 'curly'), head:node('path', $('marks'), 'curlyhead') }));
+
+const CALLS = [   // [from, to, anchor(frame), english, sinhala, dx, dy]
+  [.6, 5, f => f.p.s, 'δ+  electron poor', 'δ+  ඉලෙක්ට්‍රෝන ඌන', -1, -1],
+  [1.6, 5, f => f.attackPair.c, 'lone pair on O', 'O හි එකසර යුගල', 1, 1],
+  [6, 11.8, f => f.attackPair.c, 'new S–O bond', 'නව S–O බන්ධනය', 1, -1],
+  [8.6, 11.8, f => f.pi.c, 'π pair → O', 'π යුගල → O', -1, 1],
+  [12.6, 17, f => f.p.s, 'trigonal pyramidal S', 'ත්‍රිආනති පිරමිඩීය S', -1, -1],
+  [13.4, 17, f => f.p.h1, 'this H can leave as H⁺', 'මෙම H, H⁺ ලෙස ඉවත් වේ', 1, 1],
+  [18, 24.6, f => f.grab.c, 'grabs H⁺', 'H⁺ ලබා ගනී', 1, -1],
+  [21, 24.6, f => f.oh.c, 'pair stays on O', 'යුගල O මත රැඳේ', -1, 1],
+  [26, END+1, f => f.p.s, 'SO₃²⁻  sulfite', 'SO₃²⁻  සල්ෆයිට්', -1, -1],
+  [26.5, END+1, f => f.p.o4, 'H₂O', 'H₂O', 1, -1]
+].map(d => {
+  const g = node('g', $('marks'));
+  return { d, g, line:node('polyline', g), ring:node('circle', g), head:node('path', g, 'head'), text:node('text', g, 'call') };
+});
+
+let time = 0, playing = true, rate = 1, lang = 'en', showLabels = true, chapter = -1;
+
+function overlay(f) {
+  const taken = [...document.querySelectorAll('.card')].map(e => e.getBoundingClientRect());
+  const hits = r => taken.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+  for (const k in COLORS) {
+    const s = screen(f.p[k]);
+    set(names[k], { x:s.x, y:s.y }); names[k].textContent = NAME[k];
+    names[k].style.display = !meshes[k].visible || hits({ left:s.x, right:s.x, top:s.y, bottom:s.y }) ? 'none' : '';
+  }
+  const chargeText = { o3:time < 9.5 || time > 22.6 ? '−' : '', o2:time > 9.5 ? '−' : '', o4:time >= 16 && time < 22 ? '−' : '' };
+  charges.forEach(c => { const s = screen(f.p[c.k]); set(c.el, { x:s.x + 19, y:s.y - 12 }); c.el.textContent = chargeText[c.k]; });
+  sodium.forEach((m, i) => {
+    const o = ease(time, 25, 27); m.visible = o > 0; m.material.opacity = o;
+    const s = screen(m.position); set(naText[i], { x:s.x, y:s.y - 20 }); naText[i].textContent = o > .5 ? 'Na⁺' : '';
+  });
+
+  CURLY.forEach(({ c, path, head }) => {
+    const [a, b, from, to, bulge] = c;
+    const on = time > a && time < b + .6;
+    path.style.display = head.style.display = on ? '' : 'none';
+    if (!on) return;
+    const p = screen(from(f)), q = screen(to(f));
+    const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+    const m = { x:(p.x+q.x)/2 - dy/len*bulge*(len*.4+34), y:(p.y+q.y)/2 + dx/len*bulge*(len*.4+34) };
+    const k = clamp((time - a) / 1.4);
+    const at = u => ({ x:(1-u)**2*p.x + 2*(1-u)*u*m.x + u*u*q.x, y:(1-u)**2*p.y + 2*(1-u)*u*m.y + u*u*q.y });
+    let d = `M${p.x} ${p.y}`;
+    for (let i = 1; i <= 24; i++) { const s = at(k * i / 24); d += `L${s.x} ${s.y}`; }
+    set(path, { d });
+    const e = at(k), pre = at(Math.max(0, k - .04)), an = Math.atan2(e.y - pre.y, e.x - pre.x);
+    const pt = (r, s) => `${e.x - r*Math.cos(an+s)} ${e.y - r*Math.sin(an+s)}`;
+    set(head, { d:k > .05 ? `M${e.x} ${e.y}L${pt(11,.45)}L${pt(11,-.45)}Z` : '' });
+  });
+
+  CALLS.forEach(c => {
+    const [from, to, anchor, en, si, sx, sy] = c.d;
+    const age = (time - from) * 1000, label = lang === 'en' ? en : si;
+    let spot, p;
+    if (showLabels && time > from && time < to) {
+      p = screen(anchor(f));
+      const w = label.length * (lang === 'en' ? 7.4 : 8) + 10, reach = Math.max(36, Math.min(110, innerWidth * .08));
+      search: for (const dy of [sy*60, sy*96, -sy*60, sy*132, -sy*110]) for (const s of [sx, -sx]) {
+        let ex = p.x + s * reach; ex = s > 0 ? Math.min(ex, innerWidth - w - 4) : Math.max(ex, w + 4);
+        const ey = p.y + dy, r = { left:Math.min(ex, ex+s*w), right:Math.max(ex, ex+s*w), top:ey - 18, bottom:ey + 4 };
+        if (r.top > 2 && !hits(r)) { spot = { ex, ey, s, w, r }; break search; }
+      }
+    }
+    c.g.style.display = spot ? '' : 'none';
+    if (!spot) return;
+    const { ex, ey, s, w, r } = spot;
+    taken.push(r);
+    const lock = clamp(age / 300), grow = clamp((age - 200) / 450);
+    set(c.ring, { cx:p.x, cy:p.y, r:6 + 18*(1-lock)**2, opacity:lock });
+    const slant = Math.hypot(ex - p.x, ey - p.y), len = grow * (slant + w), k = Math.min(1, len / slant);
+    let pts = `${p.x},${p.y} ${p.x + (ex-p.x)*k},${p.y + (ey-p.y)*k}`;
+    if (len > slant) pts += ` ${ex + s*(len-slant)},${ey}`;
+    set(c.line, { points:pts });
+    const an = Math.atan2(p.y - ey, p.x - ex), q = (d, o) => `${p.x - d*Math.cos(an+o)} ${p.y - d*Math.sin(an+o)}`;
+    set(c.head, { d:`M${q(6,0)}L${q(15,.4)}L${q(15,-.4)}Z`, opacity:clamp((age - 500)/200) });
+    c.text.textContent = label.slice(0, Math.ceil(clamp((age - 550)/500) * label.length));
+    set(c.text, { x:s > 0 ? ex + 5 : ex - w + 5, y:ey - 5 });
+  });
+}
+
+/* ---------- UI ---------- */
+function writeStory() {
+  const [h, body] = TEXT[lang][chapter];
+  $('kicker').textContent = (lang === 'en' ? `Step ${chapter + 1} of 5` : `පියවර ${chapter + 1} / 5`);
+  $('title').textContent = h; $('text').textContent = body; $('eq').textContent = EQ[chapter];
+  [...$('steps').children].forEach((b, i) => { b.textContent = STEPS[lang][i]; b.classList.toggle('on', i === chapter); });
+}
+const setPlaying = on => { playing = on; $('play').textContent = on ? 'Pause' : time >= END ? 'Replay' : 'Play'; };
+CH.forEach((t, i) => {
+  const b = document.createElement('button');
+  b.onclick = () => { time = t; setPlaying(true); };
+  $('steps').appendChild(b);
+});
+$('play').onclick = () => { if (!playing && time >= END) time = 0; setPlaying(!playing); };
+$('time').oninput = e => { time = +e.target.value; setPlaying(false); };
+$('speed').onclick = e => { rate = rate === 1 ? .5 : rate === .5 ? 2 : 1; e.target.textContent = rate + '×'; };
+$('lang').onclick = e => { lang = lang === 'en' ? 'si' : 'en'; e.target.textContent = lang === 'en' ? 'සිංහල' : 'English'; writeStory(); };
+$('labels').onclick = e => { showLabels = !showLabels; e.target.classList.toggle('on', showLabels); e.target.setAttribute('aria-pressed', showLabels); };
+document.querySelector('.fold').onclick = e => {
+  const closed = $('info').classList.toggle('closed'); e.currentTarget.setAttribute('aria-expanded', !closed);
+};
+function frame() {
+  const narrow = innerWidth <= 760;
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : -150, narrow ? -innerHeight * .1 : innerHeight * .04, innerWidth, innerHeight);
+  const t = Math.tan(THREE.MathUtils.degToRad(16));
+  const dist = Math.max(14 * innerHeight / (2*t*(narrow ? innerWidth : innerWidth - 330)), 10 * innerHeight / (2*t*innerHeight*(narrow ? .45 : .72)));
+  controls.target.set(1.1, -.5, 0);
+  camera.position.copy(V(-.4,.42,.82).normalize().multiplyScalar(dist)).add(controls.target);
+}
+$('view').onclick = frame;
+addEventListener('resize', frame);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+  if (playing) { time = Math.min(END, time + dt * rate); if (time >= END) setPlaying(false); }
+  $('time').value = time;
+  const now = CH.reduce((n, t, i) => time >= t ? i : n, 0);
+  if (now !== chapter) { chapter = now; writeStory(); }
+  const f = pairs(time);
+  for (const k in meshes) meshes[k].position.copy(f.p[k]);
+  f.out.forEach((sh, i) => drawCloud(clouds[i], sh));
+  // the second OH⁻ only enters the picture when it is needed (its four pairs are the last four)
+  const arrived = time >= 16;
+  meshes.o4.visible = meshes.h2.visible = arrived;
+  clouds.slice(-4).forEach(c => c.pts.visible = arrived);
+  controls.update();
+  camera.updateMatrixWorld();
+  overlay(f);
+  renderer.render(scene, camera);
+}
+frame();
+animate();
+</script>
+</body>
+</html>
