@@ -338,6 +338,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-05-02.html",
     notes: ""
   },
+  "CHM-06-10": {
+    subject: "chem",
+    lesson: "06",
+    title: "Alpha Beta Sulfur",
+    type: "sim",
+    file: "chem/chm-06-10.html",
+    notes: ""
+  },
 
 
 
