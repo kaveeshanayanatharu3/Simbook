@@ -306,6 +306,39 @@ window.SIM_CATALOG = {
     file: "chem/chm-06-08.html",
     notes: ""
   },
+  "CHM-06-09": {
+    subject: "chem",
+    lesson: "06",
+    title: "Group 15 Class Tute",
+    type: "sim",
+    file: "chem/chm-06-09.html",
+    notes: ""
+  },
+  "CHM-06-09": {
+    subject: "chem",
+    lesson: "06",
+    title: "Group 15 Class Tute",
+    type: "sim",
+    file: "chem/chm-06-09.html",
+    notes: ""
+  },
+  "CHM-06-09": {
+    subject: "chem",
+    lesson: "06",
+    title: "Group 15 Class Tute",
+    type: "sim",
+    file: "chem/chm-06-09.html",
+    notes: ""
+  },
+  "CHM-05-02": {
+    subject: "chem",
+    lesson: "05",
+    title: "Energetics summery",
+    type: "sim",
+    file: "chem/chm-05-02.html",
+    notes: ""
+  },
+
 
 
 
