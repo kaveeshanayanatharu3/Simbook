@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H₂SO₄ Contact Process in 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{--bg:#0d0f13;--ink:#f2f2f0;--mute:#9498a1;--lp:#b49cff;--bp:#5ee7ff;--mv:#ffd257}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.55 Inter,'Noto Sans Sinhala',system-ui,sans-serif;user-select:none}
+canvas{display:block}
+.card{position:fixed;z-index:10;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 40px rgba(0,0,0,.4)}
+button{font:500 12px Inter,'Noto Sans Sinhala',system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:7px 11px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.08)}
+button.on{background:var(--ink);color:#111}
+button:focus-visible,input:focus-visible{outline:2px solid var(--bp);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+#info{top:14px;left:14px;width:320px;max-height:calc(100vh - 170px);overflow-y:auto}
+#info.closed{width:auto;padding:8px}
+#info.closed>:not(.fold){display:none}
+.fold{width:100%;display:flex;justify-content:space-between;gap:16px;border:0;padding:2px 4px;font-weight:600}
+.fold::after{content:'−'}
+.closed .fold::after{content:'+'}
+h1{font-size:17px;font-weight:600;line-height:1.35;margin:8px 0 6px}
+#text{color:#c9ccd3;font-size:12.5px}
+#eq{margin-top:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;font-size:12px}
+.key{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;color:var(--mute);font-size:11px}
+.key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#bar{left:50%;bottom:14px;transform:translateX(-50%);width:min(660px,calc(100vw - 20px));padding:10px 12px}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+#steps button{padding:5px 2px;font-size:11px}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl input{flex:1;min-width:0;accent-color:#fff}
+#tools{top:14px;right:14px;padding:4px;border-radius:14px;display:flex;gap:4px}
+#marks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#marks polyline{fill:none;stroke:#fff;stroke-width:1}
+#marks circle{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 3}
+#marks .head{fill:#fff}
+#marks text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+#marks .call{fill:#fff;font:500 12px 'JetBrains Mono','Noto Sans Sinhala',monospace}
+#marks .atom{fill:#111;stroke:none;font:600 13px Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
+#marks .charge{fill:#fff;font:600 17px Inter,sans-serif;text-anchor:middle}
+#marks .curly{fill:none;stroke:var(--mv);stroke-width:2}
+#marks .curlyhead{fill:var(--mv)}
+@media(max-width:760px){
+  #info{left:8px;right:8px;top:54px;width:auto;max-height:34vh;padding:10px 12px}
+  #info.closed{right:auto}
+  h1{font-size:14px;margin:4px 0}
+  #text{font-size:11.5px}
+  .key{display:none}
+  #tools{top:8px;right:8px}
+  #steps button{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<svg id="marks" aria-hidden="true"></svg>
+
+<section class="card" id="info" aria-live="polite">
+  <button class="fold" aria-expanded="true"><span id="kicker"></span></button>
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <div id="eq" class="mono"></div>
+  <div id="cond" class="mono" style="color:var(--mv);font-size:11px"></div>
+  <div class="key">
+    <span><i style="background:var(--lp)"></i>Lone pair</span>
+    <span><i style="background:var(--bp)"></i>Bond pair</span>
+    <span><i style="background:var(--mv)"></i>Moving pair</span>
+  </div>
+</section>
+
+<nav class="card" id="tools">
+  <button id="lang">සිංහල</button>
+  <button id="labels" class="on" aria-pressed="true">Labels</button>
+  <button id="view">Reset view</button>
+</nav>
+
+<div class="card" id="bar">
+  <div id="steps"></div>
+  <div class="ctl">
+    <button id="play">Pause</button>
+    <input type="range" id="time" min="0" max="48" step="0.01" value="0" aria-label="Animation time">
+    <button id="speed">1×</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const clamp = n => Math.max(0, Math.min(1, n));
+const smooth = k => k * k * (3 - 2 * k);
+function track(keys, t) {                       // keys: [[time, value], ...]
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) {
+    const [a, x] = keys[i-1], [b, y] = keys[i], k = smooth((t - a) / (b - a));
+    return Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * k) : x + (y - x) * k;
+  }
+  return keys[keys.length - 1][1];
+}
+
+/* ---------- The four reactions ---------- */
+function scene1() {
+  const atoms = {
+    s:['S', [[0,[-1.6,0,0]],[3,[-1.2,0,0]],[6,[0,-.3,0]]]],
+    a:['O', [[0,[3.6,.4,0]],[2.5,[1.6,.1,0]],[6,[-1.9,-1.4,0]]]],
+    b:['O', [[0,[5.6,.4,0]],[2.5,[3.6,.1,0]],[6,[1.9,-1.4,0]]]]
+  };
+  const bonds = [['a','b',[[3,2],[5,0]]], ['s','a',[[3.4,0],[6,2]]], ['s','b',[[3.4,0],[6,2]]]];
+  const calls = [[.5,3,'s','S  (one atom from S₈)','S  (S₈ හි එක් පරමාණුවක්)',-1,-1], [1,3.4,'a','O₂ from air','වාතයේ O₂',1,1],
+                 [6.4,9,'s','SO₂  angular','SO₂  කෝණික',1,-1]];
+  return { len:9, view:10, atoms, bonds, calls, arrows:[], heat:true };
+}
+function scene2() {
+  const atoms = {}, bonds = [], calls = [], arrows = [];
+  [-4.2,-1.4,1.4,4.2].forEach((x, i) => atoms['v'+i] = ['V', [[0,[x,-2.6,0]]]]);
+  [-2.8,0,2.8].forEach((x, i) => { atoms['br'+i] = ['O', [[0,[x,-3,.5]]]]; bonds.push(['v'+i,'br'+i,[[0,1]]], ['v'+(i+1),'br'+i,[[0,1]]]); });
+  [[-1,'v0',-4.2],[1,'v3',4.2]].forEach(([side, v, x], i) => {
+    const s = 's'+i, p = 'p'+i, q = 'q'+i, o = 'o'+i, n = 'n'+i;
+    const at = (dx, dy, dz = 0) => [x + dx, dy, dz];
+    // SO2 lands on the surface oxygen, takes it, and leaves as SO3
+    atoms[o] = ['O', [[0,at(0,-1)],[5,at(0,-1)],[7,at(0,-.2)],[9,[side*6,2.4,0]]]];
+    atoms[s] = ['S', [[0,[side*5,3,0]],[3,at(0,1)],[5,at(0,1)],[7,at(0,1.8)],[9,[side*6,4.4,0]]]];
+    atoms[p] = ['O', [[0,[side*5-1.8,3.9,0]],[3,at(-1.8,1.9)],[5,at(-1.9,2.1)],[7,at(-1.9,2.8)],[9,[side*6-1.9,5.4,0]]]];
+    atoms[q] = ['O', [[0,[side*5+1.8,3.9,0]],[3,at(1.8,1.9)],[5,at(1.9,2.1)],[7,at(1.9,2.8)],[9,[side*6+1.9,5.4,0]]]];
+    bonds.push([s,p,[[0,2]]], [s,q,[[0,2]]], [v,o,[[3.6,2],[6,0]]], [s,o,[[3.6,0],[6,2]]]);
+    // half of an O2 molecule refills the empty site
+    atoms[n] = ['O', [[0,[side,6.5,0]],[7.5,[side,4,0]],[9.5,[side,.8,0]],[12,at(0,-1)]]];
+    bonds.push([v,n,[[10,0],[12,2]]]);
+    arrows.push([3.8,6.2,[v,o],o,side], [4.2,6.4,o,[s,o],-side]);
+  });
+  bonds.push(['n0','n1',[[9,2],[11,0]]]);
+  calls.push([.5,4,'br1','V₂O₅(s) catalyst surface','V₂O₅(s) උත්ප්‍රේරක පෘෂ්ඨය',1,1], [1.5,4.5,'s0','SO₂','SO₂',1,-1],
+             [6,9,'v0','V⁵⁺ → V⁴⁺  (O given away)','V⁵⁺ → V⁴⁺  (O ලබා දුන්නා)',1,1], [7,9,'s1','SO₃','SO₃',-1,-1],
+             [8,10.5,'n0','O₂ arrives','O₂ පැමිණේ',-1,-1], [12,15,'v3','V⁴⁺ → V⁵⁺  catalyst restored','V⁴⁺ → V⁵⁺  උත්ප්‍රේරකය යළි සෑදේ',-1,1]);
+  return { len:15, view:13, atoms, bonds, calls, arrows };
+}
+const S1 = [-2,0,0], S2 = [2,0,0];
+const LEFT = { a:[-2.9,1.9,.6], b:[-2.9,-1.9,.6], c:[-3,0,-2], h:[-4.3,.2,-2.2] };
+const pyro = { s1:S1, br:[0,.8,0], s2:S2, a:LEFT.a, b:LEFT.b, c:LEFT.c, h:LEFT.h,
+               d:[2.9,1.9,.6], e:[2.9,-1.9,.6], f:[3,0,-2], g:[4.3,.2,-2.2] };
+function scene3() {
+  const shift = (p, x) => [p[0] + x, p[1], p[2]];
+  const move = (from, to) => [[0,from],[1.5,from],[5,to]];
+  const atoms = {};
+  for (const k of ['s1','a','b','c','h']) atoms[k] = [k === 's1' ? 'S' : k === 'h' ? 'H' : 'O', move(shift(pyro[k], -2.2), pyro[k])];
+  atoms.br = ['O', move([-2.3,.3,0], pyro.br)];
+  atoms.g = ['H', [[0,[-2,1.6,0]],[1.5,[-2,1.6,0]],[5,[.2,2.2,0]],[6,[.6,2.2,-.4]],[8.5,pyro.g]]];
+  atoms.s2 = ['S', move([4.4,0,0], S2)];
+  atoms.d = ['O', move([4.4,2.3,0], pyro.d)];
+  atoms.e = ['O', move([4.4,-1.15,2], pyro.e)];
+  atoms.f = ['O', move([4.4,-1.15,-2], pyro.f)];
+  const bonds = [['s1','a',[[0,2]]], ['s1','b',[[0,2]]], ['s1','c',[[0,1]]], ['c','h',[[0,1]]], ['s1','br',[[0,1]]],
+    ['s2','d',[[0,2]]], ['s2','e',[[0,2]]], ['s2','f',[[3,2],[5.5,1]]], ['s2','br',[[3,0],[5.5,1]]],
+    ['br','g',[[6,1],[8,0]]], ['f','g',[[6.5,0],[8.5,1]]]];
+  const calls = [[.5,3,'s1','H₂SO₄ (98%)','H₂SO₄ (98%)',-1,-1], [.8,3.2,'s2','SO₃','SO₃',1,-1],
+    [3.4,6,'br','O lone pair attacks S','O හි එකසර යුගල S වෙත',1,1], [6,8.6,'g','H⁺ moves across','H⁺ මාරු වේ',1,-1],
+    [9,11,'br','H₂S₂O₇  oleum','H₂S₂O₇  ඔලියම්',1,1]];
+  const arrows = [[3,5.6,'br','s2',-1], [3.4,5.8,['s2','f'],'f',1], [6.2,8.4,'f','g',-1]];
+  return { len:11, view:12, atoms, bonds, calls, arrows };
+}
+function scene4() {
+  const L = p => [p[0] - 1.4, p[1], p[2]], R = p => [p[0] + 1.8, p[1], p[2]];
+  const stay = (p, q) => [[0,p],[4,p],[8,p],[10.5,q]];
+  const atoms = {};
+  for (const k of ['s1','a','b','c','h']) atoms[k] = [k === 's1' ? 'S' : k === 'h' ? 'H' : 'O', stay(pyro[k], L(pyro[k]))];
+  atoms.br = ['O', stay(pyro.br, L([-.1,.4,0]))];
+  for (const k of ['s2','d','e','f','g']) atoms[k] = [k === 's2' ? 'S' : k === 'g' ? 'H' : 'O', stay(pyro[k], R(pyro[k]))];
+  atoms.w = ['O', [[0,[3,.6,6]],[1,[3,.6,6]],[4,[2.2,0,2.2]],[8,[2.2,0,2.2]],[10.5,R([2.2,0,2.2])]]];
+  atoms.i = ['H', [[0,[4.3,.9,6]],[1,[4.3,.9,6]],[4,[3.4,.4,2.7]],[8,[3.4,.4,2.7]],[10.5,R([3.4,.4,2.7])]]];
+  atoms.j = ['H', [[0,[2.5,1.9,6]],[1,[2.5,1.9,6]],[4,[1.2,.9,2.3]],[5.5,[1,1.3,2]],[8,[.4,1.9,.6]],[10.5,L([.4,1.9,.6])]]];
+  const bonds = [['s1','a',[[0,2]]], ['s1','b',[[0,2]]], ['s1','c',[[0,1]]], ['c','h',[[0,1]]], ['s1','br',[[0,1]]],
+    ['s2','d',[[0,2]]], ['s2','e',[[0,2]]], ['s2','f',[[0,1]]], ['f','g',[[0,1]]], ['s2','br',[[3.5,1],[6,0]]],
+    ['w','i',[[0,1]]], ['w','j',[[5.5,1],[7.5,0]]], ['br','j',[[6,0],[8,1]]], ['s2','w',[[3.5,0],[6,1]]]];
+  const calls = [[.5,3,'br','H₂S₂O₇','H₂S₂O₇',-1,1], [1,3.4,'w','H₂O','H₂O',1,1], [3.6,6,'w','water attacks S','ජලය S වෙත ප්‍රහාර කරයි',1,1],
+    [5,7.5,['s2','br'],'S–O–S bridge breaks','S–O–S සේතුව බිඳේ',-1,-1], [10.6,13,'s1','H₂SO₄','H₂SO₄',-1,-1], [11,13,'s2','H₂SO₄','H₂SO₄',1,-1]];
+  const arrows = [[3.4,6,'w','s2',1], [3.9,6.2,['s2','br'],'br',-1], [6,8,'br','j',1]];
+  return { len:13, view:13.5, atoms, bonds, calls, arrows };
+}
+const SCENES = [scene1(), scene2(), scene3(), scene4()];
+const START = SCENES.reduce((a, s, i) => (a.push(i ? a[i-1] + SCENES[i-1].len : 0), a), []);
+const END = START[3] + SCENES[3].len;
+
+const STEPS = { en:['Burn S','Catalyst','Oleum','Dilute'], si:['S දහනය','උත්ප්‍රේරණය','ඔලියම්','තනුක කිරීම'] };
+const EQ = [['S + O₂ → SO₂',''], ['2SO₂ + O₂ ⇌ 2SO₃','450 °C · V₂O₅(s)'], ['SO₃ + H₂SO₄ → H₂S₂O₇','98% H₂SO₄'], ['H₂S₂O₇ + H₂O → 2H₂SO₄','']];
+const TEXT = {
+ en:[['Making sulfur dioxide','Sulfur is burnt in air to give SO₂. Burning a sulfide ore, such as FeS₂, also gives SO₂.'],
+     ['Oxidation on V₂O₅','Each SO₂ takes an oxygen from the catalyst surface and leaves as SO₃. O₂ then refills the empty places, so V₂O₅ is not used up. The reaction is exothermic and reversible.'],
+     ['Absorbing SO₃','SO₃ is absorbed in 98% H₂SO₄ to give oleum. Putting SO₃ straight into water releases so much heat that it forms an acid mist.'],
+     ['Adding water','Water breaks the S–O–S bridge of oleum and gives two molecules of H₂SO₄.']],
+ si:[['සල්ෆර් ඩයොක්සයිඩ් නිපදවීම','සල්ෆර් වාතයේ දහනය කර SO₂ ලබා ගනී. FeS₂ වැනි සල්ෆයිඩ දහනයෙන් ද SO₂ ලැබේ.'],
+     ['V₂O₅ මත ඔක්සිකරණය','සෑම SO₂ අණුවක්ම උත්ප්‍රේරක පෘෂ්ඨයෙන් ඔක්සිජන් පරමාණුවක් ගෙන SO₃ ලෙස ඉවත් වේ. පසුව O₂ මගින් හිස් ස්ථාන පිරවෙන නිසා V₂O₅ වැය නොවේ. ප්‍රතික්‍රියාව තාපදායක හා ප්‍රතිවර්ත්‍ය වේ.'],
+     ['SO₃ අවශෝෂණය','SO₃ 98% H₂SO₄ හි අවශෝෂණය කර ඔලියම් සාදයි. SO₃ කෙළින්ම ජලයට යැවුවහොත් අධික තාපයක් නිදහස් වී අම්ල මීදුමක් සෑදේ.'],
+     ['ජලය එක් කිරීම','ජලය ඔලියම් හි S–O–S සේතුව බිඳ H₂SO₄ අණු දෙකක් ලබා දෙයි.']]
+};
+
+/* ---------- Three.js ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f13);
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 300);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$('scene').appendChild(renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 8; controls.maxDistance = 140;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333846, .8));
+const sun = new THREE.DirectionalLight(0xffffff, .65); sun.position.set(3, 8, 6); scene.add(sun);
+const LOOK = { S:[0xf5c542,.62], O:[0xe0524b,.48], H:[0xf1f2f4,.32], V:[0x4fb8a8,.72] };
+const ball = new THREE.SphereGeometry(1, 32, 22), stick = new THREE.CylinderGeometry(.09, .09, 1, 10);
+const mats = {}; for (const k in LOOK) mats[k] = new THREE.MeshStandardMaterial({ color:LOOK[k][0], roughness:.35, metalness:.1 });
+const stickMat = new THREE.MeshStandardMaterial({ color:0x4a4f5c, roughness:.5 });
+
+const dc = document.createElement('canvas'); dc.width = dc.height = 32;
+const dg = dc.getContext('2d'), gr = dg.createRadialGradient(16,16,0,16,16,16);
+gr.addColorStop(0,'#fff'); gr.addColorStop(.45,'rgba(255,255,255,.8)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+dg.fillStyle = gr; dg.fillRect(0,0,32,32);
+const dotTex = new THREE.CanvasTexture(dc);
+const N = 260, gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(2 * Math.PI * Math.random());
+const pool = [];
+let used = 0;
+const COL = { lp:0xb49cff, bp:0x5ee7ff, mv:0xffd257 };
+function cloud(c, axis, len, rad, col, opacity) {
+  if (opacity < .03) return;
+  let p = pool[used];
+  if (!p) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+    p = pool[used] = { pts:new THREE.Points(g, new THREE.PointsMaterial({ map:dotTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })), seed:Float32Array.from({ length:N*3 }, gauss) };
+    p.pts.frustumCulled = false; scene.add(p.pts);
+  }
+  used++;
+  const u = Math.abs(axis.y) > .9 ? V(1,0,0) : V(0,1,0); u.cross(axis).normalize();
+  const w = axis.clone().cross(u), a = p.pts.geometry.attributes.position.array;
+  for (let n = 0; n < 8; n++) p.seed[Math.random()*N*3 | 0] = gauss();     // electrons re-appear elsewhere
+  for (let i = 0; i < N*3; i += 3) {
+    const j = () => (Math.random() - .5) * .05;
+    const x = p.seed[i]*len + j(), y = p.seed[i+1]*rad + j(), z = p.seed[i+2]*rad + j();
+    a[i] = c.x + axis.x*x + u.x*y + w.x*z; a[i+1] = c.y + axis.y*x + u.y*y + w.y*z; a[i+2] = c.z + axis.z*x + u.z*y + w.z*z;
+  }
+  p.pts.geometry.attributes.position.needsUpdate = true;
+  p.pts.material.color.setHex(COL[col]); p.pts.material.opacity = opacity * .9;
+  p.pts.material.size = col === 'mv' ? .12 : .085; p.pts.visible = true;
+}
+
+/* ---------- Overlay ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const node = (tag, parent, cls) => { const e = parent.appendChild(document.createElementNS(NS, tag)); if (cls) e.setAttribute('class', cls); return e; };
+const set = (el, o) => Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v));
+const screen = v => { const p = v.clone().project(camera); return { x:(p.x+1)/2*innerWidth, y:(1-p.y)/2*innerHeight }; };
+let current = -1, built, time = 0, playing = true, rate = 1, lang = 'en', showLabels = true;
+const group = new THREE.Group(); scene.add(group);
+function load(i) {
+  current = i;
+  group.clear(); $('marks').textContent = '';
+  const d = SCENES[i], meshes = {};
+  for (const k in d.atoms) {
+    const el = d.atoms[k][0], mesh = new THREE.Mesh(ball, mats[el]);
+    mesh.scale.setScalar(LOOK[el][1]); group.add(mesh);
+    meshes[k] = { el, mesh, pos:mesh.position, label:node('text', $('marks'), 'atom') };
+    meshes[k].label.textContent = el;
+  }
+  const sticks = d.bonds.map(() => { const m = new THREE.Mesh(stick, stickMat); group.add(m); return m; });
+  const arrows = d.arrows.map(a => ({ a, path:node('path', $('marks'), 'curly'), head:node('path', $('marks'), 'curlyhead') }));
+  const calls = d.calls.map(c => { const g = node('g', $('marks')); return { c, g, line:node('polyline', g), ring:node('circle', g), head:node('path', g, 'head'), text:node('text', g, 'call') }; });
+  built = { d, meshes, sticks, arrows, calls };
+  controls.target.set(0, i === 1 ? .6 : 0, 0);
+  frame();
+  writeStory();
+}
+
+function chemistry(t) {
+  const { d, meshes, sticks } = built;
+  for (const k in meshes) meshes[k].pos.fromArray(track(d.atoms[k][1], t));
+  const near = {}, sum = {}, moving = {};
+  for (const k in meshes) { near[k] = V(0,0,0); sum[k] = 0; }
+  const view = camera.position.clone().sub(controls.target).normalize();
+  d.bonds.forEach(([i, j, keys], n) => {
+    const order = track(keys, t), a = meshes[i].pos, b = meshes[j].pos;
+    const ab = b.clone().sub(a), len = ab.length(), axis = ab.clone().divideScalar(len || 1);
+    sum[i] += order; sum[j] += order;
+    near[i].addScaledVector(axis, order); near[j].addScaledVector(axis, -order);
+    const changing = Math.abs(order - Math.round(order)) > .02;
+    if (changing) moving[i] = moving[j] = true;
+    const s = sticks[n];
+    s.visible = order > .05;
+    s.position.copy(a).addScaledVector(ab, .5); s.quaternion.setFromUnitVectors(V(0,1,0), axis);
+    s.scale.set(Math.min(1, order), len, Math.min(1, order));
+    if (meshes[i].el === 'V' || meshes[j].el === 'V') if (meshes[i].el !== 'S' && track(keys, 0) === 1) return;   // solid lattice: sticks only
+    const side = view.clone().cross(axis).normalize(), off = .27 * clamp(order - 1), mid = a.clone().addScaledVector(ab, .5);
+    for (let k = 0; k < 2; k++) {
+      const amount = clamp(order - k);
+      cloud(mid.clone().addScaledVector(side, k ? -off : off), axis, len * .17, off > .05 ? .11 : .15, amount < .98 ? 'mv' : 'bp', amount);
+    }
+  });
+  for (const k in meshes) {
+    const { el, pos } = meshes[k];
+    if (el === 'H' || el === 'V' || k.startsWith('br') && current === 1) continue;
+    const count = el === 'S' ? clamp((6 - sum[k]) / 6) * 3 : Math.max(0, 4 - sum[k]);
+    const total = Math.ceil(count - .02);
+    if (total <= 0) continue;
+    const z = near[k].lengthSq() > .04 ? near[k].clone().normalize().negate() : V(0,1,0);
+    const x = view.clone().cross(z).normalize(), y = z.clone().cross(x);
+    const tilt = total === 1 ? 0 : total === 2 ? 1 : total === 3 ? 1.25 : 1.6;
+    for (let n = 0; n < total; n++) {
+      const az = n / total * Math.PI * 2;
+      const dir = z.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(x, Math.sin(tilt)*Math.cos(az)).addScaledVector(y, Math.sin(tilt)*Math.sin(az));
+      const amount = clamp(count - n);
+      cloud(pos.clone().addScaledVector(dir, LOOK[el][1] + .4), dir, .22, .2, amount < .98 ? 'mv' : 'lp', amount);
+    }
+  }
+}
+
+const where = r => Array.isArray(r) ? built.meshes[r[0]].pos.clone().lerp(built.meshes[r[1]].pos, .5) : built.meshes[r].pos.clone();
+function overlay(t) {
+  const taken = [...document.querySelectorAll('.card')].map(e => e.getBoundingClientRect());
+  const hits = r => taken.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+  for (const k in built.meshes) {
+    const m = built.meshes[k], s = screen(m.pos);
+    set(m.label, { x:s.x, y:s.y });
+    m.label.style.display = hits({ left:s.x, right:s.x, top:s.y, bottom:s.y }) ? 'none' : '';
+  }
+  built.arrows.forEach(({ a:[from, to, f, g, bulge], path, head }) => {
+    const on = showLabels && t > from && t < to;
+    path.style.display = head.style.display = on ? '' : 'none';
+    if (!on) return;
+    const p = screen(where(f)), q = screen(where(g));
+    const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+    const c = { x:(p.x+q.x)/2 - dy/len*bulge*(len*.35+26), y:(p.y+q.y)/2 + dx/len*bulge*(len*.35+26) };
+    const k = clamp((t - from) / 1.2);
+    const at = u => ({ x:(1-u)**2*p.x + 2*(1-u)*u*c.x + u*u*q.x, y:(1-u)**2*p.y + 2*(1-u)*u*c.y + u*u*q.y });
+    let d = `M${p.x} ${p.y}`;
+    for (let i = 1; i <= 24; i++) { const s = at(k*i/24); d += `L${s.x} ${s.y}`; }
+    set(path, { d });
+    const e = at(k), pre = at(Math.max(0, k - .04)), an = Math.atan2(e.y - pre.y, e.x - pre.x);
+    const pt = s => `${e.x - 11*Math.cos(an+s)} ${e.y - 11*Math.sin(an+s)}`;
+    set(head, { d:k > .05 ? `M${e.x} ${e.y}L${pt(.45)}L${pt(-.45)}Z` : '' });
+  });
+  built.calls.forEach(m => {
+    const [from, to, anchor, en, si, sx, sy] = m.c, age = (t - from) * 1000, label = lang === 'en' ? en : si;
+    let spot, p;
+    if (showLabels && t > from && t <= to + .01) {
+      p = screen(where(anchor));
+      const w = label.length * (lang === 'en' ? 7.4 : 8) + 10, reach = Math.max(34, Math.min(100, innerWidth * .07));
+      search: for (const dy of [sy*58, sy*92, -sy*58, sy*128, -sy*104]) for (const s of [sx, -sx]) {
+        let ex = p.x + s*reach; ex = s > 0 ? Math.min(ex, innerWidth - w - 4) : Math.max(ex, w + 4);
+        const ey = p.y + dy, r = { left:Math.min(ex, ex+s*w), right:Math.max(ex, ex+s*w), top:ey-18, bottom:ey+4 };
+        if (r.top > 2 && r.bottom < innerHeight && !hits(r)) { spot = { ex, ey, s, w, r }; break search; }
+      }
+    }
+    m.g.style.display = spot ? '' : 'none';
+    if (!spot) return;
+    const { ex, ey, s, w, r } = spot;
+    taken.push(r);
+    const lock = clamp(age/300), grow = clamp((age-200)/450);
+    set(m.ring, { cx:p.x, cy:p.y, r:6 + 18*(1-lock)**2, opacity:lock });
+    const slant = Math.hypot(ex-p.x, ey-p.y), len = grow*(slant+w), k = Math.min(1, len/slant);
+    let pts = `${p.x},${p.y} ${p.x+(ex-p.x)*k},${p.y+(ey-p.y)*k}`;
+    if (len > slant) pts += ` ${ex + s*(len-slant)},${ey}`;
+    set(m.line, { points:pts });
+    const an = Math.atan2(p.y-ey, p.x-ex), q = (d, o) => `${p.x - d*Math.cos(an+o)} ${p.y - d*Math.sin(an+o)}`;
+    set(m.head, { d:`M${q(6,0)}L${q(15,.4)}L${q(15,-.4)}Z`, opacity:clamp((age-500)/200) });
+    m.text.textContent = label.slice(0, Math.ceil(clamp((age-550)/500) * label.length));
+    set(m.text, { x:s > 0 ? ex+5 : ex-w+5, y:ey-5 });
+  });
+}
+
+/* ---------- UI ---------- */
+function writeStory() {
+  const [h, body] = TEXT[lang][current];
+  $('kicker').textContent = lang === 'en' ? `Step ${current+1} of 4` : `පියවර ${current+1} / 4`;
+  $('title').textContent = h; $('text').textContent = body;
+  $('eq').textContent = EQ[current][0]; $('cond').textContent = EQ[current][1];
+  [...$('steps').children].forEach((b, i) => { b.textContent = STEPS[lang][i]; b.classList.toggle('on', i === current); });
+}
+const setPlaying = on => { playing = on; $('play').textContent = on ? 'Pause' : time >= END ? 'Replay' : 'Play'; };
+START.forEach(t => { const b = document.createElement('button'); b.onclick = () => { time = t; setPlaying(true); }; $('steps').appendChild(b); });
+$('time').max = END;
+$('play').onclick = () => { if (!playing && time >= END) time = 0; setPlaying(!playing); };
+$('time').oninput = e => { time = +e.target.value; setPlaying(false); };
+$('speed').onclick = e => { rate = rate === 1 ? .5 : rate === .5 ? 2 : 1; e.target.textContent = rate + '×'; };
+$('lang').onclick = e => { lang = lang === 'en' ? 'si' : 'en'; e.target.textContent = lang === 'en' ? 'සිංහල' : 'English'; writeStory(); };
+$('labels').onclick = e => { showLabels = !showLabels; e.target.classList.toggle('on', showLabels); e.target.setAttribute('aria-pressed', showLabels); };
+document.querySelector('.fold').onclick = e => { const c = $('info').classList.toggle('closed'); e.currentTarget.setAttribute('aria-expanded', !c); };
+function frame() {
+  const narrow = innerWidth <= 760, d = SCENES[Math.max(0, current)];
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : -150, narrow ? -innerHeight*.08 : innerHeight*.04, innerWidth, innerHeight);
+  const tan = Math.tan(THREE.MathUtils.degToRad(16));
+  const dist = Math.max(d.view * innerHeight / (2*tan*(narrow ? innerWidth : innerWidth - 340)), 9.5 * innerHeight / (2*tan*innerHeight*(narrow ? .45 : .72)));
+  camera.position.copy(V(current === 3 ? -.6 : .1,.2,1).normalize().multiplyScalar(dist)).add(controls.target);
+}
+$('view').onclick = frame;
+addEventListener('resize', frame);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+  if (playing) { time = Math.min(END, time + dt*rate); if (time >= END) setPlaying(false); }
+  $('time').value = time;
+  const i = START.reduce((n, t, k) => time >= t ? k : n, 0);
+  if (i !== current) load(i);
+  const t = time - START[i];
+  controls.update();
+  camera.updateMatrixWorld();
+  used = 0;
+  chemistry(t);
+  for (let n = used; n < pool.length; n++) pool[n].pts.visible = false;
+  overlay(t);
+  renderer.render(scene, camera);
+}
+load(0);
+animate();
+</script>
+</body>
+</html>
