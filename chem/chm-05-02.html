@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>රසායනික ශක්ති විද්‍යාව — අන්තර්ක්‍රියාකාරී දෘශ්‍ය මාර්ගෝපදේශය</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Serif+Sinhala:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Figure style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Non-Latin Sinhala-first font stacks paired with Figure voices */
+      --font-headline: 'Noto Sans Sinhala', 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Newsreader', serif;
+      --font-label: 'Roboto Mono', 'Noto Sans Sinhala', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --tint-positive: color-mix(in srgb, var(--data-3) 10%, var(--background));
+      --tint-story: color-mix(in srgb, var(--data-1) 10%, var(--background));
+      --tint-compare: color-mix(in srgb, var(--data-2) 10%, var(--background));
+      --tint-error: color-mix(in srgb, var(--error) 8%, var(--background));
+
+      /* 3. Shared tokens */
+      --positive: #1b8a6b;
+      --warning: #b43c0b;
+      --focus: var(--primary);
+
+      /* Narrative type scale adjusted for Sinhala legibility */
+      --display-size: clamp(2.125rem, 1.35rem + 2.8vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Reading column & breakout chart containers */
+    .prose-col {
+      max-width: 68ch;
+    }
+    .prose-col p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    /* Masthead / Header */
+    .masthead {
+      border-top: var(--ink-rule-heavy);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm) 0;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+      max-width: 22ch;
+      letter-spacing: 0;
+    }
+    .deck {
+      font-family: var(--font-body);
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 62ch;
+      line-height: 1.6;
+    }
+
+    /* Chapter Index Navigation (inline scroll links, not tabs) */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .chapter-num {
+      font-family: var(--font-label);
+      color: var(--tertiary);
+      margin-right: var(--space-sm);
+      font-weight: 500;
+    }
+
+    /* Stat grid (Ink-ruled stat blocks) */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .stat-value, .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .stat-value {
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .stat-delta.compare { color: var(--secondary); }
+    .stat-delta.positive { color: var(--positive); }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar.compare > span { background: var(--data-2); }
+    .stat-bar.positive > span { background: var(--data-3); }
+
+    /* Section Headings & Structure */
+    .chapter {
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule-heavy);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .chapter-header {
+      max-width: 68ch;
+    }
+    .chapter-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 500;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+      letter-spacing: 0;
+    }
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: var(--space-lg) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+      letter-spacing: 0;
+    }
+    .topic-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+    .topic-block:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* Color-keyed prose highlights (Figure treatment #2) */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 600;
+      padding: 0 0.15em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 600;
+      padding: 0 0.15em;
+    }
+
+    /* Formula callout inline */
+    .formula-band {
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0;
+      margin: var(--space-md) 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .formula-expr {
+      font-family: var(--font-label);
+      font-size: clamp(1.125rem, 1rem + 0.4vw, 1.35rem);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .formula-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Figure Wrapper & Container Queries */
+    .figure-shell {
+      container-type: inline-size;
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+    }
+    .figure-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .source {
+      margin-top: var(--space-sm);
+    }
+
+    .figure-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (min-width: 720px) {
+      .figure-grid--split {
+        grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      }
+      .figure-grid--wide {
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+      }
+    }
+
+    /* Control panel (the one place Figure uses --surface-container-low) */
+    .control-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Buttons & Chips (Figure: square/barely softened, no shadows) */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .btn:active:not(:disabled) {
+      background: var(--primary-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn[aria-pressed="true"], .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid transparent;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip:hover {
+      border-color: var(--outline);
+    }
+    .chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Form Controls with always-visible labels above */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      accent-color: var(--data-1);
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    /* SVG Plot Surfaces & Figure Treatments */
+    .viz-frame {
+      width: 100%;
+      min-height: 280px;
+      position: relative;
+    }
+    .viz-frame--tall {
+      min-height: 340px;
+    }
+    svg.chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1.5;
+    }
+    .axis-tick {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 11px;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-positive {
+      stroke: var(--data-3);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+    }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .series-positive-end { fill: var(--data-3); }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .label-positive {
+      fill: var(--positive);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .label-ink {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .label-muted {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 11px;
+    }
+    .leader-line {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .wall-open {
+      stroke: var(--outline);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+      fill: none;
+    }
+    .wall-closed {
+      stroke: var(--secondary);
+      stroke-width: 3;
+      fill: none;
+    }
+    .wall-isolated {
+      stroke: var(--on-surface);
+      stroke-width: 8;
+      fill: none;
+    }
+    .wall-isolated-inner {
+      stroke: var(--surface-container-high);
+      stroke-width: 4;
+      fill: none;
+    }
+    .liquid-fill {
+      fill: var(--tint-compare);
+    }
+    .heat-arrow {
+      stroke: var(--data-1);
+      stroke-width: 2.5;
+      fill: none;
+    }
+    .heat-head { fill: var(--data-1); }
+    .matter-dot { fill: var(--data-2); }
+    .energy-band-endo { fill: var(--tint-story); }
+    .energy-band-exo { fill: var(--tint-compare); }
+    .energy-band-pos { fill: var(--tint-positive); }
+
+    /* Tables (Figure: no vertical lines, no zebra fills, ink header rule) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .data-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-bottom: var(--ink-rule);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .data-table th.num, .data-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .data-table tr.is-highlighted {
+      background: var(--tint-story);
+    }
+    .data-table tr.is-highlighted td:first-child {
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    /* Equation Box */
+    .eq-display {
+      padding: var(--space-md);
+      background: var(--background);
+      border-left: 3px solid var(--data-1);
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      font-family: var(--font-label);
+      font-size: clamp(1rem, 0.92rem + 0.35vw, 1.1875rem);
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+    .eq-display.is-compare {
+      border-left-color: var(--data-2);
+    }
+
+    /* Step list for Born-Haber / Hess */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: baseline;
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-item:hover {
+      background: var(--surface-container-low);
+    }
+    .step-item.is-active {
+      background: var(--tint-story);
+    }
+    .step-idx {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .step-item.is-active .step-idx {
+      color: var(--tertiary);
+    }
+    .step-desc {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+    .step-eq {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+    .step-val {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .step-val.endo { color: var(--tertiary); }
+    .step-val.exo { color: var(--secondary); }
+
+    /* Quiz cards */
+    .quiz-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .quiz-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: 0;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .quiz-feedback {
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container-low);
+      display: none;
+    }
+    .quiz-feedback.is-visible { display: block; }
+    .quiz-feedback.is-correct {
+      border-left-color: var(--positive);
+      background: var(--tint-positive);
+    }
+    .quiz-feedback.is-wrong {
+      border-left-color: var(--error);
+      background: var(--tint-error);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--ink-rule-heavy);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+    .site-footer p { margin: 0 0 var(--space-xs) 0; }
+
+    /* Scroll reveal animation (respects reduced motion) */
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.will-animate {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .reveal.will-animate.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .slider-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .stat-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    /* ---- added: explanations, overlap safety, new widgets ---- */
+    svg.chart-svg text { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+    .why { background: var(--surface-container-low); border-left: 3px solid var(--data-3); padding: .6rem .9rem; margin: 0 0 var(--space-md); font-size: .95rem; }
+    .why b:first-child { display: block; font-family: var(--font-headline); color: var(--positive); }
+    .fix { border: 1px dashed var(--error); background: var(--tint-error); padding: .5rem .8rem; font-size: .875rem; }
+    canvas#lat, canvas#ptc { display: block; width: 100%; height: 300px; border: 1px solid var(--outline-variant); background: var(--surface-container-low); margin: var(--space-sm) 0; cursor: grab; touch-action: pan-y; }
+    .card-q { border-top: var(--hairline); padding: var(--space-sm) 0; }
+    .card-q p { margin: 0 0 var(--space-sm); }
+    .card-q .out { font-size: .9375rem; margin-top: var(--space-sm); }
+    .bars { display: grid; gap: var(--space-xs); margin: var(--space-md) 0; }
+    .bars i, .tug i { display: block; height: 14px; background: var(--data-1); }
+    .bars i.b, .tug i.b { background: var(--data-2); }
+    .tug { display: grid; gap: 4px; margin: var(--space-md) 0; }
+    .pr-row { display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap; }
+    .pr-row input { max-width: 200px; }
+    .swipe { display: none; }
+    @media (max-width: 640px) {
+      .viz-frame { overflow-x: auto; }
+      .viz-frame svg.chart-svg { min-width: 520px; }
+      .swipe { display: block; font: 500 .75rem/1.6 var(--font-label); color: var(--on-surface-variant); margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <p class="kicker">G.C.E. (A/L) රසායන විද්‍යාව · ඒකකය 05 · ශක්ති විද්‍යාව (ENERGETICS)</p>
+      <h1 class="display-title">රසායනික ශක්ති විද්‍යාව: අන්තර්ක්‍රියාකාරී දෘශ්‍ය මාර්ගෝපදේශය</h1>
+      <p class="deck">
+        රසායනික ප්‍රතික්‍රියාවකදී තාපය උරාගන්නේ හෝ පිටවන්නේ ඇයි? අයනික ස්ඵටික ස්ථායි වන්නේ කෙසේද? ප්‍රතික්‍රියාවක් ඉබේම සිදු වේද යන්න ගිබ්ස් නිදහස් ශක්තියෙන් පුරෝකථනය කරන්නේ කෙසේද? මෙම පාඩම් මාලාවේ සියලු සංකල්ප අන්තර්ක්‍රියාකාරී රූප සටහන් මගින් පියවරෙන් පියවර ගවේෂණය කරන්න.
+      </p>
+
+      <nav class="chapter-nav" aria-label="පාඩම් පරිච්ඡේද">
+        <a class="chapter-link" href="#sec-basic"><span class="chapter-num">01</span>මූලික පද සහ තාප ශක්තිය</a>
+        <a class="chapter-link" href="#sec-enthalpy"><span class="chapter-num">02</span>එන්තැල්පි විපර්යාස සහ හෙස් නියමය</a>
+        <a class="chapter-link" href="#sec-lattice"><span class="chapter-num">03</span>දැලිස් එන්තැල්පිය සහ බෝන්-හේබර් චක්‍රය</a>
+        <a class="chapter-link" href="#sec-spontaneity"><span class="chapter-num">04</span>ස්වයංසිද්ධතාව සහ ගිබ්ස් නිදහස් ශක්තිය</a>
+      <a class="chapter-link" href="#sec-practice"><span class="chapter-num">05</span>ගණනය පුහුණුව</a>
+        <a class="chapter-link" href="#sec-tf"><span class="chapter-num">06</span>True / False</a>
+      </nav>
+
+      <div class="stat-row">
+        <div class="stat">
+          <p class="stat-label">නියත පීඩන තාප හුවමාරුව</p>
+          <p class="stat-value">ΔH = qₚ</p>
+          <p class="stat-delta">සම්මත තත්ත්ව: 298.15 K, 100 kPa</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">වක්‍ර එන්තැල්පි නිර්ණය (හෙස් නියමය)</p>
+          <p class="stat-value">ΔH° = ΣΔH°f(ඵල) − ΣΔH°f(ප්‍ර.)</p>
+          <p class="stat-delta compare">අවස්ථා ශ්‍රිත මාර්ගය මත රඳා නොපවතී</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">LiF(s) දැලිස් විඝටන එන්තැල්පිය</p>
+          <p class="stat-value">+1016.6 kJ mol⁻¹</p>
+          <p class="stat-delta">බෝන්-හේබර් චක්‍රයෙන් ගණනය කෙරේ</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">ස්වයංසිද්ධතා නිර්ණායකය</p>
+          <p class="stat-value">ΔG = ΔH − TΔS &lt; 0</p>
+          <p class="stat-delta positive">ΔG = 0 විට පද්ධතිය සමතුලිත වේ</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 01: BASIC TERMS -->
+    <!-- ============================================================ -->
+    <section id="sec-basic" class="chapter reveal">
+      <div class="chapter-header">
+        <p class="chapter-kicker">පරිච්ඡේදය 01 · මූලික පද (BASIC TERMS)</p>
+        <h2>පද්ධතිය, පරිසරය, ගුණ සහ තාප ශක්තිය</h2>
+        <p class="deck">
+          තාප රසායන විද්‍යාවේදී ශක්ති විපර්යාස මැනීමට පෙර, අප අධ්‍යයනය කරන කොටස (පද්ධතිය) සහ ඒ වටා ඇති ලෝකය (පරිසරය) නිවැරදිව වෙන්කර හඳුනා ගත යුතුය.
+        </p>
+      </div>
+
+      <!-- 1.1 System, Surroundings & Types -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>1.1 පද්ධතිය, පරිසරය සහ සීමාව</h3>
+          <p>
+            තාප රසායන විද්‍යාවේදී අධ්‍යයනයට භාජනය කරන විශ්වයේ ඕනෑම පදාර්ථ කොටසක් <strong>පද්ධතිය (System)</strong> ලෙස හැඳින්වේ. පද්ධතියට අයත් නොවන, එහෙත් පද්ධතිය සමඟ අන්තර්ක්‍රියා කළ හැකි විශ්වයේ ඉතිරි සියලු කොටස් <strong>පරිසරය (Surroundings)</strong> නම් වේ. පද්ධතිය සහ පරිසරය වෙන් කරන සැබෑ හෝ මනඃකල්පිත පෘෂ්ඨය (උදා: ප්ලාස්කුවක බිත්තිය) <strong>සීමාව (Boundary)</strong> ලෙස හැඳින්වේ.
+          </p>
+          <p>
+            සීමාව හරහා <span class="hl-2">පදාර්ථය (Matter)</span> සහ <span class="hl-1">තාප ශක්තිය (Thermal Energy)</span> හුවමාරු වන ආකාරය අනුව පද්ධති වර්ග තුනකට බෙදා දැක්වේ. පහත රූපයේ එක් එක් පද්ධති වර්ගය තෝරා එහි හැසිරීම නිරීක්ෂණය කරන්න.
+          </p>
+          <div class="why"><b>ඇයි පද්ධතියක් වෙන් කර හඳුනාගත යුත්තේ?</b>ශක්තිය “පිට වුණා” හෝ “උරා ගත්තා” යයි කිව හැක්කේ කුමකින් කුමකටද යන්න නිශ්චිත නම් පමණි. ΔH හි ලකුණ සැමවිටම <b>පද්ධතියේ</b> පැත්තෙන් කියවේ.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 1.1: පද්ධති වර්ග තුන හරහා පදාර්ථ හා ශක්ති හුවමාරුව</h4>
+              <p class="chart-sub">සීමාවේ ස්වභාවය අනුව විවෘත, සංවෘත සහ ඒකලිත පද්ධති සංසන්දනය</p>
+            </div>
+            <div class="btn-group" role="group" aria-label="පද්ධති වර්ගය තෝරන්න">
+              <button type="button" class="btn is-active" id="btn-sys-open" onclick="setSystemType('open')">විවෘත (Open)</button>
+              <button type="button" class="btn" id="btn-sys-closed" onclick="setSystemType('closed')">සංවෘත (Closed)</button>
+              <button type="button" class="btn" id="btn-sys-isolated" onclick="setSystemType('isolated')">ඒකලිත (Isolated)</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+            <div class="viz-frame">
+              <svg id="svg-system" class="chart-svg" viewBox="0 0 600 280" role="img" aria-label="පද්ධති, පරිසරය සහ සීමාව දැක්වෙන රූප සටහන">
+                <rect x="20" y="16" width="560" height="248" fill="none" stroke="none"></rect>
+                <text x="36" y="262" class="label-muted">පරිසරය (Surroundings) — විශ්වයේ ඉතිරි කොටස</text>
+                <!-- Beaker / Flask Container -->
+                <rect id="sys-outer-wall" x="180" y="64" width="240" height="170" class="wall-open"></rect>
+                <rect id="sys-inner-wall" x="184" y="68" width="232" height="162" fill="none" stroke="none"></rect>
+                <!-- Liquid inside -->
+                <rect x="186" y="142" width="228" height="84" class="liquid-fill"></rect>
+                <text x="300" y="186" text-anchor="middle" class="label-ink">පද්ධතිය (System)</text>
+                <text id="sys-cap-label" x="300" y="206" text-anchor="middle" class="label-muted">ජලීය ද්‍රාවණය / ප්‍රතික්‍රියා මිශ්‍රණය</text>
+
+                <!-- Lid for closed / isolated -->
+                <rect id="sys-lid" x="176" y="56" width="248" height="10" fill="none" stroke="none"></rect>
+
+                <!-- Matter exchange arrows & particles (blue) -->
+                <g id="sys-matter-group">
+                  <path d="M 270 135 L 270 36" class="series-compare"></path>
+                  <polygon points="270,30 265,42 275,42" fill="var(--data-2)"></polygon>
+                  <path d="M 330 36 L 330 135" class="series-compare"></path>
+                  <polygon points="330,141 325,129 335,129" fill="var(--data-2)"></polygon>
+                  <circle cx="252" cy="96" r="4" class="matter-dot"></circle>
+                  <circle cx="304" cy="82" r="4" class="matter-dot"></circle>
+                  <circle cx="348" cy="108" r="4" class="matter-dot"></circle>
+                  <text x="270" y="24" text-anchor="middle" class="label-compare">පදාර්ථ හුවමාරුව (Δm ≠ 0)</text>
+                </g>
+
+                <!-- Energy exchange arrows (orange) -->
+                <g id="sys-energy-group">
+                  <path d="M 430 150 L 505 150" class="heat-arrow"></path>
+                  <polygon points="512,150 500,144 500,156" class="heat-head"></polygon>
+                  <path d="M 170 150 L 95 150" class="heat-arrow"></path>
+                  <polygon points="88,150 100,144 100,156" class="heat-head"></polygon>
+                  <text x="505" y="138" text-anchor="middle" class="label-story">තාප ශක්තිය (q)</text>
+                  <text x="476" y="170" text-anchor="middle" class="label-muted">හුවමාරු වේ</text>
+                </g>
+
+                <!-- Blocked indicators for isolated/closed -->
+                <g id="sys-blocked-matter" style="display:none;">
+                  <line x1="255" y1="54" x2="345" y2="54" class="baseline"></line>
+                  <text x="300" y="42" text-anchor="middle" class="label-muted">පදාර්ථ හුවමාරුව අවහිරයි (Δm = 0)</text>
+                </g>
+                <g id="sys-blocked-energy" style="display:none;">
+                  <line x1="438" y1="138" x2="438" y2="162" class="baseline"></line>
+                  <text x="448" y="148" class="label-muted">තාප පරිවාරක</text><text x="448" y="165" class="label-muted">සීමාව (q = 0)</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="control-panel">
+              <div class="stat">
+                <p class="stat-label">තෝරාගත් පද්ධතිය</p>
+                <p class="stat-value" id="sys-title">විවෘත පද්ධතිය</p>
+                <p class="stat-delta compare" id="sys-matter-status">පදාර්ථ හුවමාරුව: සිදු වේ (Δm ≠ 0)</p>
+                <p class="stat-delta" id="sys-energy-status">ශක්ති හුවමාරුව: සිදු වේ (q ≠ 0)</p>
+              </div>
+              <p id="sys-desc" style="margin:0; font-size:0.9375rem;">
+                විවෘත බීකරයක ඇති ජලීය ලුණු ද්‍රාවණයක් උදාහරණයකි. මෙහිදී පද්ධතියට පදාර්ථය (ජල වාෂ්ප හෝ ද්‍රාව්‍ය) සහ තාප ශක්තිය යන දෙකම පරිසරය සමඟ හුවමාරු කළ හැකිය.
+              </p>
+              <p class="source" id="sys-example">සම්මත උදාහරණය: විවෘත බීකරයක සිදුවන රසායනික ප්‍රතික්‍රියාව</p>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) රසායන විද්‍යාව ඒකකය 05 — 2.1.1 &amp; 2.1.2; NCERT 5.1.1 &amp; 5.1.2</p>
+        </div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">අත්හදා බලන්න: කුමන පද්ධතියද?</h4><p class="chart-sub">උදාහරණය කියවා වර්ගය තෝරන්න</p></div></div><div id="g-sys"></div></div>
+      </div>
+
+      <!-- 1.2 Properties of a System -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>1.2 පද්ධතියක ගුණ: විත්ති ගුණ සහ ඝටනා ගුණ</h3>
+          <p>
+            පද්ධතියක අංශු මට්ටමේ හැසිරීම <strong>අන්වීක්ෂීය ගුණ (Microscopic properties)</strong> ලෙසත්, සමස්ත පද්ධතියේ මැනිය හැකි පීඩනය (P), පරිමාව (V), උෂ්ණත්වය (T) වැනි ගුණ <strong>මහේක්ෂීය ගුණ (Macroscopic properties)</strong> ලෙසත් හැඳින්වේ. මහේක්ෂීය ගුණ ප්‍රධාන කොටස් දෙකකට බෙදේ:
+          </p>
+          <p>
+            <strong>විත්ති ගුණ (Extensive properties):</strong> පද්ධතියේ ඇති <span class="hl-1">පදාර්ථ ප්‍රමාණය මත රඳා පවතින</span> ගුණ වේ (උදා: ස්කන්ධය <em>m</em>, පරිමාව <em>V</em>, අභ්‍යන්තර ශක්තිය <em>U</em>, එන්තැල්පිය <em>H</em>, එන්ට්‍රොපිය <em>S</em>).<br>
+            <strong>ඝටනා ගුණ (Intensive properties):</strong> පද්ධතියේ <span class="hl-2">පදාර්ථ ප්‍රමාණය මත රඳා නොපවතින</span> ගුණ වේ (උදා: උෂ්ණත්වය <em>T</em>, පීඩනය <em>P</em>, ඝනත්වය <em>ρ</em>, විශිෂ්ට තාප ධාරිතාව <em>c</em>, මවුලික එන්තැල්පිය).
+          </p>
+          <div class="why"><b>ඇයි ඝනත්වය ඝටනා ගුණයක් වන්නේ?</b>ρ = m/V. පද්ධතිය දෙගුණ කළ විට m හා V දෙකම දෙගුණ වන නිසා අනුපාතය වෙනස් නොවේ. විත්ති ගුණ දෙකක අනුපාතයක් සැමවිටම ඝටනා ගුණයකි.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 1.2: පද්ධති ප්‍රමාණය වෙනස් කිරීමේදී විත්ති හා ඝටනා ගුණවල හැසිරීම</h4>
+              <p class="chart-sub">සම්මත ජල නියැදියක ප්‍රමාණය අඩකට බෙදීමෙන් හෝ දෙගුණ කිරීමෙන් පරීක්ෂා කරන්න</p>
+            </div>
+            <div class="btn-group" role="group" aria-label="පද්ධති පරිමාණය">
+              <button type="button" class="btn" id="btn-scale-half" onclick="setPropertyScale(0.5)">½× (අඩකට බෙදන්න)</button>
+              <button type="button" class="btn is-active" id="btn-scale-one" onclick="setPropertyScale(1)">1× (මුල් පද්ධතිය)</button>
+              <button type="button" class="btn" id="btn-scale-two" onclick="setPropertyScale(2)">2× (දෙගුණ කරන්න)</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat">
+              <p class="stat-label">ස්කන්ධය m (විත්ති ගුණය)</p>
+              <p class="stat-value" id="prop-mass">100.0 g</p>
+              <p class="stat-delta" id="prop-mass-delta">ප්‍රමාණය සමඟ වෙනස් වේ (×1.0)</p>
+              <div class="stat-bar"><span id="bar-mass" style="width: 50%;"></span></div>
+            </div>
+            <div class="stat">
+              <p class="stat-label">පරිමාව V (විත්ති ගුණය)</p>
+              <p class="stat-value" id="prop-vol">100.0 cm³</p>
+              <p class="stat-delta" id="prop-vol-delta">ප්‍රමාණය සමඟ වෙනස් වේ (×1.0)</p>
+              <div class="stat-bar"><span id="bar-vol" style="width: 50%;"></span></div>
+            </div>
+            <div class="stat">
+              <p class="stat-label">උෂ්ණත්වය T (ඝටනා ගුණය)</p>
+              <p class="stat-value" id="prop-temp">298.15 K</p>
+              <p class="stat-delta compare">ප්‍රමාණයෙන් ස්වායත්ත වේ (නියතයි)</p>
+              <div class="stat-bar compare"><span style="width: 50%;"></span></div>
+            </div>
+            <div class="stat">
+              <p class="stat-label">ඝනත්වය ρ = m/V (ඝටනා ගුණය)</p>
+              <p class="stat-value" id="prop-dens">1.00 g cm⁻³</p>
+              <p class="stat-delta compare">විත්ති ගුණ දෙකක අනුපාතය නියතයි</p>
+              <div class="stat-bar compare"><span style="width: 50%;"></span></div>
+            </div>
+          </div>
+          <p class="source">සටහන: විත්ති ගුණ දෙකක අනුපාතය (උදා: ස්කන්ධය ÷ පරිමාව = ඝනත්වය; එන්තැල්පිය ÷ මවුල ගණන = මවුලික එන්තැල්පිය) සෑම විටම ඝටනා ගුණයකි.</p>
+        </div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">අත්හදා බලන්න: විත්ති ද ඝටනා ද?</h4><p class="chart-sub">ගුණය සඳහා නිවැරදි කාණ්ඩය තෝරන්න</p></div></div><div id="g-prop"></div></div>
+      </div>
+
+      <!-- 1.3 State of a System & State Functions -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>1.3 පද්ධතියක අවස්ථාව සහ අවස්ථා ශ්‍රිත</h3>
+          <p>
+            පද්ධතියක මැනිය හැකි මහේක්ෂීය ගුණ (<em>P</em>, <em>V</em>, <em>T</em> සහ සංයුතිය <em>n</em>) නිශ්චිත අගයන් ගන්නා විට එය නිශ්චිත භෞතික අවස්ථාවක පවතී. මෙම විචල්‍යයන් <strong>අවස්ථා ශ්‍රිත (State functions)</strong> ලෙස හැඳින්වෙන්නේ ඒවායේ වෙනස පද්ධතියේ <strong>ආරම්භක අවස්ථාව</strong> සහ <strong>අවසාන අවස්ථාව</strong> මත පමණක් රඳා පවතින බැවිනි — එම අවස්ථාවට ළඟා වූ මාර්ගය මත රඳා නොපවතී.
+          </p>
+          <p>
+            අභ්‍යන්තර ශක්තිය (<em>U</em>), එන්තැල්පිය (<em>H</em>), එන්ට්‍රොපිය (<em>S</em>) සහ ගිබ්ස් නිදහස් ශක්තිය (<em>G</em>) අවස්ථා ශ්‍රිත වේ. නමුත් තාපය (<em>q</em>) සහ කාර්යය (<em>w</em>) <strong>මාර්ග ශ්‍රිත (Path functions)</strong> වේ.
+          </p>
+          <div class="why"><b>ඇයි q හා w මාර්ග ශ්‍රිත වන්නේ?</b>ඒවා පද්ධතිය “සතුව” ඇති දේ නොව, වෙනස සිදුවන අතරතුර <b>හුවමාරු වන</b> ශක්තියයි. කන්දකට නගින විට උස වැඩිවීම (අවස්ථා ශ්‍රිතයක්) එකම වුවත් ගමන් කළ දුර මාර්ගය අනුව වෙනස් වන්නා මෙනි.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 1.3: අවස්ථා ශ්‍රිත (ΔH) එදිරිව මාර්ග ශ්‍රිත (q, w)</h4>
+              <p class="chart-sub">ආරම්භක අවස්ථාව A සිට අවසාන අවස්ථාව B දක්වා විවිධ මාර්ග දෙකක් ඔස්සේ ගමන් කිරීම සසඳන්න</p>
+            </div>
+            <div class="btn-group" role="group" aria-label="මාර්ගය තෝරන්න">
+              <button type="button" class="btn is-active" id="btn-path-direct" onclick="setStatePath('direct')">සෘජු මාර්ගය (A → B)</button>
+              <button type="button" class="btn" id="btn-path-indirect" onclick="setStatePath('indirect')">වක්‍ර මාර්ගය (A → C → B)</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+            <div class="viz-frame">
+              <svg id="svg-state-path" class="chart-svg" viewBox="0 0 612 270" role="img" aria-label="අවස්ථා ශ්‍රිත මාර්ගයෙන් ස්වායත්ත වන ආකාරය">
+                <!-- Gridlines -->
+                <line x1="60" y1="50" x2="520" y2="50" class="gridline"></line>
+                <line x1="60" y1="130" x2="520" y2="130" class="gridline"></line>
+                <line x1="60" y1="210" x2="520" y2="210" class="baseline"></line>
+                <text x="50" y="54" text-anchor="end" class="axis-tick">H_C</text>
+                <text x="50" y="134" text-anchor="end" class="axis-tick">H_A</text>
+                <text x="50" y="214" text-anchor="end" class="axis-tick">H_B</text>
+
+                <!-- Inactive path shown in context gray, active highlighted -->
+                <path id="path-direct-curve" d="M 110 130 Q 290 155 460 210" class="series-story"></path>
+                <path id="path-indirect-curve" d="M 110 130 Q 200 50 285 50 Q 380 50 460 210" class="series-context"></path>
+
+                <!-- State nodes -->
+                <circle cx="110" cy="130" r="6" fill="var(--on-surface)"></circle>
+                <text x="110" y="114" text-anchor="middle" class="label-ink">ආරම්භක A</text>
+
+                <circle id="node-c" cx="285" cy="50" r="5" fill="var(--data-context)"></circle>
+                <text id="label-c" x="285" y="34" text-anchor="middle" class="label-muted">අතරමැදි C</text>
+
+                <circle cx="460" cy="210" r="6" class="series-story-end"></circle>
+                <text x="460" y="234" text-anchor="middle" class="label-ink">අවසාන B</text>
+
+                <!-- Vertical ΔH bracket -->
+                <line x1="495" y1="130" x2="495" y2="210" class="series-compare"></line>
+                <polygon points="495,212 491,202 499,202" fill="var(--data-2)"></polygon>
+                <text x="505" y="174" class="label-compare">ΔH = −100 kJ</text>
+                <text x="505" y="190" class="label-muted">(නියතයි)</text>
+              </svg>
+            </div>
+            <div class="control-panel">
+              <div class="stat">
+                <p class="stat-label">තෝරාගත් මාර්ගය</p>
+                <p class="stat-value" id="path-name">සෘජු මාර්ගය (A → B)</p>
+                <p class="stat-delta">ΔH (අවස්ථා ශ්‍රිතය) = −100.0 kJ</p>
+                <p class="stat-delta compare" id="path-qw">q = −70.0 kJ · w = −30.0 kJ</p>
+              </div>
+              <p id="path-note" style="margin:0; font-size:0.9375rem;">
+                මාර්ගය කුමක් වුවත්, ආරම්භක A සහ අවසාන B අවස්ථා නියත නිසා මුළු එන්තැල්පි වෙනස ΔH = −100 kJ ලෙස නොවෙනස්ව පවතී. හෙස් නියමයේ පදනම මෙයයි.
+              </p>
+              <div class="fix">සටහන: q + w = −100 kJ යනු අභ්‍යන්තර ශක්ති වෙනස <strong>ΔU</strong> ය. ΔH = qₚ වන්නේ නියත පීඩනයේදී, පරිමා ප්‍රසාරණ කාර්යය හැර වෙනත් කාර්යයක් නැති විට පමණි. මෙම රූපයේ අගයන් නිදසුන් පමණි.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 Thermal Energy & Calorimetry -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>1.4 තාප ශක්තිය, විශිෂ්ට තාප ධාරිතාව සහ කැලරිමිතිය</h3>
+          <p>
+            උෂ්ණත්ව වෙනසක් හේතුවෙන් පද්ධතිය සහ පරිසරය අතර හුවමාරු වන ශක්තිය <strong>තාපය (q)</strong> නම් වේ. <em>m</em> ස්කන්ධයක් ඇති ද්‍රව්‍යයක (උදා: ජලයේ විශිෂ්ට තාප ධාරිතාව <em>c</em> = 4.2 J g⁻¹ K⁻¹) උෂ්ණත්වය Δ<em>T</em> ප්‍රමාණයකින් වෙනස් කිරීමට අවශ්‍ය තාපය <em>Q = m c ΔT</em> මගින් ලැබේ.
+          </p>
+          <div class="formula-band">
+            <span class="formula-expr">Q = m c ΔT &nbsp;&nbsp;|&nbsp;&nbsp; ΔH<sub>rxn</sub> = −m c ΔT</span>
+            <span class="formula-note">නියත පරිමාවේදී q<sub>V</sub> = ΔU · නියත පීඩනයේදී q<sub>p</sub> = ΔH = ΔU + Δn<sub>g</sub>RT</span>
+          </div>
+          <div class="why"><b>ඇයි ΔH = −mcΔT හි ඍණ ලකුණ?</b>mcΔT යනු <b>ජලය (පරිසරය)</b> ලැබූ තාපයයි. එම ශක්තිය ප්‍රතික්‍රියාවෙන් (පද්ධතියෙන්) පිට වූ නිසා පද්ධතියේ ΔH ප්‍රතිවිරුද්ධ ලකුණ ගනී.</div>
+          <div class="why"><b>ඇයි පොලිස්ටයිරීන් කෝප්පයක්?</b>එය තාප සන්නයනය අඩු නිසා පරිසරයට තාපය හානිවීම අඩුයි. තවද එහිම තාප ධාරිතාව ඉතා කුඩා බැවින් නොසලකා හැරිය හැක.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 1.4: නියත පීඩන කෝපි-කෝප්ප කැලරිමීටර අනුකාරකය</h4>
+              <p class="chart-sub">ජල ස්කන්ධය (m) සහ ප්‍රතික්‍රියා තාපය (ΔH) වෙනස් කර උෂ්ණත්ව විපර්යාසය (ΔT) ගණනය කරන්න</p>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--split">
+            <div class="control-panel">
+              <div class="field-group">
+                <label class="field-label" for="cal-mass-num">
+                  <span>ජල ස්කන්ධය (m)</span>
+                  <span class="field-unit">g (1.00 cm³ = 1.00 g)</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="cal-mass-slider" min="50" max="500" step="10" value="100" oninput="syncCalMassFromSlider(this.value)">
+                  <input type="number" id="cal-mass-num" min="50" max="500" step="10" value="100" oninput="syncCalMassFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cal-heat-num">
+                  <span>ප්‍රතික්‍රියා එන්තැල්පිය (ΔH)</span>
+                  <span class="field-unit">kJ (සෘණ = තාපදායක)</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="cal-heat-slider" min="-25" max="25" step="0.5" value="-8.4" oninput="syncCalHeatFromSlider(this.value)">
+                  <input type="number" id="cal-heat-num" min="-25" max="25" step="0.5" value="-8.4" oninput="syncCalHeatFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="stat">
+                <p class="stat-label">ආරම්භක උෂ්ණත්වය: 25.0 °C (298.15 K)</p>
+                <p class="stat-value" id="cal-tfinal">45.0 °C</p>
+                <p class="stat-delta" id="cal-delta-t">ΔT = +20.0 K (පරිසරය රත් වේ)</p>
+              </div>
+            </div>
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+
+            <div class="viz-frame" style="display:grid; gap:var(--space-md);">
+              <svg id="svg-calorimeter" class="chart-svg" viewBox="0 0 520 230" role="img" aria-label="කැලරිමීටර උෂ්ණත්වමාන දර්ශකය">
+                <!-- Cup outline -->
+                <polygon points="120,60 280,60 264,205 136,205" class="wall-closed"></polygon>
+                <rect x="134" y="105" width="132" height="96" class="liquid-fill"></rect>
+                <text x="148" y="224" text-anchor="middle" class="label-ink" id="svg-cal-mass-txt">m = 100 g</text>
+                <text x="246" y="224" text-anchor="middle" class="label-muted">c = 4.2 J g⁻¹ K⁻¹</text>
+                <!-- Thermometer -->
+                <rect x="193" y="18" width="14" height="128" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+                <circle cx="200" cy="146" r="10" fill="var(--data-1)"></circle>
+                <rect id="cal-mercury" x="196" y="68" width="8" height="78" fill="var(--data-1)"></rect>
+                <!-- Formula & result on right -->
+                <text x="315" y="75" class="label-muted">තාප සමතුලිතතා ගණනය:</text>
+                <text x="315" y="100" class="label-ink" id="svg-cal-q">Q_water = +8,400 J</text>
+                <text x="315" y="124" class="label-story" id="svg-cal-dt">ΔT = Q / (m × c) = +20.0 K</text>
+                <text x="315" y="154" class="label-compare" id="svg-cal-type">තාපදායක ක්‍රියාවලියක් (ΔH &lt; 0)</text>
+                <text x="315" y="180" class="label-muted">පද්ධතියෙන් ජලයට තාපය ගලා යයි</text>
+              </svg>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ප්‍රායෝගික අත්පොත — Q = m c ΔT (c = 4.2 J g⁻¹ K⁻¹)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 02: ENTHALPY CHANGES -->
+    <!-- ============================================================ -->
+    <section id="sec-enthalpy" class="chapter reveal">
+      <div class="chapter-header">
+        <p class="chapter-kicker">පරිච්ඡේදය 02 · එන්තැල්පි විපර්යාස (ENTHALPY CHANGES)</p>
+        <h2>ක්‍රියාවලි වර්ග, තාප රසායනික සමීකරණ සහ හෙස් නියමය</h2>
+        <p class="deck">
+          නියත පීඩනයේදී ප්‍රතික්‍රියාවක් අතරතුර අවශෝෂණය වන හෝ පිටවන තාපය එන්තැල්පි විපර්යාසය (ΔH) වේ. සෘජුව මැනිය නොහැකි එන්තැල්පි අගයන් හෙස් නියමය ඔස්සේ වක්‍රව ගණනය කරන ආකාරය මෙහිදී විමසමු.
+        </p>
+      </div>
+
+      <!-- 2.1 Process Types -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>2.1 තාපදායක සහ තාප අවශෝෂක ක්‍රියාවලි (Process Types)</h3>
+          <p>
+            <strong>තාපදායක ක්‍රියාවලියකදී (Exothermic, ΔH &lt; 0)</strong>, ප්‍රතික්‍රියකවල මුළු එන්තැල්පිය ඵලවලට වඩා වැඩි බැවින් අතිරික්ත තාපය පරිසරයට මුදා හරී (<span class="hl-1">H<sub>ඵල</sub> &lt; H<sub>ප්‍රතික්‍රියක</sub></span>). උදාහරණ: හයිඩ්‍රජන් දහනය, උදාසීනීකරණය.
+          </p>
+          <p>
+            <strong>තාප අවශෝෂක ක්‍රියාවලියකදී (Endothermic, ΔH &gt; 0)</strong>, පද්ධතිය පරිසරයෙන් තාපය උරා ගන්නා බැවින් <span class="hl-2">ඵලවල එන්තැල්පිය ඉහළ යයි</span> (<span class="hl-2">H<sub>ඵල</sub> &gt; H<sub>ප්‍රතික්‍රියක</sub></span>). උදාහරණ: N₂(g) + O₂(g) → 2NO(g).
+          </p>
+          <div class="why"><b>ඇයි බන්ධන බිඳීම තාප අවශෝෂක වන්නේ?</b>බන්ධිත පරමාණු එකිනෙක ආකර්ෂණය වේ. ඒවා වෙන් කිරීමට එම ආකර්ෂණයට එරෙහිව ශක්තිය දිය යුතුයි. නව බන්ධන සෑදෙන විට ශක්තිය පිටවේ.</div>
+          <div class="why"><b>උත්ප්‍රේරකයක් ΔH වෙනස් කරයිද?</b>නැත. එය අඩු Eₐ සහිත වෙනත් මාර්ගයක් දෙයි. ප්‍රතික්‍රියක හා ඵලවල එන්තැල්පි නොවෙනස් නිසා ΔH එලෙසම පවතී.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 2.1: ප්‍රතික්‍රියා මාර්ග එන්තැල්පි සටහන (Enthalpy Profile)</h4>
+              <p class="chart-sub">තාපදායක සහ තාප අවශෝෂක ප්‍රතික්‍රියා අතර මාරු වී සක්‍රියන ශක්තිය (Eₐ) හා ΔH සංසන්දනය කරන්න</p>
+            </div>
+            <div class="btn-group" role="group" aria-label="ක්‍රියාවලි වර්ගය">
+              <button type="button" class="btn is-active" id="btn-proc-exo" onclick="setProcessType('exo')">තාපදායක (ΔH &lt; 0)</button>
+              <button type="button" class="btn" id="btn-proc-endo" onclick="setProcessType('endo')">තාප අවශෝෂක (ΔH &gt; 0)</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+            <div class="viz-frame">
+              <svg id="svg-enthalpy-profile" class="chart-svg" viewBox="0 0 590 280" role="img" aria-label="එන්තැල්පි ප්‍රතික්‍රියා මාර්ග සටහන">
+                <line x1="60" y1="40" x2="60" y2="240" class="baseline"></line>
+                <line x1="60" y1="240" x2="530" y2="240" class="baseline"></line>
+                <line x1="60" y1="90" x2="530" y2="90" class="gridline"></line>
+                <line x1="60" y1="140" x2="530" y2="140" class="gridline"></line>
+                <line x1="60" y1="190" x2="530" y2="190" class="gridline"></line>
+                <text x="48" y="45" text-anchor="end" class="axis-tick">H</text>
+                <text x="520" y="258" text-anchor="end" class="axis-tick">ප්‍රතික්‍රියා ප්‍රගතිය →</text>
+
+                <!-- Activation curve -->
+                <path id="ep-curve" d="M 85 110 L 170 110 C 215 110, 235 45, 280 45 C 325 45, 345 195, 390 195 L 495 195" class="series-story"></path>
+
+                <!-- Reactant / Product dashed extensions -->
+                <line id="ep-r-line" x1="170" y1="110" x2="430" y2="110" class="gridline"></line>
+                <line id="ep-p-line" x1="340" y1="195" x2="430" y2="195" class="gridline"></line>
+
+                <!-- ΔH vertical arrow -->
+                <line id="ep-dh-arrow" x1="415" y1="112" x2="415" y2="192" class="series-compare"></line>
+                <polygon id="ep-dh-head" points="415,195 410,183 420,183" fill="var(--data-2)"></polygon>
+
+                <!-- Labels -->
+                <text id="ep-r-label" x="90" y="130" class="label-ink">ප්‍රතික්‍රියක: H₂(g) + ½O₂(g)</text>
+                <text id="ep-p-label" x="395" y="216" class="label-ink">ඵල: H₂O(g)</text>
+                <text id="ep-dh-label" x="426" y="156" class="label-story">ΔH = −242 kJ mol⁻¹</text>
+                <text id="ep-ea-label" x="280" y="34" text-anchor="middle" class="label-muted">සක්‍රියන බාධකය (Eₐ)</text>
+              </svg>
+            </div>
+
+            <div class="control-panel">
+              <div class="stat">
+                <p class="stat-label">ප්‍රතික්‍රියා සමීකරණය සහ එන්තැල්පිය</p>
+                <p class="stat-value" id="ep-stat-val">ΔH° = −242 kJ mol⁻¹</p>
+                <p class="stat-delta" id="ep-stat-sign">තාපදායක (පරිසරයට තාපය මුදා හරී)</p>
+              </div>
+              <p id="ep-desc" style="margin:0; font-size:0.9375rem;">
+                බන්ධන සෑදීමේදී පිටවන ශක්තිය (−), බන්ධන බිඳීමට අවශ්‍ය ශක්තියට (+) වඩා වැඩි බැවින් ශුද්ධ ΔH සෘණ වේ. ඵල වඩාත් ශක්තිමය වශයෙන් ස්ථායි වේ.
+              </p>
+              <div class="stat">
+                <p class="stat-label">බන්ධන ශක්ති සමතුලිතතාව (උදා: CO + H₂O → CO₂ + H₂)</p>
+                <p class="stat-delta compare">බිඳීම (+) = 1077 + 2(464) = +2005 kJ</p>
+                <p class="stat-delta">සෑදීම (−) = −436 − 2(805) = −2046 kJ → ΔH = −41 kJ</p>
+              </div>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ඒකකය 05 රූපය 2.3; CIE A-Level Chemical Energetics</p>
+        </div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">බන්ධන ශක්ති කැල්කියුලේටරය</h4><p class="chart-sub">ප්‍රතික්‍රියාවක් තෝරා බිඳෙන හා සෑදෙන බන්ධන සසඳන්න</p></div></div><div class="btn-group" id="bd-b"></div><div id="bd-o" aria-live="polite"></div><p class="source">සාමාන්‍ය බන්ධන ශක්ති අගයන් (වායු අවස්ථාව) භාවිත කර ඇති නිසා ප්‍රතිඵල ආසන්න වේ.</p></div>
+      </div>
+
+      <!-- 2.2 Thermochemical Equations -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>2.2 තාප රසායනික සමීකරණ (Thermochemical Equations)</h3>
+          <p>
+            තුලිත රසායනික සමීකරණයක් සමඟ සියලු ප්‍රතික්‍රියක හා ඵලවල <strong>භෞතික අවස්ථා</strong> <code>(s), (l), (g), (aq)</code> සහ ප්‍රතික්‍රියාවේ <strong>ΔH අගය</strong> දැක්වූ විට එය තාප රසායනික සමීකරණයක් වේ. සමීකරණයේ ස්ටොයිකියෝමිතික සංගුණක යම් සාධකයකින් ගුණ කළහොත් ΔH අගයද එම සාධකයෙන් ගුණ වේ; ප්‍රතික්‍රියාව ප්‍රතිවර්ත කළහොත් ΔH ලකුණ මාරු වේ.
+          </p>
+          <div class="why"><b>ඇයි භෞතික අවස්ථා ලිවිය යුත්තේ?</b>H₂O(g) ද්‍රවණය වන විට තවත් තාපයක් (මවුලයකට ≈44 kJ) පිටවේ. එබැවින් H₂O(g) හා H₂O(l) සඳහා ΔH අගයන් වෙනස් වේ.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 2.2: ස්ටොයිකියෝමිතික පරිමාණය සහ ප්‍රතිවර්තනය මත ΔH රඳා පැවතීම</h4>
+              <p class="chart-sub">සංගුණක ගුණාකාරය සහ දිශාව වෙනස් කර තාප රසායනික සමීකරණය නිරීක්ෂණය කරන්න</p>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--split">
+            <div class="control-panel">
+              <div class="field-group">
+                <span class="field-label">සමීකරණ ගුණාකාරය (Multiplier)</span>
+                <div class="btn-group">
+                  <button type="button" class="btn" id="btn-mult-05" onclick="setThermoMult(0.5)">×½</button>
+                  <button type="button" class="btn is-active" id="btn-mult-1" onclick="setThermoMult(1)">×1</button>
+                  <button type="button" class="btn" id="btn-mult-2" onclick="setThermoMult(2)">×2</button>
+                  <button type="button" class="btn" id="btn-mult-3" onclick="setThermoMult(3)">×3</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">ප්‍රතික්‍රියා දිශාව</span>
+                <div class="btn-group">
+                  <button type="button" class="btn is-active" id="btn-dir-fwd" onclick="setThermoDir(1)">ඉදිරි ප්‍රතික්‍රියාව</button>
+                  <button type="button" class="btn" id="btn-dir-rev" onclick="setThermoDir(-1)">ප්‍රතිවර්ත කරන්න (⇄)</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:var(--space-md);">
+              <div class="eq-display" id="thermo-eq-box">
+                2 H₂(g) + 1 O₂(g) → 2 H₂O(g) &nbsp;&nbsp; ΔH° = −483.7 kJ
+              </div>
+              <div class="stat-row">
+                <div class="stat">
+                  <p class="stat-label">ප්‍රතික්‍රියා කරන H₂ මවුල</p>
+                  <p class="stat-value" id="thermo-mol">2.0 mol</p>
+                </div>
+                <div class="stat">
+                  <p class="stat-label">මුළු එන්තැල්පි වෙනස (ΔH)</p>
+                  <p class="stat-value" id="thermo-dh">−483.7 kJ</p>
+                  <p class="stat-delta" id="thermo-sign-note">තාපදායක (පද්ධතියෙන් තාපය පිටවේ)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ඒකකය 05 — 2.2.2 (4H₂ + 2O₂ → 4H₂O, ΔH = −967.4 kJ)</p>
+        </div>
+      </div>
+
+      <!-- 2.3 Standard Enthalpy Changes -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>2.3 සම්මත එන්තැල්පි විපර්යාස (Standard Enthalpy Changes, ΔH°)</h3>
+          <p>
+            එන්තැල්පි විපර්යාස සංසන්දනය කිරීම සඳහා ප්‍රතික්‍රියක හා ඵල සම්මත අවස්ථාවේ (පීඩනය <strong>100 kPa / 10⁵ Pa</strong>, සම්මත උෂ්ණත්වය <strong>298.15 K / 25 °C</strong>, ද්‍රාවණ <strong>1.0 mol dm⁻³</strong>) පවතින විට මනිනු ලබන එන්තැල්පි විපර්යාසය <strong>ΔH°</strong> (හෝ ΔH<sup>θ</sup>) ලෙස දැක්වේ.
+          </p>
+          <div class="why"><b>ඇයි මූලද්‍රව්‍යවල ΔH°f = 0?</b>සම්මත අවස්ථාවේ මූලද්‍රව්‍යයක් එම මූලද්‍රව්‍යයෙන්ම සෑදීමට කිසිදු වෙනසක් අවශ්‍ය නැත. මෙය අනෙක් සියලු අගයන් මනින “ශුන්‍ය මට්ටම” වේ.</div>
+          <div class="why"><b>ඇයි දුබල අම්ලවල උදාසීනීකරණ එන්තැල්පිය අඩු අගයක්?</b>දුබල අම්ලය පූර්ණව අයනීකරණය වී නැත. මුදා හරින ශක්තියෙන් කොටසක් ඉතිරි අණු අයනීකරණයට වැය වේ.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 2.3: ප්‍රධාන සම්මත එන්තැල්පි විපර්යාස නාමාවලිය</h4>
+              <p class="chart-sub">එක් එක් සම්මත එන්තැල්පි වර්ගය තෝරා එහි අර්ථ දැක්වීම හා උදාහරණය පරීක්ෂා කරන්න</p>
+            </div>
+          </div>
+
+          <div class="btn-group" id="std-chips" style="margin-bottom:var(--space-md);">
+            <button type="button" class="chip is-active" id="chip-f" onclick="selectStdEnthalpy('f')">උත්පාදන (ΔH°f)</button>
+            <button type="button" class="chip" id="chip-c" onclick="selectStdEnthalpy('c')">දහන (ΔH°c)</button>
+            <button type="button" class="chip" id="chip-neut" onclick="selectStdEnthalpy('neut')">උදාසීනීකරණ (ΔH°neut)</button>
+            <button type="button" class="chip" id="chip-at" onclick="selectStdEnthalpy('at')">පරමාණුකරණ (ΔH°at)</button>
+            <button type="button" class="chip" id="chip-hyd" onclick="selectStdEnthalpy('hyd')">සජලන (ΔH°hyd)</button>
+            <button type="button" class="chip" id="chip-sol" onclick="selectStdEnthalpy('sol')">ද්‍රාවණ (ΔH°sol)</button>
+            <button type="button" class="chip" id="chip-ie" onclick="selectStdEnthalpy('ie')">පළමු අයනීකරණ (ΔH°IE1)</button>
+            <button type="button" class="chip" id="chip-eg" onclick="selectStdEnthalpy('eg')">ඉලෙක්ට්‍රෝන ලබාගැනීමේ (ΔH°EG)</button>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+            <div class="control-panel">
+              <div class="stat">
+                <p class="stat-label" id="std-symbol">ΔH°f</p>
+                <p class="stat-value" id="std-name">සම්මත උත්පාදන එන්තැල්පි විපර්යාසය</p>
+                <p class="stat-delta" id="std-sign-rule">තාපදායක හෝ තාප අවශෝෂක විය හැක (+/−)</p>
+              </div>
+              <p id="std-def" style="margin:0; font-size:0.9375rem;">
+                සම්මත තත්ත්ව යටතේ සංඝටක මූලද්‍රව්‍යවල සම්මත අවස්ථාවලින් අදාළ සංයෝගයෙන් මවුල 1ක් (1 mol) සෑදීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි. (සම්මත අවස්ථාවේ මූලද්‍රව්‍යවල ΔH°f = 0)
+              </p>
+            </div>
+            <div style="display:grid; gap:var(--space-md);">
+              <div class="eq-display is-compare" id="std-eq">
+                C(graphite, s) + 2H₂(g) → CH₄(g) &nbsp;&nbsp; ΔH°f = −74.81 kJ mol⁻¹
+              </div>
+              <div class="stat">
+                <p class="stat-label">ප්‍රධාන විභාග නීතිය / 1 mol කොන්දේසිය</p>
+                <p id="std-rule" style="margin:0; font-size:0.9375rem;">
+                  සෑම විටම සෑදෙන සංයෝගය මවුල 1ක් ලෙස සමීකරණය තුලිත කළ යුතුය.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ඒකකය 05 — 2.2.4; CIE A-Level Notes 05; NCERT 5.4</p>
+        </div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">අත්හදා බලන්න: මේ කුමන ΔH° ද?</h4><p class="chart-sub">සමීකරණයට ගැළපෙන නම තෝරන්න</p></div></div><div id="g-std"></div></div>
+      </div>
+
+      <!-- 2.4 Indirect Determination: Hess's Law -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>2.4 වක්‍ර ක්‍රමයෙන් ΔH° නිර්ණය: හෙස් නියමය (Hess's Law)</h3>
+          <p>
+            බොහෝ ප්‍රතික්‍රියා (උදා: <code>3C(s) + 4H₂(g) → C₃H₈(g)</code> හෝ <code>C(s) + ½O₂(g) → CO(g)</code>) සෘජුවම කැලරිමීටරයක් තුළ මැනිය නොහැක්කේ ප්‍රතික්‍රියාව සම්පූර්ණ නොවීම හෝ අතුරු ඵල (CO₂) සෑදීම නිසාය. එන්තැල්පිය අවස්ථා ශ්‍රිතයක් බැවින්, <strong>හෙස් නියමය</strong> අනුව ප්‍රතික්‍රියාවක් එක් පියවරකින් හෝ පියවර කිහිපයකින් සිදු වුවද මුළු එන්තැල්පි විපර්යාසය සමාන වේ:
+          </p>
+          <div class="formula-band">
+            <span class="formula-expr">ΔH°<sub>rxn</sub> = Σ c·ΔH°<sub>f</sub>(ඵල) − Σ a·ΔH°<sub>f</sub>(ප්‍රතික්‍රියක)</span>
+            <span class="formula-note">සංඝටක මූලද්‍රව්‍යවල සම්මත උත්පාදන එන්තැල්පිය ΔH°f = 0.0 kJ mol⁻¹</span>
+          </div>
+          <div class="why"><b>ඇයි හෙස් නියමය සත්‍ය වන්නේ?</b>H අවස්ථා ශ්‍රිතයකි. මාර්ග දෙකකට වෙනස් ΔH තිබුණොත් එකකින් ගොස් අනෙකින් ආපසු ඒමෙන් නොමිලේ ශක්තිය නිපදවිය හැකි වේ. එය ශක්ති සංස්ථිති නියමයට පටහැනිය.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 2.4: හෙස් නියම චක්‍රය — සෘජු සහ වක්‍ර මාර්ග සංසන්දනය</h4>
+              <p class="chart-sub">උදාහරණය සහ මාර්ගය තෝරා දෛශික ඊතල එකතුව පරීක්ෂා කරන්න</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn is-active" id="btn-hess-c2h6" onclick="setHessCase('c2h6')">එතේන් දහනය (C₂H₆)</button>
+              <button type="button" class="btn" id="btn-hess-co" onclick="setHessCase('co')">CO සෑදීම (C → CO)</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+            <div class="viz-frame">
+              <svg id="svg-hess" class="chart-svg" viewBox="0 0 640 260" role="img" aria-label="හෙස් නියම තාප රසායනික චක්‍රය">
+                <!-- Top Left: Reactants -->
+                <rect x="10" y="28" width="210" height="52" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1"></rect>
+                <text x="115" y="50" text-anchor="middle" class="label-ink" id="hess-box-r1">C₂H₆(g) + 7/2 O₂(g)</text>
+                <text x="115" y="68" text-anchor="middle" class="label-muted" id="hess-box-r2">ප්‍රතික්‍රියක (ආරම්භය)</text>
+
+                <!-- Top Right: Products -->
+                <rect x="420" y="28" width="210" height="52" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1"></rect>
+                <text x="525" y="50" text-anchor="middle" class="label-ink" id="hess-box-p1">2CO₂(g) + 3H₂O(l)</text>
+                <text x="525" y="68" text-anchor="middle" class="label-muted" id="hess-box-p2">ඵල (අවසානය)</text>
+
+                <!-- Bottom: Intermediate -->
+                <rect x="200" y="190" width="240" height="52" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1"></rect>
+                <text x="320" y="212" text-anchor="middle" class="label-ink" id="hess-box-i1">2C(s) + 3H₂(g) + 7/2 O₂(g)</text>
+                <text x="320" y="230" text-anchor="middle" class="label-muted" id="hess-box-i2">මූලද්‍රව්‍ය (සම්මත අවස්ථා)</text>
+
+                <!-- Route 1 arrow (Direct R -> P) -->
+                <line id="hess-arr-1" x1="228" y1="54" x2="402" y2="54" class="series-story"></line>
+                <polygon id="hess-head-1" points="412,54 400,48 400,60" fill="var(--data-1)"></polygon>
+                <text id="hess-lbl-1" x="320" y="42" text-anchor="middle" class="label-story">ΔH°rxn = −1559.7 kJ</text>
+
+                <!-- Route 2a arrow (Elements -> R or R -> Elements) -->
+                <line id="hess-arr-2" x1="262" y1="186" x2="154" y2="90" class="series-compare"></line>
+                <polygon id="hess-head-2" points="146,83 151,96 159,87" fill="var(--data-2)"></polygon>
+                <text id="hess-lbl-2" x="100" y="146" text-anchor="middle" class="label-compare">ΔH₁ = −84.7 kJ</text>
+
+                <!-- Route 2b arrow (Elements -> P) -->
+                <line id="hess-arr-3" x1="378" y1="186" x2="486" y2="90" class="series-compare"></line>
+                <polygon id="hess-head-3" points="494,83 481,87 489,96" fill="var(--data-2)"></polygon>
+                <text id="hess-lbl-3" x="540" y="146" text-anchor="middle" class="label-compare">ΔH₂ = −1644.4 kJ</text>
+              </svg>
+            </div>
+
+            <div class="control-panel">
+              <div class="btn-group">
+                <button type="button" class="btn is-active" id="btn-route-1" onclick="highlightHessRoute(1)">මාර්ගය 1 (සෘජු)</button>
+                <button type="button" class="btn" id="btn-route-2" onclick="highlightHessRoute(2)">මාර්ගය 2 (වක්‍ර)</button>
+              </div>
+              <div class="stat">
+                <p class="stat-label" id="hess-calc-title">උදාහරණ 2.2 ගණනය</p>
+                <p class="stat-value" id="hess-calc-val">−1559.7 kJ mol⁻¹</p>
+                <p class="stat-delta" id="hess-calc-steps">2(−393.5) + 3(−285.8) − (−84.7) = −1559.7</p>
+              </div>
+              <p id="hess-calc-note" style="margin:0; font-size:0.9375rem;">
+                මාර්ග 1 හා 2 දෙකෙහිම ශුද්ධ එන්තැල්පි වෙනස සමාන වේ: ΔH₁ + ΔH°rxn = ΔH₂ ⇒ ΔH°rxn = ΔH₂ − ΔH₁.
+              </p>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ඒකකය 05 — උදාහරණය 2.2 සහ NCERT 5.5</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 03: LATTICE ENTHALPY & BORN-HABER CYCLE -->
+    <!-- ============================================================ -->
+    <section id="sec-lattice" class="chapter reveal">
+      <div class="chapter-header">
+        <p class="chapter-kicker">පරිච්ඡේදය 03 · දැලිස් එන්තැල්පිය (LATTICE ENTHALPY)</p>
+        <h2>බෝන්-හේබර් චක්‍රය, අයනික ස්ථායිතාව සහ උත්පාදන එන්තැල්පිය</h2>
+        <p class="deck">
+          ඝන අයනික සංයෝගයක ස්ථායිතාව මනින ප්‍රමාණාත්මක මිනුම දැලිස් විඝටන එන්තැල්පියයි (ΔH°L). එය සෘජුව මැනිය නොහැකි බැවින්, බෝන්-හේබර් චක්‍රය මගින් උත්පාදන එන්තැල්පිය ඇසුරෙන් ගණනය කෙරේ.
+        </p>
+      </div>
+
+      <!-- 3.1 Born-Haber Cycle -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>3.1 බෝන්-හේබර් චක්‍රය සහ උත්පාදන එන්තැල්පිය</h3>
+          <p>
+            ඝන අයනික සංයෝගයකින් මවුල 1ක් සම්පූර්ණයෙන්ම එහි වායුමය අයන බවට වෙන් කිරීමේදී සිදුවන එන්තැල්පි විපර්යාසය <strong>දැලිස් විඝටන එන්තැල්පිය</strong> නම් වේ (සැමවිටම තාප අවශෝෂක, &gt; 0). වායුමය අයනවලින් ඝන දැලිස සෑදීමේදී එම අගයම සෘණ (−) ලෙස පිටවේ.
+          </p>
+          <p>
+            <strong>බෝන්-හේබර් චක්‍රයේදී</strong> මූලද්‍රව්‍යවලින් ඝන අයනික සංයෝගය සෑදීමේ සම්මත උත්පාදන එන්තැල්පිය (ΔH°f), <span class="hl-1">තාප අවශෝෂක පියවර</span> (ඌර්ධවපාතනය, පරමාණුකරණය, අයනීකරණය) සහ <span class="hl-2">තාපදායක පියවර</span> (ඉලෙක්ට්‍රෝන ලබාගැනීම, දැලිස සෑදීම) යන පියවර 5ක එකතුවට සමාන කෙරේ.
+          </p>
+          <div class="why"><b>ඇයි දැලිස් එන්තැල්පිය කෙලින්ම මැනිය නොහැක්කේ?</b>ඝන ස්ඵටිකයක් තනිකරම වෙන් වූ වායුමය අයන බවට පත් කර එම තාපය පමණක් මැනීම ප්‍රායෝගිකව කළ නොහැක. එබැවින් මැනිය හැකි පියවරවලින් හෙස් නියමය මගින් ගණනය කරයි.</div>
+          <div class="why"><b>ඇයි Na⁺ සෑදීමට ශක්තිය වැය වුවද NaCl ස්ථායී?</b>දැලිස සෑදීමේදී පිටවන ශක්තිය (ඉතා විශාල ඍණ අගයක්) අයනීකරණයට හා පරමාණුකරණයට වැය වූ ශක්තිය ඉක්මවා යයි.</div>
+          <p class="chart-sub">රූපයේ මට්ටම්වල අනුපිළිවෙළ නිවැරදියි; ඒවා අතර පරතරය පරිමාණයට අනුව නොවේ.</p>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 3.1: අන්තර්ක්‍රියාකාරී බෝන්-හේබර් ශක්ති මට්ටම් ඉණිමඟ (Born-Haber Cycle)</h4>
+              <p class="chart-sub">පියවර 1 සිට 5 දක්වා ක්ලික් කර එක් එක් ශක්ති මට්ටම ගොඩනැගෙන ආකාරය බලන්න</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn is-active" id="btn-bh-lif" onclick="setBornHaberCompound('lif')">LiF(s) — ඒකකය 05</button>
+              <button type="button" class="btn" id="btn-bh-nacl" onclick="setBornHaberCompound('nacl')">NaCl(s) — NCERT</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+            <div class="viz-frame viz-frame--tall">
+              <svg id="svg-born-haber" class="chart-svg" viewBox="0 0 660 420" role="img" aria-label="බෝන්-හේබර් චක්‍ර ශක්ති මට්ටම් සටහන">
+                <!-- Populated dynamically by JS -->
+              </svg>
+            </div>
+
+            <div class="control-panel">
+              <div class="btn-group">
+                <button type="button" class="btn" id="btn-bh-prev" onclick="stepBornHaber(-1)">← පෙර</button>
+                <button type="button" class="btn" id="btn-bh-next" onclick="stepBornHaber(1)">ඊළඟ පියවර →</button>
+                <button type="button" class="btn is-active" id="btn-bh-all" onclick="setBornHaberStep(5)">සියල්ල (5/5)</button>
+              </div>
+
+              <ul class="step-list" id="bh-step-list">
+                <!-- Populated dynamically -->
+              </ul>
+
+              <div class="stat">
+                <p class="stat-label" id="bh-res-label">LiF(s) දැලිස් විඝටන එන්තැල්පිය</p>
+                <p class="stat-value" id="bh-res-val">+1016.6 kJ mol⁻¹</p>
+                <p class="stat-delta compare" id="bh-res-form">ΔH°f = −594.1 kJ mol⁻¹</p>
+              </div>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ඒකකය 05 පිටුව 53 (LiF) සහ NCERT ඒකකය 05 පිටුව 160 (NaCl)</p>
+        </div>
+      </div>
+
+      <!-- 3.2 Ionic Compound Stability & Solubility -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>3.2 අයනික සංයෝගවල ස්ථායිතාව සහ ද්‍රාව්‍යතාව</h3>
+          <p>
+            කූලොම්බ් නියමය අනුව අයන දෙකක් අතර විද්‍යුත් ස්ථිතික ආකර්ෂණ බලය <em>F ∝ (q₊ · q₋) / r²</em> වේ. එබැවින් දැලිස් එන්තැල්පියේ විශාලත්වය (සහ ඝන අයනික ස්ඵටිකයේ ස්ථායිතාව) ප්‍රධාන සාධක දෙකක් මත රඳා පවතී:
+          </p>
+          <p>
+            1. <strong>අයනික ආරෝපණය (Ionic charge):</strong> අයනවල ආරෝපණය වැඩි වන විට (+1 සිට +2 දක්වා) ආකර්ෂණ බලය විශාල ලෙස ඉහළ ගොස් දැලිස් එන්තැල්පිය විශාල වේ.<br>
+            2. <strong>අයනික අරය (Ionic radius):</strong> අයන කුඩා වන විට න්‍යෂ්ටි අතර දුර අඩු වී ආකර්ෂණය වැඩි වේ (උදා: LiF හි දැලිස් එන්තැල්පිය NaCl ට වඩා විශාලය).
+          </p>
+          <p>
+            තවද, අයනික ඝනයක් ජලයේ දියවීමේ <strong>සම්මත ද්‍රාවණ එන්තැල්පිය</strong> දැලිස් විඝටන එන්තැල්පියේ සහ සජලන එන්තැල්පියේ එකතුවයි: <code>ΔH°<sub>sol</sub> = ΔH°<sub>lattice</sub> + ΔH°<sub>hyd</sub></code>. (උදා: CaCl₂ සඳහා ΔH°sol = +2258 + (−1650) + 2(−364) = −120 kJ mol⁻¹).
+          </p>
+          <div class="why"><b>ඇයි දැලිස් එන්තැල්පිය විශාල වුවද සමහර ලවණ දිය වන්නේ?</b>කුඩා, අධි ආරෝපිත අයන ජල අණුද තදින් ආකර්ෂණය කරයි. සජලනයේදී පිටවන ශක්තිය දැලිස බිඳීමට වැය වන ශක්තිය පියවයි. එන්ට්‍රොපිය වැඩිවීමද උදව් වේ.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 3.2: ආරෝපණය සහ අයනික අරය මත දැලිස් ස්ථායිතාව වෙනස් වීම</h4>
+              <p class="chart-sub">අයනික සංයෝග සංසන්දනය කර දැලිස් විඝටන එන්තැල්පිය සහ ස්ථායිතාව බලන්න</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="chip is-active" id="chip-ion-nacl" onclick="selectIonicComp('nacl')">NaCl (+1/−1)</button>
+              <button type="button" class="chip" id="chip-ion-lif" onclick="selectIonicComp('lif')">LiF (+1/−1)</button>
+              <button type="button" class="chip" id="chip-ion-mgcl2" onclick="selectIonicComp('cacl2')">CaCl₂ (+2/−1 ද්‍රාවණය)</button>
+              <button type="button" class="chip" id="chip-ion-mgo" onclick="selectIonicComp('mgo')">MgO (+2/−2)</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--wide">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+            <div class="viz-frame">
+              <svg id="svg-ionic-lattice" class="chart-svg" viewBox="0 0 560 250" role="img" aria-label="අයනික දැලිස් ස්ථායිතා සංසන්දනය">
+                <!-- Left: 2D crystal grid representation -->
+                <text x="115" y="26" text-anchor="middle" class="label-ink" id="ion-grid-title">Na⁺Cl⁻ ස්ඵටික දැලිස</text>
+                <g id="ion-lattice-dots"></g>
+                <text x="115" y="232" text-anchor="middle" class="label-muted" id="ion-dist-label">අන්තර්-අයනික දුර r = 283 pm</text>
+
+                <!-- Right: Bar comparison -->
+                <line x1="260" y1="205" x2="535" y2="205" class="baseline"></line>
+                <line x1="260" y1="60" x2="535" y2="60" class="gridline"></line>
+                <line x1="260" y1="132" x2="535" y2="132" class="gridline"></line>
+                <text x="260" y="16" class="label-muted">දැලිස් විඝටන එන්තැල්පිය ΔH°L (kJ mol⁻¹)</text>
+
+                <!-- Bars -->
+                <rect id="bar-ion-nacl" x="275" y="162" width="44" height="43" fill="var(--data-context)"></rect>
+                <text x="297" y="155" text-anchor="middle" class="axis-tick">+788</text>
+                <text x="297" y="224" text-anchor="middle" class="axis-tick">NaCl</text>
+
+                <rect id="bar-ion-lif" x="340" y="150" width="44" height="55" fill="var(--data-context)"></rect>
+                <text x="362" y="143" text-anchor="middle" class="axis-tick">+1017</text>
+                <text x="362" y="224" text-anchor="middle" class="axis-tick">LiF</text>
+
+                <rect id="bar-ion-cacl2" x="405" y="84" width="44" height="121" fill="var(--data-context)"></rect>
+                <text x="427" y="77" text-anchor="middle" class="axis-tick">+2258</text>
+                <text x="427" y="224" text-anchor="middle" class="axis-tick">CaCl₂</text>
+
+                <rect id="bar-ion-mgo" x="470" y="42" width="44" height="163" fill="var(--data-context)"></rect>
+                <text x="492" y="35" text-anchor="middle" class="axis-tick">+3791</text>
+                <text x="492" y="224" text-anchor="middle" class="axis-tick">MgO</text>
+              </svg>
+            </div>
+
+            <div class="control-panel">
+              <div class="stat">
+                <p class="stat-label" id="ion-stat-name">සෝඩියම් ක්ලෝරයිඩ් (NaCl)</p>
+                <p class="stat-value" id="ion-stat-val">+788 kJ mol⁻¹</p>
+                <p class="stat-delta" id="ion-stat-factor">ආරෝපණය: +1 / −1 · මධ්‍යම අරය</p>
+              </div>
+              <p id="ion-stat-desc" style="margin:0; font-size:0.9375rem;">
+                Na⁺ සහ Cl⁻ අතර ආරෝපණය ±1 වන අතර අයනික අරය සාපේක්ෂව විශාල බැවින් LiF ට වඩා දැලිස් එන්තැල්පිය අඩුය. ජලයේදී සජලන ශක්තිය මගින් පහසුවෙන් දියවේ.
+              </p>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: අ.පො.ස. (උ/පෙළ) ඒකකය 05; CIE A-Level Lattice Energy; NCERT NaCl (+788 kJ mol⁻¹)</p>
+        </div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">3D අයනික දැලිස (ඇදීමෙන් කරකවන්න)</h4><p class="chart-sub">අයනයක් වටා ඇති ප්‍රතිවිරුද්ධ අයන ගණන බලන්න</p></div></div><div class="btn-group" id="lat-b"></div><canvas id="lat" tabindex="0" role="img" aria-label="3D අයනික දැලිස"></canvas><p class="chart-sub" id="lat-t"></p></div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">ද්‍රාවණ එන්තැල්පිය: ඇදීම දෙකක තරඟයක්</h4><p class="chart-sub">අගයන් වෙනස් කර ΔH°sol = ΔH°L + ΔH°hyd බලන්න</p></div></div><label class="field-label" for="sl-l"><span>දැලිස් විඝටන එන්තැල්පිය</span><span class="field-unit" id="sl-lv"></span></label><input type="range" id="sl-l" min="600" max="4000" step="1" value="2258"><label class="field-label" for="sl-h"><span>මුළු සජලන එන්තැල්පිය (ඍණ)</span><span class="field-unit" id="sl-hv"></span></label><input type="range" id="sl-h" min="600" max="4000" step="1" value="2378"><div class="tug"><span>බිඳීම (+)</span><i id="tug-l"></i><span>සජලනය (−)</span><i id="tug-h" class="b"></i></div><p class="stat-value" id="sol-o" aria-live="polite"></p><p class="chart-sub">ආරම්භක අගයන් CaCl₂ සඳහාය.</p></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 04: SPONTANEITY & GIBBS FREE ENERGY -->
+    <!-- ============================================================ -->
+    <section id="sec-spontaneity" class="chapter reveal">
+      <div class="chapter-header">
+        <p class="chapter-kicker">පරිච්ඡේදය 04 · ස්වයංසිද්ධතාව (SPONTANEITY)</p>
+        <h2>සම්මත එන්තැල්පි වෙනස, එන්ට්‍රොපිය සහ ගිබ්ස් නිදහස් ශක්තිය</h2>
+        <p class="deck">
+          තාප අවශෝෂක ප්‍රතික්‍රියාවක් වන අයිස් දියවීම 298 K දී ඉබේම (ස්වයංසිද්ධව) සිදු වන්නේ ඇයි? ප්‍රතික්‍රියාවක ස්වයංසිද්ධතාවය තීරණය වන්නේ එන්තැල්පි වෙනස (ΔH) සහ අවිධිමත්භාවයේ මිනුම වන එන්ට්‍රොපි වෙනස (ΔS) යන දෙකම සංයෝජනය වීමෙනි.
+        </p>
+      </div>
+
+      <!-- 4.1 Spontaneity & Entropy -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>4.1 ස්වයංසිද්ධ ක්‍රියාවලි සහ එන්ට්‍රොපි වෙනස (ΔS)</h3>
+          <p>
+            <strong>ස්වයංසිද්ධ ක්‍රියාවලියක් (Spontaneous process)</strong> යනු බාහිරින් අඛණ්ඩ ශක්ති සැපයුමකින් තොරව ඉබේම සිදුවන ක්‍රියාවලියකි (උදා: 298 K දී අයිස් දියවීම, යකඩ මල බැඳීම, දහනය). ජල විද්‍යුත් විච්ඡේදනය සහ ප්‍රභාසංශ්ලේෂණය සඳහා නිරන්තර බාහිර ශක්තියක් අවශ්‍ය වන බැවින් ඒවා <strong>ස්වයංසිද්ධ නොවන (Non-spontaneous)</strong> ක්‍රියාවලි වේ.
+          </p>
+          <p>
+            <strong>එන්ට්‍රොපිය (S)</strong> යනු පද්ධතියක අවිධිමත්භාවය (disorder) හෝ ශක්තිය පැතිරී ඇති ප්‍රමාණයයි. <code>ඝන (s) &lt; ද්‍රව (l) &lt; ජලීය (aq) &lt;&lt; වායු (g)</code> ලෙස එන්ට්‍රොපිය වැඩි වේ. වායු මවුල ගණන වැඩිවන විට හෝ උෂ්ණත්වය ඉහළ යන විට ΔS° = ΣS°(ඵල) − ΣS°(ප්‍රතික්‍රියක) ධන (+) වේ.
+          </p>
+          <div class="why"><b>ඇයි තාප අවශෝෂක වුවද අයිස් දියවේ?</b>ද්‍රවයේ අණුවලට චලනය විය හැකි ක්‍රම බොහෝ වැඩිය (ΔS &gt; 0). 273 K ට ඉහළදී TΔS, ΔH ට වඩා විශාල වී ΔG ඍණ වේ.</div>
+          <div class="why"><b>ස්වයංසිද්ධ = වේගවත්ද?</b>නැත. දියමන්ති → මිනිරන් ස්වයංසිද්ධ වුවද අතිශයින් මන්දගාමීයි, හේතුව විශාල Eₐ ය. ΔG කියන්නේ සිදුවිය හැකිද යන්නයි, කොතරම් ඉක්මනින්ද යන්න නොවේ.</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <p class="stat-label">ස්වයංසිද්ධ ක්‍රියාවලි (298 K, 100 kPa)</p>
+            <p class="stat-value">ΔG &lt; 0</p>
+            <p class="stat-delta positive">අයිස් දියවීම · යකඩ මල බැඳීම · දහනය</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label">ස්වයංසිද්ධ නොවන ක්‍රියාවලි</p>
+            <p class="stat-value">ΔG &gt; 0</p>
+            <p class="stat-delta">ජල විද්‍යුත් විච්ඡේදනය · ප්‍රභාසංශ්ලේෂණය</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label">සමතුලිත අවස්ථාව (Equilibrium)</p>
+            <p class="stat-value">ΔG = 0</p>
+            <p class="stat-delta compare">ΔrG° = −RT ln K (ශුද්ධ වෙනසක් නැත)</p>
+          </div>
+        </div>
+        <div class="figure-shell"><div class="figure-head"><div><h4 class="chart-title">අංශු සජීවිකරණය: අවස්ථාව හා එන්ට්‍රොපිය</h4><p class="chart-sub">අවස්ථාවක් තෝරා අංශු විහිදීම නිරීක්ෂණය කරන්න</p></div></div><div class="btn-group" id="pt-b"></div><canvas id="ptc" role="img" aria-label="අංශු චලනය"></canvas><p class="chart-sub" id="pt-t" aria-live="polite"></p></div>
+      </div>
+
+      <!-- 4.2 Gibbs Free Energy Interactive Explorer -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>4.2 ගිබ්ස් නිදහස් ශක්තිය (ΔG° = ΔH° − TΔS°) සහ උෂ්ණත්ව බලපෑම</h3>
+          <p>
+            නියත උෂ්ණත්වයේදී සහ පීඩනයේදී සම්මත එන්තැල්පි වෙනස (ΔH°) හා සම්මත එන්ට්‍රොපි වෙනස (ΔS°) එක් කරන තාපගතික විභවය <strong>ගිබ්ස් නිදහස් ශක්තිය (G = H − TS)</strong> වේ. ප්‍රයෝජනවත් කාර්යයක් කිරීමට ලබාගත හැකි ශුද්ධ ශක්තිය ΔG මගින් දැක්වේ:
+          </p>
+          <div class="formula-band">
+            <span class="formula-expr">ΔG° = ΔH° − T · (ΔS° / 1000)</span>
+            <span class="formula-note">ඒකක පරීක්ෂාව: ΔH (kJ mol⁻¹) · ΔS (J K⁻¹ mol⁻¹ ÷ 1000 = kJ K⁻¹ mol⁻¹) · T (K)</span>
+          </div>
+          <p>
+            පහත අන්තර්ක්‍රියාකාරී ප්‍රස්තාරයෙන් <span class="hl-1">ΔG° එදිරිව උෂ්ණත්වය (T)</span> රේඛාව නිරීක්ෂණය කරන්න. ΔH සහ ΔS අගයන් වෙනස් කර, රේඛාව ΔG = 0 සමතුලිත රේඛාව කපා යන විපර්යාස උෂ්ණත්වය (<em>T<sub>eq</sub></em>) සොයා ගන්න.
+          </p>
+          <div class="why"><b>ඇයි උෂ්ණත්වය වැදගත් වන්නේ?</b>ΔG = ΔH − TΔS හි T ගුණ වන්නේ ΔS පදය පමණි. ඉහළ උෂ්ණත්වයේදී එන්ට්‍රොපි පදය ප්‍රමුඛ වේ. පහළ උෂ්ණත්වයේදී එන්තැල්පි පදය ප්‍රමුඛ වේ.</div>
+        </div>
+
+        <div class="figure-shell">
+          <div class="figure-head">
+            <div>
+              <h4 class="chart-title">රූපය 4.1: ගිබ්ස් නිදහස් ශක්තිය (ΔG°) හා උෂ්ණත්වය (T) අතර සම්බන්ධතා විශ්ලේෂකය</h4>
+              <p class="chart-sub">සම්මත පරාසය: T = 0 K සිට 2500 K දක්වා · පෙරසැකසුම් (Presets) හෝ ස්ලයිඩර භාවිතා කරන්න</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="chip is-active" id="chip-gibbs-water" onclick="loadGibbsPreset('water')">ජලය සෑදීම (උදා. 1)</button>
+              <button type="button" class="chip" id="chip-gibbs-ice" onclick="loadGibbsPreset('ice')">අයිස් දියවීම (+/+)</button>
+              <button type="button" class="chip" id="chip-gibbs-comb" onclick="loadGibbsPreset('comb')">දහනය (−/+)</button>
+              <button type="button" class="chip" id="chip-gibbs-non" onclick="loadGibbsPreset('non')">ස්වයංසිද්ධ නොවන (+/−)</button>
+            </div>
+          </div>
+
+          <div class="figure-grid figure-grid--split">
+            <div class="control-panel">
+              <div class="field-group">
+                <label class="field-label" for="gibbs-dh-num">
+                  <span>සම්මත එන්තැල්පි වෙනස (ΔH°)</span>
+                  <span class="field-unit">kJ mol⁻¹</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="gibbs-dh-slider" min="-500" max="500" step="1" value="-286" oninput="syncGibbsDhFromSlider(this.value)">
+                  <input type="number" id="gibbs-dh-num" min="-500" max="500" step="1" value="-286" oninput="syncGibbsDhFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="gibbs-ds-num">
+                  <span>සම්මත එන්ට්‍රොපි වෙනස (ΔS°)</span>
+                  <span class="field-unit">J K⁻¹ mol⁻¹</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="gibbs-ds-slider" min="-300" max="300" step="1" value="-164" oninput="syncGibbsDsFromSlider(this.value)">
+                  <input type="number" id="gibbs-ds-num" min="-300" max="300" step="1" value="-164" oninput="syncGibbsDsFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="gibbs-t-num">
+                  <span>නිරපේක්ෂ උෂ්ණත්වය (T)</span>
+                  <span class="field-unit">K (298 K = 25 °C)</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="gibbs-t-slider" min="100" max="2500" step="1" value="298" oninput="syncGibbsTFromSlider(this.value)">
+                  <input type="number" id="gibbs-t-num" min="100" max="2500" step="1" value="298" oninput="syncGibbsTFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="stat">
+                <p class="stat-label" id="gibbs-eq-line">ΔG° = −286 − (298 × −0.164)</p>
+                <p class="stat-value" id="gibbs-dg-val">−237.1 kJ mol⁻¹</p>
+                <p class="stat-delta positive" id="gibbs-spont-badge">ස්වයංසිද්ධයි (ΔG° &lt; 0)</p>
+              </div>
+              <div class="stat">
+                <p class="stat-label">විපර්යාස උෂ්ණත්වය (T_eq = ΔH / ΔS)</p>
+                <p class="stat-value" id="gibbs-teq-val">1743.9 K</p>
+                <p class="stat-delta" id="gibbs-regime-note">පහළ උෂ්ණත්වවලදී පමණක් ස්වයංසිද්ධයි (T &lt; 1744 K)</p>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:var(--space-md);">
+<p class="swipe">↔ රූපය පැත්තට අදින්න</p>
+              <div class="viz-frame viz-frame--tall">
+                <svg id="svg-gibbs" class="chart-svg" viewBox="0 0 600 340" role="img" aria-label="ΔG එදිරිව T ප්‍රස්තාරය">
+                  <!-- Populated dynamically by JS -->
+                </svg>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" aria-label="ΔH සහ ΔS ලකුණු අනුව ස්වයංසිද්ධතා වගුව">
+                  <thead>
+                    <tr>
+                      <th>ΔH° ලකුණ</th>
+                      <th>ΔS° ලකුණ</th>
+                      <th>−TΔS° පදය</th>
+                      <th>ස්වයංසිද්ධතා හැසිරීම</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr id="reg-row-np">
+                      <td class="num">− (සෘණ)</td>
+                      <td class="num">+ (ධන)</td>
+                      <td class="num">− (සෘණ)</td>
+                      <td>සෑම උෂ්ණත්වයකදීම ස්වයංසිද්ධයි (ΔG &lt; 0)</td>
+                    </tr>
+                    <tr id="reg-row-pp">
+                      <td class="num">+ (ධන)</td>
+                      <td class="num">+ (ධන)</td>
+                      <td class="num">− (සෘණ)</td>
+                      <td>ඉහළ උෂ්ණත්වවලදී පමණක් ස්වයංසිද්ධයි (TΔS &gt; ΔH)</td>
+                    </tr>
+                    <tr id="reg-row-nn" class="is-highlighted">
+                      <td class="num">− (සෘණ)</td>
+                      <td class="num">− (සෘණ)</td>
+                      <td class="num">+ (ධන)</td>
+                      <td>පහළ උෂ්ණත්වවලදී පමණක් ස්වයංසිද්ධයි (|ΔH| &gt; |TΔS|)</td>
+                    </tr>
+                    <tr id="reg-row-pn">
+                      <td class="num">+ (ධන)</td>
+                      <td class="num">− (සෘණ)</td>
+                      <td class="num">+ (ධන)</td>
+                      <td>කිසිදු උෂ්ණත්වයකදී ස්වයංසිද්ධ නොවේ (ප්‍රතිවර්තය ස්වයංසිද්ධයි)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <p class="source">මූලාශ්‍රය: Science Ready (Example 1: H₂O සෑදීම ΔH=−286 kJ, ΔS=−164 J K⁻¹ mol⁻¹); අ.පො.ස. (උ/පෙළ) ඒකකය 05 පිටුව 56</p>
+        </div>
+      </div>
+
+      <!-- 4.3 Quick Concept Check -->
+      <div class="topic-block">
+        <div class="prose-col">
+          <h3>4.3 දැනුම පරීක්ෂාව (ඉක්මන් ස්වයං-ඇගයීම)</h3>
+          <p>මෙම පාඩමෙන් උගත් ප්‍රධාන කරුණු පහත ප්‍රශ්න මගින් පරීක්ෂා කර බලන්න.</p>
+        </div>
+
+        <div class="quiz-list">
+          <div class="quiz-item">
+            <p class="quiz-q">1. පද්ධතියක පදාර්ථ ප්‍රමාණය දෙගුණ කළ විට නොවෙනස්ව පවතින (ඝටනා) ගුණ යුගලය කුමක්ද?</p>
+            <div class="quiz-options">
+              <button type="button" class="btn" onclick="answerQuiz(1, false, `පරිමාව සහ එන්තැල්පිය පදාර්ථ ප්‍රමාණය මත රඳා පවතින විත්ති ගුණ වේ.`)">පරිමාව සහ එන්තැල්පිය</button>
+              <button type="button" class="btn" onclick="answerQuiz(1, true, `නිවැරදියි! උෂ්ණත්වය (T) සහ ඝනත්වය (ρ) පදාර්ථ ප්‍රමාණයෙන් ස්වායත්ත වූ ඝටනා ගුණ වේ.`)">උෂ්ණත්වය සහ ඝනත්වය</button>
+              <button type="button" class="btn" onclick="answerQuiz(1, false, `ස්කන්ධය සහ අභ්‍යන්තර ශක්තිය (U) පද්ධති ප්‍රමාණය අනුව දෙගුණ වේ.`)">ස්කන්ධය සහ අභ්‍යන්තර ශක්තිය</button>
+            </div>
+            <div class="quiz-feedback" id="quiz-fb-1"></div>
+          </div>
+
+          <div class="quiz-item">
+            <p class="quiz-q">2. බෝන්-හේබර් චක්‍රයට අනුව ඝන LiF(s) වල දැලිස් විඝටන එන්තැල්පියේ (ΔH°L) ලකුණ කුමක් විය යුතුද?</p>
+            <div class="quiz-options">
+              <button type="button" class="btn" onclick="answerQuiz(2, true, `නිවැරදියි! ඝන දැලිසක් වායුමය අයනවලට වෙන් කිරීමට සැමවිටම ශක්තිය සැපයිය යුතු බැවින් දැලිස් විඝටන එන්තැල්පිය සැමවිටම ධන (+1016.6 kJ mol⁻¹) වේ.`)">සැමවිටම ධන (+)</button>
+              <button type="button" class="btn" onclick="answerQuiz(2, false, `සෘණ (−) වන්නේ වායුමය අයනවලින් ඝන දැලිස සෑදීමේ එන්තැල්පිය (Lattice formation) මිස විඝටනය නොවේ.`)">සැමවිටම සෘණ (−)</button>
+            </div>
+            <div class="quiz-feedback" id="quiz-fb-2"></div>
+          </div>
+
+          <div class="quiz-item">
+            <p class="quiz-q">3. ΔH = +6.01 kJ mol⁻¹ සහ ΔS = +22.0 J K⁻¹ mol⁻¹ වන අයිස් දියවීම ස්වයංසිද්ධ වන්නේ කුමන තත්ත්ව යටතේද?</p>
+            <div class="quiz-options">
+              <button type="button" class="btn" onclick="answerQuiz(3, false, `T අඩු වන විට TΔS පදය කුඩා වී ΔG ධන වේ (T < 273.2 K විට ස්වයංසිද්ධ නොවේ).`)">පහළ උෂ්ණත්වවලදී පමණි</button>
+              <button type="button" class="btn" onclick="answerQuiz(3, true, `නිවැරදියි! ΔH > 0 සහ ΔS > 0 බැවින් TΔS > ΔH වන ඉහළ උෂ්ණත්වවලදී (T > 273.2 K) පමණක් ΔG < 0 වී ස්වයංසිද්ධ වේ.`)">ඉහළ උෂ්ණත්වවලදී පමණි (T &gt; 273 K)</button>
+              <button type="button" class="btn" onclick="answerQuiz(3, false, `ΔS ධන නිසා ප්‍රමාණවත් ඉහළ උෂ්ණත්වයකදී TΔS මගින් ΔH අභිබවා යයි.`)">කිසිදු උෂ්ණත්වයකදී ස්වයංසිද්ධ නොවේ</button>
+            </div>
+            <div class="quiz-feedback" id="quiz-fb-3"></div>
+          </div>
+          <div class="quiz-item"><p class="quiz-q">4. පහත ඒවායින් මාර්ග ශ්‍රිතයක් වන්නේ කුමක්ද?</p><div class="quiz-options"><button type="button" class="btn" onclick="answerQuiz(4,false,`එන්තැල්පිය අවස්ථා ශ්‍රිතයකි.`)">එන්තැල්පිය</button><button type="button" class="btn" onclick="answerQuiz(4,true,`නිවැරදියි! තාපය (q) සිදුවන මාර්ගය මත රඳා පවතී.`)">තාපය (q)</button><button type="button" class="btn" onclick="answerQuiz(4,false,`එන්ට්‍රොපිය අවස්ථා ශ්‍රිතයකි.`)">එන්ට්‍රොපිය</button></div><div class="quiz-feedback" id="quiz-fb-4"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-practice" class="chapter">
+      <div class="chapter-header"><p class="chapter-kicker">පරිච්ඡේදය 05 · පුහුණුව</p><h2>ගණනය කිරීම් පුහුණුව</h2><p class="deck">වර්ගයක් තෝරා ඔබේ පිළිතුර ලියන්න. අලුත් අගයන් සමඟ නැවත නැවත පුහුණු විය හැක.</p></div>
+      <div class="control-panel"><div class="btn-group" id="pr-b"></div><p id="pr-q"></p><div class="pr-row"><input type="number" id="pr-in" step="0.1" aria-label="ඔබේ පිළිතුර" placeholder="පිළිතුර"><span id="pr-u"></span></div><div class="btn-group"><button type="button" class="btn" id="pr-c">පිළිතුර බලන්න / පරීක්ෂා කරන්න</button><button type="button" class="btn" id="pr-n">අලුත් ප්‍රශ්නයක්</button></div><div id="pr-o" aria-live="polite"></div></div>
+    </section>
+    <section id="sec-tf" class="chapter">
+      <div class="chapter-header"><p class="chapter-kicker">පරිච්ඡේදය 06 · මතකය</p><h2>True / False</h2><p class="deck">ලකුණු: <strong id="tf-s">0 / 0</strong></p></div>
+      <div id="tf"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <p><strong>මූලාශ්‍ර සටහන:</strong> අ.පො.ස. (උසස් පෙළ) රසායන විද්‍යාව සම්පත් පොත — ඒකකය 05 (ශක්ති විද්‍යාව) සහ ප්‍රායෝගික අත්පොත · NCERT Class 11 Thermodynamics (Unit 5) · CIE A-Level Chemistry Chemical Energetics Notes · Science Ready (Gibbs Free Energy &amp; Spontaneity).</p>
+    </footer>
+  </div>
+
+  <script>
+    /* ================================================================
+       1. SYSTEM TYPE VISUALIZER (1.1)
+    ================================================================ */
+    const SYSTEM_DATA = {
+      open: {
+        title: `විවෘත පද්ධතිය`,
+        matter: `පදාර්ථ හුවමාරුව: සිදු වේ (Δm ≠ 0)`,
+        energy: `ශක්ති හුවමාරුව: සිදු වේ (q ≠ 0)`,
+        desc: `විවෘත බීකරයක ඇති ජලීය ලුණු ද්‍රාවණයක් උදාහරණයකි. මෙහිදී පද්ධතියට පදාර්ථය (ජල වාෂ්ප හෝ ද්‍රාව්‍ය) සහ තාප ශක්තිය යන දෙකම පරිසරය සමඟ හුවමාරු කළ හැකිය.`,
+        example: `සම්මත උදාහරණය: විවෘත බීකරයක සිදුවන රසායනික ප්‍රතික්‍රියාව`
+      },
+      closed: {
+        title: `සංවෘත පද්ධතිය`,
+        matter: `පදාර්ථ හුවමාරුව: සිදු නොවේ (Δm = 0)`,
+        energy: `ශක්ති හුවමාරුව: සිදු වේ (q ≠ 0)`,
+        desc: `මුද්‍රා තැබූ සන්නායක බඳුනක (උදා: වානේ හෝ තඹ බඳුනක / මුද්‍රා තැබූ බෝතලයක) වාෂ්ප සමඟ සමතුලිතව ඇති ද්‍රවයකි. පදාර්ථය පිටතට යා නොහැකි නමුත් තාප ශක්තිය සීමාව හරහා හුවමාරු වේ.`,
+        example: `සම්මත උදාහරණය: මුද්‍රා තැබූ බෝතලයක වාෂ්ප සමඟ සමතුලිත ද්‍රවය`
+      },
+      isolated: {
+        title: `ඒකලිත පද්ධතිය`,
+        matter: `පදාර්ථ හුවමාරුව: සිදු නොවේ (Δm = 0)`,
+        energy: `ශක්ති හුවමාරුව: සිදු නොවේ (q = 0)`,
+        desc: `තාප පරිවාරක බිත්ති සහිත මුද්‍රා තැබූ තාප ප්ලාස්කුවක් (Thermos flask) උදාහරණයකි. පද්ධතිය සහ පරිසරය අතර පදාර්ථය හෝ තාප ශක්තිය කිසිවක් හුවමාරු කළ නොහැක.`,
+        example: `සම්මත උදාහරණය: තාප පරිවාරක බිත්ති සහිත මුද්‍රා තැබූ තාප ප්ලාස්කුව`
+      }
+    };
+
+    function setSystemType(type) {
+      const data = SYSTEM_DATA[type];
+      if (!data) return;
+
+      const btnMap = { open: `btn-sys-open`, closed: `btn-sys-closed`, isolated: `btn-sys-isolated` };
+      Object.keys(btnMap).forEach(function(k) {
+        const b = document.getElementById(btnMap[k]);
+        if (b) b.classList.toggle(`is-active`, k === type);
+      });
+
+      const outerWall = document.getElementById(`sys-outer-wall`);
+      const innerWall = document.getElementById(`sys-inner-wall`);
+      const lid = document.getElementById(`sys-lid`);
+      const matterGroup = document.getElementById(`sys-matter-group`);
+      const energyGroup = document.getElementById(`sys-energy-group`);
+      const blockedMatter = document.getElementById(`sys-blocked-matter`);
+      const blockedEnergy = document.getElementById(`sys-blocked-energy`);
+
+      if (outerWall) {
+        outerWall.setAttribute(`class`, type === `open` ? `wall-open` : (type === `closed` ? `wall-closed` : `wall-isolated`));
+      }
+      if (innerWall) {
+        innerWall.setAttribute(`class`, type === `isolated` ? `wall-isolated-inner` : ``);
+        if (type !== `isolated`) innerWall.setAttribute(`stroke`, `none`);
+        else innerWall.removeAttribute(`stroke`);
+      }
+      if (lid) {
+        if (type === `open`) {
+          lid.setAttribute(`fill`, `none`);
+        } else {
+          lid.setAttribute(`fill`, `var(--on-surface)`);
+        }
+      }
+      if (matterGroup) matterGroup.style.display = (type === `open`) ? `inline` : `none`;
+      if (blockedMatter) blockedMatter.style.display = (type === `open`) ? `none` : `inline`;
+      if (energyGroup) energyGroup.style.display = (type === `isolated`) ? `none` : `inline`;
+      if (blockedEnergy) blockedEnergy.style.display = (type === `isolated`) ? `inline` : `none`;
+
+      const titleEl = document.getElementById(`sys-title`);
+      const matterEl = document.getElementById(`sys-matter-status`);
+      const energyEl = document.getElementById(`sys-energy-status`);
+      const descEl = document.getElementById(`sys-desc`);
+      const exEl = document.getElementById(`sys-example`);
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (matterEl) matterEl.textContent = data.matter;
+      if (energyEl) energyEl.textContent = data.energy;
+      if (descEl) descEl.textContent = data.desc;
+      if (exEl) exEl.textContent = data.example;
+    }
+
+    /* ================================================================
+       2. EXTENSIVE VS INTENSIVE PROPERTIES (1.2)
+    ================================================================ */
+    function setPropertyScale(factor) {
+      const buttons = {
+        0.5: `btn-scale-half`,
+        1: `btn-scale-one`,
+        2: `btn-scale-two`
+      };
+      Object.keys(buttons).forEach(function(k) {
+        const b = document.getElementById(buttons[k]);
+        if (b) b.classList.toggle(`is-active`, Number(k) === factor);
+      });
+
+      const mass = (100 * factor).toFixed(1);
+      const vol = (100 * factor).toFixed(1);
+      const widthPct = factor === 0.5 ? `25%` : (factor === 1 ? `50%` : `100%`);
+
+      const massEl = document.getElementById(`prop-mass`);
+      const volEl = document.getElementById(`prop-vol`);
+      const massDelta = document.getElementById(`prop-mass-delta`);
+      const volDelta = document.getElementById(`prop-vol-delta`);
+      const barMass = document.getElementById(`bar-mass`);
+      const barVol = document.getElementById(`bar-vol`);
+
+      if (massEl) massEl.textContent = `${mass} g`;
+      if (volEl) volEl.textContent = `${vol} cm³`;
+      if (massDelta) massDelta.textContent = `ප්‍රමාණය සමඟ වෙනස් වේ (×${factor.toFixed(1)})`;
+      if (volDelta) volDelta.textContent = `ප්‍රමාණය සමඟ වෙනස් වේ (×${factor.toFixed(1)})`;
+      if (barMass) barMass.style.width = widthPct;
+      if (barVol) barVol.style.width = widthPct;
+    }
+
+    /* ================================================================
+       3. STATE FUNCTIONS VS PATH FUNCTIONS (1.3)
+    ================================================================ */
+    function setStatePath(mode) {
+      const bDirect = document.getElementById(`btn-path-direct`);
+      const bIndirect = document.getElementById(`btn-path-indirect`);
+      if (bDirect) bDirect.classList.toggle(`is-active`, mode === `direct`);
+      if (bIndirect) bIndirect.classList.toggle(`is-active`, mode === `indirect`);
+
+      const directCurve = document.getElementById(`path-direct-curve`);
+      const indirectCurve = document.getElementById(`path-indirect-curve`);
+      const nodeC = document.getElementById(`node-c`);
+      const labelC = document.getElementById(`label-c`);
+      const nameEl = document.getElementById(`path-name`);
+      const qwEl = document.getElementById(`path-qw`);
+
+      if (mode === `direct`) {
+        if (directCurve) directCurve.setAttribute(`class`, `series-story`);
+        if (indirectCurve) indirectCurve.setAttribute(`class`, `series-context`);
+        if (nodeC) nodeC.setAttribute(`fill`, `var(--data-context)`);
+        if (labelC) labelC.setAttribute(`class`, `label-muted`);
+        if (nameEl) nameEl.textContent = `සෘජු මාර්ගය (A → B)`;
+        if (qwEl) qwEl.textContent = `q = −70.0 kJ · w = −30.0 kJ`;
+      } else {
+        if (directCurve) directCurve.setAttribute(`class`, `series-context`);
+        if (indirectCurve) indirectCurve.setAttribute(`class`, `series-story`);
+        if (nodeC) nodeC.setAttribute(`fill`, `var(--data-1)`);
+        if (labelC) labelC.setAttribute(`class`, `label-story`);
+        if (nameEl) nameEl.textContent = `වක්‍ර මාර්ගය (A → C → B)`;
+        if (qwEl) qwEl.textContent = `q = −45.0 kJ · w = −55.0 kJ`;
+      }
+    }
+
+    /* ================================================================
+       4. CALORIMETER SIMULATOR (1.4) - Dual Input Sync
+    ================================================================ */
+    function updateCalorimeter() {
+      const mInput = document.getElementById(`cal-mass-num`);
+      const hInput = document.getElementById(`cal-heat-num`);
+      if (!mInput || !hInput) return;
+
+      let m = parseFloat(mInput.value);
+      let dh = parseFloat(hInput.value);
+      if (isNaN(m)) m = 100;
+      if (isNaN(dh)) dh = -8.4;
+      m = Math.max(50, Math.min(500, m));
+      dh = Math.max(-25, Math.min(25, dh));
+
+      const qWaterJ = -dh * 1000;
+      const c = 4.2;
+      const dT = qWaterJ / (m * c);
+      const tFinal = 25.0 + dT;
+
+      const tFinalEl = document.getElementById(`cal-tfinal`);
+      const dTEl = document.getElementById(`cal-delta-t`);
+      const svgMass = document.getElementById(`svg-cal-mass-txt`);
+      const svgQ = document.getElementById(`svg-cal-q`);
+      const svgDt = document.getElementById(`svg-cal-dt`);
+      const svgType = document.getElementById(`svg-cal-type`);
+      const mercury = document.getElementById(`cal-mercury`);
+
+      if (tFinalEl) tFinalEl.textContent = `${tFinal.toFixed(1)} °C`;
+      if (dTEl) {
+        const sign = dT >= 0 ? `+` : ``;
+        const note = dT > 0.05 ? `(පරිසරය රත් වේ)` : (dT < -0.05 ? `(පරිසරය සිසිල් වේ)` : `(උෂ්ණත්ව වෙනසක් නැත)`);
+        dTEl.textContent = `ΔT = ${sign}${dT.toFixed(1)} K ${note}`;
+      }
+      if (svgMass) svgMass.textContent = `m = ${m.toFixed(0)} g`;
+      if (svgQ) {
+        const qSign = qWaterJ >= 0 ? `+` : ``;
+        svgQ.textContent = `Q_water = ${qSign}${Math.round(qWaterJ).toLocaleString()} J`;
+      }
+      if (svgDt) {
+        const sign = dT >= 0 ? `+` : ``;
+        svgDt.textContent = `ΔT = Q / (m × c) = ${sign}${dT.toFixed(1)} K`;
+      }
+      if (svgType) {
+        if (dh < 0) {
+          svgType.textContent = `තාපදායක ක්‍රියාවලියක් (ΔH < 0)`;
+          svgType.setAttribute(`class`, `label-story`);
+        } else if (dh > 0) {
+          svgType.textContent = `තාප අවශෝෂක ක්‍රියාවලියක් (ΔH > 0)`;
+          svgType.setAttribute(`class`, `label-compare`);
+        } else {
+          svgType.textContent = `තාප විපර්යාසයක් නොමැත (ΔH = 0)`;
+          svgType.setAttribute(`class`, `label-muted`);
+        }
+      }
+      if (mercury) {
+        const clampedT = Math.max(-20, Math.min(90, tFinal));
+        const h = Math.max(12, Math.min(118, 28 + (clampedT / 90) * 86));
+        const y = 146 - h;
+        mercury.setAttribute(`y`, y.toFixed(1));
+        mercury.setAttribute(`height`, h.toFixed(1));
+        mercury.setAttribute(`fill`, dh <= 0 ? `var(--data-1)` : `var(--data-2)`);
+      }
+    }
+
+    function syncCalMassFromSlider(val) {
+      const num = document.getElementById(`cal-mass-num`);
+      if (num) num.value = val;
+      updateCalorimeter();
+    }
+    function syncCalMassFromNumber(val) {
+      const slider = document.getElementById(`cal-mass-slider`);
+      if (slider) slider.value = val;
+      updateCalorimeter();
+    }
+    function syncCalHeatFromSlider(val) {
+      const num = document.getElementById(`cal-heat-num`);
+      if (num) num.value = val;
+      updateCalorimeter();
+    }
+    function syncCalHeatFromNumber(val) {
+      const slider = document.getElementById(`cal-heat-slider`);
+      if (slider) slider.value = val;
+      updateCalorimeter();
+    }
+
+    /* ================================================================
+       5. PROCESS TYPES: EXOTHERMIC VS ENDOTHERMIC (2.1)
+    ================================================================ */
+    function setProcessType(mode) {
+      const bExo = document.getElementById(`btn-proc-exo`);
+      const bEndo = document.getElementById(`btn-proc-endo`);
+      if (bExo) bExo.classList.toggle(`is-active`, mode === `exo`);
+      if (bEndo) bEndo.classList.toggle(`is-active`, mode === `endo`);
+
+      const curve = document.getElementById(`ep-curve`);
+      const rLine = document.getElementById(`ep-r-line`);
+      const pLine = document.getElementById(`ep-p-line`);
+      const arrow = document.getElementById(`ep-dh-arrow`);
+      const head = document.getElementById(`ep-dh-head`);
+      const rLbl = document.getElementById(`ep-r-label`);
+      const pLbl = document.getElementById(`ep-p-label`);
+      const dhLbl = document.getElementById(`ep-dh-label`);
+      const statVal = document.getElementById(`ep-stat-val`);
+      const statSign = document.getElementById(`ep-stat-sign`);
+      const desc = document.getElementById(`ep-desc`);
+
+      if (mode === `exo`) {
+        if (curve) {
+          curve.setAttribute(`d`, `M 85 110 L 170 110 C 215 110, 235 45, 280 45 C 325 45, 345 195, 390 195 L 495 195`);
+          curve.setAttribute(`class`, `series-story`);
+        }
+        if (rLine) { rLine.setAttribute(`y1`, `110`); rLine.setAttribute(`y2`, `110`); }
+        if (pLine) { pLine.setAttribute(`y1`, `195`); pLine.setAttribute(`y2`, `195`); }
+        if (arrow) { arrow.setAttribute(`y1`, `112`); arrow.setAttribute(`y2`, `192`); }
+        if (head) { head.setAttribute(`points`, `415,195 410,183 420,183`); head.setAttribute(`fill`, `var(--data-1)`); }
+        if (rLbl) { rLbl.textContent = `ප්‍රතික්‍රියක: H₂(g) + ½O₂(g)`; rLbl.setAttribute(`y`, `130`); }
+        if (pLbl) { pLbl.textContent = `ඵල: H₂O(g)`; pLbl.setAttribute(`y`, `216`); pLbl.setAttribute(`x`, `395`); }
+        if (dhLbl) { dhLbl.textContent = `ΔH = −242 kJ mol⁻¹`; dhLbl.setAttribute(`y`, `156`); dhLbl.setAttribute(`class`, `label-story`); }
+        if (statVal) statVal.textContent = `ΔH° = −242 kJ mol⁻¹`;
+        if (statSign) {
+          statSign.textContent = `තාපදායක (පරිසරයට තාපය මුදා හරී)`;
+          statSign.setAttribute(`class`, `stat-delta`);
+        }
+        if (desc) desc.textContent = `බන්ධන සෑදීමේදී පිටවන ශක්තිය (−), බන්ධන බිඳීමට අවශ්‍ය ශක්තියට (+) වඩා වැඩි බැවින් ශුද්ධ ΔH සෘණ වේ. ඵල වඩාත් ශක්තිමය වශයෙන් ස්ථායි වේ.`;
+      } else {
+        if (curve) {
+          curve.setAttribute(`d`, `M 85 195 L 170 195 C 215 195, 235 45, 280 45 C 325 45, 345 110, 390 110 L 495 110`);
+          curve.setAttribute(`class`, `series-compare`);
+        }
+        if (rLine) { rLine.setAttribute(`y1`, `195`); rLine.setAttribute(`y2`, `195`); }
+        if (pLine) { pLine.setAttribute(`y1`, `110`); pLine.setAttribute(`y2`, `110`); }
+        if (arrow) { arrow.setAttribute(`y1`, `192`); arrow.setAttribute(`y2`, `113`); }
+        if (head) { head.setAttribute(`points`, `415,110 410,122 420,122`); head.setAttribute(`fill`, `var(--data-2)`); }
+        if (rLbl) { rLbl.textContent = `ප්‍රතික්‍රියක: ½N₂(g) + ½O₂(g)`; rLbl.setAttribute(`y`, `217`); }
+        if (pLbl) { pLbl.textContent = `ඵල: NO(g)`; pLbl.setAttribute(`y`, `130`); pLbl.setAttribute(`x`, `430`); }
+        if (dhLbl) { dhLbl.textContent = `ΔH = +90.25 kJ mol⁻¹`; dhLbl.setAttribute(`y`, `156`); dhLbl.setAttribute(`class`, `label-compare`); }
+        if (statVal) statVal.textContent = `ΔH° = +90.25 kJ mol⁻¹`;
+        if (statSign) {
+          statSign.textContent = `තාප අවශෝෂක (පරිසරයෙන් තාපය අවශෝෂණය කරයි)`;
+          statSign.setAttribute(`class`, `stat-delta compare`);
+        }
+        if (desc) desc.textContent = `ප්‍රතික්‍රියකවල ශක්තිමත් බන්ධන (N≡N) බිඳීමට වැඩි තාපයක් අවශෝෂණය වන බැවින් ඵලවල එන්තැල්පිය ඉහළ යයි (ΔH > 0).`;
+      }
+    }
+
+    /* ================================================================
+       6. THERMOCHEMICAL EQUATION MULTIPLIER (2.2)
+    ================================================================ */
+    let currentThermoMult = 1;
+    let currentThermoDir = 1;
+
+    function updateThermoEq() {
+      const h2 = 2 * currentThermoMult;
+      const o2 = 1 * currentThermoMult;
+      const h2o = 2 * currentThermoMult;
+      const dh = -483.7 * currentThermoMult * currentThermoDir;
+
+      const eqBox = document.getElementById(`thermo-eq-box`);
+      const molEl = document.getElementById(`thermo-mol`);
+      const dhEl = document.getElementById(`thermo-dh`);
+      const noteEl = document.getElementById(`thermo-sign-note`);
+
+      const fmt = function(n) { return Number.isInteger(n) ? `${n}` : `${n.toFixed(1)}`; };
+      const dhSign = dh >= 0 ? `+` : `−`;
+      const dhAbs = Math.abs(dh).toFixed(1);
+
+      if (eqBox) {
+        if (currentThermoDir === 1) {
+          eqBox.textContent = `${fmt(h2)} H₂(g) + ${fmt(o2)} O₂(g) → ${fmt(h2o)} H₂O(g)   ΔH° = ${dhSign}${dhAbs} kJ`;
+          eqBox.classList.remove(`is-compare`);
+        } else {
+          eqBox.textContent = `${fmt(h2o)} H₂O(g) → ${fmt(h2)} H₂(g) + ${fmt(o2)} O₂(g)   ΔH° = ${dhSign}${dhAbs} kJ`;
+          eqBox.classList.add(`is-compare`);
+        }
+      }
+      if (molEl) molEl.textContent = `${h2.toFixed(1)} mol`;
+      if (dhEl) dhEl.textContent = `${dhSign}${dhAbs} kJ`;
+      if (noteEl) {
+        if (currentThermoDir === 1) {
+          noteEl.textContent = `තාපදායක (පද්ධතියෙන් තාපය පිටවේ)`;
+          noteEl.setAttribute(`class`, `stat-delta`);
+        } else {
+          noteEl.textContent = `තාප අවශෝෂක (ප්‍රතිවර්ත කළ විට ලකුණ මාරු වේ)`;
+          noteEl.setAttribute(`class`, `stat-delta compare`);
+        }
+      }
+    }
+
+    function setThermoMult(m) {
+      currentThermoMult = m;
+      const map = { 0.5: `btn-mult-05`, 1: `btn-mult-1`, 2: `btn-mult-2`, 3: `btn-mult-3` };
+      Object.keys(map).forEach(function(k) {
+        const b = document.getElementById(map[k]);
+        if (b) b.classList.toggle(`is-active`, Number(k) === m);
+      });
+      updateThermoEq();
+    }
+
+    function setThermoDir(d) {
+      currentThermoDir = d;
+      const bFwd = document.getElementById(`btn-dir-fwd`);
+      const bRev = document.getElementById(`btn-dir-rev`);
+      if (bFwd) bFwd.classList.toggle(`is-active`, d === 1);
+      if (bRev) bRev.classList.toggle(`is-active`, d === -1);
+      updateThermoEq();
+    }
+
+    /* ================================================================
+       7. STANDARD ENTHALPIES CATALOG (2.3)
+    ================================================================ */
+    const STD_ENTHALPIES = {
+      f: {
+        sym: `ΔH°f`,
+        name: `සම්මත උත්පාදන එන්තැල්පි විපර්යාසය`,
+        sign: `තාපදායක හෝ තාප අවශෝෂක විය හැක (+/−)`,
+        def: `සම්මත තත්ත්ව යටතේ සංඝටක මූලද්‍රව්‍යවල සම්මත අවස්ථාවලින් අදාළ සංයෝගයෙන් මවුල 1ක් (1 mol) සෑදීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි. (සම්මත අවස්ථාවේ මූලද්‍රව්‍යවල ΔH°f = 0)`,
+        eq: `C(graphite, s) + 2H₂(g) → CH₄(g)   ΔH°f = −74.81 kJ mol⁻¹`,
+        rule: `සෑම විටම සෑදෙන සංයෝගය මවුල 1ක් ලෙස සමීකරණය තුලිත කළ යුතුය.`
+      },
+      c: {
+        sym: `ΔH°c`,
+        name: `සම්මත දහන එන්තැල්පි විපර්යාසය`,
+        sign: `සැමවිටම තාපදායක වේ (−)`,
+        def: `සම්මත අවස්ථාවේ ඇති මූලද්‍රව්‍යයකින් හෝ සංයෝගයකින් මවුල 1ක් (1 mol) වැඩිපුර ඔක්සිජන් (O₂) තුළ සම්පූර්ණ දහනයට ලක් වී සම්මත අවස්ථාවේ ඵල ලබා දීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි.`,
+        eq: `C₃H₈(g) + 5O₂(g) → 3CO₂(g) + 4H₂O(l)   ΔH°c = −2219.9 kJ mol⁻¹`,
+        rule: `දහනය වන ද්‍රව්‍යය මවුල 1ක් විය යුතු අතර, කාබන් CO₂ බවටත් හයිඩ්‍රජන් H₂O(l) බවටත් සම්පූර්ණයෙන් දහනය වේ.`
+      },
+      neut: {
+        sym: `ΔH°neut`,
+        name: `සම්මත උදාසීනීකරණ එන්තැල්පි විපර්යාසය`,
+        sign: `සැමවිටම තාපදායක වේ (−)`,
+        def: `සම්මත තත්ත්ව යටතේ අම්ලයක් සහ භෂ්මයක් ප්‍රතික්‍රියා කර ජලය මවුල 1ක් (1 mol H₂O(l)) සෑදීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි.`,
+        eq: `H⁺(aq) + OH⁻(aq) → H₂O(l)   ΔH°neut ≈ −57.3 kJ mol⁻¹ (ප්‍රබල අම්ල + ප්‍රබල භෂ්ම)`,
+        rule: `මූලික අර්ථ දැක්වීම සෑදෙන H₂O(l) මවුල 1ක් මත පදනම් වේ.`
+      },
+      at: {
+        sym: `ΔH°at`,
+        name: `සම්මත පරමාණුකරණ එන්තැල්පි විපර්යාසය`,
+        sign: `සැමවිටම තාප අවශෝෂක වේ (+)`,
+        def: `සම්මත අවස්ථාවේ ඇති මූලද්‍රව්‍යයකින්, සම්මත තත්ත්ව යටතේ වායුමය පරමාණු මවුල 1ක් (1 mol) සෑදීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි.`,
+        eq: `½F₂(g) → F(g)   ΔH°at = +75.3 kJ mol⁻¹   |   Li(s) → Li(g)   ΔH°at = +155.2 kJ mol⁻¹`,
+        rule: `මූලද්‍රව්‍ය අණු/දැලිස් බිඳ වායුමය පරමාණු මවුල 1ක් සාදන බැවින් අගය සැමවිටම ධන වේ.`
+      },
+      hyd: {
+        sym: `ΔH°hyd`,
+        name: `සම්මත සජලන එන්තැල්පි විපර්යාසය`,
+        sign: `සැමවිටම තාපදායක වේ (−)`,
+        def: `වායුමය අයන මවුල 1ක් (1 mol) වැඩිපුර ජලයේ දිය වී අනන්ත තනුක ජලීය අයන බවට පත්වීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි.`,
+        eq: `Ca²⁺(g) + aq → Ca²⁺(aq)   ΔH°hyd = −1650 kJ mol⁻¹`,
+        rule: `අයනය කුඩා වන විට සහ ආරෝපණය වැඩි වන විට සජලන එන්තැල්පිය වඩාත් සෘණ වේ.`
+      },
+      sol: {
+        sym: `ΔH°sol`,
+        name: `සම්මත ද්‍රාවණ එන්තැල්පි විපර්යාසය`,
+        sign: `තාපදායක හෝ තාප අවශෝෂක විය හැක (+/−)`,
+        def: `අයනික ඝනයකින් මවුල 1ක් (1 mol) ද්‍රාවකයේ (ජලයේ) සම්පූර්ණයෙන් දිය වී අනන්ත තනුක ද්‍රාවණයක් සෑදීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි.`,
+        eq: `CaCl₂(s) + aq → Ca²⁺(aq) + 2Cl⁻(aq)   ΔH°sol = +2258 − 1650 + 2(−364) = −120 kJ mol⁻¹`,
+        rule: `හෙස් නියමය අනුව ΔH°sol = ΔH°lattice(විඝටන) + ΔH°hyd.`
+      },
+      ie: {
+        sym: `ΔH°IE1`,
+        name: `පළමු අයනීකරණ එන්තැල්පිය`,
+        sign: `සැමවිටම තාප අවශෝෂක වේ (+)`,
+        def: `භූමි අවස්ථාවේ ඇති වායුමය පරමාණු මවුල 1කින් ලිහිල්වම බැඳී ඇති ඉලෙක්ට්‍රෝනය බැගින් ඉවත් කර වායුමය +1 අයන මවුල 1ක් සෑදීමට අවශ්‍ය අවම ශක්තියයි.`,
+        eq: `Li(g) → Li⁺(g) + e⁻   ΔH°IE1 = +520 kJ mol⁻¹`,
+        rule: `බෝන්-හේබර් චක්‍රයේදී ලෝහ පරමාණු සඳහා යොදා ගැනේ.`
+      },
+      eg: {
+        sym: `ΔH°EG`,
+        name: `පළමු ඉලෙක්ට්‍රෝන ලබාගැනීමේ එන්තැල්පිය`,
+        sign: `පළමු පියවර බොහෝ විට තාපදායක වේ (−)`,
+        def: `වායුමය පරමාණු මවුල 1ක් එක් ඉලෙක්ට්‍රෝනය බැගින් ලබාගෙන වායුමය −1 අයන මවුල 1ක් සෑදීමේදී සිදුවන එන්තැල්පි විපර්යාසයයි.`,
+        eq: `F(g) + e⁻ → F⁻(g)   ΔH°EG = −328 kJ mol⁻¹`,
+        rule: `හැලජන වැනි අලෝහ සඳහා පළමු ඉලෙක්ට්‍රෝන බන්ධුතාවයේදී ශක්තිය මුදා හරී (−).`
+      }
+    };
+
+    function selectStdEnthalpy(key) {
+      const d = STD_ENTHALPIES[key];
+      if (!d) return;
+      Object.keys(STD_ENTHALPIES).forEach(function(k) {
+        const chip = document.getElementById(`chip-${k}`);
+        if (chip) chip.classList.toggle(`is-active`, k === key);
+      });
+      const sym = document.getElementById(`std-symbol`);
+      const name = document.getElementById(`std-name`);
+      const sign = document.getElementById(`std-sign-rule`);
+      const def = document.getElementById(`std-def`);
+      const eq = document.getElementById(`std-eq`);
+      const rule = document.getElementById(`std-rule`);
+
+      if (sym) sym.textContent = d.sym;
+      if (name) name.textContent = d.name;
+      if (sign) sign.textContent = d.sign;
+      if (def) def.textContent = d.def;
+      if (eq) eq.textContent = d.eq;
+      if (rule) rule.textContent = d.rule;
+    }
+
+    /* ================================================================
+       8. HESS'S LAW CYCLE VISUALIZER (2.4)
+    ================================================================ */
+    const HESS_CASES = {
+      c2h6: {
+        r1: `C₂H₆(g) + 7/2 O₂(g)`,
+        r2: `ප්‍රතික්‍රියක (ආරම්භය)`,
+        p1: `2CO₂(g) + 3H₂O(l)`,
+        p2: `ඵල (අවසානය)`,
+        i1: `2C(s) + 3H₂(g) + 7/2 O₂(g)`,
+        i2: `මූලද්‍රව්‍ය (සම්මත අවස්ථා)`,
+        l1: `ΔH°rxn = −1559.7 kJ`,
+        l2: `ΔH₁ = −84.7 kJ`,
+        l3: `ΔH₂ = −1644.4 kJ`,
+        title: `උදාහරණ 2.2: එතේන් දහනය`,
+        val: `−1559.7 kJ mol⁻¹`,
+        steps: `2(−393.5) + 3(−285.8) − (−84.7) = −1559.7`,
+        note: `මාර්ග 1 හා 2 දෙකෙහිම ශුද්ධ එන්තැල්පි වෙනස සමාන වේ: ΔH₁ + ΔH°rxn = ΔH₂ ⇒ ΔH°rxn = −1644.4 − (−84.7) = −1559.7 kJ mol⁻¹.`
+      },
+      co: {
+        r1: `C(graphite, s) + ½O₂(g)`,
+        r2: `ප්‍රතික්‍රියක (+ ½O₂ සමඟ)`,
+        p1: `CO(g)`,
+        p2: `අවශ්‍ය ඵලය (සෘජුව මැනිය නොහැක)`,
+        i1: `CO₂(g)`,
+        i2: `සම්පූර්ණ දහන ඵලය (මිනුම පහසුය)`,
+        l1: `ΔH°rxn = −110.5 kJ`,
+        l2: `ΔH₁ = −393.5 kJ (C → CO₂)`,
+        l3: `ΔH₂ = −283.0 kJ (CO → CO₂)`,
+        title: `වක්‍ර නිර්ණය: CO(g) සෑදීම`,
+        val: `−110.5 kJ mol⁻¹`,
+        steps: `ΔH°rxn = (−393.5) − (−283.0) = −110.5`,
+        note: `මිනිරන් දහනයේදී CO සමඟ CO₂ ද සෑදෙන බැවින් සෘජුව මැනිය නොහැක. ΔH₁ = ΔH°rxn + ΔH₂ ඇසුරෙන් CO හි උත්පාදන එන්තැල්පිය ලබා ගනී.`
+      }
+    };
+
+    let currentHessCase = `c2h6`;
+    function setHessCase(key) {
+      currentHessCase = key;
+      const b1 = document.getElementById(`btn-hess-c2h6`);
+      const b2 = document.getElementById(`btn-hess-co`);
+      if (b1) b1.classList.toggle(`is-active`, key === `c2h6`);
+      if (b2) b2.classList.toggle(`is-active`, key === `co`);
+
+      const d = HESS_CASES[key];
+      if (!d) return;
+      const setTxt = function(id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`hess-box-r1`, d.r1);
+      setTxt(`hess-box-r2`, d.r2);
+      setTxt(`hess-box-p1`, d.p1);
+      setTxt(`hess-box-p2`, d.p2);
+      setTxt(`hess-box-i1`, d.i1);
+      setTxt(`hess-box-i2`, d.i2);
+      setTxt(`hess-lbl-1`, d.l1);
+      setTxt(`hess-lbl-2`, d.l2);
+      setTxt(`hess-lbl-3`, d.l3);
+      setTxt(`hess-calc-title`, d.title);
+      setTxt(`hess-calc-val`, d.val);
+      setTxt(`hess-calc-steps`, d.steps);
+      setTxt(`hess-calc-note`, d.note);
+
+      // Adjust arrow direction for CO case (R->I and P->I) vs C2H6 (I->R and I->P)
+      const a2 = document.getElementById(`hess-arr-2`);
+      const h2 = document.getElementById(`hess-head-2`);
+      const a3 = document.getElementById(`hess-arr-3`);
+      const h3 = document.getElementById(`hess-head-3`);
+      const put = function(l, hd, c, pts) { ['x1','y1','x2','y2'].forEach(function(n, i) { l.setAttribute(n, c[i]); }); hd.setAttribute('points', pts); };
+      if (key === `c2h6`) {
+        put(a2, h2, [262,186,154,90], '146,83 151,96 159,87');
+        put(a3, h3, [378,186,486,90], '494,83 481,87 489,96');
+      } else {
+        put(a2, h2, [146,83,254,179], '262,186 257,173 249,182');
+        put(a3, h3, [494,83,386,179], '378,186 391,182 383,173');
+      }
+      highlightHessRoute(1);
+    }
+
+    function highlightHessRoute(route) {
+      const b1 = document.getElementById(`btn-route-1`);
+      const b2 = document.getElementById(`btn-route-2`);
+      if (b1) b1.classList.toggle(`is-active`, route === 1);
+      if (b2) b2.classList.toggle(`is-active`, route === 2);
+
+      const arr1 = document.getElementById(`hess-arr-1`);
+      const arr2 = document.getElementById(`hess-arr-2`);
+      const arr3 = document.getElementById(`hess-arr-3`);
+      const head1 = document.getElementById(`hess-head-1`);
+      const head2 = document.getElementById(`hess-head-2`);
+      const head3 = document.getElementById(`hess-head-3`);
+
+      if (route === 1) {
+        if (arr1) arr1.setAttribute(`class`, `series-story`);
+        if (head1) head1.setAttribute(`fill`, `var(--data-1)`);
+        if (arr2) arr2.setAttribute(`class`, `series-context`);
+        if (arr3) arr3.setAttribute(`class`, `series-context`);
+        if (head2) head2.setAttribute(`fill`, `var(--data-context)`);
+        if (head3) head3.setAttribute(`fill`, `var(--data-context)`);
+      } else {
+        if (arr1) arr1.setAttribute(`class`, `series-context`);
+        if (head1) head1.setAttribute(`fill`, `var(--data-context)`);
+        if (arr2) arr2.setAttribute(`class`, `series-compare`);
+        if (arr3) arr3.setAttribute(`class`, `series-compare`);
+        if (head2) head2.setAttribute(`fill`, `var(--data-2)`);
+        if (head3) head3.setAttribute(`fill`, `var(--data-2)`);
+      }
+    }
+
+    /* ================================================================
+       9. BORN-HABER CYCLE LADDER (3.1)
+    ================================================================ */
+    const BH_DATA = {
+      lif: {
+        name: `LiF(s) දැලිස් විඝටන එන්තැල්පිය`,
+        latticeDissoc: `+1016.6 kJ mol⁻¹`,
+        formation: `ΔH°f[LiF(s)] = −594.1 kJ mol⁻¹`,
+        baseFormula: `Li(s) + ½F₂(g)`,
+        steps: [
+          { label: `ලිතියම් ඌර්ධවපාතනය (ΔH°sub)`, eq: `Li(s) → Li(g)`, val: 155.2, species: `Li(g) + ½F₂(g)` },
+          { label: `ෆ්ලෝරීන් පරමාණුකරණය (ΔH°at)`, eq: `½F₂(g) → F(g)`, val: 75.3, species: `Li(g) + F(g)` },
+          { label: `ලිතියම් පළමු අයනීකරණය (ΔH°IE1)`, eq: `Li(g) → Li⁺(g) + e⁻`, val: 520.0, species: `Li⁺(g) + e⁻ + F(g)` },
+          { label: `ෆ්ලෝරීන් ඉලෙක්ට්‍රෝන ලබාගැනීම (ΔH°EG)`, eq: `F(g) + e⁻ → F⁻(g)`, val: -328.0, species: `Li⁺(g) + F⁻(g)` },
+          { label: `දැලිස් සෑදීමේ එන්තැල්පිය (ΔH°L,form)`, eq: `Li⁺(g) + F⁻(g) → LiF(s)`, val: -1016.6, species: `LiF(s)` }
+        ]
+      },
+      nacl: {
+        name: `NaCl(s) දැලිස් විඝටන එන්තැල්පිය`,
+        latticeDissoc: `+788.0 kJ mol⁻¹`,
+        formation: `ΔH°f[NaCl(s)] = −411.2 kJ mol⁻¹`,
+        baseFormula: `Na(s) + ½Cl₂(g)`,
+        steps: [
+          { label: `සෝඩියම් ඌර්ධවපාතනය (ΔH°sub)`, eq: `Na(s) → Na(g)`, val: 108.4, species: `Na(g) + ½Cl₂(g)` },
+          { label: `ක්ලෝරීන් විඝටනය (ΔH°at)`, eq: `½Cl₂(g) → Cl(g)`, val: 121.0, species: `Na(g) + Cl(g)` },
+          { label: `සෝඩියම් පළමු අයනීකරණය (ΔH°IE1)`, eq: `Na(g) → Na⁺(g) + e⁻`, val: 496.0, species: `Na⁺(g) + e⁻ + Cl(g)` },
+          { label: `ක්ලෝරීන් ඉලෙක්ට්‍රෝන ලබාගැනීම (ΔH°EG)`, eq: `Cl(g) + e⁻ → Cl⁻(g)`, val: -348.6, species: `Na⁺(g) + Cl⁻(g)` },
+          { label: `දැලිස් සෑදීමේ එන්තැල්පිය (ΔH°L,form)`, eq: `Na⁺(g) + Cl⁻(g) → NaCl(s)`, val: -788.0, species: `NaCl(s)` }
+        ]
+      }
+    };
+
+    let currentBhComp = `lif`;
+    let currentBhStep = 5;
+
+    function renderBornHaber() {
+      const comp = BH_DATA[currentBhComp];
+      if (!comp) return;
+
+      const listEl = document.getElementById(`bh-step-list`);
+      const svg = document.getElementById(`svg-born-haber`);
+      const resLbl = document.getElementById(`bh-res-label`);
+      const resVal = document.getElementById(`bh-res-val`);
+      const resForm = document.getElementById(`bh-res-form`);
+
+      if (resLbl) resLbl.textContent = comp.name;
+      if (resVal) resVal.textContent = comp.latticeDissoc;
+      if (resForm) resForm.textContent = comp.formation;
+
+      if (listEl) {
+        let html = ``;
+        comp.steps.forEach(function(s, idx) {
+          const stepNum = idx + 1;
+          const activeClass = stepNum === currentBhStep ? ` is-active` : ``;
+          const signClass = s.val >= 0 ? `endo` : `exo`;
+          const valStr = s.val >= 0 ? `+${s.val.toFixed(1)}` : `${s.val.toFixed(1)}`;
+          html += `<li class="step-item${activeClass}" onclick="setBornHaberStep(${stepNum})">
+            <span class="step-idx">0${stepNum}</span>
+            <span class="step-desc">${s.label}<span class="step-eq">${s.eq}</span></span>
+            <span class="step-val ${signClass}">${valStr} kJ</span>
+          </li>`;
+        });
+        listEl.innerHTML = html;
+      }
+
+      if (!svg) return;
+      // Energy levels drawn as evenly spaced rows (order is true, spacing is not to scale)
+      const levels = [0];
+      comp.steps.forEach(function(st) { levels.push(levels[levels.length - 1] + st.val); });
+      const order = levels.slice().sort(function(p, q) { return q - p; });
+      const gap = 70;
+      const mapY = function(e) { return 40 + order.indexOf(e) * gap; };
+      const xs = [200, 262, 324, 386, 448];
+      const LX = 508;
+      const y0 = mapY(0);
+      let c = `<line x1="65" y1="${y0}" x2="496" y2="${y0}" class="baseline"></line>`;
+      c += `<text x="58" y="${y0 + 4}" text-anchor="end" class="axis-tick">0 kJ</text>`;
+      c += `<text x="${LX}" y="${y0 + 4}" class="label-ink">${comp.baseFormula}</text>`;
+      for (let i = 0; i < currentBhStep; i++) {
+        const st = comp.steps[i], yS = mapY(levels[i]), yE = mapY(levels[i + 1]), x = xs[i], up = st.val >= 0;
+        c += `<line x1="${x - 12}" y1="${yE}" x2="496" y2="${yE}" class="gridline" style="stroke:var(--outline)"></line>`;
+        c += `<line x1="${x - 12}" y1="${yE}" x2="${x + 14}" y2="${yE}" class="baseline"></line>`;
+        c += `<line x1="${x}" y1="${yS}" x2="${x}" y2="${yE + (up ? 5 : -5)}" class="${up ? 'series-story' : 'series-compare'}"></line>`;
+        c += `<polygon points="${x},${yE} ${x - 4},${yE + (up ? 9 : -9)} ${x + 4},${yE + (up ? 9 : -9)}" fill="${up ? 'var(--data-1)' : 'var(--data-2)'}"></polygon>`;
+        c += `<text x="${x + 7}" y="${yS + (up ? -gap / 2 : gap / 2) + 4}" class="${up ? 'label-story' : 'label-compare'}">${up ? '+' : ''}${st.val.toFixed(1)}</text>`;
+        c += `<text x="${LX}" y="${yE + 4}" class="label-muted">${st.species}</text>`;
+      }
+      if (currentBhStep === 5) {
+        const yF = mapY(levels[5]);
+        c += `<line x1="84" y1="${y0}" x2="84" y2="${yF - 5}" class="series-positive"></line>`;
+        c += `<line x1="72" y1="${yF}" x2="448" y2="${yF}" class="gridline" style="stroke:var(--outline)"></line>`;
+        c += `<polygon points="84,${yF} 80,${yF - 9} 88,${yF - 9}" fill="var(--data-3)"></polygon>`;
+        c += `<text x="94" y="${y0 + gap / 2 + 4}" class="label-positive">ΔH°f</text>`;
+        c += `<text x="94" y="${y0 + gap / 2 + 20}" class="label-positive">${levels[5].toFixed(1)}</text>`;
+      }
+      svg.innerHTML = c;
+    }
+
+    function setBornHaberCompound(c) {
+      currentBhComp = c;
+      const b1 = document.getElementById(`btn-bh-lif`);
+      const b2 = document.getElementById(`btn-bh-nacl`);
+      if (b1) b1.classList.toggle(`is-active`, c === `lif`);
+      if (b2) b2.classList.toggle(`is-active`, c === `nacl`);
+      renderBornHaber();
+    }
+
+    function setBornHaberStep(s) {
+      currentBhStep = Math.max(1, Math.min(5, s));
+      renderBornHaber();
+    }
+
+    function stepBornHaber(delta) {
+      setBornHaberStep(currentBhStep + delta);
+    }
+
+    /* ================================================================
+       10. IONIC STABILITY & LATTICE COMPARATOR (3.2)
+    ================================================================ */
+    const IONIC_DATA = {
+      nacl: {
+        title: `Na⁺Cl⁻ ස්ඵටික දැලිස`,
+        dist: `අන්තර්-අයනික දුර r = 283 pm`,
+        name: `සෝඩියම් ක්ලෝරයිඩ් (NaCl)`,
+        val: `+788 kJ mol⁻¹`,
+        factor: `ආරෝපණය: +1 / −1 · මධ්‍යම අයනික අරය`,
+        desc: `Na⁺ සහ Cl⁻ අතර ආරෝපණය ±1 වන අතර අයනික අරය සාපේක්ෂව විශාල බැවින් LiF ට වඩා දැලිස් එන්තැල්පිය අඩුය. ජලයේදී සජලන ශක්තිය මගින් පහසුවෙන් දියවේ.`,
+        spacing: 42,
+        rPos: 10,
+        rNeg: 14,
+        barId: `bar-ion-nacl`
+      },
+      lif: {
+        title: `Li⁺F⁻ ස්ඵටික දැලිස`,
+        dist: `අන්තර්-අයනික දුර r = 201 pm`,
+        name: `ලිතියම් ෆ්ලෝරයිඩ් (LiF)`,
+        val: `+1016.6 kJ mol⁻¹`,
+        factor: `ආරෝපණය: +1 / −1 · ඉතා කුඩා අයනික අරය`,
+        desc: `Li⁺ සහ F⁻ යන දෙකම ඉතා කුඩා අයන බැවින් අයන ඉතා සමීපව ඇසිරී ප්‍රබල කූලොම්බ් ආකර්ෂණයක් ඇති කරයි. එනිසා බොහෝ ක්ලෝරයිඩවලට වඩා ෆ්ලෝරයිඩ ජලයේ ද්‍රාව්‍යතාව අඩුය.`,
+        spacing: 34,
+        rPos: 8,
+        rNeg: 11,
+        barId: `bar-ion-lif`
+      },
+      cacl2: {
+        title: `Ca²⁺ 2Cl⁻ දැලිස සහ සජලනය`,
+        dist: `ΔH°sol = −120 kJ mol⁻¹`,
+        name: `කැල්සියම් ක්ලෝරයිඩ් (CaCl₂)`,
+        val: `+2258 kJ mol⁻¹`,
+        factor: `ආරෝපණය: +2 / −1 · ඉහළ ආරෝපණ ඝනත්වය`,
+        desc: `Ca²⁺ අයනයේ +2 ආරෝපණය නිසා දැලිස් එන්තැල්පිය (+2258) විශාල වුවද, එහි සජලන එන්තැල්පිය (−1650) ඉතා විශාල බැවින් ජලයේ දියවීම තාපදායක (ΔH°sol = −120 kJ mol⁻¹) වේ.`,
+        spacing: 38,
+        rPos: 9,
+        rNeg: 14,
+        barId: `bar-ion-cacl2`
+      },
+      mgo: {
+        title: `Mg²⁺O²⁻ ස්ඵටික දැලිස`,
+        dist: `අන්තර්-අයනික දුර r = 210 pm`,
+        name: `මැග්නීසියම් ඔක්සයිඩ් (MgO)`,
+        val: `+3791 kJ mol⁻¹`,
+        factor: `ආරෝපණය: +2 / −2 · කුඩා අරය (4× ආකර්ෂණය)`,
+        desc: `ද්වි-ධන (+2) සහ ද්වි-සෘණ (−2) ආරෝපණ හේතුවෙන් ආරෝපණ ගුණිතය (q₁q₂) NaCl මෙන් 4 ගුණයකි. එනිසා MgO ඉතා ඉහළ දැලිස් ස්ථායිතාවක් සහ ඉහළ ද්‍රවාංකයක් (2852 °C) පෙන්වයි.`,
+        spacing: 35,
+        rPos: 8,
+        rNeg: 12,
+        barId: `bar-ion-mgo`
+      }
+    };
+
+    function selectIonicComp(key) {
+      const d = IONIC_DATA[key];
+      if (!d) return;
+      Object.keys(IONIC_DATA).forEach(function(k) {
+        const chip = document.getElementById(`chip-ion-${k === `cacl2` ? `mgcl2` : k}`);
+        if (chip) chip.classList.toggle(`is-active`, k === key);
+        const bar = document.getElementById(IONIC_DATA[k].barId);
+        if (bar) bar.setAttribute(`fill`, k === key ? `var(--data-1)` : `var(--data-context)`);
+      });
+
+      const titleEl = document.getElementById(`ion-grid-title`);
+      const distEl = document.getElementById(`ion-dist-label`);
+      const nameEl = document.getElementById(`ion-stat-name`);
+      const valEl = document.getElementById(`ion-stat-val`);
+      const facEl = document.getElementById(`ion-stat-factor`);
+      const descEl = document.getElementById(`ion-stat-desc`);
+      const gridEl = document.getElementById(`ion-lattice-dots`);
+
+      if (titleEl) titleEl.textContent = d.title;
+      if (distEl) distEl.textContent = d.dist;
+      if (nameEl) nameEl.textContent = d.name;
+      if (valEl) valEl.textContent = d.val;
+      if (facEl) facEl.textContent = d.factor;
+      if (descEl) descEl.textContent = d.desc;
+
+      if (gridEl) {
+        let g = ``;
+        const startX = 115 - 1.5 * d.spacing;
+        const startY = 128 - 1.5 * d.spacing;
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col < 4; col++) {
+            const cx = startX + col * d.spacing;
+            const cy = startY + row * d.spacing;
+            const isCation = key === `cacl2` ? (col + 2 * row) % 3 === 0 : (row + col) % 2 === 0;
+            const r = isCation ? d.rPos : d.rNeg;
+            const fill = isCation ? `var(--data-1)` : `var(--data-2)`;
+            g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" opacity="0.85"></circle>`;
+          }
+        }
+        gridEl.innerHTML = g;
+      }
+    }
+
+    /* ================================================================
+       11. GIBBS FREE ENERGY EXPLORER (4.2) - Dual Input Sync
+    ================================================================ */
+    const GIBBS_PRESETS = {
+      water: { dh: -286, ds: -164, t: 298, chip: `chip-gibbs-water` },
+      ice: { dh: 6, ds: 22, t: 298, chip: `chip-gibbs-ice` },
+      comb: { dh: -400, ds: 250, t: 298, chip: `chip-gibbs-comb` },
+      non: { dh: 180, ds: -120, t: 298, chip: `chip-gibbs-non` }
+    };
+
+    function loadGibbsPreset(key) {
+      const p = GIBBS_PRESETS[key];
+      if (!p) return;
+      Object.keys(GIBBS_PRESETS).forEach(function(k) {
+        const c = document.getElementById(GIBBS_PRESETS[k].chip);
+        if (c) c.classList.toggle(`is-active`, k === key);
+      });
+      const dhS = document.getElementById(`gibbs-dh-slider`);
+      const dhN = document.getElementById(`gibbs-dh-num`);
+      const dsS = document.getElementById(`gibbs-ds-slider`);
+      const dsN = document.getElementById(`gibbs-ds-num`);
+      const tS = document.getElementById(`gibbs-t-slider`);
+      const tN = document.getElementById(`gibbs-t-num`);
+
+      if (dhS) dhS.value = p.dh;
+      if (dhN) dhN.value = p.dh;
+      if (dsS) dsS.value = p.ds;
+      if (dsN) dsN.value = p.ds;
+      if (tS) tS.value = p.t;
+      if (tN) tN.value = p.t;
+      updateGibbsViz();
+    }
+
+    function syncGibbsDhFromSlider(val) {
+      const num = document.getElementById(`gibbs-dh-num`);
+      if (num) num.value = val;
+      clearGibbsPresetChips();
+      updateGibbsViz();
+    }
+    function syncGibbsDhFromNumber(val) {
+      const slider = document.getElementById(`gibbs-dh-slider`);
+      if (slider) slider.value = val;
+      clearGibbsPresetChips();
+      updateGibbsViz();
+    }
+    function syncGibbsDsFromSlider(val) {
+      const num = document.getElementById(`gibbs-ds-num`);
+      if (num) num.value = val;
+      clearGibbsPresetChips();
+      updateGibbsViz();
+    }
+    function syncGibbsDsFromNumber(val) {
+      const slider = document.getElementById(`gibbs-ds-slider`);
+      if (slider) slider.value = val;
+      clearGibbsPresetChips();
+      updateGibbsViz();
+    }
+    function syncGibbsTFromSlider(val) {
+      const num = document.getElementById(`gibbs-t-num`);
+      if (num) num.value = val;
+      updateGibbsViz();
+    }
+    function syncGibbsTFromNumber(val) {
+      const slider = document.getElementById(`gibbs-t-slider`);
+      if (slider) slider.value = val;
+      updateGibbsViz();
+    }
+
+    function clearGibbsPresetChips() {
+      Object.keys(GIBBS_PRESETS).forEach(function(k) {
+        const c = document.getElementById(GIBBS_PRESETS[k].chip);
+        if (c) c.classList.remove(`is-active`);
+      });
+    }
+
+    function updateGibbsViz() {
+      const dhEl = document.getElementById(`gibbs-dh-num`);
+      const dsEl = document.getElementById(`gibbs-ds-num`);
+      const tEl = document.getElementById(`gibbs-t-num`);
+      if (!dhEl || !dsEl || !tEl) return;
+
+      let dh = parseFloat(dhEl.value);
+      let dsJ = parseFloat(dsEl.value);
+      let t = parseFloat(tEl.value);
+      if (isNaN(dh)) dh = -286;
+      if (isNaN(dsJ)) dsJ = -164;
+      if (isNaN(t)) t = 298;
+
+      t = Math.max(100, Math.min(2500, t));
+      const dsKj = dsJ / 1000;
+      const dg = dh - t * dsKj;
+
+      // Update text stats
+      const eqLine = document.getElementById(`gibbs-eq-line`);
+      const dgVal = document.getElementById(`gibbs-dg-val`);
+      const badge = document.getElementById(`gibbs-spont-badge`);
+      const teqVal = document.getElementById(`gibbs-teq-val`);
+      const regNote = document.getElementById(`gibbs-regime-note`);
+
+      if (eqLine) eqLine.textContent = `ΔG° = ${dh} − (${t} × ${dsKj.toFixed(3)})`;
+      if (dgVal) dgVal.textContent = `${dg >= 0 ? `+` : ``}${dg.toFixed(1)} kJ mol⁻¹`;
+      if (badge) {
+        if (dg < -0.5) {
+          badge.textContent = `ස්වයංසිද්ධයි (ΔG° < 0 — Exergonic)`;
+          badge.setAttribute(`class`, `stat-delta positive`);
+        } else if (dg > 0.5) {
+          badge.textContent = `ස්වයංසිද්ධ නොවේ (ΔG° > 0 — Endergonic)`;
+          badge.setAttribute(`class`, `stat-delta`);
+        } else {
+          badge.textContent = `සමතුලිත අවස්ථාව (ΔG° ≈ 0)`;
+          badge.setAttribute(`class`, `stat-delta compare`);
+        }
+      }
+
+      // Highlight table regime row
+      const rows = [`reg-row-np`, `reg-row-pp`, `reg-row-nn`, `reg-row-pn`];
+      rows.forEach(function(id) {
+        const r = document.getElementById(id);
+        if (r) r.classList.remove(`is-highlighted`);
+      });
+
+      let activeRowId = ``;
+      let teqStr = `නොපවතී`;
+      let regStr = ``;
+      const tEq = dsKj !== 0 ? (dh / dsKj) : NaN;
+
+      if (dh <= 0 && dsJ >= 0) {
+        activeRowId = `reg-row-np`;
+        teqStr = `නොපවතී`;
+        regStr = `සෑම උෂ්ණත්වයකදීම ස්වයංසිද්ධයි (ΔG° < 0)`;
+      } else if (dh > 0 && dsJ > 0) {
+        activeRowId = `reg-row-pp`;
+        teqStr = `${tEq.toFixed(1)} K`;
+        regStr = `ඉහළ උෂ්ණත්වවලදී පමණක් ස්වයංසිද්ධයි (T > ${Math.round(tEq)} K)`;
+      } else if (dh < 0 && dsJ < 0) {
+        activeRowId = `reg-row-nn`;
+        teqStr = `${tEq.toFixed(1)} K`;
+        regStr = `පහළ උෂ්ණත්වවලදී පමණක් ස්වයංසිද්ධයි (T < ${Math.round(tEq)} K)`;
+      } else {
+        activeRowId = `reg-row-pn`;
+        teqStr = `නොපවතී`;
+        regStr = `කිසිදු උෂ්ණත්වයකදී ස්වයංසිද්ධ නොවේ (ΔG° > 0)`;
+      }
+
+      const activeRow = document.getElementById(activeRowId);
+      if (activeRow) activeRow.classList.add(`is-highlighted`);
+      if (teqVal) teqVal.textContent = teqStr;
+      if (regNote) regNote.textContent = regStr;
+
+      // Render SVG chart (T from 0 to 2500 K, ΔG mapped dynamically)
+      const svg = document.getElementById(`svg-gibbs`);
+      if (!svg) return;
+
+      const dg0 = dh;
+      const dg2500 = dh - 2500 * dsKj;
+      const minG = Math.min(-400, dg0, dg2500, dg) - 60;
+      const maxG = Math.max(400, dg0, dg2500, dg) + 60;
+
+      const padL = 72;
+      const padR = 570;
+      const padT = 36;
+      const padB = 292;
+
+      const mapX = function(temp) { return padL + (temp / 2500) * (padR - padL); };
+      const mapY = function(gVal) { return padT + ((maxG - gVal) / (maxG - minG)) * (padB - padT); };
+
+      const yZero = mapY(0);
+      const x0 = mapX(0);
+      const yStart = mapY(dg0);
+      const xEnd = mapX(2500);
+      const yEnd = mapY(dg2500);
+      const xCurr = mapX(t);
+      const yCurr = mapY(dg);
+
+      let s = ``;
+      // Spontaneous zone shading below ΔG = 0
+      s += `<rect x="${padL}" y="${yZero.toFixed(1)}" width="${padR - padL}" height="${Math.max(0, padB - yZero).toFixed(1)}" class="energy-band-pos"></rect>`;
+      s += `<text x="${dsKj > 0 ? padL + 8 : padR - 8}" y="${(padB - 10).toFixed(1)}" text-anchor="${dsKj > 0 ? 'start' : 'end'}" class="label-positive">ස්වයංසිද්ධ කලාපය (ΔG° &lt; 0)</text>`;
+      s += `<text x="${dsKj < 0 ? padL + 8 : padR - 8}" y="${(padT + 14).toFixed(1)}" text-anchor="${dsKj < 0 ? 'start' : 'end'}" class="label-muted">ස්වයංසිද්ධ නොවන කලාපය (ΔG° &gt; 0)</text>`;
+
+      // Dashed gridlines for T ticks
+      [500, 1000, 1500, 2000, 2500].forEach(function(tk) {
+        const gx = mapX(tk);
+        s += `<line x1="${gx.toFixed(1)}" y1="${padT}" x2="${gx.toFixed(1)}" y2="${padB}" class="gridline"></line>`;
+        s += `<text x="${gx.toFixed(1)}" y="${padB + 18}" text-anchor="middle" class="axis-tick">${tk} K</text>`;
+      });
+
+      // Y axis & ΔG = 0 solid ink baseline
+      s += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padB}" class="baseline"></line>`;
+      s += `<line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${padR}" y2="${yZero.toFixed(1)}" class="baseline"></line>`;
+      s += `<text x="${padL - 8}" y="${(yZero + 4).toFixed(1)}" text-anchor="end" class="label-ink">0</text>`;
+      s += `<text x="${padL - 8}" y="${padT + 6}" text-anchor="end" class="axis-tick">+${Math.round(maxG)}</text>`;
+      s += `<text x="${padL - 8}" y="${padB}" text-anchor="end" class="axis-tick">${Math.round(minG)}</text>`;
+      s += `<text x="${padL}" y="20" class="label-muted">ΔG° (kJ mol⁻¹)</text>`;
+
+      // Main ΔG(T) line
+      s += `<line x1="${x0.toFixed(1)}" y1="${yStart.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" class="series-story"></line>`;
+
+      // Crossover point T_eq if inside 0..2500 K
+      if (!isNaN(tEq) && tEq > 0 && tEq < 2500) {
+        const xEq = mapX(tEq);
+        s += `<circle cx="${xEq.toFixed(1)}" cy="${yZero.toFixed(1)}" r="5" fill="var(--secondary)"></circle>`;
+        s += `<line x1="${xEq.toFixed(1)}" y1="${yZero.toFixed(1)}" x2="${xEq.toFixed(1)}" y2="${(yZero - 28).toFixed(1)}" class="leader-line"></line>`;
+        const eqEnd = dsKj < 0 && xEq > 190;
+        s += `<text x="${(xEq + (eqEnd ? -6 : 6)).toFixed(1)}" y="${(yZero - 32).toFixed(1)}" text-anchor="${eqEnd ? 'end' : 'start'}" class="label-compare">T_eq = ${Math.round(tEq)} K</text>`;
+      }
+
+      // Current T marker
+      s += `<line x1="${xCurr.toFixed(1)}" y1="${yZero.toFixed(1)}" x2="${xCurr.toFixed(1)}" y2="${yCurr.toFixed(1)}" class="gridline"></line>`;
+      s += `<circle cx="${xCurr.toFixed(1)}" cy="${yCurr.toFixed(1)}" r="6" class="series-story-end"></circle>`;
+      const flip = t > 1600;
+      const rising = dsKj < 0;
+      let ly = (rising !== flip) ? yCurr + 24 : yCurr - 14;
+      ly = Math.max(padT + 34, Math.min(padB - 28, ly));
+      if (!isNaN(tEq) && tEq > 0 && tEq < 2500 && Math.abs(ly - (yZero - 32)) < 20 && Math.abs(xCurr - mapX(tEq)) < 260) ly = yZero + 24;
+      s += `<text x="${(xCurr + (flip ? -14 : 14)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? 'end' : 'start'}" class="label-story">${t} K → ${dg.toFixed(1)} kJ</text>`;
+
+      svg.innerHTML = s;
+    }
+
+    /* ================================================================
+       12. INTERACTIVE MASTERY QUIZ (4.3)
+    ================================================================ */
+    function answerQuiz(qNum, isCorrect, message) {
+      const fb = document.getElementById(`quiz-fb-${qNum}`);
+      if (!fb) return;
+      fb.textContent = message;
+      fb.classList.add(`is-visible`);
+      fb.classList.toggle(`is-correct`, isCorrect);
+      fb.classList.toggle(`is-wrong`, !isCorrect);
+    }
+
+    /* ================================================================
+       13. INIT & SCROLL REVEAL
+    ================================================================ */
+    document.addEventListener(`DOMContentLoaded`, function() {
+      setSystemType(`open`);
+      setPropertyScale(1);
+      setStatePath(`direct`);
+      updateCalorimeter();
+      setProcessType(`exo`);
+      updateThermoEq();
+      selectStdEnthalpy(`f`);
+      setHessCase(`c2h6`);
+      renderBornHaber();
+      selectIonicComp(`nacl`);
+      loadGibbsPreset(`water`);
+
+      if (`IntersectionObserver` in window) {
+        const reveals = document.querySelectorAll(`.reveal`);
+        reveals.forEach(function(el) { el.classList.add(`will-animate`); });
+        const observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(`is-visible`);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach(function(el) { observer.observe(el); });
+      }
+    });
+    /* ================= added interactions ================= */
+    (function() {
+      const $ = function(i) { return document.getElementById(i); };
+      const mk = function(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; };
+      const press = function(host, b) { host.querySelectorAll('.btn').forEach(function(x) { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', x === b); }); };
+      const tabs = function(host, names, fn) { names.forEach(function(n, i) { const b = mk('button', 'btn', n); b.onclick = function() { press(host, b); fn(i); }; host.appendChild(b); if (!i) b.click(); }); };
+      const sorter = function(id, opts, list) {
+        list.forEach(function(q) {
+          const d = mk('div', 'card-q', '<p>' + q[0] + '</p>'), g = mk('div', 'btn-group'), o = mk('div', 'out');
+          o.setAttribute('aria-live', 'polite');
+          opts.forEach(function(n, i) { const b = mk('button', 'btn', n); b.onclick = function() { press(g, b); o.innerHTML = (i === q[1] ? '<strong>✓ නිවැරදියි.</strong> ' : '<strong>✗ නැවත සිතන්න.</strong> ') + (i === q[1] ? q[2] : ''); }; g.appendChild(b); });
+          d.appendChild(g); d.appendChild(o); $(id).appendChild(d);
+        });
+      };
+      sorter('g-sys', ['විවෘත', 'සංවෘත', 'ඒකලිත'], [
+        ['උණු තේ සහිත පියන නැති කෝප්පයක්', 0, 'වාෂ්ප (පදාර්ථ) හා තාපය දෙකම පිටවේ.'],
+        ['මුද්‍රා තැබූ සෝඩා බෝතලයක්', 1, 'පදාර්ථ පිට නොවේ; තාපය හුවමාරු වේ.'],
+        ['පරිපූර්ණ තාප ප්ලාස්කුවක් තුළ ඇති ජලය', 2, 'පදාර්ථ හෝ ශක්තිය හුවමාරු නොවේ.']]);
+      sorter('g-prop', ['විත්ති', 'ඝටනා'], [
+        ['තාප ධාරිතාව (J K⁻¹)', 0, 'ප්‍රමාණය දෙගුණ නම් අවශ්‍ය තාපයද දෙගුණ වේ.'],
+        ['විශිෂ්ට තාප ධාරිතාව (J g⁻¹ K⁻¹)', 1, 'ග්‍රෑම් එකකට ලෙස අර්ථ දක්වා ඇත.'],
+        ['මවුලික පරිමාව', 1, 'මවුලයකට ලෙස ගත් විට ප්‍රමාණයෙන් ස්වායත්තයි.'],
+        ['මවුල ගණන', 0, 'කෙලින්ම පදාර්ථ ප්‍රමාණයයි.']]);
+      sorter('g-std', ['උත්පාදන', 'දහන', 'පරමාණුකරණ', 'සජලන'], [
+        ['Na⁺(g) + aq → Na⁺(aq)', 3, 'වායුමය අයනයක් ජලීය වේ.'],
+        ['½Cl₂(g) → Cl(g)', 2, 'වායුමය පරමාණු 1 mol ක් සෑදේ.'],
+        ['2C(s) + 3H₂(g) + ½O₂(g) → C₂H₅OH(l)', 0, 'මූලද්‍රව්‍යවලින් සංයෝග 1 mol ක්.'],
+        ['CH₃OH(l) + 3/2 O₂(g) → CO₂(g) + 2H₂O(l)', 1, '1 mol ක් සම්පූර්ණයෙන් දැවේ.']]);
+
+      const BD = [['H₂ + Cl₂ → 2HCl', '436 + 242', 678, '2 × 431', 862], ['CH₄ + 2O₂ → CO₂ + 2H₂O', '4×413 + 2×498', 2648, '2×805 + 4×464', 3466], ['N₂ + 3H₂ → 2NH₃', '945 + 3×436', 2253, '6 × 391', 2346]];
+      tabs($('bd-b'), BD.map(function(r) { return r[0]; }), function(i) {
+        const r = BD[i], m = Math.max(r[2], r[4]), d = r[2] - r[4];
+        $('bd-o').innerHTML = '<div class="bars"><span>බන්ධන බිඳීම: ' + r[1] + ' = +' + r[2] + ' kJ</span><i style="width:' + r[2] / m * 100 + '%"></i><span>බන්ධන සෑදීම: ' + r[3] + ' = −' + r[4] + ' kJ</span><i class="b" style="width:' + r[4] / m * 100 + '%"></i></div><p class="stat-value">ΔH ≈ ' + (d < 0 ? '−' : '+') + Math.abs(d) + ' kJ</p><p>' + (d < 0 ? 'පිටවන ශක්තිය වැඩියි, එබැවින් තාපදායකයි.' : 'තාප අවශෝෂකයි.') + '</p>';
+      });
+
+      const solve = function() {
+        const l = +$('sl-l').value, h = +$('sl-h').value, d = l - h, m = 4000;
+        $('sl-lv').textContent = '+' + l + ' kJ mol⁻¹'; $('sl-hv').textContent = '−' + h + ' kJ mol⁻¹';
+        $('tug-l').style.width = l / m * 100 + '%'; $('tug-h').style.width = h / m * 100 + '%';
+        $('sol-o').textContent = 'ΔH°sol = ' + (d < 0 ? '−' : '+') + Math.abs(d) + ' kJ mol⁻¹ (' + (d < 0 ? 'තාපදායක' : d > 0 ? 'තාප අවශෝෂක' : 'ශුන්‍ය') + ')';
+      };
+      $('sl-l').oninput = solve; $('sl-h').oninput = solve; solve();
+
+      /* rotatable ionic lattice */
+      (function() {
+        const cv = $('lat'), g = cv.getContext('2d'); let type = 0, yaw = .6, pit = .4, drag = null, vis = true;
+        const INFO = ['NaCl: සෑම Na⁺ වටා Cl⁻ 6ක්, සෑම Cl⁻ වටා Na⁺ 6ක් (6 : 6). නිල් = ඇනායන, තැඹිලි = කැටායන.', 'MgO: NaCl ආකාරයේම 6 : 6 දැලිසකි. අයන ±2 හා කුඩා නිසා ආකර්ෂණය බෙහෙවින් ප්‍රබලයි.', 'CsCl: විශාල Cs⁺ වටා Cl⁻ 8ක් ඇසිරිය හැක (8 : 8).'];
+        const pts = function() {
+          const out = [];
+          if (type < 2) { const sm = type ? .82 : 1; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const c = (x + y + z) % 2 !== 0; out.push({ p: [x, y, z], c: c, r: (c ? .22 : .33) * sm }); } }
+          else { [-1, 1].forEach(function(x) { [-1, 1].forEach(function(y) { [-1, 1].forEach(function(z) { out.push({ p: [x * .85, y * .85, z * .85], c: false, r: .36 }); }); }); }); out.push({ p: [0, 0, 0], c: true, r: .46 }); }
+          return out;
+        };
+        const draw = function() {
+          const w = cv.clientWidth, h = cv.clientHeight, d = window.devicePixelRatio || 1; if (!w) return;
+          if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+          g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+          const k = Math.min(w, h) / 4.6, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+          const P = pts().map(function(a) { const x = a.p[0] * cy + a.p[2] * sy, z = -a.p[0] * sy + a.p[2] * cy, y = a.p[1] * cp - z * sp, zz = a.p[1] * sp + z * cp, f = 7 / (7 - zz); return { x: w / 2 + x * k * f, y: h / 2 - y * k * f, z: zz, r: a.r * k * f, c: a.c, o: a.p }; });
+          const items = [];
+          P.forEach(function(a, i) { P.forEach(function(b, j) { if (j <= i) return; const dist = Math.hypot(a.o[0] - b.o[0], a.o[1] - b.o[1], a.o[2] - b.o[2]); const near = type < 2 ? Math.abs(dist - 1) < .01 : (a.c !== b.c); if (near) items.push([(a.z + b.z) / 2, function() { g.strokeStyle = '#8a8a8a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }]); }); });
+          P.forEach(function(a) { items.push([a.z, function() { const col = a.c ? '#e8590c' : '#2f6db5', gr = g.createRadialGradient(a.x - a.r * .35, a.y - a.r * .35, a.r * .1, a.x, a.y, a.r); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, col); gr.addColorStop(1, col); g.fillStyle = gr; g.beginPath(); g.arc(a.x, a.y, a.r, 0, 7); g.fill(); }]); });
+          items.sort(function(a, b) { return a[0] - b[0]; }).forEach(function(i) { i[1](); });
+        };
+        tabs($('lat-b'), ['NaCl', 'MgO', 'CsCl'], function(i) { type = i; $('lat-t').textContent = INFO[i]; draw(); });
+        cv.onpointerdown = function(e) { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+        cv.onpointermove = function(e) { if (!drag) return; yaw += (e.clientX - drag[0]) * .01; pit += (e.clientY - drag[1]) * .01; drag = [e.clientX, e.clientY]; draw(); };
+        cv.onpointerup = cv.onpointercancel = function() { drag = null; };
+        cv.onkeydown = function(e) { const m = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15] }[e.key]; if (m) { e.preventDefault(); yaw += m[0]; pit += m[1]; draw(); } };
+        new IntersectionObserver(function(en) { vis = en[0].isIntersecting; }).observe(cv);
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        (function loop() { if (vis && !drag && !still) { yaw += .005; draw(); } requestAnimationFrame(loop); })();
+        window.addEventListener('resize', draw); draw();
+      })();
+
+      /* particles */
+      (function() {
+        const cv = $('ptc'), g = cv.getContext('2d'); let st = 0, vis = true;
+        const N = 48, P = Array.from({ length: N }, function(_, i) { return { x: .5, y: .5, vx: Math.random() - .5, vy: Math.random() - .5, i: i }; });
+        const T = ['ඝනය: අංශු නියත ස්ථානවල කම්පනය වේ. සැකසුම් ක්‍රම අඩුයි → S අඩුයි.', 'ද්‍රවය: අංශු එකිනෙක මත ලිස්සා යයි. S මධ්‍යමයි.', 'වායුව: මුළු බඳුන පුරා විහිදේ. සැකසුම් ක්‍රම අතිවිශාලයි → S ඉතා වැඩියි.'];
+        tabs($('pt-b'), ['ඝනය (s)', 'ද්‍රවය (l)', 'වායුව (g)'], function(i) { st = i; $('pt-t').textContent = T[i]; });
+        new IntersectionObserver(function(en) { vis = en[0].isIntersecting; }).observe(cv);
+        (function loop() {
+          requestAnimationFrame(loop); if (!vis) return;
+          const w = cv.clientWidth, h = cv.clientHeight, d = window.devicePixelRatio || 1; if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+          g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = '#2f6db5';
+          P.forEach(function(p) {
+            if (st === 0) { const tx = w / 2 - 77 + (p.i % 8) * 22, ty = h - 140 + Math.floor(p.i / 8) * 22; p.x += (tx / w - p.x) * .1; p.y += (ty / h - p.y) * .1; }
+            else { const s = st === 1 ? .004 : .012, top = st === 1 ? .6 : .04; p.vx += (Math.random() - .5) * .15; p.vy += (Math.random() - .5) * .15; const m = Math.hypot(p.vx, p.vy) || 1; p.vx /= m; p.vy /= m; p.x += p.vx * s; p.y += p.vy * s; if (p.x < .03 || p.x > .97) p.vx *= -1; if (p.y < top || p.y > .96) p.vy *= -1; p.x = Math.max(.03, Math.min(.97, p.x)); p.y = Math.max(top, Math.min(.96, p.y)); }
+            g.beginPath(); g.arc(p.x * w + (st === 0 ? Math.random() * 2 - 1 : 0), p.y * h, 7, 0, 7); g.fill();
+          });
+        })();
+      })();
+
+      /* calculation practice */
+      (function() {
+        const rnd = function(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+        const n = function(x) { return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1); };
+        const GEN = [
+          function() { const v = rnd(2, 5) * 10, dt = rnd(55, 72) / 10, q = 2 * v * 4.2 * dt, mol = v / 1000, a = -q / mol / 1000; return ['1.0 mol dm⁻³ HCl ' + v + ' cm³ හා 1.0 mol dm⁻³ NaOH ' + v + ' cm³ මිශ්‍ර කළ විට උෂ්ණත්වය ' + dt + ' °C කින් ඉහළ ගියේය. (ඝනත්වය 1 g cm⁻³, c = 4.2 J g⁻¹ K⁻¹) ΔH°neut සොයන්න.', a, 'kJ mol⁻¹', 'q = ' + 2 * v + ' × 4.2 × ' + dt + ' = ' + q.toFixed(0) + ' J<br>H₂O මවුල = ' + mol + '<br>ΔH = −q/n = ' + n(a) + ' kJ mol⁻¹']; },
+          function() { const L = [['C₃H₈(g) + 5O₂ → 3CO₂ + 4H₂O(l)', 3, 4, -103.8, 'C₃H₈'], ['CH₄(g) + 2O₂ → CO₂ + 2H₂O(l)', 1, 2, -74.8, 'CH₄'], ['C₂H₅OH(l) + 3O₂ → 2CO₂ + 3H₂O(l)', 2, 3, -277.7, 'C₂H₅OH'], ['C₂H₄(g) + 3O₂ → 2CO₂ + 2H₂O(l)', 2, 2, 52.3, 'C₂H₄']]; const r = L[rnd(0, 3)], a = r[1] * -393.5 + r[2] * -285.8 - r[3]; return [r[0] + '<br>ΔH°f (kJ mol⁻¹): ' + r[4] + ' = ' + r[3] + ', CO₂ = −393.5, H₂O(l) = −285.8. ΔH° සොයන්න.', a, 'kJ mol⁻¹', 'ΔH° = Σ(ඵල) − Σ(ප්‍රතික්‍රියක)<br>= ' + r[1] + '(−393.5) + ' + r[2] + '(−285.8) − (' + r[3] + ')<br>= ' + n(a) + ' kJ mol⁻¹']; },
+          function() { const L = [['KCl', -436.7, 89.2, 121, 419, -348.6], ['NaBr', -361.1, 107.3, 111.9, 496, -324.6], ['KF', -567.3, 89.2, 79, 419, -328]]; const r = L[rnd(0, 2)], a = r[2] + r[3] + r[4] + r[5] - r[1]; return [r[0] + ' සඳහා (kJ mol⁻¹): ΔH°f = ' + r[1] + ', ඌර්ධවපාතන = ' + r[2] + ', හැලජන් පරමාණුකරණ = ' + r[3] + ', IE₁ = ' + r[4] + ', EG = ' + r[5] + '. දැලිස් විඝටන එන්තැල්පිය සොයන්න.', a, 'kJ mol⁻¹', 'ΔH°f = sub + at + IE + EG − ΔH°L<br>ΔH°L = ' + r[2] + ' + ' + r[3] + ' + ' + r[4] + ' + (' + r[5] + ') − (' + r[1] + ') = ' + n(a) + ' kJ mol⁻¹']; },
+          function() { const dh = rnd(40, 180), ds = rnd(80, 220), T = rnd(3, 9) * 100, a = dh - T * ds / 1000; return ['ΔH° = +' + dh + ' kJ mol⁻¹, ΔS° = +' + ds + ' J K⁻¹ mol⁻¹. ' + T + ' K දී ΔG° සොයන්න.', a, 'kJ mol⁻¹', 'ΔG° = ' + dh + ' − ' + T + ' × ' + (ds / 1000) + ' = ' + n(a) + ' kJ mol⁻¹<br>' + (a < 0 ? 'ස්වයංසිද්ධයි.' : 'ස්වයංසිද්ධ නොවේ.') + ' T_eq = ' + (dh * 1000 / ds).toFixed(0) + ' K']; }];
+        let t = 0, cur;
+        const make = function() { cur = GEN[t](); $('pr-q').innerHTML = cur[0]; $('pr-u').textContent = cur[2]; $('pr-in').value = ''; $('pr-o').innerHTML = ''; };
+        tabs($('pr-b'), ['කැලරිමිතිය', 'හෙස් නියමය', 'බෝන්-හේබර්', 'ගිබ්ස්'], function(i) { t = i; make(); });
+        $('pr-n').onclick = make;
+        $('pr-c').onclick = function() { const v = parseFloat($('pr-in').value); const head = isNaN(v) ? '' : (Math.abs(v - cur[1]) <= Math.max(.6, Math.abs(cur[1]) * .01) ? '<strong>✓ නිවැරදියි!</strong>' : '<strong>✗ නැවත බලන්න (ලකුණ හා ඒකක).</strong>'); $('pr-o').innerHTML = '<div class="why">' + head + '<div>' + cur[3] + '</div></div>'; };
+      })();
+
+      /* true / false */
+      (function() {
+        const Q = [['විවෘත පද්ධතියක පදාර්ථ හා ශක්තිය දෙකම හුවමාරු වේ.', 1], ['උෂ්ණත්වය විත්ති ගුණයකි.', 0, 'ඝටනා ගුණයකි.'], ['එන්තැල්පිය අවස්ථා ශ්‍රිතයකි.', 1], ['තාපදායක ප්‍රතික්‍රියාවක ΔH ධන වේ.', 0, 'ඍණ වේ.'], ['බන්ධන බිඳීම තාප අවශෝෂකයි.', 1], ['සමීකරණයක් ප්‍රතිවර්ත කළ විට ΔH හි ලකුණ මාරු වේ.', 1], ['O₃(g) හි ΔH°f ශුන්‍ය වේ.', 0, 'ඔක්සිජන්හි සම්මත ආකාරය O₂ ය.'], ['දහන එන්තැල්පිය සැමවිටම ඍණයි.', 1], ['හෙස් නියමය ශක්ති සංස්ථිතියේ ප්‍රතිඵලයකි.', 1], ['දැලිස් විඝටන එන්තැල්පිය ඍණ අගයකි.', 0, 'ධන වේ.'], ['අයන කුඩා වන විට දැලිස් එන්තැල්පියේ විශාලත්වය වැඩි වේ.', 1], ['සජලන එන්තැල්පිය තාපදායකයි.', 1], ['වායුවක එන්ට්‍රොපිය එම ද්‍රව්‍යයේ ඝනයට වඩා අඩුය.', 0, 'වැඩිය.'], ['ΔG &lt; 0 නම් ප්‍රතික්‍රියාව අනිවාර්යයෙන් වේගවත්ය.', 0, 'වේගය Eₐ මත රඳා පවතී.'], ['ΔH ඍණ හා ΔS ධන නම් සෑම උෂ්ණත්වයකම ස්වයංසිද්ධයි.', 1]];
+        let r = 0, n = 0;
+        Q.forEach(function(q, i) {
+          const d = mk('div', 'card-q', '<p>' + (i + 1) + '. ' + q[0] + '</p>'), g = mk('div', 'btn-group'), o = mk('div', 'out');
+          o.setAttribute('aria-live', 'polite');
+          ['True', 'False'].forEach(function(t, j) { const b = mk('button', 'btn', t); b.onclick = function() { const ok = (j === 0) === !!q[1]; n++; if (ok) r++; press(g, b); g.querySelectorAll('button').forEach(function(x) { x.disabled = true; }); o.innerHTML = '<strong>' + (ok ? '✓ නිවැරදියි' : '✗ වැරදියි') + '.</strong> පිළිතුර: ' + (q[1] ? 'True' : 'False') + '. ' + (q[2] || ''); $('tf-s').textContent = r + ' / ' + n; }; g.appendChild(b); });
+          d.appendChild(g); d.appendChild(o); $('tf').appendChild(d);
+        });
+      })();
+    })();
+
+  </script>
+</body>
+</html>

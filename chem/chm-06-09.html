@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 වැනි කාණ්ඩය: නයිට්‍රජන් හා පොස්ෆරස්</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f5;--card:#fff;--soft:#f1efe8;--high:#e6e2d6;--ink:#17181a;--mute:#56585c;--line:#dedad0;--yellow:#f2b705;--sec:#1f4e5f;--ter:#785008;--err:#b42318;--green:#2b6e52;--amberp:#f5e6c4;--bluep:#d9eaf7;--greenp:#dff0e8;--redp:#fbe4e1;
+--body:'Noto Sans Sinhala','Plus Jakarta Sans',sans-serif;--mono:'Geist Mono','Noto Sans Sinhala',monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.7 var(--body);overflow-wrap:break-word}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(1.7rem,1.2rem + 2.4vw,2.9rem);line-height:1.35;margin:12px 0}
+h2{font-size:clamp(1.35rem,1.1rem + 1.1vw,1.9rem);line-height:1.4;margin:0}
+h3{font-size:1.15rem;line-height:1.5;margin:0 0 8px}
+p{margin:6px 0}section{margin-top:48px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:18px}
+.pill{background:var(--yellow);font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:2px}
+.meta{font:500 .8rem/1.6 var(--mono);color:var(--mute)}
+.lead{color:var(--sec);font-weight:600;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{font:600 .92rem/1.4 var(--body);padding:8px 14px;min-height:42px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2.5px solid var(--sec);outline-offset:2px}
+.eq{background:var(--soft);border-left:3px solid var(--sec);border-radius:4px;padding:9px 12px;margin:8px 0;font:500 .95rem/1.9 var(--mono)}
+.eq sub,.eq sup{line-height:0}
+.why{background:var(--amberp);border-radius:4px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.why b.q{display:block;color:var(--ter)}
+.fix{border:1px dashed var(--err);background:var(--redp);border-radius:4px;padding:8px 12px;margin:10px 0;font-size:.88rem}
+.viewer canvas{display:block;width:100%;height:290px;touch-action:pan-y;cursor:grab;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.viewer .info{margin-top:10px;font-size:.92rem}
+.chip{display:inline-block;background:var(--bluep);color:var(--sec);font-weight:700;font-size:.8rem;padding:2px 8px;border-radius:2px;margin:0 6px 4px 0}
+input[type=range]{width:100%;accent-color:var(--sec)}
+.big{font:600 1.5rem/1.5 var(--mono)}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere;gap:8px;text-align:center;margin:10px 0}
+.ladder .chip{padding:2px 4px;margin:4px 0 0;font-size:.72rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.meter{height:12px;background:var(--high);border-radius:2px;overflow:hidden;margin:2px 0 10px}.meter i{display:block;height:100%;background:var(--sec);transition:width .3s}
+.tf{margin-bottom:10px}.tf .btns{margin:8px 0 0}
+footer{margin-top:48px;border-top:1.5px solid var(--ink);padding-top:12px;font-size:.85rem;color:var(--mute)}
+.tubes{display:flex;justify-content:center;margin:8px 0}.tubes svg{width:120px;height:170px}
+.scroll{overflow-x:auto}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center;font:700 .9rem/1 var(--mono);margin:10px 0}
+.ptable span{padding:11px 0;border-radius:3px;border:1px solid var(--line);background:var(--bluep);transition:opacity .2s}
+.ptable span.m{background:var(--high)}.ptable span.md{background:var(--amberp)}.ptable span.amp{outline:2px solid var(--sec);outline-offset:-3px}
+.ptable span.g15{border-color:var(--ink);border-width:2px}.ptable span.off{opacity:.18}
+.ox{grid-template-columns:repeat(9,minmax(0,1fr))}.ox{display:grid;gap:4px}.ox button{padding:6px 0;min-width:0;font-family:var(--mono)}
+@media(max-width:520px){.ox{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.gas{height:120px;border:2px solid var(--ink);border-radius:60px;margin:10px 0;transition:background .3s}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.flow button{min-width:0}@media(max-width:520px){.flow{grid-template-columns:1fr}td,th{padding:6px 4px}}
+</style>
+</head>
+<body><main><header><div class="bar"><span class="pill">අකාබනික රසායනය · p ගොනුව</span><span class="meta">Unit 06 · Theory Book 3</span></div><h1>15 වැනි කාණ්ඩය: නයිට්‍රජන් හා පොස්ෆරස්</h1><p class="lead">අණු 3D ලෙස කරකවා බලන්න, ප්‍රතික්‍රියා තෝරා ක්‍රියාත්මක කරන්න, හැම හැසිරීමකටම “ඇයි?” කියවන්න.</p><nav class="toc" aria-label="කොටස්"><a href="#s1">01 ආවර්තිතා වගුව</a><a href="#s2">02 නයිට්‍රජන්</a><a href="#s3">03 N₂ ප්‍රතික්‍රියා</a><a href="#s4">04 N ඔක්සයිඩ</a><a href="#s5">05 NH₃ නිපදවීම</a><a href="#s6">06 NH₃ ගුණ</a><a href="#s7">07 HNO₂ හා HNO₃</a><a href="#s8">08 ඔස්වල්ඩ් ක්‍රමය</a><a href="#s9">09 HNO₃ ප්‍රතික්‍රියා</a><a href="#s10">10 ක්ලෝරයිඩ ජල විච්ඡේදනය</a><a href="#s11">11 පොස්ෆරස්</a><a href="#s12">12 ප්‍රශ්න</a></nav></header>
+<section id="s1"><div class="bar"><h2>01. ලෝහ, අලෝහ හා ලෝහාලෝහ</h2><span class="meta">ඔබේ අතින් ඇඳි වගුව</span></div><div class="grid"><div class="card"><h3>ආවර්තිතා වගුවේ p කොටස</h3><div class="btns" id="ptb"></div><div class="ptable" id="pt"></div><p class="meta">අළු = ලෝහ · නිල් = අලෝහ · කහ = ලෝහාලෝහ · ඇතුළු රාමුව = වගුවේ රවුම් කළ මූලද්‍රව්‍ය (Be, Al, Sn, Pb) · තද රාමුව = 15 කාණ්ඩය</p><div class="why"><b class="q">ඇයි වමේ සිට දකුණට අලෝහ වන්නේ?</b>න්‍යෂ්ටික ආරෝපණය වැඩි වන විට ඉලෙක්ට්‍රෝන තදින් බැඳේ. ඒවා දීම අපහසු වී ලබා ගැනීම පහසු වේ.</div><div class="why"><b class="q">ඇයි පහළට ලෝහ ගති වැඩි වන්නේ?</b>කවච ගණන වැඩි වී පිටත ඉලෙක්ට්‍රෝන න්‍යෂ්ටියෙන් ඈත් වේ. එවිට ඒවා පහසුවෙන් ඉවත් වේ. 15 කාණ්ඩයේ N අලෝහයකි, Bi ලෝහයකි.</div></div><div class="card viewer" data-set="g15"></div></div></section>
+<section id="s2"><div class="bar"><h2>02. නයිට්‍රජන් (N)</h2><span class="meta">2s² 2p³</span></div><div class="grid"><div class="card"><h3>භෞතික කරුණු</h3><ul><li>වායුගෝලයේ 78% කි.</li><li>N≡N ත්‍රිත්ව බන්ධනය ශක්තිමත් (බන්ධන විඝටන එන්තැල්පිය 942 kJ mol⁻¹) නිසා ප්‍රතික්‍රියාශීලීත්වය අඩුය.</li><li>අල්ප වශයෙන් ජල ද්‍රාව්‍යයි. පීඩනය සමඟ ද්‍රාව්‍යතාව විශාල ලෙස වැඩි වේ.</li><li><mark>බහුරූපී ආකාර නැත.</mark></li><li>සාමාන්‍ය තත්ත්ව යටතේ වායුවක් ලෙස පවතින 15 කාණ්ඩයේ එකම මූලද්‍රව්‍යයයි. (ඔබේ සටහන)</li></ul><div class="why"><b class="q">ඇයි N₂ වායුවක්, P ඝනයක්?</b>N කුඩා නිසා p කාක්ෂික හොඳින් පැතිරී π බන්ධන දෙකක් සාදයි. එබැවින් කුඩා N₂ අණුවම ස්ථායී වන අතර අණු අතර ඇත්තේ දුබල ලන්ඩන් බල පමණි. විශාල P ට එවැනි π බන්ධන අපහසු නිසා σ බන්ධන 3ක් සහිත P₄ සාදයි.</div><div class="why"><b class="q">ඇයි කාමර උෂ්ණත්වයේ අක්‍රිය?</b>ප්‍රතික්‍රියාවට පෙර N≡N බිඳීමට විශාල සක්‍රියන ශක්තියක් අවශ්‍යයි. එබැවින් ප්‍රතික්‍රියා සිදු වන්නේ <mark>අධික උෂ්ණත්වය, විදුලි පුළිඟු හෝ උත්ප්‍රේරක</mark> හමුවේ පමණි.</div></div><div class="card"><h3>ඔක්සිකරණ අංක −3 සිට +5</h3><p>අංකයක් ඔබන්න.</p><div class="ox" id="ox"></div><div id="oxo" aria-live="polite"></div><div class="why"><b class="q">ඇයි −3 හා +5 සීමා?</b>N හි සංයුජතා ඉලෙක්ට්‍රෝන 5කි. 5ම වෙන් වුවහොත් +5; අෂ්ටකයට තව 3ක් ලැබුවහොත් −3.</div><div class="why"><b class="q">ඇයි NCl₅ නැත්තේ? (අතිරේක)</b>2 වන කවචයේ d කාක්ෂික නැත. එබැවින් N ට උපරිම සහසංයුජ බන්ධන 4ක් පමණි.</div></div></div></section>
+<section id="s3"><div class="bar"><h2>03. N₂ හි ප්‍රතික්‍රියා</h2><span class="meta">අධික ශක්තිය හෝ උත්ප්‍රේරක</span></div><div class="grid"><div class="card"><h3>ප්‍රතික්‍රියා තෝරන්න</h3><div data-rx="n2"></div></div><div class="card viewer" data-set="n2"></div></div></section>
+<section id="s4"><div class="bar"><h2>04. නයිට්‍රජන් ඔක්සයිඩ</h2><span class="meta">N₂O · NO · N₂O₃ · NO₂ · N₂O₄ · N₂O₅</span></div><div class="grid"><div class="card viewer" data-set="oxides"></div><div class="card"><h3>ආම්ලිකතාව හා ජලය සමඟ ප්‍රතික්‍රියාව</h3><div class="scroll"><table><tr><th>ඔක්සයිඩය</th><th>ස්වභාවය</th><th>ජලය සමඟ</th></tr><tr><td><b>N₂O</b> (+1)<br><small>ඩයිනයිට්‍රජන් මොනොක්සයිඩ්</small></td><td>උදාසීන</td><td>නැත</td></tr><tr><td><b>NO</b> (+2)<br><small>නයිට්‍රජන් මොනොක්සයිඩ්</small></td><td>උදාසීන</td><td>නැත</td></tr><tr><td><b>N₂O₃</b> (+3)<br><small>ඩයිනයිට්‍රජන් ට්‍රයොක්සයිඩ්</small></td><td>දුබල අම්ල</td><td>HNO₂</td></tr><tr><td><b>NO₂</b> (+4)<br><small>නයිට්‍රජන් ඩයොක්සයිඩ්</small></td><td>ප්‍රබල අම්ල</td><td>HNO₃ + NO</td></tr><tr><td><b>N₂O₅</b> (+5)<br><small>ඩයිනයිට්‍රජන් පෙන්ටොක්සයිඩ්</small></td><td>ප්‍රබල අම්ල</td><td>HNO₃</td></tr></table></div><div class="eq">N2O3 + H2O -> 2HNO2</div><div class="eq">3NO2 + H2O -> 2HNO3 + NO</div><div class="eq">N2O5 + H2O -> 2HNO3</div><p>NO₂ ප්‍රතික්‍රියාව පියවර වශයෙන්:</p><div class="eq">2NO2 + H2O -> HNO3 + HNO2</div><div class="eq">3HNO2 -> HNO3 + 2NO + H2O</div><div class="why"><b class="q">ඇයි අංකය වැඩි වන විට ආම්ලිකතාව වැඩි?</b>N හි ධන ස්වභාවය වැඩි වන විට O–H බන්ධනයේ ඉලෙක්ට්‍රෝන තමා වෙත ඇදී H⁺ පහසුවෙන් මුදා හැරේ. සෑදෙන ඇනායනයද වැඩිපුර O මත ආරෝපණය බෙදා ස්ථායී වේ.</div><div class="fix">ඔබේ අතින් ලියූ සමීකරණයේ <b>N₂O₃ + H₂O → 2HNO₃</b> ලෙස ඇත. නිවැරදි එල <b>2HNO₂</b> ය (මුද්‍රිත වගුවේද HNO₂).</div></div><div class="card"><h3>NO₂ ⇌ N₂O₄ (ΔH ඍණ)</h3><label for="tmp">උෂ්ණත්වය: <b id="tv"></b></label><input type="range" id="tmp" min="0" max="100" value="25"><div class="gas" id="gas" role="img" aria-label="වායු මිශ්‍රණයේ වර්ණය"></div><div id="tx" aria-live="polite"></div><div class="eq">2NO2(g) <=> N2O4(g)</div><p><span class="chip">NO₂: දුඹුරු</span><span class="chip">N₂O₄: අවර්ණ</span></p><div class="why"><b class="q">ඇයි ද්විඅවයවික වන්නේ?</b>NO₂ හි N මත වියුග්ම ඉලෙක්ට්‍රෝනයක් ඇත. අණු දෙකක ඒ ඉලෙක්ට්‍රෝන යුගල වී N–N බන්ධනයක් සාදයි.</div><div class="why"><b class="q">ඇයි රත් කළ විට දුඹුරු තද වේ?</b>N₂O₄ සෑදීම තාපදායකයි. ලේ චැටලියර් මූලධර්මය අනුව රත් කිරීම සමතුලිතතාව තාප අවශෝෂක දිශාවට, එනම් NO₂ දෙසට ගෙන යයි.</div></div><div class="card"><h3>විශේෂ කරුණු</h3><ul><li>NO₂ රතු දුඹුරු වායුවකි. අනෙක් ඒවා පොතට අනුව අවර්ණයි.</li><li>N₂O (සිනා වායුව) දහන පෝෂකයක් හා නිර්වින්දකයක් ලෙස භාවිත වේ.</li><li>NO₂ අකුණු ගසන විට (විදුලි කෙටීම් වලදී) වාතයේ ඇති වේ. (ඔබේ සටහන)</li></ul><p class="meta">අතිරේක: සැබවින්ම N₂O₃ අඩු උෂ්ණත්වයේ නිල් ද්‍රවයක් ද N₂O₅ සුදු ඝනයක් ද වේ. විභාගයට පොතේ ප්‍රකාශය යොදන්න.</p><div class="why"><b class="q">ඇයි N₂O දහනය පෝෂණය කරයි?</b>රත් වූ විට N₂ හා O₂ බවට වියෝජනය වේ. ලැබෙන මිශ්‍රණයේ O₂ ප්‍රතිශතය (33%) වාතයට වඩා වැඩිය.</div></div></div></section>
+<section id="s5"><div class="bar"><h2>05. NH₃ (ඇමෝනියා) නිපදවීම</h2><span class="meta">විද්‍යාගාර ක්‍රම 7</span></div><div class="grid"><div class="card"><h3>ක්‍රමයක් තෝරන්න</h3><div data-rx="prep"></div></div><div class="card"><h3>තාප වියෝජනයෙන් NH₃ <u>නොදෙන</u> ලවණ</h3><div class="eq">NH4NO2 ->[Δ] N2 + 2H2O</div><div class="eq">NH4NO3 ->[Δ] N2O + 2H2O</div><div class="eq">(NH4)2Cr2O7 ->[Δ] N2 + Cr2O3 + 4H2O</div><p>Cr₂O₃ කොළ පැහැති ඝනයකි.</p><div class="why"><b class="q">ඇයි?</b>මේවායේ ඇනායනය <b>ඔක්සිකාරකයකි</b>. රත් කරන විට එය NH₄⁺ (N: −3) N₂ හෝ N₂O දක්වා ඔක්සිකරණය කරයි. NH₃ පිට වන්නේ ඇනායනය ඔක්සිකාරක නොවන විටය.</div></div><div class="card"><h3>සාරාංශය</h3><div class="scroll"><table><tr><th>ආරම්භක ද්‍රව්‍යය</th><th>එක් කරන්නේ</th></tr><tr><td>සියලු NH₄⁺ ලවණ</td><td>භෂ්ම</td></tr><tr><td>බොහෝ NH₄⁺ ලවණ</td><td>තාපය</td></tr><tr><td>N³⁻ (නයිට්‍රයිඩ)</td><td>H₂O</td></tr><tr><td>NH₂⁻ (ඇමයිඩ)</td><td>H₂O</td></tr><tr><td>NCl₃</td><td>H₂O</td></tr><tr><td>යූරියා</td><td>භෂ්ම</td></tr><tr><td>NO₂⁻ හෝ NO₃⁻</td><td>Al / Zn + OH⁻, තාපය</td></tr></table></div></div></div></section>
+<section id="s6"><div class="bar"><h2>06. NH₃ හි ගුණ හා ප්‍රතික්‍රියා</h2><span class="meta">ඔක්සිහාරක · ඔක්සිකාරක · ආම්ලික · භාෂ්මික</span></div><div class="grid"><div class="card viewer" data-set="nh3"></div><div class="card"><h3>භෞතික ගුණ</h3><ul><li>අවර්ණයි.</li><li>කටුක ගන්ධයක් ඇත.</li><li>විෂ සහිතයි.</li><li>ජලයේ හොඳින් ද්‍රාව්‍යයි (H බන්ධන තැනීම).</li><li><mark>දුබල භාෂ්මික වායුවකි.</mark></li></ul><div class="why"><b class="q">ඇයි භාෂ්මික?</b>N මත ඇති එකසර යුගලයට H⁺ පිළිගත හැක.</div><p><b>උභයප්‍රෝටිකයි</b> (H₂O මෙන්). NH₃ ජලයේ දිය කළ විට OH⁻ සාදයි:</p><div class="eq">NH3 + H2O <=> NH4^+ + OH^-</div><div class="eq">NH4^+ + H2O <=> NH3 + H3O^+</div></div><div class="card"><h3>ප්‍රතික්‍රියා වර්ගය තෝරන්න</h3><div data-rx="nh3"></div></div><div class="card"><h3>NH₃ + Cl₂: ප්‍රමාණය අනුව එල</h3><div class="btns" id="clb"></div><div id="clo" aria-live="polite"></div><div class="why"><b class="q">ඇයි එල වෙනස්?</b>පළමුව N₂ හා HCl සෑදේ. NH₃ වැඩිපුර නම් HCl, NH₃ සමඟ NH₄Cl වේ. Cl₂ වැඩිපුර නම් H තුනම Cl මගින් විස්ථාපනය වී NCl₃ සෑදේ.</div></div><div class="card"><h3>NH₃ හඳුනා ගැනීමේ පරීක්ෂා</h3><div class="btns" id="tsb"></div><div class="tubes"><svg viewBox="0 0 80 120" role="img" aria-label="පරීක්ෂණ නළය"><path id="tgas" d="M22 10H58V40H22Z" fill="#8a3b12" opacity="0"/><path id="tliq" d="M22 40H58V92A18 18 0 0 1 22 92Z" fill="#d9eaf7"/><path id="tppt" d="M22 88H58V92A18 18 0 0 1 22 92Z" fill="#fff" stroke="#c4bfb2" opacity="0"/><path d="M20 10V92A20 20 0 0 0 60 92V10" fill="none" stroke="#17181a" stroke-width="2"/></svg></div><div id="tso" aria-live="polite"></div></div></div></section>
+<section id="s7"><div class="bar"><h2>07. නයිට්‍රජන් වල ඔක්සො අම්ල</h2><span class="meta">HNO₂ · HNO₃</span></div><div class="grid"><div class="card viewer" data-set="acids"></div><div class="card"><h3>1) HNO₂: නයිට්‍රස් අම්ලය</h3><ul><li>දුබල අම්ලයකි.</li><li>අස්ථායී අම්ලයකි. ස්වයං ද්විධාකරණයට (disproportionation) ලක් වේ.</li></ul><div class="eq">3HNO2(aq) -> HNO3(aq) + 2NO + H2O</div><p>NO වාතයේ O₂ සමඟ තවදුරටත් ප්‍රතික්‍රියා කර <mark>රතු දුඹුරු NO₂</mark> දෙයි.</p><div class="eq">2NO + O2 -> 2NO2</div><p><b>නිපදවීම:</b></p><div class="eq">2NaNO3 ->[Δ] 2NaNO2 + O2</div><div class="eq">NaNO2 + HCl -> HNO2 + NaCl</div><div class="why"><b class="q">ඇයි ද්විධාකරණය?</b>HNO₂ හි N (+3) අතරමැදි අවස්ථාවකි. එකම ප්‍රතික්‍රියාවේ කොටසක් +5 දක්වා ඔක්සිකරණය වී අනෙක් කොටස +2 දක්වා ඔක්සිහරණය විය හැක.</div></div><div class="card"><h3>2) HNO₃: නයිට්‍රික් අම්ලය</h3><ul><li>උපද්‍රවකාරී තෙලමය ද්‍රවයකි.</li><li>ස්ථායී ප්‍රබල අම්ලයක් හා ප්‍රබල ඔක්සිකාරකයකි.</li><li><mark>සංශුද්ධ විට අවර්ණයි.</mark></li><li>ආලෝකය හමුවේ වියෝජනය වේ. එබැවින් සාන්ද්‍ර HNO₃ දුඹුරු (ලා කහ) පැහැයක් ගනී.</li><li><mark>දුඹුරු වීදුරු බෝතල්වල</mark> ගබඩා කරයි.</li></ul><div class="eq">4HNO3 ->[hν] 4NO2 + O2 + 2H2O</div><p>මෙයට සමාන රටාවක් (ඔබේ සටහන · CHM-06-06):</p><div class="eq">4LiNO3 ->[Δ] 2Li2O + 4NO2 + O2</div><div class="why"><b class="q">ඇයි දුඹුරු බෝතල්?</b>දුඹුරු වීදුරු, බන්ධන බිඳීමට තරම් ශක්තියක් ඇති කෙටි තරංග ආලෝකය අවශෝෂණය කරයි.</div></div></div></section>
+<section id="s8"><div class="bar"><h2>08. HNO₃ කාර්මික නිෂ්පාදනය</h2><span class="meta">ඔස්වල්ඩ් ක්‍රමය</span></div><div class="grid"><div class="card"><h3>කුටීරයක් තෝරන්න</h3><div class="flow" id="osb"></div><div id="oso" aria-live="polite"></div><div class="fix">“HNO₃ (96%)” යන්න ලැබෙන ඵලදාව ලෙස ගත හැක. අවශෝෂණ කුටීරයෙන් සාමාන්‍යයෙන් කෙලින්ම ලැබෙන්නේ 60–68% පමණ HNO₃ ද්‍රාවණයකි. සාන්ද්‍ර කිරීමට වෙනම පියවරක් අවශ්‍යයි. ගුරුවරයාගෙන් තහවුරු කරගන්න.</div></div></div></section>
+<section id="s9"><div class="bar"><h2>09. HNO₃ හි ප්‍රතික්‍රියා</h2><span class="meta">සාන්ද්‍ර: +5 → +4 · තනුක: +5 → +2</span></div><div class="grid"><div class="card"><h3>ප්‍රතික්‍රියාකාරකයක් තෝරන්න</h3><div class="btns" id="hnk"></div><div class="btns" id="hnc"></div><div class="tubes"><svg viewBox="0 0 80 120" role="img" aria-label="පරීක්ෂණ නළය"><path id="hgas" d="M22 10H58V40H22Z" fill="#8a3b12" opacity="0"/><path id="hliq" d="M22 40H58V92A18 18 0 0 1 22 92Z" fill="#d9eaf7"/><path id="hppt" d="M22 88H58V92A18 18 0 0 1 22 92Z" fill="#fff" stroke="#c4bfb2" opacity="0"/><path d="M20 10V92A20 20 0 0 0 60 92V10" fill="none" stroke="#17181a" stroke-width="2"/></svg></div><div id="hno" aria-live="polite"></div><div class="fix">ඔබේ සටහනේ සාන්ද්‍ර HNO₃ → “NO (+4)” ලෙස ඇත. +4 අවස්ථාවේ එලය <b>NO₂</b> ය.</div></div><div class="card"><h3>සාන්ද්‍ර HNO₃: සියලු සමීකරණ</h3><div class="eq">Mg + 4HNO3 -> Mg(NO3)2 + 2NO2 + 2H2O</div><div class="eq">C + 4HNO3 -> 4NO2 + CO2 + 2H2O</div><div class="eq">S + 6HNO3 -> 6NO2 + H2SO4 + 2H2O</div><div class="eq">H2S + 2HNO3 -> 2NO2 + S + 2H2O</div><div class="eq">H2S + 8HNO3 -> 8NO2 + H2SO4 + 4H2O</div><div class="eq">2I^- + 2HNO3 + 2H^+ -> 2NO2 + I2 + 2H2O</div><div class="eq">2Br^- + 2HNO3 + 2H^+ -> 2NO2 + Br2 + 2H2O</div><div class="eq">Fe^2+ + HNO3 + H^+ -> Fe^3+ + NO2 + H2O</div><div class="eq">Cl^- + HNO3 -> X</div><p class="meta">5 වන ප්‍රතික්‍රියාව ප්‍රබල තත්ත්ව යටතේ.</p><div class="fix">පොතේ 6 හා 7 සමීකරණවල ආරෝපණ හා H තුලිත නැත. <b>2H⁺</b> එක් කර 2H₂O ලෙස ඉහත නිවැරදි කර ඇත.</div><div class="why"><b class="q">රටාව</b>C → CO₂, S → H₂SO₄: <mark>ඉහළම ඔක්සිකරණ අවස්ථාවට</mark> ඔක්සිකරණය වේ. Fe²⁺ → Fe³⁺, Br⁻/I⁻ → Br₂/I₂.</div><div class="why"><b class="q">ඇයි Cl⁻ ඔක්සිකරණය නොවේ?</b><mark>Cl⁻ සිට Cl₂ දක්වා ඔක්සිකරණය කිරීමට සාන්ද්‍ර HNO₃ තරම් ප්‍රබල නොවේ.</mark> Cl කුඩා හා විද්‍යුත් ඍණතාව වැඩි නිසා Br⁻, I⁻ ට වඩා ඉලෙක්ට්‍රෝන තදින් තබා ගනී.</div></div></div></section>
+<section id="s10"><div class="bar"><h2>10. 15 කාණ්ඩයේ ක්ලෝරයිඩ ජල විච්ඡේදනය</h2><span class="meta">පූර්ණ හා අර්ධ</span></div><div class="grid"><div class="card"><h3>පූර්ණ ජල විච්ඡේදන මූලධර්මය</h3><p>ක්ලෝරයිඩයේ <b>(+)</b> ඔක්සිකරණ අංකය සහිත පරමාණුව එම අංකයේම <b>ඔක්සො අම්ලය</b> බවටත්, <b>(−)</b> අංකය සහිත පරමාණුව එම අංකයේ <b>හයිඩ්‍රයිඩය</b> බවටත් පත් වේ.</p><div class="eq">NCl3 + 3H2O -> NH3 + 3HOCl</div><div class="eq">PCl3 + 3H2O -> H3PO3 + 3HCl</div><div class="eq">PCl5 + 4H2O -> H3PO4 + 5HCl</div><div class="eq">AsCl3 + 3H2O <=> H3AsO3 + 3HCl</div><div class="eq">AsCl5 + 4H2O <=> H3AsO4 + 5HCl</div><div class="fix">ඔබේ සටහනේ: (i) “PCl₃ + 4H₂O → H₃PO₄ + 5HCl” යනු <b>PCl₅</b> විය යුතුයි. (ii) <b>AsCl₃</b> හා <b>AsCl₅</b> මාරු වී ඇත. As(+3) → H₃AsO₃, As(+5) → H₃AsO₄. ඉහත නිවැරදි කර ඇත.</div><div class="why"><b class="q">ඇයි NCl₃ වෙනස්?</b>N (3.0) හා Cl (3.0) විද්‍යුත් ඍණතා ආසන්නව සමානයි. මෙහි N −3, Cl +1 ලෙස ගැනේ. එබැවින් N → NH₃ හා Cl → HOCl.</div></div><div class="card"><h3>අර්ධ ජල විච්ඡේදනය</h3><p>Cl පරමාණු 2ක් HCl ලෙස ඉවත් වී, ඒ වෙනුවට O පරමාණුවක් සම්බන්ධ වේ.</p><div class="eq">SbCl3 + H2O <=> SbOCl + 2HCl</div><div class="eq">BiCl3 + H2O <=> BiOCl + 2HCl</div><div class="eq">PCl5 + H2O -> POCl3 + 2HCl</div><p>SbOCl හා BiOCl <b>සුදු අවක්ෂේප</b> වේ. <mark>PCl₅: ජලය වැඩිපුර නම් පූර්ණ, අල්ප නම් අර්ධ ජල විච්ඡේදනයක්.</mark></p><div class="why"><b class="q">ඇයි Sb, Bi අර්ධව පමණක්?</b>පහළට යන විට ලෝහ ගති වැඩි වී M–Cl බන්ධනය වඩා අයනික වේ. සියලු Cl ඉවත් නොවී SbO⁺, BiO⁺ ස්ථායීව පවතී.</div></div><div class="card"><h3>BiCl₃ සමතුලිතතාව අත්හදා බලන්න</h3><div class="tubes"><svg viewBox="0 0 80 120" role="img" aria-label="පරීක්ෂණ නළය"><path id="bgas" d="M22 10H58V40H22Z" fill="#8a3b12" opacity="0"/><path id="bliq" d="M22 40H58V92A18 18 0 0 1 22 92Z" fill="#d9eaf7"/><path id="bppt" d="M22 88H58V92A18 18 0 0 1 22 92Z" fill="#fff" stroke="#c4bfb2" opacity="0"/><path d="M20 10V92A20 20 0 0 0 60 92V10" fill="none" stroke="#17181a" stroke-width="2"/></svg></div><div class="btns" id="bib"></div><div id="bio" aria-live="polite"></div></div><div class="card viewer" data-set="cl"></div><div class="card"><h3>විශේෂ කරුණු: NCl₃ හා HOCl</h3><p>NCl₃ ජලයේ දිය වීමෙන් HOCl (හයිපොක්ලෝරස් අම්ලය) ලැබේ.</p><div class="eq">HOCl -> HCl + [O]</div><p>[O] යනු <b>නවජ ඔක්සිජන්</b> (nascent oxygen) ය. එයට විෂබීජ නාශක ගුණ ඇත. <mark>මේ නිසා NCl₃ ජලය පිරිසිදුකාරකයක් ලෙස භාවිත වේ</mark> (පොතට අනුව).</p><p class="meta">අතිරේක: ප්‍රායෝගිකව ජල පිරිපහදුවට බහුලව යොදන්නේ Cl₂ ය. NCl₃ පුපුරන සුළුයි.</p></div></div></section>
+<section id="s11"><div class="bar"><h2>11. පොස්ෆරස් (P)</h2><span class="meta">බහුරූපී ආකාර හා ඔක්සො අම්ල</span></div><div class="grid"><div class="card viewer" data-set="p"></div><div class="card"><h3>බහුරූපී ආකාර 3: සුදු, කළු, රතු</h3><p>සම්මත (සමුද්දේශ) ස්වරූපය <b>සුදු P</b> ය. එය ස්වභාවයේ <b>P₄</b> අණුක සැකැස්මක් ලෙස පවතී.</p><p class="meta">අතිරේක: කළු P ස්තර ව්‍යුහයක් ඇති, වඩාත්ම ස්ථායී හා අඩුම ප්‍රතික්‍රියාශීලී ආකාරයයි.</p><div class="scroll"><table><tr><th>සුදු P₄</th><th>රතු P</th></tr><tr><td>වෙන් වෙන් චතුස්තලීය අණු</td><td>චතුස්තල දාමයක්</td></tr><tr><td>විෂ සහිත ඉටි වැනි ද්‍රව්‍යයකි</td><td>අඩු ප්‍රතික්‍රියාශීලීත්වයක් ඇත</td></tr><tr><td>වාතයේ ස්වයංසිද්ධව ගිනි ගනී</td><td>ගිනිකූරු පෙට්ටිවල පැත්තේ භාවිත වේ</td></tr></table></div><div class="why"><b class="q">ඇයි සුදු P ගිනි ගන්නේ?</b>P₄ හි බන්ධන කෝණ <mark>60°</mark> පමණි. p කාක්ෂික ස්වභාවිකව 90° කට කැමති නිසා බන්ධනවල විශාල වික්‍රියාවක් ඇත. එබැවින් පහසුවෙන් බිඳී O₂ සමඟ ප්‍රතික්‍රියා කරයි.</div><div class="why"><b class="q">ඇයි රතු P අඩු ප්‍රතික්‍රියාශීලී?</b>P₄ එකකින් එක් බන්ධනයක් විවෘත වී ඊළඟ එකට සම්බන්ධ වේ. වික්‍රියාව අඩු වන අතර විශාල බහුඅවයවයක් නිසා කැඩීමට වැඩි ශක්තියක් අවශ්‍යයි.</div></div><div class="card"><h3>ඔක්සො අම්ල 3: සියල්ල දුබලයි</h3><p><b>භාෂ්මිකතාව</b> යනු අම්ලයකට භෂ්මයක් උදාසීන කිරීමට ඇති හැකියාවයි (භෂ්මයක ආම්ලිකතාවට මෙහි අනෙක් පැත්ත). අම්ලයක් තෝරා NaOH එක් කරන්න.</p><div class="btns" id="pab"></div><div class="btns" id="pan"></div><div id="pao" aria-live="polite"></div><div class="why"><b class="q">ඇයි O–H වල H පමණක් අයනීකරණය වේ?</b><mark>O හි අධික විද්‍යුත් ඍණතාව</mark> නිසා O–H බන්ධනය ප්‍රබලව ධ්‍රැවීයයි. H⁺ ඉවත් විය හැක.</div><div class="why"><b class="q">ඇයි P–H වල H ගණන් නොගන්නේ?</b>P (2.19) හා H (2.20) විද්‍යුත් ඍණතා ආසන්නව සමානයි. බන්ධනය ධ්‍රැවීය නොවන නිසා ජලයට H⁺ ලෙස ඉවත් කර ගත නොහැක. (ඔබේ සටහන “මන්ද යත්” යන තැනින් නවතී. මේ හේතුව එක් කළ එකකි.)</div><div class="fix">ඔබේ H₃PO₄ ව්‍යුහයේ පහළ O–H වෙත ද ද්විත්ව බන්ධනයක් (||) ඇඳී ඇත. නිවැරදි ව්‍යුහයේ <b>P=O එකක්</b> හා <b>P–OH තුනක්</b> ඇත.</div></div></div></section>
+<section id="s12"><div class="bar"><h2>12. මතකය පරීක්ෂා කරන්න</h2><span class="meta"><span id="score"></span></span></div><p class="meta">මේ ස්කෑන් පිටපතේ True/False ප්‍රශ්න නැති නිසා, පාඩමේ කරුණුවලින් මම සැකසූ ප්‍රශ්න.</p><div id="quiz"></div></section><footer>මූලාශ්‍රය: Chemistry Unit 06 Theory Book 3 (පිටු 1–10) හා එහි අතින් ලියූ සටහන්. “ඇයි?” පැහැදිලි කිරීම්, අතිරේක ලෙස ලකුණු කළ කරුණු හා 3D ආකෘති අධ්‍යයනය සඳහා එක් කළ ඒවාය. 3D ආකෘති පරිමාණයට අනුව නොවේ.</footer></main><script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function chem(t){return t.replace(/<=>/g,'⇌').replace(/->\[([^\]]+)\]/g,' —($1)→ ').replace(/->/g,'→')
+ .replace(/\^(\d*[+\-])/g,(m,a)=>'<sup>'+a.replace('-','−')+'</sup>')
+ .replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>')}
+$$('.eq').forEach(e=>e.innerHTML=e.innerHTML.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:chem(p.replace(/&lt;/g,'<').replace(/&gt;/g,'>'))).join(''));
+const eqs=a=>a.map(x=>'<div class="eq">'+chem(x)+'</div>').join('');
+const why=(q,a)=>`<div class="why"><b class="q">${q}</b>${a}</div>`;
+const fix=a=>`<div class="fix">${a}</div>`;
+function tabs(host,items){const b=document.createElement('div');b.className='btns';const o=document.createElement('div');host.append(b,o);
+ items.forEach(([n,h],i)=>{const x=document.createElement('button');x.textContent=n;x.onclick=()=>{$$('button',b).forEach(y=>y.setAttribute('aria-pressed',y===x));o.innerHTML=h};b.append(x);if(!i)x.click()})}
+const pick=(bid,list,fn,first=0)=>{list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>{$$('button',$(bid)).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(s,i)};$(bid).append(b);if(i===first)b.click()})};
+function tube(p,liq,ppt,gas){$('#'+p+'liq').setAttribute('fill',liq);$('#'+p+'ppt').setAttribute('opacity',ppt?1:0);if(ppt)$('#'+p+'ppt').setAttribute('fill',ppt);$('#'+p+'gas').setAttribute('opacity',gas?.75:0);if(gas)$('#'+p+'gas').setAttribute('fill',gas)}
+const RX={
+n2:[['H₂ (හේබර්)',eqs(['N2(g) + 3H2(g) <=> 2NH3(g)  (ΔH ඍණ)'])+'<p><mark>Fe උත්ප්‍රේරකය ලෙස යොදා ගනී.</mark></p>'+why('ඇයි උත්ප්‍රේරකයක්?','Fe පෘෂ්ඨය මත N₂ අවශෝෂණය වී N≡N දුබල වේ. සක්‍රියන ශක්තිය අඩු වේ.')+fix('ඔබේ සටහනේ H₂ ට සංගුණකයක් නැත. තුලිත සමීකරණයට <b>3H₂</b> අවශ්‍යයි.')],
+['Mg හා Li',eqs(['3Mg(s) + N2(g) ->[Δ] Mg3N2(s)','6Li(s) + N2(g) ->[Δ] 2Li3N(s)'])+'<p><mark>I කාණ්ඩයේ Li පමණක් ස්ථායී නයිට්‍රයිඩ සාදයි. 2 කාණ්ඩයේ මූලද්‍රව්‍ය M₃N₂ සාදයි.</mark></p>'+why('ඇයි Li පමණක්?','කුඩා Li⁺ හා N³⁻ අතර ඉතා විශාල දැලිස් ශක්තියක් මුදා හැරේ. එය N≡N බිඳීමට හා N³⁻ සෑදීමට වැය වන ශක්තිය පියවයි.')+'<p>නයිට්‍රයිඩ ක්ෂණිකව ජල විච්ඡේදනය වේ:</p>'+eqs(['Mg3N2(s) + 6H2O(l) -> 3Mg(OH)2 + 2NH3(g)'])],
+['O₂ (අකුණු)',eqs(['N2(g) + O2(g) <=> 2NO(g)','2NO(g) + O2(g) -> 2NO2(g)','4NO2(g) + 2H2O(l) + O2(g) -> 4HNO3(aq)'])+'<p>විදුලි පුළිඟු හෝ අකුණු ගැසීම් වලදී සිදු වේ. අවසානයේ අම්ල වැසි මගින් පසට නයිට්‍රේට් එක් වේ.</p>'+why('ඇයි අකුණු ඕනෑ?','N₂ + O₂ ප්‍රතික්‍රියාව ඉතා තාප අවශෝෂකයි. අකුණේ අධික උෂ්ණත්වය එම ශක්තිය සපයයි.')]],
+prep:[['① NH₄⁺ + භෂ්ම',eqs(['NH4^+ + OH^- -> H2O + NH3','NH4Cl + NaOH -> NH3 + H2O + NaCl','(NH4)2SO4 + 2KOH -> 2NH3 + 2H2O + K2SO4'])+why('ඇයි?','ප්‍රබල භෂ්මයක් (OH⁻) NH₄⁺ වෙතින් H⁺ ඉවත් කර දුබල භෂ්මය වන NH₃ මුදා හරී.')],
+['② තාප වියෝජනය',eqs(['NH4^+ ->[Δ] NH3 + H^+','NH4Cl ->[Δ] NH3 + HCl','(NH4)2SO4 ->[Δ] 2NH3 + H2SO4','(NH4)2CO3 ->[Δ] 2NH3 + CO2 + H2O','(NH4)2C2O4 ->[Δ] 2NH3 + CO + CO2 + H2O'])+'<p>CO₂ + H₂O එන්නේ H₂CO₃ වියෝජනයෙන්; CO + CO₂ + H₂O එන්නේ H₂C₂O₄ වියෝජනයෙන්.</p><p><mark>මේ ක්‍රමයට ඇනායනය ඔක්සිකාරක නොවිය යුතුයි.</mark></p>'],
+['③ නයිට්‍රයිඩ + H₂O',eqs(['Mg3N2 + 6H2O -> 3Mg(OH)2 + 2NH3'])+why('අයන හුවමාරුව','Mg²⁺ → OH⁻ සමඟ, N³⁻ → H⁺ සමඟ එකතු වේ.')],
+['④ ඇමයිඩ + H₂O',eqs(['NaNH2 + H2O -> NaOH + NH3'])+why('අයන හුවමාරුව','Na⁺ → OH⁻ සමඟ, NH₂⁻ → H⁺ සමඟ එකතු වේ.')],
+['⑤ NCl₃ + H₂O',eqs(['NCl3 + 3H2O -> NH3 + 3HOCl'])+'<p>HOCl = හයිපොක්ලෝරස් අම්ලය.</p>'+fix('ඔබේ මේ තැන HOCl ට සංගුණකය 3 මඟ හැරී ඇත.')],
+['⑥ යූරියා + භෂ්ම',eqs(['CO(NH2)2 + 2NaOH -> 2NH3 + Na2CO3'])+'<p>යූරියා: H₂N–CO–NH₂</p>'],
+['⑦ NO₂⁻ / NO₃⁻',eqs(['3NO3^- + 8Al + 5OH^- + 2H2O -> 3NH3 + 8AlO2^-','NO2^- + 2Al + OH^- + H2O -> NH3 + 2AlO2^-'])+'<p>Al වෙනුවට Zn යෙදූ විට ZnO₂²⁻ ලැබේ.</p>'+why('ඇයි Al / Zn?','භාෂ්මික මාධ්‍යයේ මේවා ප්‍රබල ඔක්සිහාරක වේ. N (+5 හෝ +3) → −3 දක්වා ඔක්සිහරණය කරයි.')]],
+nh3:[['ඔක්සිහාරක',eqs(['4NH3 + 5O2 ->[Pt/Cu, 850°C] 4NO + 6H2O','4NH3 + 3O2 ->[Δ] 2N2 + 6H2O','3CuO + 2NH3 -> N2 + 3Cu + 3H2O','3Ag2O + 2NH3 -> N2 + 6Ag + 3H2O','2NH3 + 3Cl2 -> N2 + 6HCl'])+'<p>CuO (කළු) → Cu (තඹ පැහැ); Ag₂O (කළු) → Ag (රිදී).</p>'+why('ඇයි ඔක්සිහාරක?','N −3 අවම අවස්ථාවේ ඇත. එයට ඉහළට (0 හෝ +2) යා හැකියි, පහළට යා නොහැක.')],
+['ඔක්සිකාරක','<p>ප්‍රබල ලෝහ සමඟ පෙන්වයි. අයන හා සංයෝගවලද උභයගුණී ලක්ෂණ පැවතිය හැක.</p>'+eqs(['6Li + 2NH3 -> 2Li3N + 3H2','3Mg + 2NH3 -> Mg3N2 + 3H2','2Na + 2NH3 -> 2NaNH2 + H2'])+why('ඇයි Li, Mg නයිට්‍රයිඩ; Na, K ඇමයිඩ?','කුඩා, ආරෝපණ ඝනත්වය වැඩි Li⁺, Mg²⁺ අයන N–H බන්ධන තුනම බිඳීමට අවශ්‍ය ශක්තිය (දැලිස් ශක්තිය ලෙස) ලබා දේ. විශාල Na⁺, K⁺ එක් H එකක් පමණක් ඉවත් වී NH₂⁻ වලින් නවතී.')+fix('ඔබේ සටහනේ “Mg⁺” යනු <b>Mg²⁺</b> විය යුතුයි.')],
+['ආම්ලික','<p>ඉහත ලෝහ ප්‍රතික්‍රියා NH₃ හි ආම්ලික ගුණ ලෙසද සැලකිය හැක (ප්‍රබල ලෝහ = ප්‍රබල භෂ්ම).</p>'+eqs(['2Na + 2NH3 -> 2NaNH2 + H2'])+why('ඇයි?','ඇමෝනියා ප්‍රබල ලෝහ හමුවේ <mark>H⁺ නිදහස් කරයි</mark> (H₂ ලෙස පිට වේ).')],
+['භාෂ්මික',eqs(['NH3 + HCl -> NH4Cl','2NH3 + H2SO4 -> (NH4)2SO4'])+why('ඇයි?','අම්ල හමුවේ, එය නිදහස් කරන <mark>H⁺ පිළිගනී</mark>. NH₃ උභයප්‍රෝටික වේ.')]]};
+$$('[data-rx]').forEach(h=>tabs(h,RX[h.dataset.rx]));
+
+(()=>{const rows=[['Li','Be','B','C','N','O','F','Ne'],['Na','Mg','Al','Si','P','S','Cl','Ar'],['K','Ca','Ga','Ge','As','Se','Br','Kr'],['Rb','Sr','In','Sn','Sb','Te','I','Xe'],['Cs','Ba','Tl','Pb','Bi','Po','At','Rn']];
+const md=['B','Si','Ge','As','Sb','Te','Po'],metal=['Li','Be','Na','Mg','Al','K','Ca','Ga','Rb','Sr','In','Sn','Cs','Ba','Tl','Pb','Bi'];
+rows.flat().forEach(s=>{const e=document.createElement('span');e.textContent=s;const c=md.includes(s)?'md':metal.includes(s)?'m':'nm';e.dataset.c=c;e.className=c+(['Be','Al','Sn','Pb'].includes(s)?' amp':'')+(['N','P','As','Sb','Bi'].includes(s)?' g15':'');$('#pt').append(e)});
+pick('#ptb',[['සියල්ල',null],['ලෝහ','m'],['අලෝහ','nm'],['ලෝහාලෝහ','md']],s=>$$('#pt span').forEach(e=>e.classList.toggle('off',!!s[1]&&e.dataset.c!==s[1])))})();
+
+[['−3','NH₃, NH₄⁺'],['−2','N₂H₄'],['−1','N₂H₂, NH₂OH'],['0','N₂'],['+1','N₂O'],['+2','NO'],['+3','N₂O₃, NO₂⁻'],['+4','NO₂, N₂O₄'],['+5','N₂O₅, NO₃⁻']].forEach(([n,c],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$$('#ox button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#oxo').innerHTML=`<p class="big">${n} : ${c}</p>`};$('#ox').append(b);if(!i)b.click()});
+
+(()=>{const s=$('#tmp');const f=()=>{const t=+s.value,k=t/100;$('#tv').textContent=t+' °C';$('#gas').style.background=`rgba(138,59,18,${(.1+.85*k).toFixed(2)})`;$('#tx').innerHTML='<p><b>'+(t<35?'N₂O₄ වැඩියි: ලා පැහැයක්':t<70?'මිශ්‍රණය: මධ්‍යම දුඹුරු':'NO₂ වැඩියි: තද දුඹුරු')+'</b></p>'};s.oninput=f;f()})();
+
+pick('#clb',[['ආරම්භක ප්‍රතික්‍රියාව','2NH3 + 3Cl2 -> N2 + 6HCl'],['වැඩිපුර NH₃','8NH3 + 3Cl2 -> N2 + 6NH4Cl'],['වැඩිපුර Cl₂','NH3 + 3Cl2 -> NCl3 + 3HCl']],s=>$('#clo').innerHTML=eqs([s[1]]));
+
+pick('#tsb',[['රතු ලිට්මස්'],['සාන්ද්‍ර HCl කූර'],['නෙස්ලර්']],(s,i)=>{
+ if(i===0){tube('t','#d9eaf7',null,null);$('#tso').innerHTML='<p><span class="chip" style="background:#fbe4e1;color:#b42318">රතු ලිට්මස්</span>→ <span class="chip">නිල් ලිට්මස්</span></p><p><b>තෙත රතු ලිට්මස් නිල් පැහැයට හැරේ.</b> (ජලයෙන් තෙමූ ලිට්මස් යොදන්න.)</p>'+why('ඇයි තෙත විය යුතු?','OH⁻ සෑදෙන්නේ NH₃ ජලය සමඟ ප්‍රතික්‍රියා කළ විට පමණි.')}
+ if(i===1){tube('t','#d9eaf7',null,'#d5d5d5');$('#tso').innerHTML='<p><b>සුදු ඝන දුමාරයක් ලැබේ.</b></p>'+eqs(['NH3(g) + HCl(g) -> NH4Cl(s)'])}
+ if(i===2){tube('t','#a8662b','#6e3f17');$('#tso').innerHTML='<p><b>නෙස්ලර් ප්‍රතිකාරකය සමඟ දුඹුරු ආවිල්‍යතාවක් / අවක්ෂේපයක්.</b></p><p class="meta">අතිරේක: නෙස්ලර් ප්‍රතිකාරකය = භාෂ්මික K₂[HgI₄].</p>'}});
+
+pick('#osb',[['1 · උත්ප්‍රේරක ඔක්සිකරණ'],['2 · ඔක්සිකරණ'],['3 · අවශෝෂණ']],(s,i)=>$('#oso').innerHTML=[
+ '<p><b>ඇතුළු වන්නේ:</b> NH₃ + වාතය (1 : 9–12)<br><b>තත්ත්ව:</b> Pt / Rh උත්ප්‍රේරකය, 800–850 °C<br><b>ලැබෙන්නේ:</b> NO (97%)</p>'+eqs(['4NH3 + 5O2 ->[Pt/Rh] 4NO + 6H2O'])+why('ඇයි උත්ප්‍රේරකය?','එය නොමැති නම් NH₃ ප්‍රධාන වශයෙන් N₂ බවට දැවේ. Pt/Rh, NO සෑදෙන මාර්ගය වේගවත් කරයි.'),
+ '<p><b>තත්ත්ව:</b> 150 °C දක්වා සිසිල් කිරීම<br><b>ප්‍රතික්‍රියාව:</b> NO + O₂ → NO₂</p>'+eqs(['2NO + O2 -> 2NO2'])+why('ඇයි සිසිල් කරන්නේ?','මේ ප්‍රතික්‍රියාව තාපදායකයි. අඩු උෂ්ණත්වය NO₂ සෑදීමට හිතකරයි.'),
+ '<p><b>තත්ත්ව:</b> ක්වාර්ට්ස් ඇසුරුම් හරහා H₂O, 5–10 atm<br><b>ලැබෙන්නේ:</b> HNO₃ (ඔබේ සටහන: 96%)</p>'+eqs(['4NO2 + 2H2O + O2 -> 4HNO3'])+why('ඇයි ඇසුරුම් හා පීඩනය?','ඇසුරුම් වායු–ද්‍රව ස්පර්ශ පෘෂ්ඨය වැඩි කරයි. පීඩනය වායු ද්‍රාව්‍යතාව වැඩි කරයි.')][i]);
+
+(()=>{const NO2='#8a3b12';const L=[
+ ['Mg',['Mg + 4HNO3 -> Mg(NO3)2 + 2NO2 + 2H2O','#d9eaf7',null,NO2],['Mg + 2HNO3 -> Mg(NO3)2 + H2','#d9eaf7',null,null,'ඉතා තනුක අම්ලය සමඟ H₂ පිට වේ (අවර්ණ).']],
+ ['Cu',['Cu + 4HNO3 -> Cu(NO3)2 + 2NO2 + 2H2O','#3d9e8c',null,NO2,'නිල් කොළ ද්‍රාවණයක්. (අතිරේක සමීකරණයකි.)'],['3Cu + 2HNO3 + 6H^+ -> 3Cu^2+ + 2NO + 4H2O','#5aa9e0',null,'#c9905f','නිල් ද්‍රාවණයක්. අවර්ණ NO, නළයේ මුවවිට O₂ සමඟ දුඹුරු වේ. (≈50% HNO₃)']],
+ ['Ag',['Ag + 2HNO3 -> AgNO3 + NO2 + H2O','#d9eaf7',null,NO2,'(අතිරේක සමීකරණයකි.)'],['3Ag + HNO3 + 3H^+ -> 3Ag^+ + NO + 2H2O','#d9eaf7',null,'#c9905f','අවර්ණ NO, වාතයේදී දුඹුරු වේ.']]];
+ const C=[['C','C + 4HNO3 -> 4NO2 + CO2 + 2H2O','#d9eaf7',null],['S','S + 6HNO3 -> 6NO2 + H2SO4 + 2H2O','#d9eaf7',null],['H₂S','H2S + 2HNO3 -> 2NO2 + S + 2H2O','#eceadf','#f2d94e'],['I⁻','2I^- + 2HNO3 + 2H^+ -> 2NO2 + I2 + 2H2O','#8a5a1e',null],['Br⁻','2Br^- + 2HNO3 + 2H^+ -> 2NO2 + Br2 + 2H2O','#e39a3b',null],['Fe²⁺','Fe^2+ + HNO3 + H^+ -> Fe^3+ + NO2 + H2O','#e5b84a',null],['Cl⁻',null,'#d9eaf7',null]];
+ const all=[...L.map(x=>[x[0],x]),...C.map(x=>[x[0],null,x])];let cur,conc=true;
+ function show(){let q,liq,ppt=null,gas,note;
+  if(cur[1]){[q,liq,ppt,gas,note]=cur[1][conc?1:2]}else{[,q,liq,ppt]=cur[2];gas=q?NO2:null;if(!q)note='ප්‍රතික්‍රියාවක් නැත. සාන්ද්‍ර HNO₃, Cl⁻ ඔක්සිකරණය නොකරයි.'}
+  tube('h',liq,ppt,gas);$('#hno').innerHTML=(q?eqs([q]):'')+(gas===NO2?'<p><b>රතු දුඹුරු NO₂ පිට වේ.</b></p>':'')+(note?`<p>${note}</p>`:'')}
+ function concButtons(){$('#hnc').innerHTML='';if(!cur[1]){conc=true;$('#hnc').innerHTML='<span class="chip">සාන්ද්‍ර HNO₃</span>';return}
+  [['සාන්ද්‍ර',true],['තනුක',false]].forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t+' HNO₃';b.setAttribute('aria-pressed',v===conc);b.onclick=()=>{conc=v;concButtons();show()};$('#hnc').append(b)})}
+ pick('#hnk',all,s=>{cur=s;concButtons();show()},1)})();
+
+pick('#bib',[['BiCl₃ + සාන්ද්‍ර HCl','#d9eaf7',null,'<p><b>පැහැදිලි ද්‍රාවණයකි.</b> වැඩිපුර HCl සමතුලිතතාව වමට තබයි.</p>'],['ජලය එක් කරන්න','#eef0ee','#fff','<p><b>BiOCl සුදු අවක්ෂේපයක්.</b></p>'],['නැවත HCl','#d9eaf7',null,'<p><b>අවක්ෂේපය දිය වේ.</b></p>']],s=>{tube('b',s[1],s[2]);$('#bio').innerHTML=eqs(['BiCl3 + H2O <=> BiOCl + 2HCl'])+s[3]});
+
+(()=>{const D=[['H₃PO₂','H3PO2','H2PO2^-',1],['H₃PO₃','H3PO3','HPO3^2-',2],['H₃PO₄','H3PO4','PO4^3-',3]];let a,n=0;
+ const show=()=>{const max=a[3],done=Math.min(n,max),na=['','Na','Na2'];
+  let h=`<div class="meter"><i style="width:${done/max*100}%"></i></div><p><b>NaOH මවුල ${n}</b> · උදාසීන වූ H⁺: ${done} / ${max}</p>`;
+  if(n>=max)h+=eqs([`${a[1]} + ${max>1?max:''}NaOH -> ${['','NaH2PO2','Na2HPO3','Na3PO4'][max]} + ${max>1?max:''}H2O`])+`<p><b>භාෂ්මිකතාව ${max}.</b>${max<3?' ඉතිරි H, P ට බැඳී ඇති නිසා NaOH සමඟ ප්‍රතික්‍රියා නොකරයි.':''}</p>`;
+  $('#pao').innerHTML=h};
+ pick('#pab',D,s=>{a=s;n=0;show()});
+ [['NaOH මවුල 1ක් එක් කරන්න',1],['නැවත අරඹන්න',0]].forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{n=v?Math.min(n+1,a[3]):0;show()};$('#pan').append(b)})})();
+
+const Q=[['නයිට්‍රජන්',[
+['N₂ හි ප්‍රතික්‍රියාශීලීත්වය අඩු වීමට හේතුව ශක්තිමත් N≡N බන්ධනයයි.',1],['නයිට්‍රජන් බහුරූපී ආකාර පෙන්වයි.',0],['NO හා N₂O උදාසීන ඔක්සයිඩ වේ.',1],['NO₂ රත් කළ විට දුඹුරු පැහැය අඩු වේ.',0,'වැඩි වේ; N₂O₄ → 2NO₂ තාප අවශෝෂකයි.'],['I කාණ්ඩයේ සියලු ලෝහ N₂ සමඟ ස්ථායී නයිට්‍රයිඩ සාදයි.',0,'Li පමණි.']]],
+['ඇමෝනියා',[
+['NH₄NO₃ රත් කළ විට NH₃ පිට වේ.',0,'N₂O හා H₂O ලැබේ.'],['Na සමඟ NH₃ ප්‍රතික්‍රියාවෙන් NaNH₂ හා H₂ ලැබේ.',1],['වැඩිපුර Cl₂, NH₃ සමඟ NCl₃ දෙයි.',1],['නෙස්ලර් ප්‍රතිකාරකය NH₃ සමඟ දුඹුරු පැහැයක් දෙයි.',1],['NH₃ ට ඔක්සිකාරකයක් ලෙස හැසිරිය නොහැක.',0,'ප්‍රබල ලෝහ සමඟ H₂ නිදහස් කරයි.']]],
+['අම්ල, ක්ලෝරයිඩ හා P',[
+['HNO₂ ද්විධාකරණයට ලක් වේ.',1],['තනුක HNO₃, Cu සමඟ ප්‍රධාන වශයෙන් NO₂ දෙයි.',0,'NO දෙයි.'],['සාන්ද්‍ර HNO₃, Cl⁻ අයන Cl₂ බවට ඔක්සිකරණය කරයි.',0],['ඔස්වල්ඩ් ක්‍රමයේ Pt/Rh උත්ප්‍රේරකය භාවිත වේ.',1],['BiCl₃ ජල විච්ඡේදනයෙන් සුදු BiOCl ලැබේ.',1],['H₃PO₃ හි භාෂ්මිකතාව 3 කි.',0,'2 කි.'],['සුදු P₄ හි බන්ධන කෝණය 60° කි.',1]]]];
+let right=0,done=0,total=0;
+Q.forEach(([title,list])=>{const h=document.createElement('h3');h.textContent=title;$('#quiz').append(h);list.forEach(([q,a,w],i)=>{total++;const d=document.createElement('div');d.className='card tf';d.innerHTML=`<b>${i+1}.</b> ${q}<div class="btns"><button>True</button><button>False</button></div><div aria-live="polite"></div>`;
+ const bs=$$('button',d);bs.forEach((b,j)=>b.onclick=()=>{const ok=(j===0)===!!a;done++;if(ok)right++;b.setAttribute('aria-pressed','true');bs.forEach(x=>x.disabled=true);d.lastElementChild.innerHTML=why((ok?'✓ නිවැරදියි':'✗ වැරදියි')+'. පිළිතුර: '+(a?'True':'False'),w||'');$('#score').textContent=right+' / '+done});$('#quiz').append(d)})});
+$('#score').textContent='ප්‍රශ්න '+total;
+/* ---------- 3D viewer ---------- */
+const R=Math.PI/180, V=(x,y,z)=>[x,y,z], add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k), sub=(a,b)=>add(a,mul(b,-1)), len=a=>Math.hypot(...a), nor=a=>mul(a,1/(len(a)||1));
+const STY={O:['#c0392b',.34],H:['#e8e5dc',.23],S:['#f2b705',.44],F:['#3f9b6d',.34],Cl:['#5aa832',.42]};
+const A=(e,p,r,n)=>({e,p,r,n});
+Object.assign(STY,{N:['#2f5fb3',.36],Ph:['#b8621b',.44,'P'],Cl:['#3f8a2c',.42],C:['#4a4a46',.36]});
+const mk=(atoms,b)=>({a:atoms.map(([e,x,y,z,r])=>A(e,V(x,y,z),r)),b});
+const dir=(deg,d)=>[d*Math.cos(deg*R),d*Math.sin(deg*R)];
+const at=(o,deg,d,z=0)=>V(o[0]+d*Math.cos(deg*R),o[1]+d*Math.sin(deg*R),z);
+const M=(list,b)=>({a:list.map(([e,p])=>A(e,p)),b});
+const O0=V(0,0,0);
+/* pyramidal and tetrahedral directions */
+const pyr=[0,120,240].map(t=>V(.94*Math.cos(t*R),-.34,.94*Math.sin(t*R)));
+const tet=[V(0,1,0),...pyr.map(v=>V(v[0],v[1],v[2]))];
+const star=(c,x,dirs,d,o)=>({a:[A(c,O0),...dirs.map(v=>A(x,mul(nor(v),d)))],b:dirs.map((v,i)=>[0,i+1,o?o[i]:1])});
+const nh3=star('N','H',pyr,1.25), nh4=star('N','H',tet,1.25);
+const pcl3=star('Ph','Cl',pyr,1.8);
+const tri=[V(1,0,0),V(-.5,0,.866),V(-.5,0,-.866)];
+const pcl5=star('Ph','Cl',[V(.866,0,.5),V(-.866,0,.5),V(0,0,-1),V(0,1,0),V(0,-1,0)],1.9);
+const pocl3=(()=>{const m=star('Ph','Cl',pyr,1.8);m.a.push(A('O',V(0,1.5,0)));m.b.push([0,4,2]);return m})();
+/* nitrogen oxides (planar) */
+const n2o=M([['N',V(-1.25,0,0)],['N',V(0,0,0)],['O',V(1.3,0,0)]],[[0,1,3],[1,2,1]]);
+const no=M([['N',V(-.65,0,0)],['O',V(.65,0,0)]],[[0,1,2]]);
+const no2=M([['N',V(0,.35,0)],['O',at([0,.35],-23,1.35)],['O',at([0,.35],203,1.35)]],[[0,1,1.5],[0,2,1.5]]);
+const n2o3=M([['N',V(-.8,0,0)],['N',V(.8,0,0)],['O',at([-.8,0],130,1.3)],['O',at([.8,0],60,1.3)],['O',at([.8,0],-60,1.3)]],[[0,1,1],[0,2,2],[1,3,1.5],[1,4,1.5]]);
+const n2o4=M([['N',V(-.8,0,0)],['N',V(.8,0,0)],['O',at([-.8,0],120,1.3)],['O',at([-.8,0],240,1.3)],['O',at([.8,0],60,1.3)],['O',at([.8,0],-60,1.3)]],[[0,1,1],[0,2,1.5],[0,3,1.5],[1,4,1.5],[1,5,1.5]]);
+const n2o5=M([['O',V(0,.55,0)],['N',V(-1.25,0,0)],['N',V(1.25,0,0)],['O',V(-1.65,1.15,.5)],['O',V(-2.15,-.9,-.4)],['O',V(1.65,1.15,-.5)],['O',V(2.15,-.9,.4)]],[[0,1,1],[0,2,1],[1,3,1.5],[1,4,1.5],[2,5,1.5],[2,6,1.5]]);
+const hno2=M([['N',V(0,0,0)],['O',at([0,0],150,1.3)],['O',V(1.35,0,0)],['H',at([1.35,0],75,.95)]],[[0,1,2],[0,2,1],[2,3,1]]);
+const hno3=M([['N',V(0,0,0)],['O',at([0,0],120,1.3)],['O',at([0,0],240,1.3)],['O',V(1.4,0,0)],['H',at([1.4,0],75,.95)]],[[0,1,1.5],[0,2,1.5],[0,3,1],[3,4,1]]);
+const no3=M([['N',O0],['O',at([0,0],90,1.35)],['O',at([0,0],210,1.35)],['O',at([0,0],330,1.35)]],[[0,1,1.5],[0,2,1.5],[0,3,1.5]]);
+/* phosphorus oxoacids: x = groups on the three lower positions */
+const oxo=x=>{const a=[A('Ph',O0),A('O',V(0,1.6,0))],b=[[0,1,2]];pyr.forEach((d,i)=>{if(x[i]){const o=mul(d,1.7),k=a.length;a.push(A('O',o),A('H',add(o,add(mul(nor(V(d[0],0,d[2])),.75),V(0,-.55,0)))));b.push([0,k,1],[k,k+1,1])}else{b.push([0,a.length,1]);a.push(A('H',mul(d,1.45)))}});return{a,b}};
+/* white and red phosphorus */
+const T=[V(1,1,1),V(1,-1,-1),V(-1,1,-1),V(-1,-1,1)].map(v=>mul(v,.75));
+const white={a:T.map(p=>A('Ph',p)),b:[[0,1,1],[0,2,1],[0,3,1],[1,2,1],[1,3,1],[2,3,1]]};
+const red=(()=>{const a=[],b=[];for(let u=0;u<3;u++){const cx=(u-1)*3.1,base=a.length,q=[V(cx-1,0,0),V(cx+1,0,0),V(cx,1.1,.75),V(cx,1.1,-.75)];q.forEach(p=>a.push(A('Ph',p,.34)));
+ [[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(([i,j])=>b.push([base+i,base+j,1]));if(u)b.push([base-3,base,1])}return{a,b}})();
+const shells=(sym,n)=>({shells:n,sym});
+const atom=(s,n)=>[s,shells(s,n),s+' · '+n.join(',')+' · පිටත කවචයේ ඉලෙක්ට්‍රෝන 5'];
+const SETS={
+g15:[atom('N',[2,5]),atom('P',[2,8,5]),atom('As',[2,8,18,5]),atom('Sb',[2,8,18,18,5]),atom('Bi',[2,8,18,32,18,5])],
+n2:[['N₂',M([['N',V(-.65,0,0)],['N',V(.65,0,0)]],[[0,1,3]]),':N≡N: · ත්‍රිත්ව බන්ධනය (σ 1 + π 2) · 942 kJ mol⁻¹'],['NH₃',nh3,'ත්‍රිකෝණාකාර පිරමිඩීය · ≈107° · හේබර් ක්‍රමයේ එලය.'],['NO',no,'·N=O · වියුග්ම ඉලෙක්ට්‍රෝනයක් ඇත.']],
+oxides:[['N₂O',n2o,':N≡N⁺–O⁻ · රේඛීය.'],['NO',no,'·N=O · ඔත්තේ ඉලෙක්ට්‍රෝන අණුවකි.'],['NO₂',no2,'කෝණික ≈134° · N මත වියුග්ම ඉලෙක්ට්‍රෝනය. කඩ ඉරි = සම්ප්‍රයුක්තතාව.'],['N₂O₃',n2o3,'NO + NO₂ එකතු වූ ලෙස: O=N–NO₂.'],['N₂O₄',n2o4,'NO₂ + NO₂ · තලීය · N–N බන්ධනයක්.'],['N₂O₅',n2o5,'O₂N–O–NO₂.']],
+nh3:[['NH₃',nh3,'බන්ධන යුගල 3 + එකසර යුගල 1 → පිරමිඩීය, ≈107°.'],['NH₄⁺',nh4,'එකසර යුගලය H⁺ ට දායක වූ පසු චතුස්තලීය, 109.5°.']],
+acids:[['HNO₂',hno2,'O=N–O–H · N (+3).'],['HNO₃',hno3,'HO–NO₂ · N (+5) · N වටා තලීයයි.'],['NO₃⁻',no3,'බන්ධන තුනම සමානයි · 120°.']],
+cl:[['PCl₃',pcl3,'පිරමිඩීය (එකසර යුගල 1).'],['PCl₅',pcl5,'ත්‍රිආනත ද්විපිරමිඩීය (වායු අවස්ථාව).'],['POCl₃',pocl3,'අර්ධ ජල විච්ඡේදන එලය: Cl 2ක් වෙනුවට =O.']],
+p:[['සුදු P₄',white,'චතුස්තලීය · P–P බන්ධන 6 · බන්ධන කෝණ 60°.'],['රතු P',red,'P₄ ඒකක දාමයක් (කොටසක් පමණි).'],['H₃PO₂',oxo([1,0,0]),'P–OH 1, P–H 2 → භාෂ්මිකතාව 1.'],['H₃PO₃',oxo([1,1,0]),'P–OH 2, P–H 1 → භාෂ්මිකතාව 2.'],['H₃PO₄',oxo([1,1,1]),'P–OH 3 → භාෂ්මිකතාව 3.']]};
+const shade=(c,k)=>{const n=parseInt(c.slice(1),16);return'rgb('+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(k>0?v+(255-v)*k:v*(1+k))}).join(',')+')'};
+$$('.viewer').forEach(host=>{const set=SETS[host.dataset.set];
+ host.innerHTML='<h3>3D ආකෘතිය</h3><div class="btns"></div><canvas tabindex="0" role="img"></canvas><div class="info"></div><div class="btns" style="margin:10px 0 0"><button data-a="spin">කරකැවීම</button><button data-a="in" aria-label="විශාල කරන්න">+</button><button data-a="out" aria-label="කුඩා කරන්න">−</button></div>';
+ const bar=$('.btns',host),cv=$('canvas',host),g=cv.getContext('2d'),info=$('.info',host);
+ let m,yaw=.5,pit=.35,zoom=1,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,vis=true,t=0;
+ const rot=p=>{const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]};
+ function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w)return;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const ext=m.shells?m.shells.length*.55+.5:m.poly?Math.max(...m.poly.map(len))+.2:Math.max(...m.a.map(a=>len(a.p)))+.5;
+  const k=Math.min(w,h)/2/ext*.92*zoom, P=p=>{const r=rot(p),f=9/(9-r[2]);return[w/2+r[0]*k*f,h/2-r[1]*k*f,r[2],f]};
+  const items=[];
+  const ball=(p,col,rad,label)=>items.push([p[2],()=>{const r=rad*k*p[3],gr=g.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);gr.addColorStop(0,shade(col,.6));gr.addColorStop(.6,col);gr.addColorStop(1,shade(col,-.35));g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill();
+    if(label&&r>8){g.fillStyle=label==='H'||label==='S'?'#17181a':'#fff';g.font='700 '+Math.min(16,r*.9)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,p[0],p[1])}}]);
+  const line=(a,b,col,wd,z)=>items.push([z??(a[2]+b[2])/2,()=>{g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}]);
+  if(m.shells){const n=m.shells.length;m.shells.forEach((cnt,i)=>{const rr=.55*(i+1)+.25,tilt=i*.9,last=i===n-1;
+     const pt=a=>V(rr*Math.cos(a),rr*Math.sin(a)*Math.sin(tilt),rr*Math.sin(a)*Math.cos(tilt));
+     for(let j=0;j<48;j++)line(P(pt(j/48*2*Math.PI)),P(pt((j+1)/48*2*Math.PI)),last?'#1f4e5f':'#c4bfb2',last?2:1);
+     for(let j=0;j<cnt;j++)ball(P(pt(j/cnt*2*Math.PI+t*(1-i*.12))),last?'#1f4e5f':'#8a877d',last?.11:.07)});
+    ball(P(V(0,0,0)),'#f2b705',.36,null);items.push([.01,()=>{g.fillStyle='#17181a';g.font='700 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.sym,w/2,h/2)}])}
+  else if(m.poly){m.edges.forEach(([i,j])=>line(P(m.poly[i]),P(m.poly[j]),'#785008',2.5));m.poly.forEach(p=>ball(P(p),'#f2b705',.07))}
+  else{m.b.forEach(([i,j,o])=>{const u0=nor(sub(m.a[j].p,m.a[i].p)),a=add(m.a[i].p,mul(u0,(m.a[i].r||STY[m.a[i].e][1])*.9)),b=sub(m.a[j].p,mul(u0,(m.a[j].r||STY[m.a[j].e][1])*.9)),pa=P(a),pb=P(b);let nx=-(pb[1]-pa[1]),ny=pb[0]-pa[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+      const off=o===3?[-.17,0,.17]:o===2||o===1.5?[-.11,.11]:[0];off.forEach((f,q)=>{const N=8;for(let s=0;s<N;s++){if((o===1.5&&q===1||o===0)&&s%2)continue;const u=P(add(a,mul(sub(b,a),s/N))),v=P(add(a,mul(sub(b,a),(s+1)/N)));const dx=nx*f*k,dy=ny*f*k;line([u[0]+dx,u[1]+dy,u[2]],[v[0]+dx,v[1]+dy,v[2]],'#6f6c64',Math.max(2,k*.07))}})});
+    m.a.forEach(a=>ball(P(a.p),STY[a.e][0],a.r||STY[a.e][1],a.n?null:STY[a.e][2]||a.e))}
+  items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]())}
+ const sb=$('[data-a=spin]',host);sb.setAttribute('aria-pressed',spin);
+ sb.onclick=()=>{spin=!spin;sb.setAttribute('aria-pressed',spin)};
+ $('[data-a=in]',host).onclick=()=>{zoom=Math.min(1.6,zoom*1.15);draw()};$('[data-a=out]',host).onclick=()=>{zoom=Math.max(.6,zoom/1.15);draw()};
+ set.forEach(([n,mod,txt],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$$('button',bar).forEach(x=>x.setAttribute('aria-pressed',x===b));m=mod;info.textContent=txt;cv.setAttribute('aria-label',n+': '+txt);draw()};bar.append(b);if(!i)b.click()});
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pit+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()};
+ cv.onpointerup=cv.onpointercancel=()=>drag=null;
+ cv.onkeydown=e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(d){e.preventDefault();yaw+=d[0];pit+=d[1];draw()}};
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)draw()}).observe(cv);addEventListener('resize',draw);
+ (function loop(){if(vis&&spin&&!drag){yaw+=.007;t+=.01;draw()}requestAnimationFrame(loop)})();
+});
+</script>
+</body>
+</html>
