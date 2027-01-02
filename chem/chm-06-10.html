@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>α-S &amp; β-S Crystal Structure Viewer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{--bg:#0d0f13;--ink:#f2f2f0;--mute:#9498a1;--line:rgba(255,255,255,.12);--a:#facc15;--b:#38bdf8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:var(--bg);color:var(--ink);font:12px/1.5 Inter,system-ui,sans-serif;user-select:none}
+canvas{display:block}
+.card{position:fixed;z-index:10;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 40px rgba(0,0,0,.4);scrollbar-width:thin}
+h1{font-size:15px;font-weight:600}
+h2{font-size:14px;font-weight:600;margin-bottom:6px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+#modes{top:14px;left:50%;transform:translateX(-50%);padding:4px;border-radius:14px;display:flex;gap:2px;white-space:nowrap}
+#title{top:14px;left:14px;padding:10px 14px}
+#title p{color:var(--mute);font-size:11px}
+#panel{left:14px;bottom:14px;width:256px;max-height:calc(100vh - 96px);overflow-y:auto}
+#info{top:14px;right:14px;width:290px;max-height:calc(100vh - 28px);overflow-y:auto}
+button{font:500 12px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.08)}
+button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.seg button{padding:6px 4px;font-size:11px}
+.lbl{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin:10px 0 5px}
+label.sw{display:flex;justify-content:space-between;align-items:center;padding:3px 0;cursor:pointer}
+input[type=checkbox]{accent-color:var(--a);width:15px;height:15px}
+input[type=range]{width:100%;accent-color:var(--a)}
+.row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:5px 0}
+.row span:first-child{color:var(--mute)}
+.row span:not(:first-child){text-align:right;flex:1}
+p.txt{color:#c9ccd3;font-size:11.5px;margin-bottom:8px}
+p.note{color:var(--mute);font-size:10.5px;margin-top:8px}
+.crystal .rodOnly,.rods .cryOnly{display:none}
+.fold{width:100%;display:flex;justify-content:space-between;align-items:center;gap:18px;border:0;padding:2px 4px;margin-bottom:8px;font-weight:600}
+.fold::after{content:'−';font-size:16px;line-height:1}
+.closed .fold{margin:0}
+.closed .fold::after{content:'+'}
+#panel.closed,#info.closed{width:auto;padding:8px}
+.closed>:not(.fold){display:none!important}
+#marks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#marks polyline{fill:none;stroke:#fff;stroke-width:1}
+#marks circle{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 3}
+#marks path{fill:#fff}
+#marks text{fill:#fff;stroke:var(--bg);stroke-width:3px;paint-order:stroke;font:500 12px 'JetBrains Mono',monospace}
+#marks text.sub{fill:var(--mute);font-size:10px}
+#marks text.col{font-size:13px;text-anchor:middle}
+#tip{display:none;right:14px;bottom:14px;width:220px}
+@media(max-width:900px){
+  #title{display:none}
+  #modes{top:8px}
+  #info{top:58px;right:8px;width:auto;max-width:calc(100vw - 16px);max-height:40vh;padding:8px 10px}
+  #panel.closed{right:auto}
+  #panel{left:8px;right:8px;bottom:8px;width:auto;max-height:32vh}
+  #tip{bottom:auto;top:104px}
+}
+</style>
+</head>
+<body class="rods">
+<div id="scene"></div>
+<svg id="marks" aria-hidden="true"></svg>
+
+<header class="card" id="title"><h1>Sulfur Allotropes <span class="mono" style="color:var(--a)">S₈</span></h1><p>Interactive 3D crystal viewer</p></header>
+<nav class="card" id="modes">
+  <button data-mode="rods" class="on">Ring columns</button><button data-mode="alpha">α crystal</button><button data-mode="beta">β crystal</button><button data-mode="compare">Compare</button>
+</nav>
+
+<aside class="card" id="panel">
+  <button class="fold" aria-expanded="true">Controls</button>
+  <div class="rodOnly">
+    <div class="lbl" style="margin-top:0"><span>Rings in each column</span><span class="mono" id="n-val">6</span></div>
+    <input type="range" id="count" min="2" max="9" value="6" aria-label="Rings in each column">
+    <div class="lbl"><span>View</span></div>
+    <div class="seg"><button data-view="front" class="on">Front</button><button data-view="side">Side</button><button data-view="top">Down rod</button></div>
+    <div class="lbl"><span>Show</span></div>
+    <label class="sw">Tilt markers<input type="checkbox" id="c-marks" checked></label>
+    <label class="sw">Ring planes<input type="checkbox" id="c-planes" checked></label>
+    <label class="sw">Second β orientation<input type="checkbox" id="c-ghost"></label>
+  </div>
+  <div class="cryOnly">
+    <div class="lbl" style="margin-top:0"><span>Render style</span></div>
+    <div class="seg"><button data-style="ball" class="on">Ball &amp; stick</button><button data-style="fill">Space-fill</button><button data-style="wire">Wireframe</button></div>
+    <div class="lbl"><span>Supercell tiling</span><span class="mono" id="cells">1 × 1 × 1</span></div>
+    <div class="seg"><button data-axis="0">a: 1</button><button data-axis="1">b: 1</button><button data-axis="2">c: 1</button></div>
+    <div class="lbl"><span>Show</span></div>
+    <label class="sw">Unit cell box<input type="checkbox" id="c-cell" checked></label>
+    <label class="sw">S–S bonds<input type="checkbox" id="c-bonds" checked></label>
+  </div>
+  <label class="sw">Ring colors<input type="checkbox" id="c-colors"></label>
+  <label class="sw">Auto-rotate<input type="checkbox" id="c-rotate"></label>
+  <div class="seg" style="margin-top:8px"><button id="reset">Reset view</button><button id="replay" class="rodOnly">Replay</button></div>
+</aside>
+
+<aside class="card" id="info">
+  <button class="fold" aria-expanded="true">Data</button>
+  <div id="body"></div>
+</aside>
+<div class="card mono" id="tip"></div>
+
+<script>
+const DATA = {"alpha":{"vec":[[10.4646,0.0,0.0],[0.0,12.866,0.0],[0.0,0.0,24.486]],"mols":[{"atoms":[[8.956,12.257,-1.189],[9.357,10.258,-1.189],[10.911,9.91,0.1],[10.107,9.261,1.867],[10.088,10.837,3.17],[8.225,11.678,3.17],[8.206,13.255,1.867],[7.402,12.606,0.1]],"dis":false},{"atoms":[[8.956,5.824,11.054],[9.357,3.825,11.054],[10.911,3.477,12.343],[10.107,2.828,14.11],[10.088,4.404,15.413],[8.225,5.245,15.413],[8.206,6.822,14.11],[7.402,6.173,12.343]],"dis":false},{"atoms":[[3.724,12.257,11.054],[4.125,10.258,11.054],[5.679,9.91,12.343],[4.875,9.261,14.11],[4.856,10.837,15.413],[2.992,11.678,15.413],[2.974,13.255,14.11],[2.17,12.606,12.343]],"dis":false},{"atoms":[[3.724,5.824,-1.189],[4.125,3.825,-1.189],[5.679,3.477,0.1],[4.875,2.828,1.867],[4.856,4.404,3.17],[2.992,5.245,3.17],[2.974,6.822,1.867],[2.17,6.173,0.1]],"dis":false},{"atoms":[[9.357,12.257,19.553],[8.956,10.258,19.553],[7.402,9.91,18.264],[8.206,9.261,16.498],[8.225,10.837,15.194],[10.088,11.678,15.194],[10.107,13.255,16.498],[10.911,12.606,18.264]],"dis":false},{"atoms":[[9.357,5.824,7.31],[8.956,3.825,7.31],[7.402,3.477,6.021],[8.206,2.828,4.255],[8.225,4.404,2.951],[10.088,5.245,2.951],[10.107,6.822,4.255],[10.911,6.173,6.021]],"dis":false},{"atoms":[[4.125,12.257,7.31],[3.724,10.258,7.31],[2.17,9.91,6.021],[2.974,9.261,4.255],[2.992,10.837,2.951],[4.856,11.678,2.951],[4.875,13.255,4.255],[5.679,12.606,6.021]],"dis":false},{"atoms":[[4.125,5.824,19.553],[3.724,3.825,19.553],[2.17,3.477,18.264],[2.974,2.828,16.498],[2.992,4.404,15.194],[4.856,5.245,15.194],[4.875,6.822,16.498],[5.679,6.173,18.264]],"dis":false},{"atoms":[[1.509,0.609,25.675],[1.108,2.608,25.675],[-0.447,2.956,24.386],[0.357,3.605,22.619],[0.376,2.029,21.316],[2.24,1.188,21.316],[2.259,-0.389,22.619],[3.063,0.26,24.386]],"dis":false},{"atoms":[[1.509,7.042,13.432],[1.108,9.041,13.432],[-0.447,9.389,12.143],[0.357,10.038,10.376],[0.376,8.462,9.073],[2.24,7.621,9.073],[2.259,6.044,10.376],[3.063,6.693,12.143]],"dis":false},{"atoms":[[6.741,0.609,13.432],[6.34,2.608,13.432],[4.786,2.956,12.143],[5.59,3.605,10.376],[5.609,2.029,9.073],[7.472,1.188,9.073],[7.491,-0.389,10.376],[8.295,0.26,12.143]],"dis":false},{"atoms":[[6.741,7.042,25.675],[6.34,9.041,25.675],[4.786,9.389,24.386],[5.59,10.038,22.619],[5.609,8.462,21.316],[7.472,7.621,21.316],[7.491,6.044,22.619],[8.295,6.693,24.386]],"dis":false},{"atoms":[[1.108,0.609,4.933],[1.509,2.608,4.933],[3.063,2.956,6.222],[2.259,3.605,7.988],[2.24,2.029,9.292],[0.376,1.188,9.292],[0.357,-0.389,7.988],[-0.447,0.26,6.222]],"dis":false},{"atoms":[[1.108,7.042,17.176],[1.509,9.041,17.176],[3.063,9.389,18.465],[2.259,10.038,20.231],[2.24,8.462,21.535],[0.376,7.621,21.535],[0.357,6.044,20.231],[-0.447,6.693,18.465]],"dis":false},{"atoms":[[6.34,0.609,17.176],[6.741,2.608,17.176],[8.295,2.956,18.465],[7.491,3.605,20.231],[7.472,2.029,21.535],[5.609,1.188,21.535],[5.59,-0.389,20.231],[4.786,0.26,18.465]],"dis":false},{"atoms":[[6.34,7.042,4.933],[6.741,9.041,4.933],[8.295,9.389,6.222],[7.491,10.038,7.988],[7.472,8.462,9.292],[5.609,7.621,9.292],[5.59,6.044,7.988],[4.786,6.693,6.222]],"dis":false}],"rod":[{"atoms":[[-0.786,-15.936,-1.298],[0.786,-17.233,-1.298],[2.212,-16.523,-0.01],[1.998,-17.534,1.757],[0.988,-16.323,3.061],[-0.988,-16.846,3.061],[-1.998,-15.635,1.757],[-2.212,-16.646,-0.01]],"normal":[0.207,0.9783,0.0],"tilt":11.9,"dis":false,"step":null},{"atoms":[[0.786,-13.087,1.079],[-0.786,-11.79,1.079],[-2.212,-12.5,-0.21],[-1.998,-11.489,-1.976],[-0.988,-12.7,-3.28],[0.988,-12.177,-3.28],[1.998,-13.388,-1.976],[2.212,-12.377,-0.21]],"normal":[0.207,0.9783,0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[-0.786,-7.643,-1.298],[0.786,-8.941,-1.298],[2.212,-8.231,-0.01],[1.998,-9.242,1.757],[0.988,-8.03,3.061],[-0.988,-8.554,3.061],[-1.998,-7.343,1.757],[-2.212,-8.354,-0.01]],"normal":[0.207,0.9783,0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[0.786,-4.795,1.079],[-0.786,-3.497,1.079],[-2.212,-4.207,-0.21],[-1.998,-3.197,-1.976],[-0.988,-4.408,-3.28],[0.988,-3.884,-3.28],[1.998,-5.096,-1.976],[2.212,-4.085,-0.21]],"normal":[0.207,0.9783,-0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[-0.786,0.649,-1.298],[0.786,-0.649,-1.298],[2.212,0.061,-0.01],[1.998,-0.949,1.757],[0.988,0.262,3.061],[-0.988,-0.262,3.061],[-1.998,0.949,1.757],[-2.212,-0.061,-0.01]],"normal":[0.207,0.9783,-0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[0.786,3.497,1.079],[-0.786,4.795,1.079],[-2.212,4.085,-0.21],[-1.998,5.096,-1.976],[-0.988,3.884,-3.28],[0.988,4.408,-3.28],[1.998,3.197,-1.976],[2.212,4.207,-0.21]],"normal":[0.207,0.9783,0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[-0.786,8.941,-1.298],[0.786,7.643,-1.298],[2.212,8.354,-0.01],[1.998,7.343,1.757],[0.988,8.554,3.061],[-0.988,8.03,3.061],[-1.998,9.242,1.757],[-2.212,8.231,-0.01]],"normal":[0.207,0.9783,-0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[0.786,11.79,1.079],[-0.786,13.087,1.079],[-2.212,12.377,-0.21],[-1.998,13.388,-1.976],[-0.988,12.177,-3.28],[0.988,12.7,-3.28],[1.998,11.489,-1.976],[2.212,12.5,-0.21]],"normal":[0.207,0.9783,-0.0],"tilt":11.9,"dis":false,"step":4.59},{"atoms":[[-0.786,17.233,-1.298],[0.786,15.936,-1.298],[2.212,16.646,-0.01],[1.998,15.635,1.757],[0.988,16.846,3.061],[-0.988,16.323,3.061],[-1.998,17.534,1.757],[-2.212,16.523,-0.01]],"normal":[0.207,0.9783,0.0],"tilt":11.9,"dis":false,"step":4.59}]},"beta":{"vec":[[10.926,0.0,0.0],[0.0,10.855,0.0],[-1.1129,0.0,10.7325]],"mols":[{"atoms":[[2.516,5.711,0.321],[1.673,3.859,0.075],[2.924,2.739,-1.097],[4.05,1.562,0.144],[5.855,2.478,0.409],[5.812,3.424,2.227],[5.41,5.405,1.91],[3.399,5.695,2.171]],"dis":false},{"atoms":[[7.854,11.138,5.045],[8.697,9.286,5.291],[7.446,8.166,6.463],[6.32,6.99,5.222],[4.514,7.906,4.957],[4.557,8.851,3.139],[4.959,10.832,3.456],[6.971,11.122,3.195]],"dis":false},{"atoms":[[7.297,5.144,10.412],[8.14,6.996,10.657],[6.889,8.116,11.829],[5.764,9.293,10.589],[3.958,8.377,10.324],[4.001,7.431,8.505],[4.403,5.45,8.822],[6.414,5.16,8.561]],"dis":false},{"atoms":[[1.959,-0.283,5.687],[1.116,1.569,5.441],[2.367,2.689,4.269],[3.493,3.865,5.51],[5.299,2.949,5.775],[5.256,2.004,7.593],[4.854,0.023,7.277],[2.843,-0.267,7.537]],"dis":false},{"atoms":[[0.927,-1.193,11.47],[-0.444,-0.725,12.916],[-0.889,1.265,12.741],[-2.644,1.428,11.701],[-2.185,1.852,9.753],[-2.276,0.105,8.69],[-0.369,-0.606,8.482],[-0.076,-2.048,9.905]],"dis":true},{"atoms":[[1.484,6.62,6.104],[0.113,6.153,7.55],[-0.333,4.163,7.374],[-2.088,4.0,6.335],[-1.628,3.576,4.387],[-1.72,5.322,3.324],[0.188,6.033,3.116],[0.481,7.475,4.538]],"dis":true}],"rod":[{"atoms":[[-0.745,-19.959,2.259],[-2.191,-20.602,0.961],[-2.017,-19.516,-0.764],[-0.978,-20.646,-2.117],[0.97,-20.021,-2.095],[2.033,-21.317,-0.921],[2.242,-20.465,0.928],[0.82,-21.273,2.158]],"normal":[0.1934,0.9791,0.0623],"tilt":11.7,"dis":true,"step":null},{"atoms":[[-0.33,-14.756,-2.304],[-0.084,-16.659,-1.584],[1.088,-16.561,0.092],[-0.152,-16.592,1.721],[-0.416,-14.665,2.343],[-2.235,-14.029,1.643],[-1.919,-12.918,-0.046],[-2.18,-14.141,-1.669]],"normal":[0.7716,0.6361,-0.0],"tilt":50.5,"dis":false,"step":5.49},{"atoms":[[0.313,-10.974,2.253],[0.067,-9.07,1.533],[-1.105,-9.169,-0.143],[0.135,-9.138,-1.772],[0.4,-11.065,-2.395],[2.218,-11.7,-1.694],[1.902,-12.811,-0.005],[2.163,-11.589,1.618]],"normal":[0.7716,0.6361,-0.0],"tilt":50.5,"dis":false,"step":4.62},{"atoms":[[-0.745,-4.558,2.259],[-2.191,-5.201,0.961],[-2.017,-4.114,-0.764],[-0.978,-5.244,-2.117],[0.97,-4.62,-2.095],[2.033,-5.915,-0.921],[2.242,-5.063,0.928],[0.82,-5.872,2.158]],"normal":[0.1934,0.9791,0.0623],"tilt":11.7,"dis":true,"step":5.67},{"atoms":[[-0.33,0.646,-2.304],[-0.084,-1.258,-1.584],[1.088,-1.16,0.092],[-0.152,-1.19,1.721],[-0.416,0.736,2.343],[-2.235,1.372,1.643],[-1.919,2.483,-0.046],[-2.18,1.261,-1.669]],"normal":[0.7716,0.6361,0.0],"tilt":50.5,"dis":false,"step":5.49},{"atoms":[[0.313,4.428,2.253],[0.067,6.331,1.533],[-1.105,6.233,-0.143],[0.135,6.264,-1.772],[0.4,4.337,-2.395],[2.218,3.701,-1.694],[1.902,2.59,-0.005],[2.163,3.813,1.618]],"normal":[0.7716,0.6361,-0.0],"tilt":50.5,"dis":false,"step":4.62},{"atoms":[[-0.745,10.844,2.259],[-2.191,10.201,0.961],[-2.017,11.287,-0.764],[-0.978,10.157,-2.117],[0.97,10.782,-2.095],[2.033,9.486,-0.921],[2.242,10.338,0.928],[0.82,9.53,2.158]],"normal":[0.1934,0.9791,0.0623],"tilt":11.7,"dis":true,"step":5.67},{"atoms":[[-0.33,16.047,-2.304],[-0.084,14.144,-1.584],[1.088,14.242,0.092],[-0.152,14.211,1.721],[-0.416,16.138,2.343],[-2.235,16.774,1.643],[-1.919,17.885,-0.046],[-2.18,16.662,-1.669]],"normal":[0.7716,0.6361,0.0],"tilt":50.5,"dis":false,"step":5.49},{"atoms":[[0.313,19.829,2.253],[0.067,21.733,1.533],[-1.105,21.635,-0.143],[0.135,21.665,-1.772],[0.4,19.738,-2.395],[2.218,19.103,-1.694],[1.902,17.992,-0.005],[2.163,19.214,1.618]],"normal":[0.7716,0.6361,0.0],"tilt":50.5,"dis":false,"step":4.62}]}};
+const $ = id => document.getElementById(id);
+const V = a => new THREE.Vector3(a[0], a[1], a[2]);
+const UP = new THREE.Vector3(0,1,0);
+const COL = { alpha:0xfacc15, beta:0x38bdf8 };
+const PALETTE = [0xfacc15,0xf97316,0x38bdf8,0x34d399,0xa78bfa,0xfb7185,0x2dd4bf,0x60a5fa,0x4ade80,0xc084fc,0xf43f5e,0x22d3ee,0xeab308,0x818cf8,0xfb923c,0x94a3b8];
+const state = { mode:'rods', style:'ball', cells:[1,1,1], count:innerWidth <= 900 ? 4 : 6, view:'front' };
+
+/* ---------- Scene ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f13);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 1, 900);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+$('scene').appendChild(renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotateSpeed = .9;
+controls.minDistance = 10;
+controls.maxDistance = 400;
+scene.add(camera);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1d26, .55));
+const key = new THREE.DirectionalLight(0xffffff, .75); key.position.set(-1, 1.4, 1); camera.add(key); camera.add(key.target);
+key.target.position.set(0,0,-1);
+const rim = new THREE.DirectionalLight(0x9ecbff, .35); rim.position.set(20,-5,-25); scene.add(rim);
+
+const world = new THREE.Group();
+scene.add(world);
+const sphere = new THREE.SphereGeometry(1, 24, 18);
+const stick = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true);
+const colour = hex => new THREE.Color(hex).convertSRGBToLinear();
+
+/* Draw a set of S8 rings with instancing */
+function drawRings(rings, parent, opt = {}) {
+  const atomR = state.style === 'fill' && state.mode !== 'rods' ? 1.75 : state.style === 'wire' && state.mode !== 'rods' ? .16 : .52;
+  const bonds = state.mode === 'rods' || ($('c-bonds').checked && state.style !== 'fill');
+  const mat = new THREE.MeshPhysicalMaterial({ roughness:.3, metalness:.15, clearcoat:.5, clearcoatRoughness:.3,
+    transparent:!!opt.opacity, opacity:opt.opacity || 1, depthWrite:!opt.opacity });
+  const atoms = new THREE.InstancedMesh(sphere, mat, rings.length * 8);
+  const links = new THREE.InstancedMesh(stick, mat, rings.length * 8);
+  const o = new THREE.Object3D();
+  rings.forEach((ring, r) => {
+    const c = colour($('c-colors').checked ? PALETTE[ring.id % PALETTE.length] : ring.color);
+    ring.atoms.forEach((p, i) => {
+      const n = r * 8 + i, a = V(p), b = V(ring.atoms[(i + 1) % 8]);
+      o.position.copy(a); o.quaternion.identity(); o.scale.setScalar(atomR); o.updateMatrix();
+      atoms.setMatrixAt(n, o.matrix); atoms.setColorAt(n, c);
+      const d = b.clone().sub(a), w = state.style === 'wire' && state.mode !== 'rods' ? .08 : .17;
+      o.position.copy(a).addScaledVector(d, .5);
+      o.quaternion.setFromUnitVectors(UP, d.clone().normalize());
+      o.scale.set(w, d.length(), w); o.updateMatrix();
+      links.setMatrixAt(n, o.matrix); links.setColorAt(n, c);
+    });
+  });
+  atoms.userData.rings = rings;
+  atoms.frustumCulled = links.frustumCulled = false;
+  parent.add(atoms);
+  if (bonds) parent.add(links);
+  if (!opt.opacity) pickable.push(atoms);
+}
+function lineBetween(a, b, color, parent, dashed) {
+  const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+  const m = dashed ? new THREE.LineDashedMaterial({ color, dashSize:.7, gapSize:.45, transparent:true, opacity:.8 })
+                   : new THREE.LineBasicMaterial({ color, transparent:true, opacity:.75 });
+  const l = new THREE.Line(g, m);
+  if (dashed) l.computeLineDistances();
+  parent.add(l);
+  return l;
+}
+
+/* ---------- Build ---------- */
+let pickable = [], labels = [], marks = [], spinners = [], size = { w:30, h:30 }, startedAt = 0;
+const NS = 'http://www.w3.org/2000/svg';
+const node = (tag, parent) => parent.appendChild(document.createElementNS(NS, tag));
+const set = (el, o) => Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v));
+
+function buildRods() {
+  const gap = 8.5;
+  ['alpha','beta'].forEach((type, side) => {
+    const g = new THREE.Group();
+    g.position.x = (side ? 1 : -1) * gap;
+    world.add(g); spinners.push(g);
+    const list = DATA[type].rod.slice(0, state.count);
+    const ys = list.map(r => r.atoms.reduce((s, a) => s + a[1], 0) / 8);
+    const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const rings = list.map((r, i) => ({ ...r, id:i, type, color:type === 'beta' && r.dis ? 0x7dd3c0 : COL[type],
+      atoms:r.atoms.map(a => [a[0], a[1] - mid, a[2]]) }));
+    drawRings(rings, g);
+    const half = (Math.max(...ys) - Math.min(...ys)) / 2 + 4;
+    lineBetween(new THREE.Vector3(0,-half,0), new THREE.Vector3(0,half,0), 0xffffff, g, true);
+    rings.forEach((r, i) => {
+      const c = r.atoms.reduce((s, a) => s.add(V(a)), new THREE.Vector3()).divideScalar(8), n = V(r.normal);
+      r.centre = c;
+      if ($('c-planes').checked) {
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(2.34, 48), new THREE.MeshBasicMaterial({ color:r.color, transparent:true, opacity:.16, side:THREE.DoubleSide, depthWrite:false }));
+        disc.position.copy(c); disc.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), n); g.add(disc);
+      }
+      if (r.dis && $('c-ghost').checked)
+        drawRings([{ ...r, atoms:r.atoms.map(a => [2*c.x - a[0], 2*c.y - a[1], 2*c.z - a[2]]) }], g, { opacity:.22 });
+      if ($('c-marks').checked) lineBetween(c.clone(), c.clone().addScaledVector(n, 3.4), 0xffffff, g);
+    });
+    /* tilt markers: one ring of each kind */
+    if ($('c-marks').checked) {
+      const picks = [];
+      const top = rings.length - 1;
+      [...rings.keys()].reverse().forEach(i => { if (!picks.some(j => rings[j].dis === rings[i].dis)) picks.push(i); });
+      picks.forEach(i => {
+        const r = rings[i], n = V(r.normal), axis = n.clone().cross(UP).normalize(), angle = n.angleTo(UP);
+        const at = t => UP.clone().applyAxisAngle(axis, -angle * t).multiplyScalar(2.7).add(r.centre);
+        lineBetween(r.centre.clone(), r.centre.clone().addScaledVector(UP, 3.4), 0xffffff, g);
+        const pts = []; for (let s = 0; s <= 30; s++) pts.push(at(s / 30));
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0xffffff })));
+        addMark(g, at(.5), side ? 1 : -1, `tilt ${Math.round(r.tilt)}°`, type === 'beta' ? (r.dis ? 'disordered ring' : 'ordered ring') : 'every ring');
+      });
+      if (rings.length > 1) {
+        const a = rings[0].centre, b = rings[1].centre;
+        lineBetween(a.clone(), b.clone(), 0x94a3b8, g);
+        addMark(g, a.clone().lerp(b, .5), side ? 1 : -1, `${rings[1].step.toFixed(2)} Å`, 'ring to ring');
+      }
+    }
+    const name = node('text', $('marks'));
+    name.setAttribute('class', 'col');
+    name.textContent = side ? 'β  monoclinic' : 'α  rhombic';
+    name.style.fill = side ? '#38bdf8' : '#facc15';
+    labels.push({ el:name, group:g, at:new THREE.Vector3(0, -half - .6, 0) });
+    size.h = Math.max(size.h || 0, half * 2 + 3);
+  });
+  size.w = gap * 2 + 12;
+}
+function addMark(group, at, side, title, sub) {
+  const g = node('g', $('marks'));
+  const text = node('text', g), note = node('text', g);
+  note.setAttribute('class', 'sub');
+  marks.push({ group, at, side, title, subText:sub, g, text, note, line:node('polyline', g), ring:node('circle', g), head:node('path', g) });
+}
+
+function buildCrystal(type, shift) {
+  const d = DATA[type], [a, b, c] = d.vec.map(V), [nx, ny, nz] = state.cells;
+  const g = new THREE.Group(); world.add(g);
+  const at = (i, j, k) => a.clone().multiplyScalar(i).addScaledVector(b, j).addScaledVector(c, k);
+  const centre = at(nx / 2, ny / 2, nz / 2);
+  g.position.copy(centre).negate(); g.position.x += shift;
+  const rings = [];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+    const o = at(i, j, k);
+    d.mols.forEach((m, n) => rings.push({ id:n, type, dis:m.dis, color:m.dis && state.mode !== 'alpha' ? 0x7dd3c0 : COL[type], cell:`${i},${j},${k}`,
+      atoms:m.atoms.map(p => [p[0] + o.x, p[1] + o.y, p[2] + o.z]) }));
+    if ($('c-cell').checked) {
+      const p = (x, y, z) => at(i + x, j + y, k + z);
+      for (const u of [0,1]) for (const v of [0,1]) {
+        lineBetween(p(0,u,v), p(1,u,v), 0x64748b, g); lineBetween(p(u,0,v), p(u,1,v), 0x64748b, g); lineBetween(p(u,v,0), p(u,v,1), 0x64748b, g);
+      }
+    }
+  }
+  drawRings(rings, g);
+  if ($('c-cell').checked) [[a,'a','#fb7185'],[b,'b','#34d399'],[c,'c','#60a5fa']].forEach(([v, n, col]) => {
+    lineBetween(new THREE.Vector3(), v, new THREE.Color(col), g);
+    const el = node('text', $('marks')); el.setAttribute('class', 'col'); el.style.fill = col;
+    el.textContent = `${n} ${v.length().toFixed(1)} Å`;
+    labels.push({ el, group:g, at:v.clone().multiplyScalar(1.06) });
+  });
+  return a.clone().multiplyScalar(nx).addScaledVector(b, ny).addScaledVector(c, nz);
+}
+
+function clearWorld() {
+  world.traverse(o => { if (o.geometry && o.geometry !== sphere && o.geometry !== stick) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  world.clear();
+  $('marks').textContent = '';
+  pickable = []; labels = []; marks = []; spinners = []; size = { w:0, h:0 };
+  $('tip').style.display = 'none';
+}
+function build() {
+  clearWorld();
+  if (state.mode === 'rods') buildRods();
+  else if (state.mode === 'compare') {
+    const s = 10 + 4 * state.cells[0];
+    buildCrystal('alpha', -s); const v = buildCrystal('beta', s);
+    size = { w:s * 2 + 20, h:Math.max(24.5 * state.cells[2], 20) };
+  } else {
+    const v = buildCrystal(state.mode, 0);
+    const span = v.length();
+    size = { w:span * .85, h:span * .85 };
+  }
+  startedAt = performance.now();
+}
+
+/* ---------- Camera ---------- */
+function frame() {
+  const narrow = innerWidth <= 900, rods = state.mode === 'rods';
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.setViewOffset(innerWidth, innerHeight, narrow ? 0 : 20, narrow ? innerHeight * .06 : -16, innerWidth, innerHeight);
+  const freeW = narrow ? innerWidth : innerWidth - 590, freeH = narrow ? innerHeight * .5 : innerHeight - 90;
+  const t = Math.tan(THREE.MathUtils.degToRad(15));
+  const dist = Math.max(size.w * innerHeight / (2 * t * Math.max(260, freeW)), size.h * innerHeight / (2 * t * Math.max(260, freeH)));
+  const dir = rods ? { front:[0,0,1], side:[1,0,.001], top:[0,1,.001] }[state.view] : [.62,.42,.66];
+  camera.position.copy(V(dir).normalize().multiplyScalar(dist));
+  spinners.forEach(g => g.rotation.y = 0);
+  // side view: turn each column instead of the camera, so they stay side by side
+  if (rods && state.view === 'side') { camera.position.set(0, 0, dist); spinners.forEach(g => g.rotation.y = Math.PI / 2); }
+  controls.target.set(0,0,0);
+  controls.update();
+}
+
+/* ---------- Data panel ---------- */
+const row = (...c) => `<div class="row">${c.map(x => `<span>${x}</span>`).join('')}</div>`;
+const INFO = {
+  alpha:{ name:'Alpha Sulfur (α-S)', sub:'Rhombic / orthorhombic • Fddd', text:'Most stable form at room temperature. 16 crown-shaped S₈ rings per unit cell.',
+    rows:[['a, b, c (Å)','10.46, 12.87, 24.49'],['α, β, γ','90°, 90°, 90°'],['Per unit cell','16 S₈ (128 atoms)'],['Density','2.07 g/cm³'],['Stable','below 95.3 °C'],['Melting point','112.8 °C'],['S–S, ∠SSS','2.05 Å, 108°']] },
+  beta:{ name:'Beta Sulfur (β-S)', sub:'Monoclinic • P2₁/c', text:'High-temperature form. 6 S₈ rings per unit cell; 2 of them are disordered between two orientations.',
+    rows:[['a, b, c (Å)','10.93, 10.86, 10.79'],['α, β, γ','90°, 95.92°, 90°'],['Per unit cell','6 S₈ (48 atoms)'],['Density','1.96–2.01 g/cm³'],['Stable','95.3–119.6 °C'],['Melting point','119.6 °C'],['S–S, ∠SSS','2.05 Å, 108°']] }
+};
+function info() {
+  let h;
+  if (state.mode === 'rods') h = `<h2>Rings stacked in a column</h2>
+    <p class="txt">The dashed line is the column (the "rod"). Each short solid line is a ring's own axis, at right angles to the ring. The angle between them is the <b>tilt</b>: 0° would be a flat, level ring.</p>
+    ${row('', '<b style="color:var(--a)">α</b>', '<b style="color:var(--b)">β</b>')}
+    ${row('Tilt', '12°', '51° and 12°')}${row('Ring spacing', '4.59 Å', '4.6–5.7 Å')}${row('Pattern', 'all alike, zig-zag', '2 ordered + 1 disordered')}
+    <p class="note">Worked out from published X-ray coordinates: α, Rettig &amp; Trotter (1987); β, Templeton et al. (1976). Both columns run along the [110] direction. A few garbled β digits were restored from bond lengths, and the disordered ring is fitted as an ideal crown. Crystals also contain columns pointing other ways.</p>`;
+  else {
+    const one = k => { const d = INFO[k]; return `<h2>${d.name}</h2><p class="txt">${d.sub}<br>${d.text}</p>${d.rows.map(r => row(...r)).join('')}`; };
+    h = state.mode === 'compare'
+      ? `<h2>α (left) and β (right)</h2>${row('', 'α', 'β')}${INFO.alpha.rows.map((r, i) => row(r[0], r[1], INFO.beta.rows[i][1])).join('')}`
+      : one(state.mode);
+    h += '<p class="note">Click an atom to inspect its ring. Drag to rotate, scroll to zoom.</p>';
+  }
+  $('body').innerHTML = h;
+}
+
+/* ---------- Pointer markers ---------- */
+const clamp = n => Math.max(0, Math.min(1, n));
+function project(group, p) {
+  const v = group.localToWorld(p.clone()).project(camera);
+  return { x:(v.x + 1) / 2 * innerWidth, y:(1 - v.y) / 2 * innerHeight, z:v.z };
+}
+function overlay(now) {
+  const taken = [...document.querySelectorAll('.card')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const hits = r => taken.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+  labels.forEach(l => {
+    const p = project(l.group, l.at);
+    l.el.style.display = hits({ left:p.x, right:p.x, top:p.y, bottom:p.y }) ? 'none' : '';
+    set(l.el, { x:p.x, y:p.y + 10 });
+  });
+  marks.forEach((m, i) => {
+    const age = now - startedAt - 300 - i * 380;
+    const p = project(m.group, m.at);
+    let spot;
+    if (age > 0 && state.view !== 'top' && !hits({ left:p.x, right:p.x, top:p.y, bottom:p.y })) {
+      const reach = Math.max(34, Math.min(90, innerWidth * .06)), w = Math.max(m.title.length * 7.4, m.subText.length * 6.2) + 8;
+      search: for (const dy of [-26, 26, -58, 58, 0, -90, 90]) for (const dir of [m.side, -m.side]) {
+        const ex = p.x + dir * reach, ey = p.y + dy;
+        const r = { left:Math.min(ex, ex + dir*w), right:Math.max(ex, ex + dir*w), top:ey - 18, bottom:ey + 16 };
+        if (r.left > 2 && r.right < innerWidth - 2 && !hits(r)) { spot = { ex, ey, dir, w, r }; break search; }
+      }
+    }
+    m.g.style.display = spot ? '' : 'none';
+    if (!spot) return;
+    const { ex, ey, dir, w, r } = spot;
+    taken.push(r);
+    const lock = clamp(age / 300), grow = clamp((age - 200) / 400);
+    set(m.ring, { cx:p.x, cy:p.y, r:5 + 16 * (1 - lock) ** 2, opacity:lock });
+    const slant = Math.hypot(ex - p.x, ey - p.y), len = grow * (slant + w), t = Math.min(1, len / slant);
+    let pts = `${p.x},${p.y} ${p.x + (ex - p.x) * t},${p.y + (ey - p.y) * t}`;
+    if (len > slant) pts += ` ${ex + dir * (len - slant)},${ey}`;
+    set(m.line, { points:pts });
+    const a = Math.atan2(p.y - ey, p.x - ex), q = (d, s) => `${p.x - d * Math.cos(a + s)} ${p.y - d * Math.sin(a + s)}`;
+    set(m.head, { d:`M${q(5,0)}L${q(13,.4)}L${q(13,-.4)}Z`, opacity:clamp((age - 450) / 200) });
+    const tx = dir > 0 ? ex + 4 : ex - w + 4, typed = clamp((age - 600) / 400);
+    m.text.textContent = m.title.slice(0, Math.ceil(typed * m.title.length));
+    m.note.textContent = m.subText.slice(0, Math.ceil(typed * m.subText.length));
+    set(m.text, { x:tx, y:ey - 5 });
+    set(m.note, { x:tx, y:ey + 12 });
+  });
+}
+
+/* ---------- UI ---------- */
+function choose(btn) { btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn)); }
+function refresh(reframe) { build(); if (reframe) frame(); info(); }
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  choose(b); state.mode = b.dataset.mode; document.body.className = state.mode === 'rods' ? 'rods' : 'crystal'; refresh(true);
+});
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { choose(b); state.style = b.dataset.style; build(); });
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { choose(b); state.view = b.dataset.view; frame(); startedAt = performance.now(); });
+document.querySelectorAll('[data-axis]').forEach(b => b.onclick = () => {
+  const i = +b.dataset.axis; state.cells[i] = 3 - state.cells[i];
+  b.textContent = `${'abc'[i]}: ${state.cells[i]}`; $('cells').textContent = state.cells.join(' × '); refresh(true);
+});
+$('count').value = state.count; $('n-val').textContent = state.count;
+$('count').oninput = e => { state.count = +e.target.value; $('n-val').textContent = state.count; refresh(true); };
+['c-marks','c-planes','c-ghost','c-cell','c-bonds','c-colors'].forEach(id => $(id).onchange = () => refresh(false));
+$('reset').onclick = () => { state.view = 'front'; choose(document.querySelector('[data-view]')); frame(); };
+$('replay').onclick = () => startedAt = performance.now();
+function fold(card, closed) {
+  card.classList.toggle('closed', closed);
+  card.querySelector('.fold').setAttribute('aria-expanded', !closed);
+}
+document.querySelectorAll('.fold').forEach(b => b.onclick = () => fold(b.parentNode, !b.parentNode.classList.contains('closed')));
+if (innerWidth <= 900) fold($('info'), true);
+addEventListener('resize', frame);
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downAt;
+renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(pickable)[0];
+  $('tip').style.display = hit ? 'block' : 'none';
+  if (!hit) return;
+  const r = hit.object.userData.rings[Math.floor(hit.instanceId / 8)];
+  $('tip').innerHTML = `<b style="color:var(${r.type === 'alpha' ? '--a' : '--b'})">S₈ ring ${r.id + 1} (${r.type === 'alpha' ? 'α' : 'β'})</b><br>Crown shape<br>` +
+    (r.tilt !== undefined ? `Tilt to column: ${r.tilt}°` : `Unit cell: (${r.cell})`) + (r.dis ? '<br>Disordered site' : '');
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05), spin = $('c-rotate').checked, rods = state.mode === 'rods';
+  controls.autoRotate = spin && !rods;
+  if (spin && rods) spinners.forEach(g => g.rotation.y += dt * .5);   // each rod turns on its own axis
+  controls.update();
+  world.updateMatrixWorld();
+  camera.updateMatrixWorld();
+  overlay(performance.now());
+  renderer.render(scene, camera);
+}
+refresh(true);
+animate();
+</script>
+</body>
+</html>
