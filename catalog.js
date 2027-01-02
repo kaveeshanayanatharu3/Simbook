@@ -346,6 +346,16 @@ window.SIM_CATALOG = {
     file: "chem/chm-06-10.html",
     notes: ""
   },
+  "CHM-06-11": {
+    subject: "chem",
+    lesson: "06",
+    title: "Acidic properties of Sulfur Dioxide",
+    type: "sim",
+    file: "chem/chm-06-11.html",
+    notes: ""
+  },
+
+
 
 
 
