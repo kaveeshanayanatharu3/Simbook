@@ -354,6 +354,14 @@ window.SIM_CATALOG = {
     file: "chem/chm-06-11.html",
     notes: ""
   },
+  "CHM-06-12": {
+    subject: "chem",
+    lesson: "06",
+    title: "Sulfuric contact process",
+    type: "sim",
+    file: "chem/chm-06-12.html",
+    notes: ""
+  },
 
 
 
